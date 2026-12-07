@@ -91,7 +91,7 @@ standard Lean axioms:
     `smoothEulerWavePrimInit`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -104,37 +104,37 @@ section BurgersSection
 /-- Scalar inviscid Burgers physical flux `f(u) = u ^ 2 / 2`. -/
 noncomputable def burgersScalarFlux (u : ℝ) : ℝ := u ^ 2 / 2
 
-theorem burgersScalarFlux_def : burgersScalarFlux = fun u ↦ u ^ 2 / 2 := rfl
+theorem burgersScalarFlux_def : burgersScalarFlux = fun u ↦ u ^ 2 / 2 := by rfl
 
 @[simp, grind =]
-theorem burgersScalarFlux_apply (u : ℝ) : burgersScalarFlux u = u ^ 2 / 2 := rfl
+theorem burgersScalarFlux_apply (u : ℝ) : burgersScalarFlux u = u ^ 2 / 2 := by rfl
 
 /-- Quadratic mathematical entropy `U(u) = u ^ 2 / 2` for scalar Burgers' equation. -/
 noncomputable def burgersScalarEntropy (u : ℝ) : ℝ := u ^ 2 / 2
 
-theorem burgersScalarEntropy_def : burgersScalarEntropy = fun u ↦ u ^ 2 / 2 := rfl
+theorem burgersScalarEntropy_def : burgersScalarEntropy = fun u ↦ u ^ 2 / 2 := by rfl
 
 @[simp, grind =]
-theorem burgersScalarEntropy_apply (u : ℝ) : burgersScalarEntropy u = u ^ 2 / 2 := rfl
+theorem burgersScalarEntropy_apply (u : ℝ) : burgersScalarEntropy u = u ^ 2 / 2 := by rfl
 
 /-- Scalar Burgers entropy flux `F(u) = u ^ 3 / 3` paired with `burgersScalarEntropy`. -/
 noncomputable def burgersScalarEntropyFlux (u : ℝ) : ℝ := u ^ 3 / 3
 
-theorem burgersScalarEntropyFlux_def : burgersScalarEntropyFlux = fun u ↦ u ^ 3 / 3 := rfl
+theorem burgersScalarEntropyFlux_def : burgersScalarEntropyFlux = fun u ↦ u ^ 3 / 3 := by rfl
 
 @[simp, grind =]
-theorem burgersScalarEntropyFlux_apply (u : ℝ) : burgersScalarEntropyFlux u = u ^ 3 / 3 := rfl
+theorem burgersScalarEntropyFlux_apply (u : ℝ) : burgersScalarEntropyFlux u = u ^ 3 / 3 := by rfl
 
 /-- Tadmor's scalar entropy-conservative two-point flux `(uL ^ 2 + uL * uR + uR ^ 2) / 6`
 for inviscid Burgers' equation. -/
 noncomputable def burgersScalarECFlux (uL uR : ℝ) : ℝ := (uL ^ 2 + uL * uR + uR ^ 2) / 6
 
 theorem burgersScalarECFlux_def :
-    burgersScalarECFlux = fun uL uR ↦ (uL ^ 2 + uL * uR + uR ^ 2) / 6 := rfl
+    burgersScalarECFlux = fun uL uR ↦ (uL ^ 2 + uL * uR + uR ^ 2) / 6 := by rfl
 
 @[simp, grind =]
 theorem burgersScalarECFlux_apply (uL uR : ℝ) :
-    burgersScalarECFlux uL uR = (uL ^ 2 + uL * uR + uR ^ 2) / 6 := rfl
+    burgersScalarECFlux uL uR = (uL ^ 2 + uL * uR + uR ^ 2) / 6 := by rfl
 
 /-- Convex-combination numerical flux `α * f^G(uL, uR) + (1 - α) * f^{EC}(uL, uR)` used in
 Section 4.1 (`NT.tex`, line 2). -/
@@ -145,29 +145,29 @@ noncomputable def burgersGTFlux (α uL uR : ℝ) : ℝ :=
 theorem burgersGTFlux_def :
     burgersGTFlux = fun α uL uR ↦
       α * NumericalAnalysis.FiniteVolume.godunovFlux burgersScalarFlux uL uR +
-        (1 - α) * burgersScalarECFlux uL uR := rfl
+        (1 - α) * burgersScalarECFlux uL uR := by rfl
 
 @[simp, grind =]
 theorem burgersGTFlux_apply (α uL uR : ℝ) :
     burgersGTFlux α uL uR =
       α * NumericalAnalysis.FiniteVolume.godunovFlux burgersScalarFlux uL uR +
-        (1 - α) * burgersScalarECFlux uL uR := rfl
+        (1 - α) * burgersScalarECFlux uL uR := by rfl
 
 /-- Entropy-inequality predictor threshold parameter `a = 1 / 20` (`NT.tex`, line 2). -/
 noncomputable def burgersThresholdA : ℝ := 1 / 20
 
-theorem burgersThresholdA_def : burgersThresholdA = 1 / 20 := rfl
+theorem burgersThresholdA_def : burgersThresholdA = 1 / 20 := by rfl
 
 /-- Entropy-inequality predictor smoothing-width parameter `b = 1 / 100` (`NT.tex`, line 2). -/
 noncomputable def burgersSmoothWidthB : ℝ := 1 / 100
 
-theorem burgersSmoothWidthB_def : burgersSmoothWidthB = 1 / 100 := rfl
+theorem burgersSmoothWidthB_def : burgersSmoothWidthB = 1 / 100 := by rfl
 
 /-- Half-stencil parameter `p = 4` for the 8th-order ($2p$-point) LeFloch–Mercier–Rohde flux
 in the Burgers numerical tests (`NT.tex`, line 34). -/
-def burgersLMROrderP : ℕ := 4
+@[expose] def burgersLMROrderP : ℕ := 4
 
-theorem burgersLMROrderP_def : burgersLMROrderP = 4 := rfl
+theorem burgersLMROrderP_def : burgersLMROrderP = 4 := by rfl
 
 /-- The 8th-order weights `lmrCoeffs4` satisfy the `burgersLMROrderP = 4` moment conditions. -/
 theorem isLMROrderCoeffs_lmrCoeffs4 :
@@ -249,7 +249,7 @@ noncomputable def logMean (a b : ℝ) : ℝ :=
   if a = b then a else (b - a) / (Real.log b - Real.log a)
 
 theorem logMean_def (a b : ℝ) :
-    logMean a b = if a = b then a else (b - a) / (Real.log b - Real.log a) := rfl
+    logMean a b = if a = b then a else (b - a) / (Real.log b - Real.log a) := by rfl
 
 @[simp, grind =]
 theorem logMean_self (a : ℝ) : logMean a a = a :=
@@ -297,17 +297,17 @@ noncomputable def eulerConsOfPrim (γ ρ v p : ℝ) : Fin 3 → ℝ :=
   ![ρ, ρ * v, p / (γ - 1) + ρ * v ^ 2 / 2]
 
 theorem eulerConsOfPrim_def (γ ρ v p : ℝ) :
-    eulerConsOfPrim γ ρ v p = ![ρ, ρ * v, p / (γ - 1) + ρ * v ^ 2 / 2] := rfl
+    eulerConsOfPrim γ ρ v p = ![ρ, ρ * v, p / (γ - 1) + ρ * v ^ 2 / 2] := by rfl
 
 @[simp, grind =]
-theorem eulerConsOfPrim_zero (γ ρ v p : ℝ) : eulerConsOfPrim γ ρ v p 0 = ρ := rfl
+theorem eulerConsOfPrim_zero (γ ρ v p : ℝ) : eulerConsOfPrim γ ρ v p 0 = ρ := by rfl
 
 @[simp, grind =]
-theorem eulerConsOfPrim_one (γ ρ v p : ℝ) : eulerConsOfPrim γ ρ v p 1 = ρ * v := rfl
+theorem eulerConsOfPrim_one (γ ρ v p : ℝ) : eulerConsOfPrim γ ρ v p 1 = ρ * v := by rfl
 
 @[simp, grind =]
 theorem eulerConsOfPrim_two (γ ρ v p : ℝ) :
-    eulerConsOfPrim γ ρ v p 2 = p / (γ - 1) + ρ * v ^ 2 / 2 := rfl
+    eulerConsOfPrim γ ρ v p 2 = p / (γ - 1) + ρ * v ^ 2 / 2 := by rfl
 
 /-- Ideal-gas pressure `p = (γ - 1) * (E - (ρ v) ^ 2 / (2 ρ))` from conservative variables
 `u = (ρ, ρ v, E)` (`NT.tex`, line 77). -/
@@ -315,19 +315,19 @@ noncomputable def eulerPressure (γ : ℝ) (u : Fin 3 → ℝ) : ℝ :=
   (γ - 1) * (u 2 - (u 1) ^ 2 / (2 * u 0))
 
 theorem eulerPressure_def (γ : ℝ) (u : Fin 3 → ℝ) :
-    eulerPressure γ u = (γ - 1) * (u 2 - (u 1) ^ 2 / (2 * u 0)) := rfl
+    eulerPressure γ u = (γ - 1) * (u 2 - (u 1) ^ 2 / (2 * u 0)) := by rfl
 
 @[simp, grind =]
 theorem eulerPressure_apply (γ : ℝ) (u : Fin 3 → ℝ) :
-    eulerPressure γ u = (γ - 1) * (u 2 - (u 1) ^ 2 / (2 * u 0)) := rfl
+    eulerPressure γ u = (γ - 1) * (u 2 - (u 1) ^ 2 / (2 * u 0)) := by rfl
 
 /-- Fluid velocity `v = (ρ v) / ρ` from conservative variables `u = (ρ, ρ v, E)`. -/
 noncomputable def eulerVelocity (u : Fin 3 → ℝ) : ℝ := u 1 / u 0
 
-theorem eulerVelocity_def (u : Fin 3 → ℝ) : eulerVelocity u = u 1 / u 0 := rfl
+theorem eulerVelocity_def (u : Fin 3 → ℝ) : eulerVelocity u = u 1 / u 0 := by rfl
 
 @[simp, grind =]
-theorem eulerVelocity_apply (u : Fin 3 → ℝ) : eulerVelocity u = u 1 / u 0 := rfl
+theorem eulerVelocity_apply (u : Fin 3 → ℝ) : eulerVelocity u = u 1 / u 0 := by rfl
 
 /-- Physical admissibility predicate for 1D compressible ideal-gas Euler states:
 adiabatic index `1 < γ`, positive density `0 < ρ`, and positive pressure `0 < p`. -/
@@ -335,11 +335,11 @@ def IsPhysicalEulerState (γ : ℝ) (u : Fin 3 → ℝ) : Prop :=
   1 < γ ∧ 0 < u 0 ∧ 0 < eulerPressure γ u
 
 theorem isPhysicalEulerState_def (γ : ℝ) (u : Fin 3 → ℝ) :
-    IsPhysicalEulerState γ u = (1 < γ ∧ 0 < u 0 ∧ 0 < eulerPressure γ u) := rfl
+    IsPhysicalEulerState γ u = (1 < γ ∧ 0 < u 0 ∧ 0 < eulerPressure γ u) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isPhysicalEulerState_iff (γ : ℝ) (u : Fin 3 → ℝ) :
-    IsPhysicalEulerState γ u ↔ 1 < γ ∧ 0 < u 0 ∧ 0 < eulerPressure γ u := Iff.rfl
+    IsPhysicalEulerState γ u ↔ 1 < γ ∧ 0 < u 0 ∧ 0 < eulerPressure γ u := by rfl
 
 /-- Recovering pressure from a conservative state constructed by `eulerConsOfPrim`. -/
 theorem eulerPressure_eulerConsOfPrim {γ ρ v p : ℝ} (hγ : γ ≠ 1) (_hρ : ρ ≠ 0) :
@@ -387,51 +387,51 @@ noncomputable def eulerFlux (γ : ℝ) (u : Fin 3 → ℝ) : Fin 3 → ℝ :=
 
 theorem eulerFlux_def (γ : ℝ) (u : Fin 3 → ℝ) :
     eulerFlux γ u = ![u 1, u 0 * (eulerVelocity u) ^ 2 + eulerPressure γ u,
-      eulerVelocity u * (u 2 + eulerPressure γ u)] := rfl
+      eulerVelocity u * (u 2 + eulerPressure γ u)] := by rfl
 
 @[simp, grind =]
-theorem eulerFlux_zero (γ : ℝ) (u : Fin 3 → ℝ) : eulerFlux γ u 0 = u 1 := rfl
+theorem eulerFlux_zero (γ : ℝ) (u : Fin 3 → ℝ) : eulerFlux γ u 0 = u 1 := by rfl
 
 @[simp, grind =]
 theorem eulerFlux_one (γ : ℝ) (u : Fin 3 → ℝ) :
-    eulerFlux γ u 1 = u 0 * (eulerVelocity u) ^ 2 + eulerPressure γ u := rfl
+    eulerFlux γ u 1 = u 0 * (eulerVelocity u) ^ 2 + eulerPressure γ u := by rfl
 
 @[simp, grind =]
 theorem eulerFlux_two (γ : ℝ) (u : Fin 3 → ℝ) :
-    eulerFlux γ u 2 = eulerVelocity u * (u 2 + eulerPressure γ u) := rfl
+    eulerFlux γ u 2 = eulerVelocity u * (u 2 + eulerPressure γ u) := by rfl
 
 /-- Specific thermodynamic entropy `S = log (p * ρ ^ (-γ))` (`NT.tex`, line 81). -/
 noncomputable def eulerSpecificEntropy (γ : ℝ) (u : Fin 3 → ℝ) : ℝ :=
   Real.log (eulerPressure γ u * (u 0) ^ (-γ))
 
 theorem eulerSpecificEntropy_def (γ : ℝ) (u : Fin 3 → ℝ) :
-    eulerSpecificEntropy γ u = Real.log (eulerPressure γ u * (u 0) ^ (-γ)) := rfl
+    eulerSpecificEntropy γ u = Real.log (eulerPressure γ u * (u 0) ^ (-γ)) := by rfl
 
 @[simp, grind =]
 theorem eulerSpecificEntropy_apply (γ : ℝ) (u : Fin 3 → ℝ) :
-    eulerSpecificEntropy γ u = Real.log (eulerPressure γ u * (u 0) ^ (-γ)) := rfl
+    eulerSpecificEntropy γ u = Real.log (eulerPressure γ u * (u 0) ^ (-γ)) := by rfl
 
 /-- Harten / Ismail–Roe normalized physical entropy `U(u) = -ρ S / (γ - 1)`. -/
 noncomputable def eulerEntropy (γ : ℝ) (u : Fin 3 → ℝ) : ℝ :=
   -(u 0) * eulerSpecificEntropy γ u / (γ - 1)
 
 theorem eulerEntropy_def (γ : ℝ) (u : Fin 3 → ℝ) :
-    eulerEntropy γ u = -(u 0) * eulerSpecificEntropy γ u / (γ - 1) := rfl
+    eulerEntropy γ u = -(u 0) * eulerSpecificEntropy γ u / (γ - 1) := by rfl
 
 @[simp, grind =]
 theorem eulerEntropy_apply (γ : ℝ) (u : Fin 3 → ℝ) :
-    eulerEntropy γ u = -(u 0) * eulerSpecificEntropy γ u / (γ - 1) := rfl
+    eulerEntropy γ u = -(u 0) * eulerSpecificEntropy γ u / (γ - 1) := by rfl
 
 /-- Harten / Ismail–Roe normalized physical entropy flux `F(u) = -ρ v S / (γ - 1)`. -/
 noncomputable def eulerEntropyFlux (γ : ℝ) (u : Fin 3 → ℝ) : ℝ :=
   -(u 1) * eulerSpecificEntropy γ u / (γ - 1)
 
 theorem eulerEntropyFlux_def (γ : ℝ) (u : Fin 3 → ℝ) :
-    eulerEntropyFlux γ u = -(u 1) * eulerSpecificEntropy γ u / (γ - 1) := rfl
+    eulerEntropyFlux γ u = -(u 1) * eulerSpecificEntropy γ u / (γ - 1) := by rfl
 
 @[simp, grind =]
 theorem eulerEntropyFlux_apply (γ : ℝ) (u : Fin 3 → ℝ) :
-    eulerEntropyFlux γ u = -(u 1) * eulerSpecificEntropy γ u / (γ - 1) := rfl
+    eulerEntropyFlux γ u = -(u 1) * eulerSpecificEntropy γ u / (γ - 1) := by rfl
 
 /-- Entropy variables `w(u) = ((γ - S) / (γ - 1) - ρ v ^ 2 / (2 p), ρ v / p, -ρ / p)ᵀ`
 corresponding to `eulerEntropy`. -/
@@ -446,48 +446,51 @@ theorem eulerEntropyVars_def (γ : ℝ) (u : Fin 3 → ℝ) :
       ![(γ - eulerSpecificEntropy γ u) / (γ - 1) -
           u 0 * (eulerVelocity u) ^ 2 / (2 * eulerPressure γ u),
         u 0 * eulerVelocity u / eulerPressure γ u,
-        -u 0 / eulerPressure γ u] := rfl
+        -u 0 / eulerPressure γ u] := by rfl
 
 @[simp, grind =]
 theorem eulerEntropyVars_zero (γ : ℝ) (u : Fin 3 → ℝ) :
     eulerEntropyVars γ u 0 =
       (γ - eulerSpecificEntropy γ u) / (γ - 1) -
-        u 0 * (eulerVelocity u) ^ 2 / (2 * eulerPressure γ u) := rfl
+        u 0 * (eulerVelocity u) ^ 2 / (2 * eulerPressure γ u) := by rfl
 
 @[simp, grind =]
 theorem eulerEntropyVars_one (γ : ℝ) (u : Fin 3 → ℝ) :
-    eulerEntropyVars γ u 1 = u 0 * eulerVelocity u / eulerPressure γ u := rfl
+    eulerEntropyVars γ u 1 = u 0 * eulerVelocity u / eulerPressure γ u := by rfl
 
 @[simp, grind =]
 theorem eulerEntropyVars_two (γ : ℝ) (u : Fin 3 → ℝ) :
-    eulerEntropyVars γ u 2 = -u 0 / eulerPressure γ u := rfl
+    eulerEntropyVars γ u 2 = -u 0 / eulerPressure γ u := by rfl
 
 /-- Unscaled physical entropy `U_Klein(u) = -ρ S` as written in `NT.tex`, line 81. -/
 noncomputable def kleinEulerEntropy (γ : ℝ) (u : Fin 3 → ℝ) : ℝ :=
   -(u 0) * eulerSpecificEntropy γ u
 
 theorem kleinEulerEntropy_def (γ : ℝ) (u : Fin 3 → ℝ) :
-    kleinEulerEntropy γ u = -(u 0) * eulerSpecificEntropy γ u := rfl
+    kleinEulerEntropy γ u = -(u 0) * eulerSpecificEntropy γ u := by rfl
 
 @[simp, grind =]
 theorem kleinEulerEntropy_apply (γ : ℝ) (u : Fin 3 → ℝ) :
-    kleinEulerEntropy γ u = -(u 0) * eulerSpecificEntropy γ u := rfl
+    kleinEulerEntropy γ u = -(u 0) * eulerSpecificEntropy γ u := by rfl
 
 /-- Unscaled physical entropy flux `F_Klein(u) = -ρ v S` as written in `NT.tex`, line 81. -/
 noncomputable def kleinEulerEntropyFlux (γ : ℝ) (u : Fin 3 → ℝ) : ℝ :=
   -(u 1) * eulerSpecificEntropy γ u
 
 theorem kleinEulerEntropyFlux_def (γ : ℝ) (u : Fin 3 → ℝ) :
-    kleinEulerEntropyFlux γ u = -(u 1) * eulerSpecificEntropy γ u := rfl
+    kleinEulerEntropyFlux γ u = -(u 1) * eulerSpecificEntropy γ u := by rfl
 
 @[simp, grind =]
 theorem kleinEulerEntropyFlux_apply (γ : ℝ) (u : Fin 3 → ℝ) :
-    kleinEulerEntropyFlux γ u = -(u 1) * eulerSpecificEntropy γ u := rfl
+    kleinEulerEntropyFlux γ u = -(u 1) * eulerSpecificEntropy γ u := by rfl
 
 /-- Entropy variables `w_Klein(u) = (γ - 1) • eulerEntropyVars γ u` associated with
 `kleinEulerEntropy`. -/
 noncomputable def kleinEulerEntropyVars (γ : ℝ) (u : Fin 3 → ℝ) : Fin 3 → ℝ :=
   (γ - 1) • eulerEntropyVars γ u
+
+theorem kleinEulerEntropyVars_def (γ : ℝ) (u : Fin 3 → ℝ) :
+    kleinEulerEntropyVars γ u = (γ - 1) • eulerEntropyVars γ u := by rfl
 
 /-- On every physical Euler state, Tadmor's flux potential `ψ(u) = w(u) ⬝ᵥ f(u) - F(u)`
 equals the momentum `u 1 = ρ v`. -/
@@ -537,19 +540,19 @@ theorem ismailRoeParamVec_def (γ : ℝ) (u : Fin 3 → ℝ) :
     ismailRoeParamVec γ u =
       ![Real.sqrt (u 0 / eulerPressure γ u),
         Real.sqrt (u 0 / eulerPressure γ u) * eulerVelocity u,
-        Real.sqrt (u 0 / eulerPressure γ u) * eulerPressure γ u] := rfl
+        Real.sqrt (u 0 / eulerPressure γ u) * eulerPressure γ u] := by rfl
 
 @[simp, grind =]
 theorem ismailRoeParamVec_zero (γ : ℝ) (u : Fin 3 → ℝ) :
-    ismailRoeParamVec γ u 0 = Real.sqrt (u 0 / eulerPressure γ u) := rfl
+    ismailRoeParamVec γ u 0 = Real.sqrt (u 0 / eulerPressure γ u) := by rfl
 
 @[simp, grind =]
 theorem ismailRoeParamVec_one (γ : ℝ) (u : Fin 3 → ℝ) :
-    ismailRoeParamVec γ u 1 = Real.sqrt (u 0 / eulerPressure γ u) * eulerVelocity u := rfl
+    ismailRoeParamVec γ u 1 = Real.sqrt (u 0 / eulerPressure γ u) * eulerVelocity u := by rfl
 
 @[simp, grind =]
 theorem ismailRoeParamVec_two (γ : ℝ) (u : Fin 3 → ℝ) :
-    ismailRoeParamVec γ u 2 = Real.sqrt (u 0 / eulerPressure γ u) * eulerPressure γ u := rfl
+    ismailRoeParamVec γ u 2 = Real.sqrt (u 0 / eulerPressure γ u) * eulerPressure γ u := by rfl
 
 /-- Ismail–Roe (2009) entropy-conservative two-point numerical flux `f^R(uL, uR)`
 (`NT.tex`, lines 84–89). -/
@@ -584,7 +587,7 @@ theorem ismailRoeFlux_def (γ : ℝ) (uL uR : Fin 3 → ℝ) :
       let pHat2 := ((γ + 1) / (2 * γ)) * (z3Ln / z1Ln) + ((γ - 1) / (2 * γ)) * (zBar3 / zBar1)
       let aHat := Real.sqrt (γ * pHat2 / rhoHat)
       let hHat := aHat ^ 2 / (γ - 1) + uHat ^ 2 / 2
-      ![rhoHat * uHat, rhoHat * uHat ^ 2 + pHat1, rhoHat * uHat * hHat] := rfl
+      ![rhoHat * uHat, rhoHat * uHat ^ 2 + pHat1, rhoHat * uHat * hHat] := by rfl
 
 private lemma ismailRoeParamVec_zero_pos {γ : ℝ} {u : Fin 3 → ℝ}
     (hu : IsPhysicalEulerState γ u) : 0 < ismailRoeParamVec γ u 0 :=
@@ -867,19 +870,19 @@ theorem isEntropyConservativeFlux_ismailRoeFlux_klein (γ : ℝ) :
 /-- Euler entropy-inequality predictor threshold parameter `a = 1 / 1000` (`NT.tex`, line 92). -/
 noncomputable def eulerThresholdA : ℝ := 1 / 1000
 
-theorem eulerThresholdA_def : eulerThresholdA = 1 / 1000 := rfl
+theorem eulerThresholdA_def : eulerThresholdA = 1 / 1000 := by rfl
 
 /-- Euler entropy-inequality predictor smoothing-width parameter `b = 1 / 1000`
 (`NT.tex`, line 92). -/
 noncomputable def eulerSmoothWidthB : ℝ := 1 / 1000
 
-theorem eulerSmoothWidthB_def : eulerSmoothWidthB = 1 / 1000 := rfl
+theorem eulerSmoothWidthB_def : eulerSmoothWidthB = 1 / 1000 := by rfl
 
 /-- Half-stencil parameter `p = 3` for the 6th-order ($2p$-point) LeFloch–Mercier–Rohde flux
 in the Euler numerical tests (`NT.tex`, line 92). -/
-def eulerLMROrderP : ℕ := 3
+@[expose] def eulerLMROrderP : ℕ := 3
 
-theorem eulerLMROrderP_def : eulerLMROrderP = 3 := rfl
+theorem eulerLMROrderP_def : eulerLMROrderP = 3 := by rfl
 
 /-- The 6th-order weights `lmrCoeffs3` satisfy the `eulerLMROrderP = 3` moment conditions. -/
 theorem isLMROrderCoeffs_lmrCoeffs3 :
@@ -894,7 +897,7 @@ noncomputable def shuOsherPrimInit (ε x : ℝ) : Fin 3 → ℝ :=
 
 theorem shuOsherPrimInit_def (ε x : ℝ) :
     shuOsherPrimInit ε x =
-      if x < 1 then ![3.857153, 2.629, 10.333] else ![1 + ε * Real.sin (5 * x), 0, 1] := rfl
+      if x < 1 then ![3.857153, 2.629, 10.333] else ![1 + ε * Real.sin (5 * x), 0, 1] := by rfl
 
 /-- Smooth advected density-wave primitive initial condition
 `(3.857153 + ε sin(2 x), 2.0, 10.33333)` (`NT.tex`, lines 100–102). -/
@@ -902,7 +905,7 @@ noncomputable def smoothEulerWavePrimInit (ε x : ℝ) : Fin 3 → ℝ :=
   ![3.857153 + ε * Real.sin (2 * x), 2.0, 10.33333]
 
 theorem smoothEulerWavePrimInit_def (ε x : ℝ) :
-    smoothEulerWavePrimInit ε x = ![3.857153 + ε * Real.sin (2 * x), 2.0, 10.33333] := rfl
+    smoothEulerWavePrimInit ε x = ![3.857153 + ε * Real.sin (2 * x), 2.0, 10.33333] := by rfl
 
 /-- Physical admissibility of the conservative state induced by `shuOsherPrimInit ε x`
 whenever `1 < γ` and `|ε| < 1`. -/

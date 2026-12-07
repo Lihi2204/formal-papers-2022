@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zixiang Ren, Xianxin Song, Yuan Fang, Ling
    Qiu, Jie Xu, "Fundamental CRB-Rate Tradeoff in Multi-antenna Multicast Channel with ISAC",
-   arXiv:2205.15615 (v1), https://arxiv.org/abs/2205.15615. Original paper copyright (c) 2022
+   arXiv:2205.15615 (v2), https://arxiv.org/abs/2205.15615. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -52,7 +52,7 @@ objective and minimum-eigenvalue constraint under standard Lean axioms.
 
 Corresponds to Sections III-B.1, III-B.2, and Appendix A of Zixiang Ren, Xianxin Song, Yuan Fang,
 Ling Qiu, and Jie Xu, *Fundamental CRB-Rate Tradeoff in Multi-antenna Multicast Channel with ISAC*
-(`arXiv:2205.15615v1`):
+(`arXiv:2205.15615v2`):
 * Appendix A Lemma: `appendix_lemma_trace_inv_diag` (stated with
   `B ≻ 0` so that `B⁻¹` and the diagonal reciprocals `1 / b(i, i)` are well-defined where the
   source writes `B ⪰ 0`).

@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v1),
+Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v2),
 https://arxiv.org/abs/2207.02664. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Courant Nodal Domain Upper Bounds for Signed Hypergraphs
 
 This module formalizes Courant's strong and weak nodal domain upper bounds (Theorem 4.1 of
-Zhang–Hou, `arXiv:2207.02664v1`) for the normalized Laplacian `normLaplacian = I - D⁻¹ A`, together
+Zhang–Hou, `arXiv:2207.02664v2`) for the normalized Laplacian `normLaplacian = I - D⁻¹ A`, together
 with an explicit `Fin 3` counterexample showing that Theorem 4.1 fails for `jostMulasLaplacian` on
 `3`-edges.
 
@@ -38,7 +38,7 @@ with an explicit `Fin 3` counterexample showing that Theorem 4.1 fails for `jost
 
 ## Source correspondence
 
-- `111.tex` (`arXiv:2207.02664v1`):
+- `111.tex` (`arXiv:2207.02664v2`):
   - Theorem 4.1: `SignedHypergraph.strongDomainCount_le_eigenvalue_upper`,
     `SignedHypergraph.strongDomainCount_le_add_mult`,
     `SignedHypergraph.weakDomainCount_le_of_isConnected`,

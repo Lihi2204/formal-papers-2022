@@ -2,7 +2,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Bianca Sosnovski,
-"Semi-Primitive Roots and the Discrete Logarithm Modulo 2^k", arXiv:2211.09163 (v1),
+"Semi-Primitive Roots and the Discrete Logarithm Modulo 2^k", arXiv:2211.09163 (v2),
 https://arxiv.org/abs/2211.09163. Original paper copyright (c) 2022 Bianca Sosnovski,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,12 +21,12 @@ import Mathlib.Data.ZMod.Units
 This module establishes the foundational modular arithmetic, multiplicative inverse residues,
 binary digit extraction and reconstruction, single-bit lifting, odd two's-complement bit
 complementation, and mod-`4` / mod-`8` binary digit characterizations for Bianca Sosnovski,
-*Semi-Primitive Roots and the Discrete Logarithm Modulo 2^k* (`arXiv:2211.09163v1`), proved
+*Semi-Primitive Roots and the Discrete Logarithm Modulo 2^k* (`arXiv:2211.09163v2`), proved
 under standard Lean axioms inside `namespace Papers.arxiv_2211_09163`.
 
 ## Source correspondence
 
-References `main.tex` (`arXiv:2211.09163v1`):
+References `main.tex` (`arXiv:2211.09163v2`):
 * Section 1 and Section 2: canonical low-order
   `k`-bit modular residue `|x|_{2^k}` (`modTwoPow`), binary digit representation
   `x_{k-1} … x_1 x_0` (`modTwoPowBit`, `sum_range_modTwoPowBit_mul_two_pow`), and odd

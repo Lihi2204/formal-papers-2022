@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cheng Jie, Michael C Fu, "Using Importance
-   Samping in Estimating Weak Derivative", arXiv:2209.13184 (v1),
+   Samping in Estimating Weak Derivative", arXiv:2209.13184 (v3),
    https://arxiv.org/abs/2209.13184. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -18,7 +18,7 @@ public import Mathlib.Probability.Distributions.Exponential
 # Importance Sampling Estimator, Unbiasedness, and Variance
 
 Formalizes Section 3.1 of Cheng Jie and Michael C. Fu, *Using Importance Sampling in Estimating
-Weak Derivative* (`arXiv:2209.13184v1`): basic properties of the likelihood-ratio weight and
+Weak Derivative* (`arXiv:2209.13184v3`): basic properties of the likelihood-ratio weight and
 sample variance estimator (`Papers.arxiv_2209_13184.Defs`), the two equivalent integral
 representations of the importance sampling variance $\sigma_q^2$, and Theorem 1 establishing
 unbiasedness and variance $\sigma_q^2 / n$ for i.i.d. draws from the importance density $q$.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shanfa Lai, Guolin Qin, and Weicheng Zhan, "Existence and Stability of the Lamb Dipoles for the
-Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v1),
+Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v2),
 https://arxiv.org/abs/2206.02174. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Convolution
 Completes Section 4 (`\label{sect3}`) and Section 2 Proposition `2.1` (`\label{thm1.2}`) of Shanfa
 Lai, Guolin Qin, and Weicheng Zhan, *Existence and Stability of the Lamb Dipoles for the
 Quasi-Geostrophic Shallow-Water Equations* (`main.tex`,
-`arXiv:2206.02174v1`), proved under standard Lean axioms, and re-exports the Euler–Lagrange
+`arXiv:2206.02174v2`), proved under standard Lean axioms, and re-exports the Euler–Lagrange
 multiplier submodules `Multiplier.TestBasis`, `Multiplier.CramerVariation`, and
 `Multiplier.EulerLagrange`.
 
@@ -46,7 +46,7 @@ multiplier submodules `Multiplier.TestBasis`, `Multiplier.CramerVariation`, and
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.02174v1`):
+* `main.tex` (`arXiv:2206.02174v2`):
   - Section 2 (`\label{sec1.5}`), Proposition `2.1` (`\label{thm1.2}`, lines 545–551):
     `lambDipoleSpeed`, `proposition_2_1_variational_characterization`.
   - Section 4 (`\label{sect3}`), Lemma `4.1` (`\label{lm3.1}`, lines 765–835):

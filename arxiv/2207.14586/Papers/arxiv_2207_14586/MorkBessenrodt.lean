@@ -18,7 +18,7 @@ public import Papers.arxiv_2207_14586.MorkBijection
 Formalization of the $2$-modular diagram bijection $\mathrm{D} : \mathcal{P} \to \mathcal{O}$ and
 Bessenrodt's bijection $\mathrm{B} : \mathcal{O} \to \mathcal{D}$, the linear refinement of Euler's
 partition theorem, and Mork's bivariate infinite-product identities from Sections 1 and 3 of Hunter
-Waldron, *Bijective Approaches for Schmidt-Type Theorems* (`arXiv:2207.14586v1`), proved under
+Waldron, *Bijective Approaches for Schmidt-Type Theorems* (`arXiv:2207.14586v2`), proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -57,7 +57,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2207.14586v1`, Section 1 (`Introduction`: Proposition 1.2, Table 1, Theorem 1.4
+- `arXiv:2207.14586v2`, Section 1 (`Introduction`: Proposition 1.2, Table 1, Theorem 1.4
   eqs. (1)–(2), and Remark eqs. (3)–(4)),
   Section 3 (`Mork's bijection`), and `Further work` ($m$-modular generalization and `3`-modular
   non-injectivity example).

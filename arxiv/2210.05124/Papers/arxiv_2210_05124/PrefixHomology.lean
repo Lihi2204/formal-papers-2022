@@ -46,13 +46,13 @@ standard Lean axioms.
 
 ## Source correspondence
 - Source file: `theory.tex` (`arXiv:2210.05124v2`)
-- `\label{sec:ph}`, `\label{def:spx_indexing}`: `prefixBetti`, `inclusionBetti_mono_left`,
+- Section 2.2, Definition 2.2: `prefixBetti`, `inclusionBetti_mono_left`,
   `inclusionBetti_mono_right`, `prefixBetti_step_left_eq_of_card_ne`,
   `prefixBetti_step_left_sub_le_one`, `prefixBetti_step_left_antitone`,
   `prefixBetti_step_right_sub_le_one`, `prefixBetti_step_right_eq_of_card_ne`, `indexPairMult`,
   `indexUnpairedMult`, `indexPairMult_rect_sum`, `sum_indexPairMult_add_unpaired`,
   `sum_indexPairMult_col`.
-- `\label{sec:updates}` (non-pairing of adjacent independent simplices):
+- Section 2.4 (non-pairing of adjacent independent simplices):
   `indexPairMult_eq_zero_of_succ_not_subset`.
 
 ## Formalization notes

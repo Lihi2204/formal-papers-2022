@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2207.08588v1` (Koc & Le-Ngoc, 2022)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Asil Koc and Tho Le-Ngoc, *Nature-Inspired Intelligent $\alpha$-Fair Hybrid
 Precoding in Multiuser Massive Multiple-Input Multiple-Output Systems* (`arXiv:2207.08588v1`), in
 Lean 4 (`Papers.arxiv_2207_08588`) using canonical `Mathlib` and `PaperLib` carriers, proved

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kees van Berkel, Tim S. Lyon, Matteo
    Pascucci, "A logical analysis of instrumentality judgments: means-end relations in the
-   context of experience and expectations", arXiv:2209.02287 (v1),
+   context of experience and expectations", arXiv:2209.02287 (v2),
    https://arxiv.org/abs/2209.02287.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ Formalizes syntactic candidate and proper instrumentality operators over finite 
 their agent-independent and volitional production variants, Hilbert-system entailments in
 $\mathcal{L}_{\mathsf{TLAE}}$, finite-past depth and entire-past stabilization on
 $\mathcal{L}_{\mathsf{TLAE}}$-models, available instruments, achievement and failure witness sets,
-success ratios, and provable equivalence classes of action types from `arXiv:2209.02287v1` under
+success ratios, and provable equivalence classes of action types from `arXiv:2209.02287v2` under
 standard Lean axioms.
 
 ## Main declarations
@@ -60,7 +60,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `Resubmission2022.tex` (`arXiv:2209.02287v1`), Section 2.3,
+- `Resubmission2022.tex` (`arXiv:2209.02287v2`), Section 2.3,
   Section 2.5, Section 5.1
   (–, contingency of production at line 951, and
   syntactic theorems at lines 1346–1378),

@@ -13,6 +13,10 @@ module
 
 public import Papers.arxiv_2203_17150.VCGMechanism
 
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+
 /-!
 # VCG Equilibrium Impossibility Counterexample on General Road Networks
 
@@ -69,7 +73,7 @@ equilibrium, as proved in `countereg_not_isNoOutsideEquilibrium_of_vcg_tolls` an
 `countereg_not_isNoOutsideEquilibrium_printedTolls`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_17150
 
@@ -137,18 +141,21 @@ instance instDecidableEqCounteregSimplePath (a b : CounteregVertex) :
       fun h ↦ congrArg (fun x ↦ x.1.vertices) h⟩
 
 /-- First directed simple path `P₁ = e₁ - e₂ - e₃` from `v₁` to `v₆`. -/
+@[expose]
 def counteregP1 : TauCeti.SimplePath CounteregEdge .v1 .v6 :=
   ⟨(((TauCeti.ArrowWalk.nil CounteregVertex.v1).cons CounteregEdge.e1).cons
       CounteregEdge.e2).cons CounteregEdge.e3,
     by rw [TauCeti.ArrowWalk.isPath_def]; decide⟩
 
 /-- Second directed simple path `P₂ = e₄ - e₅ - e₃` from `v₁` to `v₆`. -/
+@[expose]
 def counteregP2 : TauCeti.SimplePath CounteregEdge .v1 .v6 :=
   ⟨(((TauCeti.ArrowWalk.nil CounteregVertex.v1).cons CounteregEdge.e4).cons
       CounteregEdge.e5).cons CounteregEdge.e3,
     by rw [TauCeti.ArrowWalk.isPath_def]; decide⟩
 
 /-- Third directed simple path `P₃ = e₁ - e₆ - e₇` from `v₁` to `v₆`. -/
+@[expose]
 def counteregP3 : TauCeti.SimplePath CounteregEdge .v1 .v6 :=
   ⟨(((TauCeti.ArrowWalk.nil CounteregVertex.v1).cons CounteregEdge.e1).cons
       CounteregEdge.e6).cons CounteregEdge.e7,
@@ -263,12 +270,14 @@ abbrev counteregOD : Bool → CounteregVertex × CounteregVertex := fun _ ↦ (.
 
 /-- System-optimal two-user binary path flow routing the higher value-of-time user `false` on
 `counteregP2` and the lower value-of-time user `true` on `counteregP3`. -/
+@[expose]
 def counteregOptFlow : PathFlow CounteregVertex CounteregEdge Bool counteregOD
   | false, P => if P = counteregP2 then 1 else 0
   | true, P => if P = counteregP3 then 1 else 0
 
 /-- Swapped two-user feasible binary path flow routing `false` on `counteregP3` and `true` on
 `counteregP2`. -/
+@[expose]
 def counteregSwapFlow : PathFlow CounteregVertex CounteregEdge Bool counteregOD
   | false, P => if P = counteregP3 then 1 else 0
   | true, P => if P = counteregP2 then 1 else 0
@@ -488,6 +497,7 @@ whose induced path tolls on `counteregOptFlow` equal each user's Clarke pivot VC
 `τ(e₃) = vcgPayment N counteregOD v counteregOptFlow false` (paid along `counteregP2`),
 `τ(e₁) = vcgPayment N counteregOD v counteregOptFlow true` (paid along `counteregP3`), and `0` on
 all remaining edges. -/
+@[expose]
 noncomputable def counteregVCGTolls (N : RoadNetwork CounteregVertex CounteregEdge)
     (v : Bool → ℝ) : TauCeti.Assignment CounteregEdge ℝ := fun a b e ↦
   match a, b, e with
@@ -503,6 +513,7 @@ theorem walkCost_counteregVCGTolls_eq_vcgPayment
       TauCeti.walkCost (counteregVCGTolls N v) P.1 =
         vcgPayment N counteregOD v counteregOptFlow u := by
   intro u P hP
+  have _ := N.capacity
   rcases countereg_simplePath_cases P with rfl | rfl | rfl <;> cases u <;>
     simp [counteregVCGTolls] at hP ⊢
 
@@ -531,6 +542,7 @@ theorem counteregVCGTolls_eq_zero_of_slack {N : RoadNetwork CounteregVertex Coun
 `τ(e₃) = v false * (l(P₂) - l(P₁))`, and `0` on all remaining edges. Since `counteregP2` uses `e₃`
 (not `e₁`) and `counteregP3` uses `e₁` (not `e₃`), this assignment transposes the two saturated
 edge tolls relative to the VCG path-payment-matching assignment `counteregVCGTolls`. -/
+@[expose]
 def counteregPrintedTolls (N : RoadNetwork CounteregVertex CounteregEdge)
     (v : Bool → ℝ) : TauCeti.Assignment CounteregEdge ℝ := fun a b e ↦
   match a, b, e with

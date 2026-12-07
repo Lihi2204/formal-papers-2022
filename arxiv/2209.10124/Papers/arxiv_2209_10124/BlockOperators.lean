@@ -17,6 +17,9 @@ public import Papers.arxiv_2209_10124.BlockOperatorsDiag
 public import Papers.arxiv_2209_10124.PeirceUpperTriangular
 
 import Mathlib.Tactic.NoncommRing
+import Papers.arxiv_2209_10124.Basic
+import Papers.arxiv_2209_10124.HilbertDrazin
+import Papers.arxiv_2209_10124.KeyLemmas
 
 /-!
 # Block-Operator Pseudo-Core Invertibility on Hilbert Spaces (Section 4)
@@ -43,37 +46,57 @@ Hilbert spaces `X` and `Y`.
   `Papers.arxiv_2209_10124.isPseudoCoreInvertible_blockOp_of_mul_eq_zero_lower_posDrazinIndex`,
   and `Papers.arxiv_2209_10124.isPseudoCoreInvertible_blockOp_of_mul_eq_zero_upper`:
   triangular splitting criteria when `B ∘L C = 0` and `C ∘L B = 0`.
+- `Papers.arxiv_2209_10124.isPseudoCoreInvertible_peirce_of_isNilpotent_pseudoCoreInverse_mul`,
+  `Papers.arxiv_2209_10124.isPseudoCoreInvertible_peirce_of_isNilpotent_mul_pseudoCoreInverse`,
+  `Papers.arxiv_2209_10124.isPseudoCoreInvertible_peirce_of_isNilpotent_offDiag_left`,
+  `Papers.arxiv_2209_10124.isPseudoCoreInvertible_peirce_of_isNilpotent_offDiag_right`,
+  `Papers.arxiv_2209_10124.isPseudoCoreInvertible_peirce_of_mul_eq_zero_lower`, and
+  `Papers.arxiv_2209_10124.isPseudoCoreInvertible_peirce_of_mul_eq_zero_lower_posDrazinIndex`:
+  non-`C*`-collapsing Peirce-block generalizations of Theorems 4.1, 4.3, 4.5 and Corollaries 4.2,
+  4.4 across arbitrary unital `StarRing`s with a star projection `p`.
 
 ## Source correspondence
 
 - `main.tex`:
   - Section 4, Theorem 4.1 (lines 450–494):
-    `isPseudoCoreInvertible_blockOp_of_isNilpotent_pseudoCoreInverse_mul`.
+    `isPseudoCoreInvertible_blockOp_of_isNilpotent_pseudoCoreInverse_mul`,
+    `isPseudoCoreInvertible_peirce_of_isNilpotent_pseudoCoreInverse_mul`.
   - Section 4, Corollary 4.2 (lines 499–507):
-    `isPseudoCoreInvertible_blockOp_of_isNilpotent_mul_pseudoCoreInverse`.
+    `isPseudoCoreInvertible_blockOp_of_isNilpotent_mul_pseudoCoreInverse`,
+    `isPseudoCoreInvertible_peirce_of_isNilpotent_mul_pseudoCoreInverse`.
   - Section 4, Theorem 4.3 (lines 511–607):
-    `isPseudoCoreInvertible_blockOp_of_isNilpotent_offDiag_left`.
+    `isPseudoCoreInvertible_blockOp_of_isNilpotent_offDiag_left`,
+    `isPseudoCoreInvertible_peirce_of_isNilpotent_offDiag_left`.
   - Section 4, Corollary 4.4 (lines 609–610):
     `isPseudoCoreInvertible_blockOp_of_isNilpotent_offDiag_right`,
-    `isPseudoCoreInvertible_blockOp_of_isNilpotent_offDiag_dual`.
+    `isPseudoCoreInvertible_blockOp_of_isNilpotent_offDiag_dual`,
+    `isPseudoCoreInvertible_peirce_of_isNilpotent_offDiag_right`.
   - Section 4, Theorem 4.5 (lines 612–653):
     `isPseudoCoreInvertible_blockOp_of_mul_eq_zero_lower`,
-    `isPseudoCoreInvertible_blockOp_of_mul_eq_zero_lower_posDrazinIndex`.
+    `isPseudoCoreInvertible_blockOp_of_mul_eq_zero_lower_posDrazinIndex`,
+    `isPseudoCoreInvertible_peirce_of_mul_eq_zero_lower`,
+    `isPseudoCoreInvertible_peirce_of_mul_eq_zero_lower_posDrazinIndex`.
   - Section 4, Corollary 4.6 (lines 655–656):
     `isPseudoCoreInvertible_blockOp_of_mul_eq_zero_upper`.
 
 ## Formalization Notes
 
 - Section 4 (`arXiv:2209.10124v1`, line 448) swaps the domains/codomains of `B` and `C` and states
-  the section over Banach spaces, whereas `*` on `B(X ⊕ Y)` requires Hilbert-space adjoints.
+  the section over Banach spaces, whereas `*` on `B(X ⊕ Y)` requires Hilbert-space adjoints
+  (since the Banach dual `T* : Y* → X*` on line 496 changes codomains). Theorems 4.1, 4.3, 4.5
+  and Corollaries 4.2, 4.4 are also proved in non-`C*`-collapsing Peirce-block generality over
+  arbitrary unital `StarRing`s (`PeirceBlockStarRing`), while `BlockOperatorsWitnesses.lean`
+  shows that Corollary 4.6 and the `M*` duality step fail in non-`C*` complex Banach `*-algebras`.
 - Theorem 4.3's proof (`main.tex`, lines 537–543) claims `Q* P = P Q*` without `C* D = A C*`
-  (refuted in `BlockOperatorsWitnesses.lean`), though on Hilbert spaces Theorem 4.3 holds without
-  `B* A = D B*` via `1 + Q^D P`.
+  (refuted in `BlockOperatorsWitnesses.lean`); on Hilbert spaces Theorem 4.3 holds without
+  `B* A = D B*` via `1 + Q^D P`, and in arbitrary unital `StarRing`s it holds under the symmetric
+  `Q* P = P Q*` hypotheses `B* A = D B*` and `C* D = A C*`.
 - Corollary 4.4 (`main.tex`, line 609) swaps `(BC)` and `(CB)` inside
   `A (CB)^{\textcircled{D}} B D (BC)^{\textcircled{D}} C` and writes `C* A = D C*`, making both
   ill-typed for `X ≠ Y` and false even for `X = Y` (`BlockOperatorsWitnesses.lean`); repaired in
-  `isPseudoCoreInvertible_blockOp_of_isNilpotent_offDiag_right` and
-  `isPseudoCoreInvertible_blockOp_of_isNilpotent_offDiag_dual`.
+  `isPseudoCoreInvertible_blockOp_of_isNilpotent_offDiag_right`,
+  `isPseudoCoreInvertible_blockOp_of_isNilpotent_offDiag_dual`, and
+  `isPseudoCoreInvertible_peirce_of_isNilpotent_offDiag_right`.
 - Theorem 4.5 (`main.tex`, line 612) leaves `m` unbound in
   `∑_{i=1}^{i(A)} A^{i-1} A^π B D^{m-i} = 0`; repaired via `∃ m ≥ posDrazinIndex A, ... = 0`
   together with the `m = posDrazinIndex A` specialization.
@@ -458,7 +481,8 @@ theorem isPseudoCoreInvertible_blockOp_of_isNilpotent_pseudoCoreInverse_mul
   have hw_unit : IsUnit (1 + pseudoCoreInverse P * Q) := by
     rw [hw_eq]; exact hN.isUnit_one_add
   have hw_pc : IsPseudoCoreInvertible (1 + pseudoCoreInverse P * Q) :=
-    isDrazinInvertible_iff_isPseudoCoreInvertible.mp hw_unit.isDrazinInvertible
+    let ⟨x, hx⟩ := isCoreInvertible_of_isUnit hw_unit
+    ⟨x, 1, isCoreInverseOf_iff_isPseudoCoreInverseOf_one.mp hx⟩
   have hpi : drazinSpectralIdempotent (1 + pseudoCoreInverse P * Q) = 0 :=
     hw_unit.drazinSpectralIdempotent_eq_zero
   rw [hM]
@@ -779,5 +803,660 @@ theorem isPseudoCoreInvertible_blockOp_of_mul_eq_zero_upper
   exact isPseudoCoreInvertible_adjoint_iff.mp hM_adj
 
 end Section4Theorems
+
+section PeirceBlockStarRing
+
+variable {R : Type*} [Ring R] [StarRing R]
+
+omit [StarRing R] in
+private lemma peirce_mul_pow_succ (u v : R) :
+    ∀ k : ℕ, (v * u) ^ (k + 1) = v * (u * v) ^ k * u
+  | 0 => by simp
+  | k + 1 => by rw [pow_succ, peirce_mul_pow_succ u v k, pow_succ]; noncomm_ring
+
+omit [StarRing R] in
+private lemma isNilpotent_mul_iff_ring (u v : R) :
+    IsNilpotent (u * v) ↔ IsNilpotent (v * u) :=
+  ⟨fun ⟨k, hk⟩ ↦ ⟨k + 1, by rw [peirce_mul_pow_succ u v k, hk, mul_zero, zero_mul]⟩,
+   fun ⟨k, hk⟩ ↦ ⟨k + 1, by rw [peirce_mul_pow_succ v u k, hk, mul_zero, zero_mul]⟩⟩
+
+private lemma peirce_star_offDiag_left {p C : R} (hp : IsStarProjection p)
+    (hCp : (1 - p) * C = C) (hCq : C * p = C) :
+    p * star C = star C ∧ star C * (1 - p) = star C := by
+  have hp_star : star p = p := hp.isSelfAdjoint.star_eq
+  have h1p_star : star (1 - p) = 1 - p := by simp [star_sub, hp_star]
+  refine ⟨?_, ?_⟩
+  · calc p * star C = star (C * p) := by rw [star_mul, hp_star]
+      _ = star C := by rw [hCq]
+  · calc star C * (1 - p) = star ((1 - p) * C) := by rw [star_mul, h1p_star]
+      _ = star C := by rw [hCp]
+
+private lemma peirce_diag_isPseudoCoreInvertible
+    {p : R} (hp : IsStarProjection p)
+    {A : StarProjectionCorner hp} {D : StarProjectionCorner hp.one_sub}
+    (hA : IsPseudoCoreInvertible A) (hD : IsPseudoCoreInvertible D) :
+    IsPseudoCoreInvertible (A.val + D.val) ∧
+      pseudoCoreInverse (A.val + D.val) =
+        (pseudoCoreInverse A).val + (pseudoCoreInverse D).val := by
+  have hP1 : p * (1 - p) = 0 := hp.isIdempotentElem.mul_one_sub_self
+  have hP2 : (1 - p) * p = 0 := hp.isIdempotentElem.one_sub_mul_self
+  have hAD : A.val * D.val = 0 := by
+    calc A.val * D.val = A.val * (p * (1 - p)) * D.val := by
+          rw [← mul_assoc A.val p, A.val_mul_proj, mul_assoc, D.mul_val]
+      _ = 0 := by rw [hP1, mul_zero, zero_mul]
+  have hDA : D.val * A.val = 0 := by
+    calc D.val * A.val = D.val * ((1 - p) * p) * A.val := by
+          rw [← mul_assoc D.val (1 - p), D.val_mul_proj, mul_assoc, A.mul_val]
+      _ = 0 := by rw [hP2, mul_zero, zero_mul]
+  have hsAD : star A.val * D.val = 0 := by
+    rw [← StarProjectionCorner.val_star]
+    calc (star A).val * D.val = (star A).val * (p * (1 - p)) * D.val := by
+          rw [← mul_assoc (star A).val p, (star A).val_mul_proj, mul_assoc, D.mul_val]
+      _ = 0 := by rw [hP1, mul_zero, zero_mul]
+  have hA' : IsPseudoCoreInvertible A.val := (isPseudoCoreInvertible_corner_iff hp A).mp hA
+  have hD' : IsPseudoCoreInvertible D.val :=
+    (isPseudoCoreInvertible_corner_iff hp.one_sub D).mp hD
+  refine ⟨isPseudoCoreInvertible_add_of_mul_eq_zero hA' hD' hAD hDA hsAD, ?_⟩
+  rw [pseudoCoreInverse_add_of_mul_eq_zero hA' hD' hAD hDA hsAD,
+    ← val_pseudoCoreInverse_corner hp A, ← val_pseudoCoreInverse_corner hp.one_sub D]
+
+private lemma peirce_offDiag_sq_isPseudoCoreInvertible
+    {p : R} (hp : IsStarProjection p) {B C : R}
+    (hBp : p * B = B) (hBq : B * (1 - p) = B) (hCp : (1 - p) * C = C) (hCq : C * p = C)
+    (hBC : IsPseudoCoreInvertible (compress hp (B * C)))
+    (hCB : IsPseudoCoreInvertible (compress hp.one_sub (C * B))) :
+    IsPseudoCoreInvertible ((B + C) ^ 2) ∧
+      pseudoCoreInverse ((B + C) ^ 2) =
+        (pseudoCoreInverse (compress hp (B * C))).val +
+          (pseudoCoreInverse (compress hp.one_sub (C * B))).val := by
+  have hP1 : p * (1 - p) = 0 := hp.isIdempotentElem.mul_one_sub_self
+  have hP2 : (1 - p) * p = 0 := hp.isIdempotentElem.one_sub_mul_self
+  have hBB : B * B = 0 := by
+    calc B * B = B * ((1 - p) * p) * B := by
+          rw [← mul_assoc B (1 - p), hBq, mul_assoc, hBp]
+      _ = 0 := by rw [hP2, mul_zero, zero_mul]
+  have hCC : C * C = 0 := by
+    calc C * C = C * (p * (1 - p)) * C := by
+          rw [← mul_assoc C p, hCq, mul_assoc, hCp]
+      _ = 0 := by rw [hP1, mul_zero, zero_mul]
+  have hQ2_eq : (B + C) ^ 2 = B * C + C * B := by
+    rw [sq, add_mul, mul_add, mul_add, hBB, hCC, zero_add, add_zero]
+  have hBC_val : (compress hp (B * C)).val = B * C := by
+    rw [val_compress, ← mul_assoc, hBp, mul_assoc, hCq]
+  have hCB_val : (compress hp.one_sub (C * B)).val = C * B := by
+    rw [val_compress, ← mul_assoc, hCp, mul_assoc, hBq]
+  have hBC' : IsPseudoCoreInvertible (B * C) := by
+    rw [← hBC_val]; exact (isPseudoCoreInvertible_corner_iff hp _).mp hBC
+  have hCB' : IsPseudoCoreInvertible (C * B) := by
+    rw [← hCB_val]; exact (isPseudoCoreInvertible_corner_iff hp.one_sub _).mp hCB
+  have hBC_CB : (B * C) * (C * B) = 0 := by
+    calc (B * C) * (C * B) = B * (C * C) * B := by noncomm_ring
+      _ = 0 := by rw [hCC, mul_zero, zero_mul]
+  have hCB_BC : (C * B) * (B * C) = 0 := by
+    calc (C * B) * (B * C) = C * (B * B) * C := by noncomm_ring
+      _ = 0 := by rw [hBB, mul_zero, zero_mul]
+  have hsBC_CB : star (B * C) * (C * B) = 0 := by
+    rw [← hBC_val, ← StarProjectionCorner.val_star]
+    calc (star (compress hp (B * C))).val * (C * B) =
+          (star (compress hp (B * C))).val * (p * (1 - p)) * (C * B) := by
+            rw [← mul_assoc _ p, (star (compress hp (B * C))).val_mul_proj,
+              mul_assoc, ← mul_assoc (1 - p) C B, hCp]
+      _ = 0 := by rw [hP1, mul_zero, zero_mul]
+  refine ⟨?_, ?_⟩
+  · rw [hQ2_eq]
+    exact isPseudoCoreInvertible_add_of_mul_eq_zero hBC' hCB' hBC_CB hCB_BC hsBC_CB
+  · rw [hQ2_eq, pseudoCoreInverse_add_of_mul_eq_zero hBC' hCB' hBC_CB hCB_BC hsBC_CB,
+      val_pseudoCoreInverse_corner hp (compress hp (B * C)),
+      val_pseudoCoreInverse_corner hp.one_sub (compress hp.one_sub (C * B)),
+      hBC_val, hCB_val]
+
+private lemma peirce_diag_commute_offDiag
+    {p : R} (hp : IsStarProjection p)
+    {A : StarProjectionCorner hp} {D : StarProjectionCorner hp.one_sub} {B C : R}
+    (hBp : p * B = B) (hBq : B * (1 - p) = B) (hCp : (1 - p) * C = C) (hCq : C * p = C)
+    (hAB : A.val * B = B * D.val) (hDC : D.val * C = C * A.val) :
+    (A.val + D.val) * (B + C) = (B + C) * (A.val + D.val) := by
+  have hP1 : p * (1 - p) = 0 := hp.isIdempotentElem.mul_one_sub_self
+  have hP2 : (1 - p) * p = 0 := hp.isIdempotentElem.one_sub_mul_self
+  have hAC : A.val * C = 0 := by
+    calc A.val * C = A.val * (p * (1 - p)) * C := by
+          rw [← mul_assoc A.val p, A.val_mul_proj, mul_assoc, hCp]
+      _ = 0 := by rw [hP1, mul_zero, zero_mul]
+  have hDB : D.val * B = 0 := by
+    calc D.val * B = D.val * ((1 - p) * p) * B := by
+          rw [← mul_assoc D.val (1 - p), D.val_mul_proj, mul_assoc, hBp]
+      _ = 0 := by rw [hP2, mul_zero, zero_mul]
+  have hBA : B * A.val = 0 := by
+    calc B * A.val = B * ((1 - p) * p) * A.val := by
+          rw [← mul_assoc B (1 - p), hBq, mul_assoc, A.mul_val]
+      _ = 0 := by rw [hP2, mul_zero, zero_mul]
+  have hCD : C * D.val = 0 := by
+    calc C * D.val = C * (p * (1 - p)) * D.val := by
+          rw [← mul_assoc C p, hCq, mul_assoc, D.mul_val]
+      _ = 0 := by rw [hP1, mul_zero, zero_mul]
+  rw [add_mul, mul_add, mul_add, add_mul, mul_add, mul_add, hAC, hDB, hBA, hCD, hAB, hDC]
+  simp
+
+private lemma peirce_star_diag_commute_offDiag
+    {p : R} (hp : IsStarProjection p)
+    {A : StarProjectionCorner hp} {D : StarProjectionCorner hp.one_sub} {B C : R}
+    (hBp : p * B = B) (hBq : B * (1 - p) = B) (hCp : (1 - p) * C = C) (hCq : C * p = C)
+    (hABAdj : star A.val * B = B * star D.val)
+    (hDCAdj : star D.val * C = C * star A.val) :
+    star (A.val + D.val) * (B + C) = (B + C) * star (A.val + D.val) := by
+  have hP1 : p * (1 - p) = 0 := hp.isIdempotentElem.mul_one_sub_self
+  have hP2 : (1 - p) * p = 0 := hp.isIdempotentElem.one_sub_mul_self
+  have hsAC : star A.val * C = 0 := by
+    rw [← StarProjectionCorner.val_star]
+    calc (star A).val * C = (star A).val * (p * (1 - p)) * C := by
+          rw [← mul_assoc _ p, (star A).val_mul_proj, mul_assoc, hCp]
+      _ = 0 := by rw [hP1, mul_zero, zero_mul]
+  have hsDB : star D.val * B = 0 := by
+    rw [← StarProjectionCorner.val_star]
+    calc (star D).val * B = (star D).val * ((1 - p) * p) * B := by
+          rw [← mul_assoc _ (1 - p), (star D).val_mul_proj, mul_assoc, hBp]
+      _ = 0 := by rw [hP2, mul_zero, zero_mul]
+  have hBsA : B * star A.val = 0 := by
+    rw [← StarProjectionCorner.val_star]
+    calc B * (star A).val = B * ((1 - p) * p) * (star A).val := by
+          rw [← mul_assoc B (1 - p), hBq, mul_assoc, (star A).mul_val]
+      _ = 0 := by rw [hP2, mul_zero, zero_mul]
+  have hCsD : C * star D.val = 0 := by
+    rw [← StarProjectionCorner.val_star]
+    calc C * (star D).val = C * (p * (1 - p)) * (star D).val := by
+          rw [← mul_assoc C p, hCq, mul_assoc, (star D).mul_val]
+      _ = 0 := by rw [hP1, mul_zero, zero_mul]
+  rw [StarAddMonoid.star_add, add_mul, mul_add, mul_add, add_mul, mul_add, mul_add, hsAC, hsDB,
+    hBsA, hCsD, hABAdj, hDCAdj]
+  simp
+
+private lemma isPseudoCoreInvertible_of_peirce_sq_nilpotent
+    {P Q U V : R} (hP : IsPseudoCoreInvertible P) (hQ : IsPseudoCoreInvertible Q)
+    (hPQ : P * Q = Q * P) (hsPQ : star P * Q = Q * star P)
+    (hinv : pseudoCoreInverse P * Q = U + V)
+    (hUU : U * U = 0) (hVV : V * V = 0) (hUV : IsNilpotent (U * V)) :
+    IsPseudoCoreInvertible (P + Q) := by
+  have hVU : IsNilpotent (V * U) := (isNilpotent_mul_iff_ring U V).mp hUV
+  have hUV_VU : Commute (U * V) (V * U) := by
+    have h1 : (U * V) * (V * U) = 0 := by
+      calc (U * V) * (V * U) = U * (V * V) * U := by noncomm_ring
+        _ = 0 := by rw [hVV, mul_zero, zero_mul]
+    have h2 : (V * U) * (U * V) = 0 := by
+      calc (V * U) * (U * V) = V * (U * U) * V := by noncomm_ring
+        _ = 0 := by rw [hUU, mul_zero, zero_mul]
+    exact h1.trans h2.symm
+  have hsq_nil : IsNilpotent ((pseudoCoreInverse P * Q) ^ 2) := by
+    rw [hinv, sq, add_mul, mul_add, mul_add, hUU, hVV, zero_add, add_zero]
+    exact hUV_VU.isNilpotent_add hUV hVU
+  have hPQ_nil : IsNilpotent (pseudoCoreInverse P * Q) := by
+    obtain ⟨k, hk⟩ := hsq_nil
+    exact ⟨2 * k, by rw [pow_mul, hk]⟩
+  have hw_unit : IsUnit (1 + pseudoCoreInverse P * Q) := hPQ_nil.isUnit_one_add
+  have hw_pc : IsPseudoCoreInvertible (1 + pseudoCoreInverse P * Q) :=
+    let ⟨x, hx⟩ := isCoreInvertible_of_isUnit hw_unit
+    ⟨x, 1, isCoreInverseOf_iff_isPseudoCoreInverseOf_one.mp hx⟩
+  have hpi : drazinSpectralIdempotent (1 + pseudoCoreInverse P * Q) = 0 :=
+    hw_unit.drazinSpectralIdempotent_eq_zero
+  exact ((isPseudoCoreInvertible_add_iff_of_commute hP hQ hPQ hsPQ).mpr
+    ⟨hw_pc, posDrazinIndex _, le_rfl, by simp [hpi]⟩).1
+
+/-- Non-`C*`-collapsing Peirce-block version of Theorem 4.1 in an arbitrary unital `StarRing` `R`
+with a star projection `p` (applicable to any unital Banach `*-algebra` without assuming `C*`
+structure). -/
+theorem isPseudoCoreInvertible_peirce_of_isNilpotent_pseudoCoreInverse_mul
+    {p : R} (hp : IsStarProjection p)
+    {A : StarProjectionCorner hp} {D : StarProjectionCorner hp.one_sub} {B C : R}
+    (hBp : p * B = B) (hBq : B * (1 - p) = B) (hCp : (1 - p) * C = C) (hCq : C * p = C)
+    (hA : IsPseudoCoreInvertible A) (hD : IsPseudoCoreInvertible D)
+    (hBC : IsPseudoCoreInvertible (compress hp (B * C)))
+    (hCB : IsPseudoCoreInvertible (compress hp.one_sub (C * B)))
+    (hAB : A.val * B = B * D.val) (hDC : D.val * C = C * A.val)
+    (hABAdj : star A.val * B = B * star D.val)
+    (hDCAdj : star D.val * C = C * star A.val)
+    (hNil : IsNilpotent ((pseudoCoreInverse A).val * B * (pseudoCoreInverse D).val * C)) :
+    IsPseudoCoreInvertible (A.val + B + C + D.val) := by
+  have hP1 : p * (1 - p) = 0 := hp.isIdempotentElem.mul_one_sub_self
+  have hP2 : (1 - p) * p = 0 := hp.isIdempotentElem.one_sub_mul_self
+  obtain ⟨hP, hpP⟩ := peirce_diag_isPseudoCoreInvertible hp hA hD
+  obtain ⟨hQ2_pc, -⟩ := peirce_offDiag_sq_isPseudoCoreInvertible hp hBp hBq hCp hCq hBC hCB
+  have hQ : IsPseudoCoreInvertible (B + C) := isPseudoCoreInvertible_of_sq hQ2_pc
+  have hPQ := peirce_diag_commute_offDiag hp hBp hBq hCp hCq hAB hDC
+  have hsPQ := peirce_star_diag_commute_offDiag hp hBp hBq hCp hCq hABAdj hDCAdj
+  set U := (pseudoCoreInverse A).val * B
+  set V := (pseudoCoreInverse D).val * C
+  have hApC : (pseudoCoreInverse A).val * C = 0 := by
+    calc (pseudoCoreInverse A).val * C = (pseudoCoreInverse A).val * (p * (1 - p)) * C := by
+          rw [← mul_assoc _ p, (pseudoCoreInverse A).val_mul_proj, mul_assoc, hCp]
+      _ = 0 := by rw [hP1, mul_zero, zero_mul]
+  have hDpB : (pseudoCoreInverse D).val * B = 0 := by
+    calc (pseudoCoreInverse D).val * B = (pseudoCoreInverse D).val * ((1 - p) * p) * B := by
+          rw [← mul_assoc _ (1 - p), (pseudoCoreInverse D).val_mul_proj, mul_assoc, hBp]
+      _ = 0 := by rw [hP2, mul_zero, zero_mul]
+  have hUU : U * U = 0 := by
+    dsimp only [U]
+    have hBAp : B * (pseudoCoreInverse A).val = 0 := by
+      calc B * (pseudoCoreInverse A).val = B * ((1 - p) * p) * (pseudoCoreInverse A).val := by
+            rw [← mul_assoc B (1 - p), hBq, mul_assoc, (pseudoCoreInverse A).mul_val]
+        _ = 0 := by rw [hP2, mul_zero, zero_mul]
+    calc ((pseudoCoreInverse A).val * B) * ((pseudoCoreInverse A).val * B) =
+          (pseudoCoreInverse A).val * (B * (pseudoCoreInverse A).val) * B := by noncomm_ring
+      _ = 0 := by rw [hBAp, mul_zero, zero_mul]
+  have hVV : V * V = 0 := by
+    dsimp only [V]
+    have hCDp : C * (pseudoCoreInverse D).val = 0 := by
+      calc C * (pseudoCoreInverse D).val = C * (p * (1 - p)) * (pseudoCoreInverse D).val := by
+            rw [← mul_assoc C p, hCq, mul_assoc, (pseudoCoreInverse D).mul_val]
+        _ = 0 := by rw [hP1, mul_zero, zero_mul]
+    calc ((pseudoCoreInverse D).val * C) * ((pseudoCoreInverse D).val * C) =
+          (pseudoCoreInverse D).val * (C * (pseudoCoreInverse D).val) * C := by noncomm_ring
+      _ = 0 := by rw [hCDp, mul_zero, zero_mul]
+  have hPQ_inv_eq : pseudoCoreInverse (A.val + D.val) * (B + C) = U + V := by
+    rw [hpP, add_mul, mul_add, mul_add, hApC, hDpB]; simp [U, V]
+  have hUV : IsNilpotent (U * V) := by simpa only [U, V, mul_assoc] using hNil
+  rw [show A.val + B + C + D.val = (A.val + D.val) + (B + C) by abel]
+  exact isPseudoCoreInvertible_of_peirce_sq_nilpotent hP hQ hPQ hsPQ hPQ_inv_eq hUU hVV hUV
+
+/-- Non-`C*`-collapsing Peirce-block version of Corollary 4.2 in an arbitrary unital `StarRing`
+`R` with a star projection `p`. -/
+theorem isPseudoCoreInvertible_peirce_of_isNilpotent_mul_pseudoCoreInverse
+    {p : R} (hp : IsStarProjection p)
+    {A : StarProjectionCorner hp} {D : StarProjectionCorner hp.one_sub} {B C : R}
+    (hBp : p * B = B) (hBq : B * (1 - p) = B) (hCp : (1 - p) * C = C) (hCq : C * p = C)
+    (hA : IsPseudoCoreInvertible A) (hD : IsPseudoCoreInvertible D)
+    (hBC : IsPseudoCoreInvertible (compress hp (B * C)))
+    (hCB : IsPseudoCoreInvertible (compress hp.one_sub (C * B)))
+    (hAB : A.val * B = B * D.val) (hDC : D.val * C = C * A.val)
+    (hDCAdj : star D.val * C = C * star A.val)
+    (hABAdj : star A.val * B = B * star D.val)
+    (hNil : IsNilpotent (B * (pseudoCoreInverse D).val * C * (pseudoCoreInverse A).val)) :
+    IsPseudoCoreInvertible (A.val + B + C + D.val) := by
+  have hNil' : IsNilpotent ((pseudoCoreInverse A).val * B * (pseudoCoreInverse D).val * C) := by
+    have h := (isNilpotent_mul_iff_ring (B * (pseudoCoreInverse D).val * C)
+      (pseudoCoreInverse A).val).mp (by simpa only [mul_assoc] using hNil)
+    simpa only [mul_assoc] using h
+  exact isPseudoCoreInvertible_peirce_of_isNilpotent_pseudoCoreInverse_mul
+    hp hBp hBq hCp hCq hA hD hBC hCB hAB hDC hABAdj hDCAdj hNil'
+
+private lemma peirce_offDiag_annihilators
+    {p : R} (hp : IsStarProjection p)
+    {A : StarProjectionCorner hp} {D : StarProjectionCorner hp.one_sub} {B C : R}
+    (hBp : p * B = B) (hBq : B * (1 - p) = B) (hCp : (1 - p) * C = C) (hCq : C * p = C) :
+    B * (pseudoCoreInverse (compress hp (B * C))).val = 0 ∧
+      C * (pseudoCoreInverse (compress hp.one_sub (C * B))).val = 0 ∧
+      (pseudoCoreInverse (compress hp.one_sub (C * B))).val * A.val = 0 ∧
+      (pseudoCoreInverse (compress hp (B * C))).val * D.val = 0 ∧
+      D.val * B = 0 ∧
+      A.val * C = 0 := by
+  have hP1 : p * (1 - p) = 0 := hp.isIdempotentElem.mul_one_sub_self
+  have hP2 : (1 - p) * p = 0 := hp.isIdempotentElem.one_sub_mul_self
+  set XBC := (pseudoCoreInverse (compress hp (B * C))).val
+  set XCB := (pseudoCoreInverse (compress hp.one_sub (C * B))).val
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · calc B * XBC = B * ((1 - p) * p) * XBC := by
+          rw [← mul_assoc B (1 - p), hBq, mul_assoc,
+            (pseudoCoreInverse (compress hp (B * C))).mul_val]
+      _ = 0 := by rw [hP2, mul_zero, zero_mul]
+  · calc C * XCB = C * (p * (1 - p)) * XCB := by
+          rw [← mul_assoc C p, hCq, mul_assoc,
+            (pseudoCoreInverse (compress hp.one_sub (C * B))).mul_val]
+      _ = 0 := by rw [hP1, mul_zero, zero_mul]
+  · calc XCB * A.val = XCB * ((1 - p) * p) * A.val := by
+          rw [← mul_assoc XCB (1 - p),
+            (pseudoCoreInverse (compress hp.one_sub (C * B))).val_mul_proj, mul_assoc, A.mul_val]
+      _ = 0 := by rw [hP2, mul_zero, zero_mul]
+  · calc XBC * D.val = XBC * (p * (1 - p)) * D.val := by
+          rw [← mul_assoc XBC p,
+            (pseudoCoreInverse (compress hp (B * C))).val_mul_proj, mul_assoc, D.mul_val]
+      _ = 0 := by rw [hP1, mul_zero, zero_mul]
+  · calc D.val * B = D.val * ((1 - p) * p) * B := by
+          rw [← mul_assoc D.val (1 - p), D.val_mul_proj, mul_assoc, hBp]
+      _ = 0 := by rw [hP2, mul_zero, zero_mul]
+  · calc A.val * C = A.val * (p * (1 - p)) * C := by
+          rw [← mul_assoc A.val p, A.val_mul_proj, mul_assoc, hCp]
+      _ = 0 := by rw [hP1, mul_zero, zero_mul]
+
+/-- Non-`C*`-collapsing Peirce-block version of Theorem 4.3 in an arbitrary unital `StarRing` `R`
+with a star projection `p`, under the symmetric `Q^* P = P Q^*` hypotheses
+(`star B * A = D * star B` and `star C * D = A * star C`) used in `main.tex` lines 537–543. -/
+theorem isPseudoCoreInvertible_peirce_of_isNilpotent_offDiag_left
+    {p : R} (hp : IsStarProjection p)
+    {A : StarProjectionCorner hp} {D : StarProjectionCorner hp.one_sub} {B C : R}
+    (hBp : p * B = B) (hBq : B * (1 - p) = B) (hCp : (1 - p) * C = C) (hCq : C * p = C)
+    (hA : IsPseudoCoreInvertible A) (hD : IsPseudoCoreInvertible D)
+    (hBC : IsPseudoCoreInvertible (compress hp (B * C)))
+    (hCB : IsPseudoCoreInvertible (compress hp.one_sub (C * B)))
+    (hAB : A.val * B = B * D.val) (hDC : D.val * C = C * A.val)
+    (hBAAdj : star B * A.val = D.val * star B)
+    (hCDAdj : star C * D.val = A.val * star C)
+    (hNil : IsNilpotent (B * (pseudoCoreInverse (compress hp.one_sub (C * B))).val * D.val * C *
+      (pseudoCoreInverse (compress hp (B * C))).val * A.val)) :
+    IsPseudoCoreInvertible (A.val + B + C + D.val) := by
+  obtain ⟨hP, -⟩ := peirce_diag_isPseudoCoreInvertible hp hA hD
+  obtain ⟨hQ2_pc, hpQ2⟩ := peirce_offDiag_sq_isPseudoCoreInvertible hp hBp hBq hCp hCq hBC hCB
+  have hQ : IsPseudoCoreInvertible (B + C) := isPseudoCoreInvertible_of_sq hQ2_pc
+  have hQP := (peirce_diag_commute_offDiag hp hBp hBq hCp hCq hAB hDC).symm
+  have hABAdj : star A.val * B = B * star D.val := by
+    simpa only [star_mul, star_star] using congrArg star hBAAdj
+  have hDCAdj : star D.val * C = C * star A.val := by
+    simpa only [star_mul, star_star] using congrArg star hCDAdj
+  have hsPQ := peirce_star_diag_commute_offDiag hp hBp hBq hCp hCq hABAdj hDCAdj
+  have hsQP : star (B + C) * (A.val + D.val) = (A.val + D.val) * star (B + C) := by
+    simpa only [star_mul, star_star] using congrArg star hsPQ
+  set XBC := (pseudoCoreInverse (compress hp (B * C))).val
+  set XCB := (pseudoCoreInverse (compress hp.one_sub (C * B))).val
+  set U := B * XCB * D.val
+  set V := C * XBC * A.val
+  obtain ⟨hBXBC, hCXCB, hXCBA, hXBCD, hDB, hAC⟩ :=
+    peirce_offDiag_annihilators hp hBp hBq hCp hCq
+  have hUU : U * U = 0 := by
+    calc (B * XCB * D.val) * (B * XCB * D.val) =
+          B * XCB * (D.val * B) * XCB * D.val := by noncomm_ring
+      _ = 0 := by rw [hDB, mul_zero, zero_mul, zero_mul]
+  have hVV : V * V = 0 := by
+    calc (C * XBC * A.val) * (C * XBC * A.val) =
+          C * XBC * (A.val * C) * XBC * A.val := by noncomm_ring
+      _ = 0 := by rw [hAC, mul_zero, zero_mul, zero_mul]
+  have hpQ_eq : pseudoCoreInverse (B + C) = B * XCB + C * XBC := by
+    rw [pseudoCoreInverse_of_sq hQ2_pc, hpQ2, add_mul, mul_add, mul_add, hBXBC, hCXCB]
+    simp [XBC, XCB]
+  have hQP_inv_eq : pseudoCoreInverse (B + C) * (A.val + D.val) = U + V := by
+    rw [hpQ_eq, add_mul, mul_add, mul_add, mul_assoc B XCB A.val, hXCBA,
+      mul_assoc C XBC D.val, hXBCD]
+    simp [U, V, mul_assoc]
+  have hUV : IsNilpotent (U * V) := by simpa only [U, V, mul_assoc] using hNil
+  rw [show A.val + B + C + D.val = (B + C) + (A.val + D.val) by abel]
+  exact isPseudoCoreInvertible_of_peirce_sq_nilpotent hQ hP hQP hsQP hQP_inv_eq hUU hVV hUV
+
+/-- Non-`C*`-collapsing Peirce-block version of repaired Corollary 4.4 in an arbitrary unital
+`StarRing` `R` with a star projection `p`, under the symmetric `Q^* P = P Q^*` hypotheses
+(`star C * D = A * star C` and `star B * A = D * star B`) without invoking `M^*` duality. -/
+theorem isPseudoCoreInvertible_peirce_of_isNilpotent_offDiag_right
+    {p : R} (hp : IsStarProjection p)
+    {A : StarProjectionCorner hp} {D : StarProjectionCorner hp.one_sub} {B C : R}
+    (hBp : p * B = B) (hBq : B * (1 - p) = B) (hCp : (1 - p) * C = C) (hCq : C * p = C)
+    (hA : IsPseudoCoreInvertible A) (hD : IsPseudoCoreInvertible D)
+    (hBC : IsPseudoCoreInvertible (compress hp (B * C)))
+    (hCB : IsPseudoCoreInvertible (compress hp.one_sub (C * B)))
+    (hAB : A.val * B = B * D.val) (hDC : D.val * C = C * A.val)
+    (hCDAdj : star C * D.val = A.val * star C)
+    (hBAAdj : star B * A.val = D.val * star B)
+    (hNil : IsNilpotent (A.val * (pseudoCoreInverse (compress hp (B * C))).val * B * D.val *
+      (pseudoCoreInverse (compress hp.one_sub (C * B))).val * C)) :
+    IsPseudoCoreInvertible (A.val + B + C + D.val) := by
+  have hP1 : p * (1 - p) = 0 := hp.isIdempotentElem.mul_one_sub_self
+  have hP2 : (1 - p) * p = 0 := hp.isIdempotentElem.one_sub_mul_self
+  obtain ⟨hQ2_pc, hpQ2⟩ := peirce_offDiag_sq_isPseudoCoreInvertible hp hBp hBq hCp hCq hBC hCB
+  have hPQ := peirce_diag_commute_offDiag hp hBp hBq hCp hCq hAB hDC
+  have hABAdj : star A.val * B = B * star D.val := by
+    simpa only [star_mul, star_star] using congrArg star hBAAdj
+  have hDCAdj : star D.val * C = C * star A.val := by
+    simpa only [star_mul, star_star] using congrArg star hCDAdj
+  have hsPQ := peirce_star_diag_commute_offDiag hp hBp hBq hCp hCq hABAdj hDCAdj
+  have hsQP : star (B + C) * (A.val + D.val) = (A.val + D.val) * star (B + C) := by
+    simpa only [star_mul, star_star] using congrArg star hsPQ
+  set P := A.val + D.val
+  set Q := B + C
+  have hQ2P : Q ^ 2 * P = P * Q ^ 2 := by
+    rw [sq, mul_assoc, ← hPQ, ← mul_assoc, ← hPQ, mul_assoc]
+  have hsQ2P : star (Q ^ 2) * P = P * star (Q ^ 2) := by
+    rw [sq, star_mul, mul_assoc, hsQP, ← mul_assoc, hsQP, mul_assoc]
+  have hXP : pseudoCoreInverse (Q ^ 2) * P = P * pseudoCoreInverse (Q ^ 2) :=
+    commute_pseudoCoreInverse_of_commute hQ2_pc hQ2P hsQ2P
+  set XBC := (pseudoCoreInverse (compress hp (B * C))).val
+  set XCB := (pseudoCoreInverse (compress hp.one_sub (C * B))).val
+  have hXBCC : XBC * C = 0 := by
+    calc XBC * C = XBC * (p * (1 - p)) * C := by
+          rw [← mul_assoc XBC p, (pseudoCoreInverse (compress hp (B * C))).val_mul_proj,
+            mul_assoc, hCp]
+      _ = 0 := by rw [hP1, mul_zero, zero_mul]
+  have hXCBB : XCB * B = 0 := by
+    calc XCB * B = XCB * ((1 - p) * p) * B := by
+          rw [← mul_assoc XCB (1 - p),
+            (pseudoCoreInverse (compress hp.one_sub (C * B))).val_mul_proj, mul_assoc, hBp]
+      _ = 0 := by rw [hP2, mul_zero, zero_mul]
+  have hBA : B * A.val = 0 := by
+    calc B * A.val = B * ((1 - p) * p) * A.val := by
+          rw [← mul_assoc B (1 - p), hBq, mul_assoc, A.mul_val]
+      _ = 0 := by rw [hP2, mul_zero, zero_mul]
+  have hCD : C * D.val = 0 := by
+    calc C * D.val = C * (p * (1 - p)) * D.val := by
+          rw [← mul_assoc C p, hCq, mul_assoc, D.mul_val]
+      _ = 0 := by rw [hP1, mul_zero, zero_mul]
+  have hDXBC : D.val * XBC = 0 := by
+    calc D.val * XBC = D.val * ((1 - p) * p) * XBC := by
+          rw [← mul_assoc D.val (1 - p), D.val_mul_proj, mul_assoc,
+            (pseudoCoreInverse (compress hp (B * C))).mul_val]
+      _ = 0 := by rw [hP2, mul_zero, zero_mul]
+  have hAXCB : A.val * XCB = 0 := by
+    calc A.val * XCB = A.val * (p * (1 - p)) * XCB := by
+          rw [← mul_assoc A.val p, A.val_mul_proj, mul_assoc,
+            (pseudoCoreInverse (compress hp.one_sub (C * B))).mul_val]
+      _ = 0 := by rw [hP1, mul_zero, zero_mul]
+  set U' := XBC * B * D.val
+  set V' := XCB * C * A.val
+  have hXQ_eq : pseudoCoreInverse (Q ^ 2) * Q = XBC * B + XCB * C := by
+    rw [hpQ2]; dsimp only [Q]; rw [add_mul, mul_add, mul_add, hXBCC, hXCBB, add_zero, zero_add]
+  have hXQP_eq : pseudoCoreInverse (Q ^ 2) * (Q * P) = U' + V' := by
+    rw [← mul_assoc, hXQ_eq]; dsimp only [P]
+    rw [add_mul, mul_add, mul_add, mul_assoc XBC B A.val, hBA, mul_assoc XCB C D.val, hCD]
+    simp [U', V', mul_assoc]
+  have hU'U' : U' * U' = 0 := by
+    calc (XBC * B * D.val) * (XBC * B * D.val) =
+          XBC * B * (D.val * XBC) * B * D.val := by noncomm_ring
+      _ = 0 := by rw [hDXBC, mul_zero, zero_mul, zero_mul]
+  have hV'V' : V' * V' = 0 := by
+    calc (XCB * C * A.val) * (XCB * C * A.val) =
+          XCB * C * (A.val * XCB) * C * A.val := by noncomm_ring
+      _ = 0 := by rw [hAXCB, mul_zero, zero_mul, zero_mul]
+  have hU'V' : IsNilpotent (U' * V') := by
+    have hrot := (isNilpotent_mul_iff_ring A.val (XBC * B * D.val * XCB * C)).mp
+      (by simpa only [mul_assoc] using hNil)
+    simpa only [U', V', mul_assoc] using hrot
+  have hV'U' : IsNilpotent (V' * U') := (isNilpotent_mul_iff_ring U' V').mp hU'V'
+  have hU'V'_comm : Commute (U' * V') (V' * U') := by
+    have h1 : (U' * V') * (V' * U') = 0 := by
+      calc (U' * V') * (V' * U') = U' * (V' * V') * U' := by noncomm_ring
+        _ = 0 := by rw [hV'V', mul_zero, zero_mul]
+    have h2 : (V' * U') * (U' * V') = 0 := by
+      calc (V' * U') * (U' * V') = V' * (U' * U') * V' := by noncomm_ring
+        _ = 0 := by rw [hU'U', mul_zero, zero_mul]
+    exact h1.trans h2.symm
+  have hXQP_sq_nil : IsNilpotent ((pseudoCoreInverse (Q ^ 2) * (Q * P)) ^ 2) := by
+    rw [hXQP_eq, sq, add_mul, mul_add, mul_add, hU'U', hV'V', zero_add, add_zero]
+    exact hU'V'_comm.isNilpotent_add hU'V' hV'U'
+  have hXQP_nil : IsNilpotent (pseudoCoreInverse (Q ^ 2) * (Q * P)) := by
+    obtain ⟨k, hk⟩ := hXQP_sq_nil
+    exact ⟨2 * k, by rw [pow_mul, hk]⟩
+  have hQPX_nil : IsNilpotent ((Q * P) * pseudoCoreInverse (Q ^ 2)) :=
+    (isNilpotent_mul_iff_ring (pseudoCoreInverse (Q ^ 2)) (Q * P)).mp hXQP_nil
+  have hqP_nil : IsNilpotent (pseudoCoreInverse Q * P) := by
+    rwa [pseudoCoreInverse_of_sq hQ2_pc, mul_assoc, hXP, ← mul_assoc]
+  obtain ⟨hBXBC, hCXCB, hXCBA, hXBCD, hDB, hAC⟩ :=
+    peirce_offDiag_annihilators hp hBp hBq hCp hCq
+  set U := B * XCB * D.val
+  set V := C * XBC * A.val
+  have hpQ_eq : pseudoCoreInverse Q = B * XCB + C * XBC := by
+    rw [pseudoCoreInverse_of_sq hQ2_pc, hpQ2, add_mul, mul_add, mul_add, hBXBC, hCXCB]
+    simp [XBC, XCB]
+  have hqP_eq : pseudoCoreInverse Q * P = U + V := by
+    dsimp only [P]
+    rw [hpQ_eq, add_mul, mul_add, mul_add, mul_assoc B XCB A.val, hXCBA,
+      mul_assoc C XBC D.val, hXBCD]
+    simp [U, V, mul_assoc]
+  have hUU : U * U = 0 := by
+    calc (B * XCB * D.val) * (B * XCB * D.val) =
+          B * XCB * (D.val * B) * XCB * D.val := by noncomm_ring
+      _ = 0 := by rw [hDB, mul_zero, zero_mul, zero_mul]
+  have hVV : V * V = 0 := by
+    calc (C * XBC * A.val) * (C * XBC * A.val) =
+          C * XBC * (A.val * C) * XBC * A.val := by noncomm_ring
+      _ = 0 := by rw [hAC, mul_zero, zero_mul, zero_mul]
+  have hUV_VU : (U * V) * (V * U) = 0 := by
+    calc (U * V) * (V * U) = U * (V * V) * U := by noncomm_ring
+      _ = 0 := by rw [hVV, mul_zero, zero_mul]
+  have hVU_UV : (V * U) * (U * V) = 0 := by
+    calc (V * U) * (U * V) = V * (U * U) * V := by noncomm_ring
+      _ = 0 := by rw [hUU, mul_zero, zero_mul]
+  have hUV_add_nil : IsNilpotent (U * V + V * U) := by
+    obtain ⟨k, hk⟩ := hqP_nil
+    refine ⟨k, ?_⟩
+    have hsq_eq : U * V + V * U = (pseudoCoreInverse Q * P) ^ 2 := by
+      rw [hqP_eq, sq, add_mul, mul_add, mul_add, hUU, hVV, zero_add, add_zero]
+    rw [hsq_eq, ← pow_mul, mul_comm 2 k, pow_mul, hk, zero_pow (by decide)]
+  obtain ⟨k0, hk0⟩ := hUV_add_nil
+  set k := max k0 1
+  have hk1 : 1 ≤ k := le_max_right k0 1
+  have hsum_pow : (U * V) ^ k + (V * U) ^ k = 0 := by
+    rw [← add_pow_eq_of_mul_eq_zero' hUV_VU hVU_UV k hk1]
+    dsimp only [k]
+    rw [← Nat.add_sub_of_le (le_max_left k0 1), pow_add, hk0, zero_mul]
+  have hp_UV : p * (U * V) = U * V := by
+    dsimp only [U, V]; simp only [← mul_assoc]; rw [hBp]
+  have hp_VU : p * (V * U) = 0 := by
+    have hpC : p * C = 0 := by
+      calc p * C = (p * (1 - p)) * C := by rw [mul_assoc, hCp]
+        _ = 0 := by rw [hP1, zero_mul]
+    dsimp only [U, V]; simp only [← mul_assoc]; simp only [hpC, zero_mul]
+  have hp_pow : ∀ (z : R) (hz : p * z = z), ∀ n : ℕ, 1 ≤ n → p * z ^ n = z ^ n
+    | _, _, 0, hn => absurd hn (by decide)
+    | z, hz, n + 1, _ => by rw [pow_succ', ← mul_assoc, hz]
+  have hp_pow_zero : ∀ (z : R) (hz : p * z = 0), ∀ n : ℕ, 1 ≤ n → p * z ^ n = 0
+    | _, _, 0, hn => absurd hn (by decide)
+    | z, hz, n + 1, _ => by rw [pow_succ', ← mul_assoc, hz, zero_mul]
+  have hUV_nil : IsNilpotent (U * V) := by
+    refine ⟨k, ?_⟩
+    have hmul := congrArg (fun t ↦ p * t) hsum_pow
+    rw [mul_add, mul_zero, hp_pow (U * V) hp_UV k hk1,
+      hp_pow_zero (V * U) hp_VU k hk1, add_zero] at hmul
+    exact hmul
+  exact isPseudoCoreInvertible_peirce_of_isNilpotent_offDiag_left
+    hp hBp hBq hCp hCq hA hD hBC hCB hAB hDC hBAAdj hCDAdj
+    (by simpa only [U, V, mul_assoc] using hUV_nil)
+
+/-- Non-`C*`-collapsing Peirce-block version of Theorem 4.5 in an arbitrary unital `StarRing` `R`
+with a star projection `p` (applicable to any unital Banach `*-algebra` without assuming `C*`
+structure). -/
+theorem isPseudoCoreInvertible_peirce_of_mul_eq_zero_lower
+    {p : R} (hp : IsStarProjection p)
+    {A : StarProjectionCorner hp} {D : StarProjectionCorner hp.one_sub} {B C : R}
+    (hBp : p * B = B) (hBq : B * (1 - p) = B) (hCp : (1 - p) * C = C) (hCq : C * p = C)
+    (hA : IsPseudoCoreInvertible A) (hD : IsPseudoCoreInvertible D)
+    (hBC : B * C = 0) (hCB : C * B = 0)
+    (hCA : C * A.val = D.val * C) (hACAdj : A.val * star C = star C * D.val)
+    (hsum : ∃ m : ℕ, posDrazinIndex A ≤ m ∧
+      ∑ i ∈ Finset.Icc 1 m,
+        (A.val ^ (i - 1) * drazinSpectralIdempotent A.val) * B * D.val ^ (m - i) = 0) :
+    IsPseudoCoreInvertible (A.val + B + C + D.val) := by
+  have hP1 : p * (1 - p) = 0 := hp.isIdempotentElem.mul_one_sub_self
+  have hP2 : (1 - p) * p = 0 := hp.isIdempotentElem.one_sub_mul_self
+  set Q := A.val + B + D.val
+  have hM : A.val + B + C + D.val = C + Q := by simp [Q]; abel
+  have hCC : C * C = 0 := by
+    calc C * C = C * (p * (1 - p)) * C := by
+          rw [← mul_assoc C p, hCq, mul_assoc, hCp]
+      _ = 0 := by rw [hP1, mul_zero, zero_mul]
+  have hC_nil : IsNilpotent C := ⟨2, by rw [sq, hCC]⟩
+  have hAC : A.val * C = 0 := by
+    calc A.val * C = A.val * (p * (1 - p)) * C := by
+          rw [← mul_assoc A.val p, A.val_mul_proj, mul_assoc, hCp]
+      _ = 0 := by rw [hP1, mul_zero, zero_mul]
+  have hCD : C * D.val = 0 := by
+    calc C * D.val = C * (p * (1 - p)) * D.val := by
+          rw [← mul_assoc C p, hCq, mul_assoc, D.mul_val]
+      _ = 0 := by rw [hP1, mul_zero, zero_mul]
+  have hPQ : C * Q = Q * C := by
+    simp only [Q, mul_add, add_mul, hCB, hCD, hAC, hBC, add_zero, zero_add, hCA]
+  obtain ⟨hsCp, hsCq⟩ := peirce_star_offDiag_left hp hCp hCq
+  have hsCA : star C * A.val = 0 := by
+    calc star C * A.val = star C * ((1 - p) * p) * A.val := by
+          rw [← mul_assoc (star C) (1 - p), hsCq, mul_assoc, A.mul_val]
+      _ = 0 := by rw [hP2, mul_zero, zero_mul]
+  have hsCB : star C * B = 0 := by
+    calc star C * B = star C * ((1 - p) * p) * B := by
+          rw [← mul_assoc (star C) (1 - p), hsCq, mul_assoc, hBp]
+      _ = 0 := by rw [hP2, mul_zero, zero_mul]
+  have hBsC : B * star C = 0 := by
+    calc B * star C = B * ((1 - p) * p) * star C := by
+          rw [← mul_assoc B (1 - p), hBq, mul_assoc, hsCp]
+      _ = 0 := by rw [hP2, mul_zero, zero_mul]
+  have hDsC : D.val * star C = 0 := by
+    calc D.val * star C = D.val * ((1 - p) * p) * star C := by
+          rw [← mul_assoc D.val (1 - p), D.val_mul_proj, mul_assoc, hsCp]
+      _ = 0 := by rw [hP2, mul_zero, zero_mul]
+  have hsPQ : star C * Q = Q * star C := by
+    simp only [Q, mul_add, add_mul, hsCA, hsCB, hBsC, hDsC, zero_add, add_zero, hACAdj]
+  have htri : (1 - p) * Q * p = 0 := by
+    have h1 : (1 - p) * A.val = 0 := by
+      calc (1 - p) * A.val = ((1 - p) * p) * A.val := by rw [mul_assoc, A.mul_val]
+        _ = 0 := by rw [hP2, zero_mul]
+    have h2 : (1 - p) * B = 0 := by
+      calc (1 - p) * B = ((1 - p) * p) * B := by rw [mul_assoc, hBp]
+        _ = 0 := by rw [hP2, zero_mul]
+    have h3 : D.val * p = 0 := by
+      calc D.val * p = D.val * ((1 - p) * p) := by rw [← mul_assoc, D.val_mul_proj]
+        _ = 0 := by rw [hP2, mul_zero]
+    rw [show (1 - p) * Q * p = (1 - p) * A.val * p + (1 - p) * B * p + (1 - p) * (D.val * p) by
+      dsimp only [Q]; noncomm_ring]
+    rw [h1, h2, h3, zero_mul, mul_zero, add_zero, add_zero]
+  have hcomp_A : compress hp Q = A := by
+    apply StarProjectionCorner.val_injective
+    rw [val_compress]
+    have hBp' : B * p = 0 := by
+      calc B * p = B * ((1 - p) * p) := by rw [← mul_assoc, hBq]
+        _ = 0 := by rw [hP2, mul_zero]
+    have hDp' : p * D.val = 0 := by
+      calc p * D.val = (p * (1 - p)) * D.val := by rw [mul_assoc, D.mul_val]
+        _ = 0 := by rw [hP1, zero_mul]
+    rw [show p * Q * p = p * A.val * p + p * (B * p) + (p * D.val) * p by
+      dsimp only [Q]; noncomm_ring]
+    rw [A.mul_val, A.val_mul_proj, hBp', hDp', mul_zero, zero_mul, add_zero, add_zero]
+  have hcomp_D : compress hp.one_sub Q = D := by
+    apply StarProjectionCorner.val_injective
+    rw [val_compress]
+    have hAp' : (1 - p) * A.val = 0 := by
+      calc (1 - p) * A.val = ((1 - p) * p) * A.val := by rw [mul_assoc, A.mul_val]
+        _ = 0 := by rw [hP2, zero_mul]
+    have hBp' : (1 - p) * B = 0 := by
+      calc (1 - p) * B = ((1 - p) * p) * B := by rw [mul_assoc, hBp]
+        _ = 0 := by rw [hP2, zero_mul]
+    rw [show (1 - p) * Q * (1 - p) =
+        ((1 - p) * A.val) * (1 - p) + ((1 - p) * B) * (1 - p) + (1 - p) * D.val * (1 - p) by
+      dsimp only [Q]; noncomm_ring]
+    rw [hAp', hBp', zero_mul, D.mul_val, D.val_mul_proj, zero_add, zero_add]
+  have h12 : p * Q * (1 - p) = B := by
+    have hAp' : A.val * (1 - p) = 0 := by
+      calc A.val * (1 - p) = A.val * (p * (1 - p)) := by rw [← mul_assoc, A.val_mul_proj]
+        _ = 0 := by rw [hP1, mul_zero]
+    have hDp' : p * D.val = 0 := by
+      calc p * D.val = (p * (1 - p)) * D.val := by rw [mul_assoc, D.mul_val]
+        _ = 0 := by rw [hP1, zero_mul]
+    rw [show p * Q * (1 - p) = p * (A.val * (1 - p)) + (p * B) * (1 - p) + (p * D.val) * (1 - p) by
+      dsimp only [Q]; noncomm_ring]
+    rw [hAp', hBp, hBq, hDp', mul_zero, zero_mul, zero_add, add_zero]
+  obtain ⟨m, hm_le, hm_sum⟩ := hsum
+  have hQ_pc : IsPseudoCoreInvertible Q := by
+    refine ((isPseudoCoreInvertible_peirce_upper_iff hp htri).mpr
+      ⟨hcomp_A ▸ hA, hcomp_D ▸ hD, m, hcomp_A ▸ hm_le, ?_⟩).1
+    simpa only [hcomp_A, hcomp_D, h12, mul_assoc] using hm_sum
+  rw [hM]
+  exact isPseudoCoreInvertible_add_of_isNilpotent hC_nil hQ_pc hPQ hsPQ
+
+/-- Specialization of `isPseudoCoreInvertible_peirce_of_mul_eq_zero_lower` at
+`m = posDrazinIndex A`. -/
+theorem isPseudoCoreInvertible_peirce_of_mul_eq_zero_lower_posDrazinIndex
+    {p : R} (hp : IsStarProjection p)
+    {A : StarProjectionCorner hp} {D : StarProjectionCorner hp.one_sub} {B C : R}
+    (hBp : p * B = B) (hBq : B * (1 - p) = B) (hCp : (1 - p) * C = C) (hCq : C * p = C)
+    (hA : IsPseudoCoreInvertible A) (hD : IsPseudoCoreInvertible D)
+    (hBC : B * C = 0) (hCB : C * B = 0)
+    (hCA : C * A.val = D.val * C) (hACAdj : A.val * star C = star C * D.val)
+    (hsum : ∑ i ∈ Finset.Icc 1 (posDrazinIndex A),
+      (A.val ^ (i - 1) * drazinSpectralIdempotent A.val) * B * D.val ^ (posDrazinIndex A - i) =
+        0) :
+    IsPseudoCoreInvertible (A.val + B + C + D.val) :=
+  isPseudoCoreInvertible_peirce_of_mul_eq_zero_lower
+    hp hBp hBq hCp hCq hA hD hBC hCB hCA hACAdj ⟨posDrazinIndex A, le_rfl, hsum⟩
+
+end PeirceBlockStarRing
 
 end Papers.arxiv_2209_10124

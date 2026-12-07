@@ -1,10 +1,12 @@
 # Multiarmed Bandits Problem Under the Mean-Variance Setting
 
-Formalization in Lean 4 of Hongda Hu, Arthur Charpentier, Mario Ghossoub, and Alexander Schied, *The Multi-Armed Bandit Problem Under the Mean-Variance Setting* (`arXiv:2212.09192v2`; `main.tex`, manuscript dated May 2, 2024; first version December 18, 2022), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Hongda Hu, Arthur Charpentier, Mario Ghossoub, and Alexander Schied, *The Multi-Armed Bandit Problem Under the Mean-Variance Setting* (`arXiv:2212.09192v4`; `main.tex`, manuscript dated May 2, 2024; first version December 18, 2022), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-All discrepancies below refer strictly to the compiled text before `\end{document}` in `main.tex` (`arXiv:2212.09192v2`; manuscript dated May 2, 2024; first version December 18, 2022). Every entry includes a compiling Lean counterexample on genuine sub-Gaussian, Gaussian, or discrete probability spaces in [`WitnessesAndErrata.lean`](Papers/arxiv_2212_09192/WitnessesAndErrata.lean) satisfying all standing assumptions of the paper, together with the amended theorem proved in [`Concentration.lean`](Papers/arxiv_2212_09192/Concentration.lean) or [`AlgorithmAndRegret.lean`](Papers/arxiv_2212_09192/AlgorithmAndRegret.lean).
+All discrepancies below refer strictly to the compiled text before `\end{document}` in `main.tex` (`arXiv:2212.09192v4`; manuscript dated May 2, 2024; first version December 18, 2022). Every entry includes a compiling Lean counterexample on genuine sub-Gaussian, Gaussian, or discrete probability spaces in [`WitnessesAndErrata.lean`](Papers/arxiv_2212_09192/WitnessesAndErrata.lean) satisfying all standing assumptions of the paper, together with the amended theorem proved in [`Concentration.lean`](Papers/arxiv_2212_09192/Concentration.lean) or [`AlgorithmAndRegret.lean`](Papers/arxiv_2212_09192/AlgorithmAndRegret.lean).
 
 ### 1. Omitted `(1 - ρ)θ²x` Term in the Piecewise Formula for `φ(x)`
 
@@ -75,7 +77,7 @@ All discrepancies below refer strictly to the compiled text before `\end{documen
 - **Title**: *Multiarmed Bandits Problem Under the Mean-Variance Setting* (manuscript title in `main.tex`: *The Multi-Armed Bandit Problem Under the Mean-Variance Setting*)
 - **Author(s)**: Hongda Hu, Arthur Charpentier, Mario Ghossoub, Alexander Schied
 - **Copyright**: Copyright © 2022 Hongda Hu, Arthur Charpentier, Mario Ghossoub, Alexander Schied (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.09192 (`arXiv:2212.09192v2`, manuscript dated May 2, 2024; first version December 18, 2022); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2212.09192 (`arXiv:2212.09192v4`, manuscript dated May 2, 2024; first version December 18, 2022); arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

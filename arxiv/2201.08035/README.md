@@ -1,6 +1,8 @@
 # Ansatz in a Nutshell: Polynomial, $C$-Finite, Holonomic, and $C^2$-Finite Sequences
 
-Lean 4 formalization of `arXiv:2201.08035v1` inside `namespace Papers.arxiv_2201_08035`, proved in
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2201.08035v2` inside `namespace Papers.arxiv_2201_08035`, proved in
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -8,7 +10,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 The notes below record two mathematical statement discrepancies encountered while formalizing
 Tipaluck Krityakierne and Thotsaporn Aek Thanatipanonda, *"Ansatz in a Nutshell: A comprehensive
 step-by-step guide to polynomial, $C$-finite, holonomic, and $C^2$-finite sequences"*
-(`arXiv:2201.08035v1`, licensed under CC BY 4.0; see [`README.md`](README.md) for full source
+(`arXiv:2201.08035v2`, licensed under CC BY 4.0; see [`README.md`](README.md) for full source
 attribution). All other compiled propositions, corollaries, theorems, and worked examples hold as
 stated under standard characteristic-zero field conventions.
 
@@ -16,9 +18,9 @@ stated under standard characteristic-zero field conventions.
 
 ### 1. Converse Direction from Homogeneous $DC$-Finite Equations (Theorem 19)
 
-- **Compiled source location (`arXiv:2201.08035v1`)**: Section 3, Item 4 (*Generating function*),
+- **Compiled source location (`arXiv:2201.08035v2`)**: Section 3, Item 4 (*Generating function*),
   Theorem 19 and its proof (`ansatz.tex`, lines 1919–1953).
-- **Statement in `arXiv:2201.08035v1`**: If $f(x) = \sum_{n=0}^\infty a_n x^n$ satisfies a
+- **Statement in `arXiv:2201.08035v2`**: If $f(x) = \sum_{n=0}^\infty a_n x^n$ satisfies a
   homogeneous linear differential equation of order $r$ and polynomial degree $k$ in composite
   dilations,
   $$\sum_{\alpha} \left[ q_{\alpha,0}(x) f(\alpha x) + q_{\alpha,1}(x) f'(\alpha x) + \dots +
@@ -82,9 +84,9 @@ stated under standard characteristic-zero field conventions.
 
 ### 2. Cauchy Product of Two $C^2$-Finite Sequences (Theorem 20(iii))
 
-- **Compiled source location (`arXiv:2201.08035v1`)**: Section 3, Item 5 (*Closure properties*),
+- **Compiled source location (`arXiv:2201.08035v2`)**: Section 3, Item 5 (*Closure properties*),
   Theorem 20(iii) (`ansatz.tex`, lines 1960–1972).
-- **Statement in `arXiv:2201.08035v1`**: If $(a_n)_{n \ge 0}$ and $(b_n)_{n \ge 0}$ are
+- **Statement in `arXiv:2201.08035v2`**: If $(a_n)_{n \ge 0}$ and $(b_n)_{n \ge 0}$ are
   $C^2$-finite sequences, then their Cauchy product $(\sum_{i=0}^n a_i b_{n-i})_{n \ge 0}$ is also
   a $C^2$-finite sequence (noting on line 1972 that the proof follows the holonomic argument of
   Theorem 15).
@@ -121,14 +123,14 @@ stated under standard characteristic-zero field conventions.
 - **Title**: *Ansatz in a Nutshell: A comprehensive step-by-step guide to polynomial, $C$-finite, holonomic, and $C^2$-finite sequences*
 - **Author(s)**: Tipaluck Krityakierne, Thotsaporn Aek Thanatipanonda
 - **Copyright**: Copyright © 2022 Tipaluck Krityakierne, Thotsaporn Aek Thanatipanonda (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.08035 (`arXiv:2201.08035v1`, 2022-01-20); arXiv `math.CO` (2022)
+- **Source**: https://arxiv.org/abs/2201.08035 (`arXiv:2201.08035v2`, 2022-01-20); arXiv `math.CO` (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2201_08035.lean` and `Papers/arxiv_2201_08035/*.lean`) and companion `README.md` are an AI-generated mathematical formalization adapted from `arXiv:2201.08035v1`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2201_08035.lean` and `Papers/arxiv_2201_08035/*.lean`) and companion `README.md` are an AI-generated mathematical formalization adapted from `arXiv:2201.08035v2`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Formalization Notes
 
-- **Formalized Version & Axiom Footprint**: Formalizes `arXiv:2201.08035v1` (`ansatz.tex`) under standard Lean axioms, with zero custom axioms and zero external pillar axioms.
+- **Formalized Version & Axiom Footprint**: Formalizes `arXiv:2201.08035v2` (`ansatz.tex`) under standard Lean axioms, with zero custom axioms and zero external pillar axioms.
 - **Standing Algebraic Conventions**: Results requiring division by nonzero integers, polynomial interpolation on $\mathbb{N}$, rational-function nullspaces, or $p$-adic zero-set analysis are stated over arbitrary characteristic-zero fields (`[Field K] [CharZero K]`), with closed-form root splittings over `[IsAlgClosed K]` or explicit root sets `S : Finset K` of nonzero characteristic roots (`∀ α ∈ S, α ≠ 0`). Truncated natural-number degree bounds such as $r - 1$ are expressed cleanly via `R.degree < (r : WithBot ℕ)` alongside `1 ≤ r → R.natDegree ≤ r - 1` specializations.
 - **Holonomic Leading-Coefficient Convention**: Following Subsection 2.3 (lines 830–836 and 1126) and Example 3 (`(n + 2) a_n + 2 a_{n+1} - n a_{n+2} = 0`), `Holonomic.lean` models both standard P-recursive recurrences (`IsHolonomicRecurrence`, `p (Fin.last r) ≠ 0`) and strict nowhere-zero recurrences on $\mathbb{N}$ (`IsStrictHolonomicRecurrence`, `∀ n : ℕ, (p (Fin.last r)).eval (n : K) ≠ 0`), proving their equivalence at the sequence-class level (`isStrictHolonomicSeq_iff_isHolonomicSeq`) via shifting past the largest natural-number root of the leading polynomial.
 - **Refined Statements in Section 3 (`## Formalization Notes`)**: Two statements in Section 3 (Theorem 19 and Theorem 20(iii)) do not hold without hypotheses excluding degenerate leading $C$-finite coefficients or mixed quadratic-exponential convolution bases. Both counterexamples and the sharp amended theorems are proved in `C2FiniteConverse.lean`, `C2FiniteClosure.lean`, and `C2FiniteCounterexamples.lean`; see `## Formalization Notes`.

@@ -1,5 +1,7 @@
 # Transmit Optimization for Multi-functional MIMO Systems Integrating Sensing, Communication, and Powering
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the multi-functional MIMO system unifying integrated sensing and communication (ISAC) and simultaneous wireless information and power transfer (SWIPT) studied by Yilong Chen, Haocheng Hua, and Jie Xu (`arXiv:2210.16716v1`).
 
 ## Source & Attribution

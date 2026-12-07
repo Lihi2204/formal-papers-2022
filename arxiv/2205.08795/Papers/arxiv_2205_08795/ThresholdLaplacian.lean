@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rameez Raja, "Degenerations and order of
-   graphs realized by finite abelian groups", arXiv:2205.08795 (v1),
+   graphs realized by finite abelian groups", arXiv:2205.08795 (v2),
    https://arxiv.org/abs/2205.08795. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 
 Creation sequences, Ferrers/Young degree diagrams, Merris--Hammer--Kelmans Laplacian spectra,
 threshold eigenvalue partitions, and partition majorization for Section 4 of Rameez Raja,
-*"Degenerations and order of graphs realized by finite abelian groups"* (`arXiv:2205.08795v1`),
+*"Degenerations and order of graphs realized by finite abelian groups"* (`arXiv:2205.08795v2`),
 inside `namespace Papers.arxiv_2205_08795`.
 
 ## Main declarations
@@ -56,7 +56,7 @@ inside `namespace Papers.arxiv_2205_08795`.
   `majorizes_iff_boxMoves`.
 
 ## Source correspondence
-`Degenerations.tex` (`arXiv:2205.08795v1`, Section 4):
+`Degenerations.tex` (`arXiv:2205.08795v2`, Section 4):
 - Lines 410--459: `IsDominating`, `thresholdOfCode`, `degreeDiagram`, `colLen_degreeDiagram`,
   `card_degreeDiagram`, `diagramTrace`, `diagramTrace_transpose`.
 - `\label{prp2}` & `\label{thm5}` (lines 463--464, 566--588):

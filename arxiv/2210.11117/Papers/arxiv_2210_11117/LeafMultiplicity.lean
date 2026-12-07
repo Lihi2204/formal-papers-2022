@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Chen, Sebastian Ohlig, "Associated
-   Permutations of Complete Non-Ambiguous Trees", arXiv:2210.11117v2,
+   Permutations of Complete Non-Ambiguous Trees", arXiv:2210.11117v6,
    https://arxiv.org/abs/2210.11117, DOI: https://doi.org/10.46298/dmtcs.11169. Original paper
    copyright (c) 2022-2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -61,7 +61,7 @@ conjectures of Section 5 as explicit `Prop` predicates inside `Papers.arxiv_2210
 ## Source correspondence
 
 Corresponds to Section 5 (`main.tex`, lines 965–1051) of Chen and Ohlig,
-`arXiv:2210.11117v2` (`MaxCNATsConjecture` states "on `n` letters" explicitly as `0 < n`):
+`arXiv:2210.11117v6` (`MaxCNATsConjecture` states "on `n` letters" explicitly as `0 < n`):
 - Definition 5.1: `cnmCountOfPerm`, `permCountWithCNMCount`.
 - Theorem 5.2 (lower bound on `b(n, k)`): `perm_last_ne_last_of_cnm`, `extRow`, `extCol`,
   `cnmCountOfPerm_extRow`, `cnmCountOfPerm_extCol`, and `two_mul_permCountWithCNMCount_le`.
@@ -1092,7 +1092,7 @@ theorem permCountWithCNMCount_one_eq_two_pow {n : ℕ} (hn : 2 ≤ n) :
 
 /-! ### Open multiplicity conjectures of Section 5 -/
 
-/-- **Maximum CNAT Multiplicity Conjecture** (Chen and Ohlig, `arXiv:2210.11117v2`): for `0 < n`,
+/-- **Maximum CNAT Multiplicity Conjecture** (Chen and Ohlig, `arXiv:2210.11117v6`): for `0 < n`,
 every permutation on `Fin n` is realized by at most `(n - 1)!` CNMs, with equality if and only if
 the permutation is the anti-diagonal reversal `i ↦ i.rev`. -/
 def MaxCNATsConjecture : Prop :=
@@ -1108,7 +1108,7 @@ theorem maxCNATsConjecture_def :
           (cnmCountOfPerm σ = (n - 1).factorial ↔ ∀ i : Fin n, σ i = i.rev) := by
   rw [MaxCNATsConjecture]
 
-/-- **Shift Multiplicity Conjecture** (Chen and Ohlig, `arXiv:2210.11117v2`): for every positive
+/-- **Shift Multiplicity Conjecture** (Chen and Ohlig, `arXiv:2210.11117v6`): for every positive
 integer `n`, `b(n, 2) = b(n + 1, 3)`. -/
 def ShiftMultiplicityConjecture : Prop :=
   ∀ n : ℕ, 0 < n → permCountWithCNMCount n 2 = permCountWithCNMCount (n + 1) 3
@@ -1119,7 +1119,7 @@ theorem shiftMultiplicityConjecture_def :
       ∀ n : ℕ, 0 < n → permCountWithCNMCount n 2 = permCountWithCNMCount (n + 1) 3 := by
   rw [ShiftMultiplicityConjecture]
 
-/-- **No-Five-CNATs Conjecture** (Chen and Ohlig, `arXiv:2210.11117v2`): no permutation on `n`
+/-- **No-Five-CNATs Conjecture** (Chen and Ohlig, `arXiv:2210.11117v6`): no permutation on `n`
 letters is realized by exactly `5` CNMs, i.e., `b(n, 5) = 0` for all `n`. -/
 def NoFiveCNATsConjecture : Prop :=
   ∀ n : ℕ, permCountWithCNMCount n 5 = 0

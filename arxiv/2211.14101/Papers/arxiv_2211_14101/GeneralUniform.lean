@@ -56,7 +56,7 @@ and maximal $A$-transversals under standard Lean axioms on `TauCeti.UniformHyper
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2211.14101v1`):
+- `main.tex` (`arXiv:2211.14101v2`):
   -  (i) (`exists_maximizer_shiftedBinomSum_rpow`,
     `maxATransversalsNoIso_isTheta`, Section 2 proof lines 477–511).
   -  (ii) (`evenNatSet`, `oddNatSet`, `maxATransversalsNoIso_evenNatSet`,

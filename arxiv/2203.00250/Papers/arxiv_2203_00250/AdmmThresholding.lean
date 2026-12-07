@@ -44,14 +44,14 @@ for electrical impedance tomography*, `arXiv:2203.00250v1`, under standard Lean 
 ## Source correspondence
 
 Corresponds to `arXiv:2203.00250v1` (`tbme_weighted_anisotropicTV_20220301.tex`):
-- `\eqref{a6}`, `\eqref{def:h_g}`, `\eqref{a62}`, Section VI ratio invariance, and Appendix A
-  (`\eqref{L1_minimizer1}`, `\eqref{relation:z_and_Q}`, `\eqref{sign_relation_z_and_Q}`):
+- Eq. (8b), Eq. (11), Eq. (10), Section VI ratio invariance, and Appendix A
+  (Eq. (13), Eq. (14), Eq. (15)):
   `softThresholdFormula`, `softThresholdFormula_eq_softThreshold`, `zUpdate`, `coordProxObj`,
   `nwatvAugLag_eq_sum_coordProxObj`, `hasDerivAt_coordProxObj`, `stationary_coordProxObj_eq`,
   `sign_and_lt_abs_of_stationary_coordProxObj`, `not_stationary_coordProxObj_of_abs_le`,
   `coordProxObj_pos_branch_lt_zero`, `coordProxObj_neg_branch_lt_zero`,
   `isMin_nwatvAugLag_z_iff_eq_zUpdate`, `zUpdate_eq_admmStepT`, `zUpdate_scale_invariant`.
-- `\eqref{a7}`, `\eqref{a8}`, and the ADMM iteration `\eqref{a5}`–`\eqref{a8}`:
+- Eq. (8c), Eq. (8d), and the ADMM iteration Eqs. (8a)–(8d):
   `yUpdate`, `yUpdate_eq_admmStepLam`, `fixedWeightAdmmStep`, `fixedWeightAdmmStep_eq_admmStep`,
   `exists_fixedWeight_saddlePoint`, `tendsto_fixedWeightAdmmStep_primal_residual_zero`,
   `tendsto_fixedWeightAdmmStep_dual_step_zero`, `nwatvStep`, `nwatvStep_weight_pos`,
@@ -60,8 +60,8 @@ Corresponds to `arXiv:2203.00250v1` (`tbme_weighted_anisotropicTV_20220301.tex`)
 ## Formalization notes
 
 In Appendix A of `arXiv:2203.00250v1`:
-1. The sign equality `\eqref{sign_relation_z_and_Q}` is stated unconditionally from
-   `\eqref{relation:z_and_Q}`, whereas it holds only for nonzero stationary points
+1. The sign equality Eq. (15) is stated unconditionally from Eq. (14), whereas it holds only for
+   nonzero stationary points
    ($z_k \neq 0$); in the deadzone $0 < |Q_k| \le \lambda p_k / \rho$, the unique minimizer
    $z_k^* = 0$ satisfies $\mathrm{sgn}(z_k^*) = 0 \neq \mathrm{sgn}(Q_k)$
    (`exists_deadzone_sign_ne_at_minimizer`, repaired in

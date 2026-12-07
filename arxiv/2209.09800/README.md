@@ -1,5 +1,7 @@
 # A Tight Bound for the Number of Edges of Matchstick Graphs (`arXiv:2209.09800`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Jérémy Lavollée and Konrad Swanepoel, *A tight bound for the
 number of edges of matchstick graphs* (`arXiv:2209.09800`), proving Harborth's conjecture that
 every matchstick graph on $n \ge 1$ vertices has at most $3n - \sqrt{12n - 3}$ (equivalently

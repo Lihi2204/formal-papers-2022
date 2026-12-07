@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marat S. Mukhametzhanov, "High Precision
    Differentiation Techniques for Data-Driven Solution of Nonlinear PDEs by Physics-Informed
-   Neural Networks", arXiv:2210.00518 (2022-10-02), https://arxiv.org/abs/2210.00518v1. Original
+   Neural Networks", arXiv:2210.00518 (2022-10-02), https://arxiv.org/abs/2210.00518v2. Original
    paper copyright (c) 2022 Marat S. Mukhametzhanov, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ public import Mathlib.RingTheory.HahnSeries.Summable
 
 This module formalizes the infinitesimal algebraic foundations of Marat S. Mukhametzhanov,
 *High Precision Differentiation Techniques for Data-Driven Solution of Nonlinear PDEs by
-Physics-Informed Neural Networks* (`arXiv:2210.00518v1`, Sections 1–2, lines 51–100):
+Physics-Informed Neural Networks* (`arXiv:2210.00518v2`, Sections 1–2, lines 51–100):
 
 1. **Finite grossnumbers, multi-axis monomials, and the Levi-Civita field**
    (`Eq. (2)`, `Eq. (3)`, `Eq. (4)`, line 75):
@@ -100,7 +100,7 @@ Physics-Informed Neural Networks* (`arXiv:2210.00518v1`, Sections 1–2, lines 5
 
 ## Source correspondence
 
-- `pde_diff.tex` (`arXiv:2210.00518v1`, Sections 1–2,
+- `pde_diff.tex` (`arXiv:2210.00518v2`, Sections 1–2,
   lines 51–100):
   - Eq. (2) (lines 52–56), Eq. (4) (lines 71–75), line 75:
     `grossMonomial`, `grossRadix`, `leviCivitaMonomial`, `grossToLeviCivita`,
@@ -119,7 +119,7 @@ Physics-Informed Neural Networks* (`arXiv:2210.00518v1`, Sections 1–2, lines 5
 ## Formalization notes
 
 - **Lines 94–95 (truncated product vs. untruncated display)**: In `pde_diff.tex`
-  (`arXiv:2210.00518v1`, Section 2, lines 94–95), line 94 displays the untruncated
+  (`arXiv:2210.00518v2`, Section 2, lines 94–95), line 94 displays the untruncated
   $(2n+1)$-entry product vector ending at the $\varepsilon^{2n}$ term $A_n \times B_n$
   (`printedMulLastCoeff`), and line 95 specifies truncating after the $n$-th element (retaining
   degrees $0, \dots, n$). In the truncated algebra `TruncatedPolynomial R n`, the $n$-th

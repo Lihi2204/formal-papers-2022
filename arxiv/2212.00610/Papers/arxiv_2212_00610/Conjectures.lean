@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel W. Cranston, Hudson LaFayette, "The
-   $t$-Tone Chromatic Number of Classes of Sparse Graphs", arXiv:2212.00610v1,
+   $t$-Tone Chromatic Number of Classes of Sparse Graphs", arXiv:2212.00610v2,
    https://arxiv.org/abs/2212.00610. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,10 +16,10 @@ public import Papers.arxiv_2212_00610.Defs
 import Mathlib.Tactic
 
 /-!
-# Open Conjectures in `arXiv:2212.00610v1`
+# Open Conjectures in `arXiv:2212.00610v2`
 
 Faithful statements of the four open conjectures posed by Cranston and LaFayette in
-`arXiv:2212.00610v1`, together with definitional expansions, direct equivalence theorems
+`arXiv:2212.00610v2`, together with definitional expansions, direct equivalence theorems
 linking them to the canonical conjecture predicates in
 `PaperLib.Combinatorics.SimpleGraph.TToneColoring`, and implicational sanity checks among
 the planar conjectures.
@@ -43,7 +43,7 @@ the planar conjectures.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2212.00610v1`):
+Corresponds to `main.tex` (`arXiv:2212.00610v2`):
 - Section 3, Conjecture 3.6 (lines 797–800): `Conj3_6`.
 - Section 3, Conjecture 3.7 (lines 804–807): `Conj3_7`.
 - Section 3, Conjecture 3.8 (lines 812–815): `Conj3_8`.

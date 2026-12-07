@@ -1,5 +1,7 @@
 # Weak Scalability of Domain Decomposition Methods for Discrete Fracture Networks (`arXiv:2211.12098v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Stefano Berrone and Tommaso Vanzan, *Weak scalability of domain decomposition methods for discrete fracture networks* (`arXiv:2211.12098v1`, `Vanzan_mini06.tex`).
 
 ## Source & Attribution

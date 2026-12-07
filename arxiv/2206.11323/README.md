@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2206.11323v2`: Variational Stabilization for the Helmholtz Cauchy Problem
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Analysis and simulation of a variational stabilization for the Helmholtz equation with noisy Cauchy data*
@@ -39,28 +41,6 @@ inequalities of Theorems 4–6 under standard Lean axioms, verifies joint non-va
 and local hypotheses, and **omits** the strictly dependent uniform-in-`k` interior error estimate
 (63) (`elsarticle-template.tex:706-708`). Section 5 (`elsarticle-template.tex:893-1147`) presents
 finite-difference numerical experiments (Figures 1–4) with no formal theorems.
-
-## Refuted Key Results
-
-- **Theorem 4 (estimates (49)–(51), `elsarticle-template.tex:582-590`, `arXiv:2206.11323v2`)**:
-  disproved under all standing and local hypotheses by
-  `Papers.arxiv_2206_11323.not_theorem_4_mainest1`,
-  `Papers.arxiv_2206_11323.not_theorem_4_mainest2`, and
-  `Papers.arxiv_2206_11323.not_theorem_4_mainest3` (and shown irreparable for every prefactor
-  function `C(ρ, k, M)` by `Papers.arxiv_2206_11323.not_theorem_4_arbitrary_prefactor`), with
-  joint non-vacuity of all standing and local hypotheses verified by
-  `Papers.arxiv_2206_11323.standing_hypotheses_inhabited`.
-- **Theorem 5 (estimates (60)–(62), `elsarticle-template.tex:695-703`, `arXiv:2206.11323v2`)**:
-  disproved under all standing and local hypotheses (including `γ = ε^{-α}`, `α ∈ (0, 1]`, and
-  `ε ≤ e^{-k/α}`) by `Papers.arxiv_2206_11323.not_theorem_5_interior_convergence`,
-  `Papers.arxiv_2206_11323.not_theorem_5_nextest2`, and
-  `Papers.arxiv_2206_11323.not_theorem_5_nextest3`. Downstream results not formalized (depend on
-  refuted Theorems 4–5): the uniform-in-`k` interior error estimate (63)
-  (`elsarticle-template.tex:706-708`).
-- **Theorem 6 (the two boundary convergence estimates, `elsarticle-template.tex:711-721`, `arXiv:2206.11323v2`)**:
-  disproved under all standing and local hypotheses by
-  `Papers.arxiv_2206_11323.not_theorem_6_boundary_convergence` and
-  `Papers.arxiv_2206_11323.not_theorem_6_lograte2`.
 
 ## Module Structure
 
@@ -157,7 +137,7 @@ DOI `10.1007/s10543-023-00978-8`), together with the formal counterexamples, rep
 boundaries established under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
 `Papers.arxiv_2206_11323`.
 
-### Refuted Key Results (Not Repairable)
+### Negated Claims (Not Repairable)
 
 #### 1. Theorems 4, 5, and 6 (`elsarticle-template.tex:582-590, 695-703, 711-721`)
 

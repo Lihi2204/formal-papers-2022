@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarina M. Sutter, Klaas J. H. Giesbertz,
    "One-body reduced density-matrix functional theory for the canonical ensemble",
-   arXiv:2209.11663 (v1), https://arxiv.org/abs/2209.11663, DOI:
+   arXiv:2209.11663 (v3), https://arxiv.org/abs/2209.11663, DOI:
    https://doi.org/10.1103/PhysRevA.107.022210. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ This module establishes the variational characterization of the canonical Gibbs 
 gauge-fixed invertibility of the potential-to-state and potential-to-1RDM maps (Mermin's theorem),
 the strict concavity of the equilibrium Helmholtz free energy and von Neumann entropy, the strict
 convexity of the Helmholtz functional, and the Hilbert–Schmidt Lipschitz continuity of the energy
-functional, following Sutter and Giesbertz (`arXiv:2209.11663v1`, Sections III–V) under standard
+functional, following Sutter and Giesbertz (`arXiv:2209.11663v3`, Sections III–V) under standard
 Lean axioms.
 
 ## Main declarations
@@ -62,7 +62,7 @@ Lean axioms.
 
 ## Source correspondence
 
-- `CanonicalRDMFT.tex` (`arXiv:2209.11663v1`):
+- `CanonicalRDMFT.tex` (`arXiv:2209.11663v3`):
   - Section II (Eq. (3), `line 242`) and Section V (Proposition V.3, `lines 554–563`):
     `abs_energyFunctional_sub_le_hilbertSchmidtNorm`.
   - Section III (Eqs. (7)–(11), `lines 280–316`): `partitionFunction_pos`,

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcus Engsig, Qingjie Yang,
    "Generalization of Higher Order Methods for Fast Iterative Matrix Inversion Suitable for GPU
-   Acceleration", arXiv:2212.02406 (v1), https://arxiv.org/abs/2212.02406. Original paper
+   Acceleration", arXiv:2212.02406 (v3), https://arxiv.org/abs/2212.02406. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 This module proves the spectral-norm convergence theorems, order-`(L + 1)` asymptotic rate,
 condition-number iteration thresholds, and concrete non-vacuity witnesses for Nested Neumann
 matrix inversion and linear system resolution from *Generalization of Higher Order Methods for
-Fast Iterative Matrix Inversion Suitable for GPU Acceleration* (`arXiv:2212.02406v1`). All
+Fast Iterative Matrix Inversion Suitable for GPU Acceleration* (`arXiv:2212.02406v3`). All
 declarations live inside `namespace Papers.arxiv_2212_02406` under standard Lean axioms.
 
 ## Main declarations
@@ -49,41 +49,51 @@ declarations live inside `namespace Papers.arxiv_2212_02406` under standard Lean
   `tendsto_newtonNeumannSeries_inv_outer`, `tendsto_newtonNeumannSeries_inv_inner`: convergence of
   Newton, Chebyshev, Chebyshev–Neumann, and Newton–Neumann iterations.
 - `nestedNeumann_sub_inv_eq`, `nestedNeumann_succ_sub_inv_eq`,
-  `l2_opNorm_nestedNeumann_succ_sub_inv_le`, `exists_rate_tendsto_nestedNeumann_of_isHermitian`:
-  order-`(L + 1)` error recurrence and exact asymptotic rate limit for Hermitian matrices.
+  `l2_opNorm_nestedNeumann_succ_sub_inv_le`,
+  `exists_rate_tendsto_nestedNeumann_of_conj_isHermitian`,
+  `exists_rate_tendsto_nestedNeumann_of_isHermitian_residual`,
+  `exists_rate_tendsto_nestedNeumann_of_posDef_isHermitian`,
+  `exists_rate_tendsto_nestedNeumann_of_isHermitian_posDef`,
+  `exists_rate_tendsto_nestedNeumann_of_isHermitian`:
+  order-`(L + 1)` error recurrence and exact asymptotic rate limit for general initial
+  preconditioners `φ₀`.
 - `nnRequiredNests`, `nnRequiredNests_one`, `nnRequiredNests_rpow_eq`,
   `inv_l2_opNorm_inv_sq_le_eigenvalues_conjTranspose_mul_self`,
   `re_trace_conjTranspose_mul_self_le`,
   `l2_opNorm_one_sub_trace_inv_conjTranspose_mul_self_le`,
   `l2_opNorm_nnLinearSystemApprox_sub_lt_of_cond`,
   `l2_opNorm_nnLinearSystemApprox_sub_lt_of_logb`: condition-number contraction and nest bounds.
-- `twoByTwoPosDef_alg1DenseNN_tendsto`, `twoByTwoShear_nnLinearSystemApprox_tendsto`: concrete
-  `2 × 2` convergence witnesses.
+- `twoByTwoPosDef_alg1DenseNN_tendsto`, `twoByTwoShear_nnLinearSystemApprox_tendsto`,
+  `twoByTwoPosDef_nonIdentityInit_rate_tendsto`: concrete `2 × 2` convergence and rate witnesses.
 
 ## Source correspondence
 
-- `nestedNeumann.tex` (`arXiv:2212.02406v1`):
-  - : `isUnit_of_l2_opNorm_one_sub_mul_lt_one`,
+- `nestedNeumann.tex` (`arXiv:2212.02406v3`):
+  - §2.1 NS (Eq. (1), lines 55–59): `isUnit_of_l2_opNorm_one_sub_mul_lt_one`,
     `isUnit_of_l2_opNorm_one_sub_lt_one`, `inv_sub_neumannSeries`,
     `l2_opNorm_neumannSeries_sub_inv_le`, `tendsto_neumannSeries_inv`.
-  - Theorem, Proposition 1, Proof 2:
-    `l2_opNorm_one_sub_neumannSeries_mul_lt_one`, `l2_opNorm_one_sub_nestedNeumann_mul_lt_one`,
-    `inv_sub_nestedNeumann`, `l2_opNorm_nestedNeumann_sub_inv_le`,
-    `tendsto_nestedNeumann_inv_nests`, `tendsto_nestedNeumann_inv_depth`,
-    `tendsto_nestedNeumann_inv_of_matrix_precond_nests`,
+  - §2.4 Theorem, Appendix 1 Proposition, Appendix 2 Proof (Eqs. (9), (26), (32), lines 104–114,
+    300–428): `l2_opNorm_one_sub_neumannSeries_mul_lt_one`,
+    `l2_opNorm_one_sub_nestedNeumann_mul_lt_one`, `inv_sub_nestedNeumann`,
+    `l2_opNorm_nestedNeumann_sub_inv_le`, `tendsto_nestedNeumann_inv_nests`,
+    `tendsto_nestedNeumann_inv_depth`, `tendsto_nestedNeumann_inv_of_matrix_precond_nests`,
     `tendsto_nestedNeumann_inv_of_matrix_precond_depth`,
     `tendsto_nestedNeumann_inv_of_posDef_trace`, `tendsto_alg1DenseNN_inv_of_posDef_nests`,
     `tendsto_alg1DenseNN_inv_of_posDef_depth`, `tendsto_alg2SparseFactorizedNS_of_posDef`.
-  - Corollary 3: `l2_opNorm_nnLinearSystemApprox_sub_le`,
+  - Corollary 3 (Eqs. (14)–(16), lines 150–167): `l2_opNorm_nnLinearSystemApprox_sub_le`,
     `tendsto_nnLinearSystemApprox_nests`, `tendsto_nnLinearSystemApprox_depth`.
-  - Corollary 4:
+  - Corollary 4 (Eqs. (17)–(19), lines 170–192):
     `tendsto_newtonIter_inv`, `tendsto_chebyshevIter_inv`,
     `tendsto_chebyshevNeumannSeries_inv_outer`, `tendsto_chebyshevNeumannSeries_inv_inner`,
     `tendsto_newtonNeumannSeries_inv_outer`, `tendsto_newtonNeumannSeries_inv_inner`.
-  - Proof 5: `nestedNeumann_sub_inv_eq`,
+  - Appendix 5 Proof (Eqs. (40)–(46), lines 496–547): `nestedNeumann_sub_inv_eq`,
     `nestedNeumann_succ_sub_inv_eq`, `l2_opNorm_nestedNeumann_succ_sub_inv_le`,
+    `exists_rate_tendsto_nestedNeumann_of_conj_isHermitian`,
+    `exists_rate_tendsto_nestedNeumann_of_isHermitian_residual`,
+    `exists_rate_tendsto_nestedNeumann_of_posDef_isHermitian`,
+    `exists_rate_tendsto_nestedNeumann_of_isHermitian_posDef`,
     `exists_rate_tendsto_nestedNeumann_of_isHermitian`.
-  - Corollary 5: `nnRequiredNests`,
+  - Corollary 5 (Eqs. (20)–(21), lines 195–205): `nnRequiredNests`,
     `nnRequiredNests_def`, `nnRequiredNests_one`, `nnRequiredNests_rpow_eq`,
     `inv_l2_opNorm_inv_sq_le_eigenvalues_conjTranspose_mul_self`,
     `re_trace_conjTranspose_mul_self_le`,
@@ -600,142 +610,501 @@ theorem l2_opNorm_nestedNeumann_succ_sub_inv_le {W : Matrix n n 𝕜} (hW : IsUn
     _ = ‖W‖ ^ (L + 1) * ‖W⁻¹‖ * ‖nestedNeumann W φ₀ L i - W⁻¹‖ ^ (L + 1) := by
         rw [mul_pow]; ring
 
-private lemma isHermitian_eigenvalues_pos_of_norm_one_sub_lt_one {W : Matrix n n 𝕜}
-    (hW : W.IsHermitian) (hnorm : ‖(1 : Matrix n n 𝕜) - W‖ < 1) (j : n) :
-    0 < hW.eigenvalues j := by
-  have hpi : ‖fun k : n ↦ 1 - hW.eigenvalues k‖ < 1 := by
-    have h1 := l2_opNorm_one_sub_smul_eq hW 1
-    simp only [RCLike.ofReal_one, one_smul, one_mul] at h1
-    exact h1.symm.trans_lt hnorm
-  rw [pi_norm_lt_iff zero_lt_one] at hpi
-  have hj := abs_lt.mp (by simpa [Real.norm_eq_abs] using hpi j)
-  linarith
+private lemma matrix_pow_conj {P H S : Matrix n n 𝕜} (hS : IsUnit S)
+    (hconj : S⁻¹ * P * S = H) (m : ℕ) :
+    P ^ m = S * H ^ m * S⁻¹ := by
+  have hS_det : IsUnit S.det := S.isUnit_iff_isUnit_det.mp hS
+  have hP : P = S * H * S⁻¹ := by
+    calc
+      P = (S * S⁻¹) * P * (S * S⁻¹) := by
+        rw [mul_nonsing_inv S hS_det, Matrix.one_mul, Matrix.mul_one]
+      _ = S * (S⁻¹ * P * S) * S⁻¹ := by simp only [Matrix.mul_assoc]
+      _ = S * H * S⁻¹ := by rw [hconj]
+  induction m with
+  | zero => simp [mul_nonsing_inv S hS_det]
+  | succ m ih =>
+    rw [pow_succ, ih, hP]
+    calc
+      (S * H ^ m * S⁻¹) * (S * H * S⁻¹) = S * (H ^ m * (S⁻¹ * S) * H) * S⁻¹ := by
+        simp only [Matrix.mul_assoc]
+      _ = S * H ^ (m + 1) * S⁻¹ := by
+        rw [nonsing_inv_mul S hS_det, Matrix.mul_one, ← pow_succ]
 
-private lemma isHermitian_l2_opNorm_nestedNeumann_sub_inv {W : Matrix n n 𝕜}
-    (hW : W.IsHermitian) (hnorm : ‖(1 : Matrix n n 𝕜) - W‖ < 1) (L i : ℕ) :
-    ‖nestedNeumann W 1 L i - W⁻¹‖ =
-      ‖fun j : n ↦ |1 - hW.eigenvalues j| ^ ((L + 1) ^ i) * (hW.eigenvalues j)⁻¹‖ := by
-  have hunit : IsUnit W := isUnit_of_l2_opNorm_one_sub_lt_one hnorm
-  have heig_pos := isHermitian_eigenvalues_pos_of_norm_one_sub_lt_one hW hnorm
-  let e := Unitary.conjStarAlgAut 𝕜 (Matrix n n 𝕜) hW.eigenvectorUnitary
-  have hWinv : W⁻¹ = e (diagonal fun j : n ↦ (((hW.eigenvalues j)⁻¹ : ℝ) : 𝕜)) := by
-    refine Matrix.inv_eq_right_inv ?_
-    have hspec := hW.spectral_theorem
-    conv_lhs => arg 1; rw [hspec]
-    rw [← map_mul, diagonal_mul_diagonal]
-    have hdiag1 : diagonal (fun j : n ↦
-        (RCLike.ofReal ∘ hW.eigenvalues) j * (((hW.eigenvalues j)⁻¹ : ℝ) : 𝕜)) = 1 := by
-      ext j k
-      by_cases hjk : j = k
-      · subst hjk
-        simp only [diagonal_apply_eq, one_apply_eq, Function.comp_apply]
-        exact_mod_cast mul_inv_cancel₀ (ne_of_gt (heig_pos j))
-      · simp [diagonal_apply_ne _ hjk, one_apply_ne hjk]
-    rw [hdiag1, map_one]
-  have h1sub : (1 : Matrix n n 𝕜) - W =
-      e (diagonal fun j : n ↦ ((1 - hW.eigenvalues j : ℝ) : 𝕜)) := by
-    dsimp only [e]
-    simpa [RCLike.ofReal_sub, RCLike.ofReal_one] using
-      hW.one_sub_smul_eq_conjStarAlgAut_diagonal 1
-  have hprod : ((1 : Matrix n n 𝕜) - W) ^ ((L + 1) ^ i) * W⁻¹ =
-      e (diagonal fun j : n ↦
-        (((1 - hW.eigenvalues j) ^ ((L + 1) ^ i) * (hW.eigenvalues j)⁻¹ : ℝ) : 𝕜)) := by
-    rw [h1sub, hWinv, ← map_pow, diagonal_pow, ← map_mul, diagonal_mul_diagonal]
-    congr 2
-    ext j
-    push_cast
-    rfl
-  rw [nestedNeumann_sub_inv_eq hunit, Matrix.one_mul, norm_neg, hprod]
-  change ‖Unitary.conjStarAlgAut 𝕜 (Matrix n n 𝕜) hW.eigenvectorUnitary _‖ = _
-  rw [Unitary.conjStarAlgAut_apply, ← Unitary.coe_star, CStarRing.norm_mul_coe_unitary,
-    CStarRing.norm_coe_unitary_mul, l2_opNorm_diagonal]
-  simp only [Pi.norm_def]
-  congr 2
-  funext j
-  apply NNReal.eq
-  simp only [coe_nnNorm, RCLike.norm_ofReal, Real.norm_eq_abs, abs_mul, abs_pow, abs_abs,
-    abs_of_pos (inv_pos.mpr (heig_pos j))]
+private lemma isHermitian_pow_eq_eigenvectorUnitary {H : Matrix n n 𝕜} (hH : H.IsHermitian)
+    (m : ℕ) :
+    H ^ m = (hH.eigenvectorUnitary : Matrix n n 𝕜) *
+      diagonal (fun j ↦ ((hH.eigenvalues j ^ m : ℝ) : 𝕜)) *
+      star (hH.eigenvectorUnitary : Matrix n n 𝕜) := by
+  induction m with
+  | zero =>
+    simp only [pow_zero, RCLike.ofReal_one, diagonal_one, Matrix.mul_one]
+    exact (Unitary.coe_mul_star_self hH.eigenvectorUnitary).symm
+  | succ m ih =>
+    have hspec : H = (hH.eigenvectorUnitary : Matrix n n 𝕜) *
+        diagonal (RCLike.ofReal ∘ hH.eigenvalues) *
+        star (hH.eigenvectorUnitary : Matrix n n 𝕜) := by
+      simpa [Unitary.conjStarAlgAut_apply] using hH.spectral_theorem
+    rw [pow_succ, ih]
+    conv_lhs => arg 2; rw [hspec]
+    calc
+      ((hH.eigenvectorUnitary : Matrix n n 𝕜) *
+          diagonal (fun j ↦ ((hH.eigenvalues j ^ m : ℝ) : 𝕜)) *
+          star (hH.eigenvectorUnitary : Matrix n n 𝕜)) *
+          ((hH.eigenvectorUnitary : Matrix n n 𝕜) *
+          diagonal (RCLike.ofReal ∘ hH.eigenvalues) *
+          star (hH.eigenvectorUnitary : Matrix n n 𝕜))
+        = (hH.eigenvectorUnitary : Matrix n n 𝕜) *
+          diagonal (fun j ↦ ((hH.eigenvalues j ^ m : ℝ) : 𝕜)) *
+          (star (hH.eigenvectorUnitary : Matrix n n 𝕜) *
+            (hH.eigenvectorUnitary : Matrix n n 𝕜)) *
+          diagonal (RCLike.ofReal ∘ hH.eigenvalues) *
+          star (hH.eigenvectorUnitary : Matrix n n 𝕜) := by
+            simp only [Matrix.mul_assoc]
+      _ = (hH.eigenvectorUnitary : Matrix n n 𝕜) *
+          (diagonal (fun j ↦ ((hH.eigenvalues j ^ m : ℝ) : 𝕜)) *
+            diagonal (RCLike.ofReal ∘ hH.eigenvalues)) *
+          star (hH.eigenvectorUnitary : Matrix n n 𝕜) := by
+            rw [Unitary.coe_star_mul_self, Matrix.mul_one]
+            simp only [Matrix.mul_assoc]
+      _ = (hH.eigenvectorUnitary : Matrix n n 𝕜) *
+          diagonal (fun j ↦ ((hH.eigenvalues j ^ (m + 1) : ℝ) : 𝕜)) *
+          star (hH.eigenvectorUnitary : Matrix n n 𝕜) := by
+            rw [diagonal_mul_diagonal]
+            congr 2
+            ext j
+            simp only [Function.comp_apply, pow_succ]
+            push_cast
+            rfl
+
+private lemma posDef_exists_sqrt_isHermitian {M : Matrix n n 𝕜} (hM : M.PosDef) :
+    ∃ S : Matrix n n 𝕜, S.IsHermitian ∧ IsUnit S ∧ S * S = M := by
+  let U : Matrix n n 𝕜 := hM.isHermitian.eigenvectorUnitary
+  let s : n → ℝ := fun j ↦ Real.sqrt (hM.isHermitian.eigenvalues j)
+  let S : Matrix n n 𝕜 := U * diagonal (fun j ↦ (s j : 𝕜)) * star U
+  let Sinv : Matrix n n 𝕜 := U * diagonal (fun j ↦ ((s j)⁻¹ : 𝕜)) * star U
+  have hs_pos : ∀ j : n, 0 < s j := fun j ↦ Real.sqrt_pos.mpr (hM.eigenvalues_pos j)
+  have hS_herm : S.IsHermitian := by
+    change Sᴴ = S
+    dsimp [S]
+    rw [conjTranspose_mul, conjTranspose_mul, star_eq_conjTranspose, conjTranspose_conjTranspose]
+    have hdiag : (diagonal fun j ↦ (s j : 𝕜))ᴴ = diagonal fun j ↦ (s j : 𝕜) := by
+      ext i j
+      by_cases hij : i = j
+      · subst hij
+        simp [RCLike.conj_ofReal]
+      · simp [diagonal_apply_ne _ (Ne.symm hij), diagonal_apply_ne _ hij]
+    rw [hdiag, ← star_eq_conjTranspose, Matrix.mul_assoc]
+  have hSSinv : S * Sinv = 1 := by
+    calc
+      (U * diagonal (fun j ↦ (s j : 𝕜)) * star U) *
+          (U * diagonal (fun j ↦ ((s j)⁻¹ : 𝕜)) * star U)
+        = U * diagonal (fun j ↦ (s j : 𝕜)) * (star U * U) *
+            diagonal (fun j ↦ ((s j)⁻¹ : 𝕜)) * star U := by
+            simp only [Matrix.mul_assoc]
+      _ = U * (diagonal (fun j ↦ (s j : 𝕜)) * diagonal (fun j ↦ ((s j)⁻¹ : 𝕜))) *
+            star U := by
+            rw [Unitary.coe_star_mul_self, Matrix.mul_one]
+            simp only [Matrix.mul_assoc]
+      _ = U * 1 * star U := by
+            rw [diagonal_mul_diagonal]
+            have h1 : diagonal (fun j ↦ (s j : 𝕜) * ((s j)⁻¹ : 𝕜)) = 1 := by
+              ext i j
+              by_cases hij : i = j
+              · subst hij
+                simp only [diagonal_apply_eq, one_apply_eq]
+                rw [← RCLike.ofReal_inv, ← RCLike.ofReal_mul, mul_inv_cancel₀ (hs_pos i).ne',
+                  RCLike.ofReal_one]
+              · simp [diagonal_apply_ne _ hij, one_apply_ne hij]
+            rw [h1]
+      _ = 1 := by
+            rw [Matrix.mul_one]
+            exact Unitary.coe_mul_star_self _
+  have hSinvS : Sinv * S = 1 := by
+    calc
+      (U * diagonal (fun j ↦ ((s j)⁻¹ : 𝕜)) * star U) *
+          (U * diagonal (fun j ↦ (s j : 𝕜)) * star U)
+        = U * diagonal (fun j ↦ ((s j)⁻¹ : 𝕜)) * (star U * U) *
+            diagonal (fun j ↦ (s j : 𝕜)) * star U := by
+            simp only [Matrix.mul_assoc]
+      _ = U * (diagonal (fun j ↦ ((s j)⁻¹ : 𝕜)) * diagonal (fun j ↦ (s j : 𝕜))) *
+            star U := by
+            rw [Unitary.coe_star_mul_self, Matrix.mul_one]
+            simp only [Matrix.mul_assoc]
+      _ = U * 1 * star U := by
+            rw [diagonal_mul_diagonal]
+            have h1 : diagonal (fun j ↦ ((s j)⁻¹ : 𝕜) * (s j : 𝕜)) = 1 := by
+              ext i j
+              by_cases hij : i = j
+              · subst hij
+                simp only [diagonal_apply_eq, one_apply_eq]
+                rw [← RCLike.ofReal_inv, ← RCLike.ofReal_mul, inv_mul_cancel₀ (hs_pos i).ne',
+                  RCLike.ofReal_one]
+              · simp [diagonal_apply_ne _ hij, one_apply_ne hij]
+            rw [h1]
+      _ = 1 := by
+            rw [Matrix.mul_one]
+            exact Unitary.coe_mul_star_self _
+  have hS_unit : IsUnit S := ⟨⟨S, Sinv, hSSinv, hSinvS⟩, rfl⟩
+  have hS_sq : S * S = M := by
+    calc
+      (U * diagonal (fun j ↦ (s j : 𝕜)) * star U) *
+          (U * diagonal (fun j ↦ (s j : 𝕜)) * star U)
+        = U * diagonal (fun j ↦ (s j : 𝕜)) * (star U * U) *
+            diagonal (fun j ↦ (s j : 𝕜)) * star U := by
+            simp only [Matrix.mul_assoc]
+      _ = U * (diagonal (fun j ↦ (s j : 𝕜)) * diagonal (fun j ↦ (s j : 𝕜))) * star U := by
+            rw [Unitary.coe_star_mul_self, Matrix.mul_one]
+            simp only [Matrix.mul_assoc]
+      _ = U * diagonal (RCLike.ofReal ∘ hM.isHermitian.eigenvalues) * star U := by
+            rw [diagonal_mul_diagonal]
+            have hdiag_sq :
+                diagonal (fun j ↦ (s j : 𝕜) * (s j : 𝕜)) =
+                  diagonal (RCLike.ofReal ∘ hM.isHermitian.eigenvalues) := by
+              congr 1
+              ext j
+              simp only [Function.comp_apply, s]
+              rw [← RCLike.ofReal_mul, Real.mul_self_sqrt (hM.eigenvalues_pos j).le]
+            rw [hdiag_sq]
+      _ = M := by
+            simpa [Unitary.conjStarAlgAut_apply, U] using hM.isHermitian.spectral_theorem.symm
+  exact ⟨S, hS_herm, hS_unit, hS_sq⟩
+
+private lemma real_abs_pow_of_even {x : ℝ} {m : ℕ} (hm : Even m) :
+    x ^ m = |x| ^ m := by
+  obtain ⟨k, rfl⟩ := hm
+  rw [← two_mul, pow_mul, pow_mul, sq_abs]
+
+private lemma real_pow_of_neg_of_odd {x : ℝ} {m : ℕ} (hx : x < 0) (hm : Odd m) :
+    x ^ m = -(|x| ^ m) := by
+  rw [abs_of_neg hx, hm.neg_pow, neg_neg]
+
+/-- Exact asymptotic convergence rate of order `L + 1` (`1 ≤ L`) for general initial
+preconditioner `φ₀` whenever the initial residual `1 - φ₀ * W` satisfies `‖1 - φ₀ * W‖ < 1`,
+`φ₀ * W ≠ 1`, and is similar via `S` (`IsUnit S`) to a Hermitian matrix: the ratio
+`‖nestedNeumann W φ₀ L (i + 1) - W⁻¹‖ / ‖nestedNeumann W φ₀ L i - W⁻¹‖ ^ (L + 1)` converges
+to a strictly positive limit `μ > 0`. -/
+theorem exists_rate_tendsto_nestedNeumann_of_conj_isHermitian [Nonempty n]
+    {W φ₀ S : Matrix n n 𝕜} (hS : IsUnit S)
+    (hH : (S⁻¹ * ((1 : Matrix n n 𝕜) - φ₀ * W) * S).IsHermitian)
+    (hnorm : ‖(1 : Matrix n n 𝕜) - φ₀ * W‖ < 1) (hne : φ₀ * W ≠ 1)
+    {L : ℕ} (hL : 1 ≤ L) :
+    ∃ μ > 0, Tendsto
+      (fun i ↦ ‖nestedNeumann W φ₀ L (i + 1) - W⁻¹‖ /
+        ‖nestedNeumann W φ₀ L i - W⁻¹‖ ^ (L + 1))
+      atTop (𝓝 μ) := by
+  have hunit : IsUnit W := (isUnit_of_l2_opNorm_one_sub_mul_lt_one hnorm).2.2
+  have hS_det : IsUnit S.det := S.isUnit_iff_isUnit_det.mp hS
+  have hW_det : IsUnit W.det := W.isUnit_iff_isUnit_det.mp hunit
+  let P : Matrix n n 𝕜 := 1 - φ₀ * W
+  let H : Matrix n n 𝕜 := S⁻¹ * P * S
+  let U : Matrix n n 𝕜 := hH.eigenvectorUnitary
+  let lam : n → ℝ := hH.eigenvalues
+  let A : Matrix n n 𝕜 := S * U
+  let M : Matrix n n 𝕜 := star U * S⁻¹ * W⁻¹
+  have hU_unit : IsUnit U :=
+    ⟨⟨U, star U, Unitary.coe_mul_star_self _, Unitary.coe_star_mul_self _⟩, rfl⟩
+  have hUstar_unit : IsUnit (star U) :=
+    ⟨⟨star U, U, Unitary.coe_star_mul_self _, Unitary.coe_mul_star_self _⟩, rfl⟩
+  have hSinv_unit : IsUnit S⁻¹ :=
+    ⟨⟨S⁻¹, S, Matrix.nonsing_inv_mul S hS_det, Matrix.mul_nonsing_inv S hS_det⟩, rfl⟩
+  have hWinv_unit : IsUnit W⁻¹ :=
+    ⟨⟨W⁻¹, W, Matrix.nonsing_inv_mul W hW_det, Matrix.mul_nonsing_inv W hW_det⟩, rfl⟩
+  have hA_unit : IsUnit A := hS.mul hU_unit
+  have hM_unit : IsUnit M := (hUstar_unit.mul hSinv_unit).mul hWinv_unit
+  have hP_ne : P ≠ 0 := sub_ne_zero.mpr hne.symm
+  have hH_ne : H ≠ 0 := by
+    intro h0
+    apply hP_ne
+    calc
+      P = (S * S⁻¹) * P * (S * S⁻¹) := by
+        rw [mul_nonsing_inv S hS_det, Matrix.one_mul, Matrix.mul_one]
+      _ = S * H * S⁻¹ := by simp only [H, Matrix.mul_assoc]
+      _ = 0 := by rw [h0, Matrix.mul_zero, Matrix.zero_mul]
+  have hex_lam_ne : ∃ j₀ : n, lam j₀ ≠ 0 := by
+    by_contra! hall
+    apply hH_ne
+    have hdiag0 : diagonal (RCLike.ofReal ∘ lam) = (0 : Matrix n n 𝕜) := by
+      ext i j
+      by_cases hij : i = j
+      · subst hij
+        simp [hall i]
+      · simp [diagonal_apply_ne _ hij]
+    calc
+      H = U * diagonal (RCLike.ofReal ∘ lam) * star U := by
+        simpa [U, lam, Unitary.conjStarAlgAut_apply] using hH.spectral_theorem
+      _ = 0 := by rw [hdiag0, Matrix.mul_zero, Matrix.zero_mul]
+  let r : n → ℝ := fun j ↦ |lam j|
+  let ρ : ℝ := Finset.univ.sup' Finset.univ_nonempty r
+  have hρ_pos : 0 < ρ := by
+    obtain ⟨j₀, hj₀⟩ := hex_lam_ne
+    exact (abs_pos.mpr hj₀).trans_le (Finset.le_sup' r (Finset.mem_univ j₀))
+  let Smax : Finset n := Finset.univ.filter fun j ↦ r j = ρ
+  have hSmax_ne : Smax.Nonempty := by
+    obtain ⟨j₁, _, hj₁⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty r
+    exact ⟨j₁, Finset.mem_filter.mpr ⟨Finset.mem_univ j₁, hj₁.symm⟩⟩
+  let Srest : Finset n := Finset.univ.filter fun j ↦ r j < ρ
+  let ρrest : ℝ := if h : Srest.Nonempty then Srest.sup' h r else 0
+  have hρrest_nonneg : 0 ≤ ρrest := by
+    dsimp [ρrest]
+    split_ifs with h
+    · obtain ⟨j₀, hj₀⟩ := h
+      exact (abs_nonneg (lam j₀)).trans (Finset.le_sup' r hj₀)
+    · exact le_rfl
+  have hρrest_lt : ρrest < ρ := by
+    dsimp [ρrest]
+    split_ifs with h
+    · exact (Finset.sup'_lt_iff h).2 fun j hj ↦ (Finset.mem_filter.mp hj).2
+    · exact hρ_pos
+  have hr_le_ρrest : ∀ {j : n}, j ∉ Smax → r j ≤ ρrest := by
+    intro j hj
+    have hj_le : r j ≤ ρ := Finset.le_sup' r (Finset.mem_univ j)
+    have hj_ne : r j ≠ ρ := fun heq ↦ hj (Finset.mem_filter.mpr ⟨Finset.mem_univ j, heq⟩)
+    have hj_rest : j ∈ Srest :=
+      Finset.mem_filter.mpr ⟨Finset.mem_univ j, lt_of_le_of_ne hj_le hj_ne⟩
+    have hne_rest : Srest.Nonempty := ⟨j, hj_rest⟩
+    have hsup : r j ≤ Srest.sup' hne_rest r := Finset.le_sup' r hj_rest
+    simpa [ρrest, hne_rest] using hsup
+  let Qsign : Matrix n n 𝕜 := diagonal fun j ↦
+    if j ∈ Smax then (if Even (L + 1) then (1 : 𝕜) else if 0 ≤ lam j then 1 else -1) else 0
+  let C : ℝ := ‖A * Qsign * M‖
+  have hQsign_ne : Qsign ≠ 0 := by
+    obtain ⟨j₀, hj₀⟩ := hSmax_ne
+    intro h0
+    have h00 := congr_arg (fun X : Matrix n n 𝕜 ↦ X j₀ j₀) h0
+    dsimp [Qsign] at h00
+    simp only [diagonal_apply_eq, hj₀, ↓reduceIte] at h00
+    split_ifs at h00 <;> norm_num at h00
+  have hC_pos : 0 < C := by
+    refine norm_pos_iff.mpr fun h0 ↦ hQsign_ne ?_
+    have hA_det : IsUnit A.det := A.isUnit_iff_isUnit_det.mp hA_unit
+    have hM_det : IsUnit M.det := M.isUnit_iff_isUnit_det.mp hM_unit
+    calc
+      Qsign = (A⁻¹ * A) * Qsign * (M * M⁻¹) := by
+        rw [nonsing_inv_mul A hA_det, Matrix.mul_nonsing_inv M hM_det, Matrix.one_mul,
+          Matrix.mul_one]
+      _ = A⁻¹ * (A * Qsign * M) * M⁻¹ := by simp only [Matrix.mul_assoc]
+      _ = 0 := by rw [h0, Matrix.mul_zero, Matrix.zero_mul]
+  let Dmax : ℕ → Matrix n n 𝕜 := fun i ↦
+    diagonal fun j ↦ if j ∈ Smax then ((lam j ^ ((L + 1) ^ i) : ℝ) : 𝕜) else 0
+  let Drest : ℕ → Matrix n n 𝕜 := fun i ↦
+    diagonal fun j ↦ if j ∈ Smax then 0 else ((lam j ^ ((L + 1) ^ i) : ℝ) : 𝕜)
+  have hsplit : ∀ i : ℕ,
+      diagonal (fun j ↦ ((lam j ^ ((L + 1) ^ i) : ℝ) : 𝕜)) = Dmax i + Drest i := by
+    intro i
+    ext a b
+    by_cases hab : a = b
+    · subst hab
+      by_cases ha : a ∈ Smax <;> simp [Dmax, Drest, ha]
+    · simp [Dmax, Drest, diagonal_apply_ne _ hab]
+  have hDmax_eq : ∀ {i : ℕ}, 1 ≤ i →
+      Dmax i = ((ρ ^ ((L + 1) ^ i) : ℝ) : 𝕜) • Qsign := by
+    intro i hi
+    ext a b
+    by_cases hab : a = b
+    · subst hab
+      by_cases ha : a ∈ Smax
+      · have hr_eq : |lam a| = ρ := (Finset.mem_filter.mp ha).2
+        simp only [Dmax, Qsign, diagonal_apply_eq, ha, ↓reduceIte, Matrix.smul_apply, smul_eq_mul]
+        by_cases heven : Even (L + 1)
+        · have hpow_even : Even ((L + 1) ^ i) := heven.pow_of_ne_zero (by omega)
+          have hval : lam a ^ ((L + 1) ^ i) = ρ ^ ((L + 1) ^ i) := by
+            rw [real_abs_pow_of_even hpow_even, hr_eq]
+          simp [heven, hval]
+        · have hodd : Odd (L + 1) := Nat.not_even_iff_odd.mp heven
+          have hpow_odd : Odd ((L + 1) ^ i) := hodd.pow
+          by_cases hnonneg : 0 ≤ lam a
+          · have hval : lam a ^ ((L + 1) ^ i) = ρ ^ ((L + 1) ^ i) := by
+              rw [← abs_of_nonneg hnonneg, hr_eq]
+            simp [heven, hnonneg, hval]
+          · have hneg : lam a < 0 := lt_of_not_ge hnonneg
+            have hval : lam a ^ ((L + 1) ^ i) = -(ρ ^ ((L + 1) ^ i)) := by
+              rw [real_pow_of_neg_of_odd hneg hpow_odd, hr_eq]
+            simp [heven, hnonneg, hval]
+      · simp [Dmax, Qsign, diagonal_apply_eq, ha]
+    · simp [Dmax, Qsign, diagonal_apply_ne _ hab]
+  have hDrest_norm : ∀ i : ℕ, ‖Drest i‖ ≤ ρrest ^ ((L + 1) ^ i) := by
+    intro i
+    dsimp [Drest]
+    rw [l2_opNorm_diagonal]
+    refine (pi_norm_le_iff_of_nonneg (pow_nonneg hρrest_nonneg _)).2 fun j ↦ ?_
+    by_cases hj : j ∈ Smax
+    · simp [hj, pow_nonneg hρrest_nonneg]
+    · simp only [hj, ↓reduceIte, RCLike.norm_ofReal, abs_pow]
+      exact pow_le_pow_left₀ (abs_nonneg _) (hr_le_ρrest hj) _
+  have herr_eq : ∀ i : ℕ,
+      ‖nestedNeumann W φ₀ L i - W⁻¹‖ = ‖A * Dmax i * M + A * Drest i * M‖ := by
+    intro i
+    rw [nestedNeumann_sub_inv_eq hunit, norm_neg,
+      matrix_pow_conj hS (rfl : S⁻¹ * P * S = H),
+      isHermitian_pow_eq_eigenvectorUnitary hH, hsplit i]
+    have hmat :
+        S * (U * (Dmax i + Drest i) * star U) * S⁻¹ * W⁻¹ = A * Dmax i * M + A * Drest i * M := by
+      simp only [A, M, Matrix.mul_add, Matrix.add_mul, Matrix.mul_assoc]
+    rw [hmat]
+  have hdiff_bound : ∀ {i : ℕ}, 1 ≤ i →
+      |‖nestedNeumann W φ₀ L i - W⁻¹‖ - ρ ^ ((L + 1) ^ i) * C| ≤
+        (‖A‖ * ‖M‖) * ρrest ^ ((L + 1) ^ i) := by
+    intro i hi
+    rw [herr_eq i, hDmax_eq hi]
+    have hsmul_norm :
+        ‖A * (((ρ ^ ((L + 1) ^ i) : ℝ) : 𝕜) • Qsign) * M‖ =
+          ρ ^ ((L + 1) ^ i) * C := by
+      rw [Matrix.mul_smul, Matrix.smul_mul, norm_smul, RCLike.norm_ofReal,
+        abs_of_nonneg (pow_nonneg hρ_pos.le _)]
+    have habs :
+        |‖A * (((ρ ^ ((L + 1) ^ i) : ℝ) : 𝕜) • Qsign) * M + A * Drest i * M‖ -
+            ‖A * (((ρ ^ ((L + 1) ^ i) : ℝ) : 𝕜) • Qsign) * M‖| ≤
+          ‖A * Drest i * M‖ := by
+      simpa [add_sub_cancel_left] using
+        abs_norm_sub_norm_le (A * (((ρ ^ ((L + 1) ^ i) : ℝ) : 𝕜) • Qsign) * M + A * Drest i * M)
+          (A * (((ρ ^ ((L + 1) ^ i) : ℝ) : 𝕜) • Qsign) * M)
+    rw [hsmul_norm] at habs
+    have hrem : ‖A * Drest i * M‖ ≤ (‖A‖ * ‖M‖) * ρrest ^ ((L + 1) ^ i) := by
+      calc
+        ‖A * Drest i * M‖ ≤ ‖A * Drest i‖ * ‖M‖ := norm_mul_le _ _
+        _ ≤ (‖A‖ * ‖Drest i‖) * ‖M‖ :=
+            mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _)
+        _ ≤ (‖A‖ * ρrest ^ ((L + 1) ^ i)) * ‖M‖ :=
+            mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left (hDrest_norm i) (norm_nonneg _)) (norm_nonneg _)
+        _ = (‖A‖ * ‖M‖) * ρrest ^ ((L + 1) ^ i) := by ring
+    exact habs.trans hrem
+  let f : ℕ → ℝ := fun i ↦ ‖nestedNeumann W φ₀ L i - W⁻¹‖ / ρ ^ ((L + 1) ^ i)
+  have hexp : Tendsto (fun i : ℕ ↦ (L + 1) ^ i) atTop atTop :=
+    tendsto_pow_atTop_atTop_of_one_lt (by omega)
+  have hratio_zero :
+      Tendsto (fun i : ℕ ↦ (‖A‖ * ‖M‖) * (ρrest / ρ) ^ ((L + 1) ^ i)) atTop (𝓝 0) := by
+    have hpow : Tendsto (fun i : ℕ ↦ (ρrest / ρ) ^ ((L + 1) ^ i)) atTop (𝓝 0) :=
+      (tendsto_pow_atTop_nhds_zero_of_lt_one (div_nonneg hρrest_nonneg hρ_pos.le)
+        ((div_lt_one hρ_pos).mpr hρrest_lt)).comp hexp
+    simpa using hpow.const_mul (‖A‖ * ‖M‖)
+  have hf_tend : Tendsto f atTop (𝓝 C) := by
+    rw [tendsto_iff_norm_sub_tendsto_zero]
+    refine squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_ hratio_zero
+    filter_upwards [eventually_ge_atTop 1] with i hi
+    have hρm_pos : 0 < ρ ^ ((L + 1) ^ i) := pow_pos hρ_pos _
+    have hdiv : |f i - C| ≤ (‖A‖ * ‖M‖) * (ρrest / ρ) ^ ((L + 1) ^ i) := by
+      have h1 := div_le_div_of_nonneg_right (hdiff_bound hi) hρm_pos.le
+      have h2 : |f i - C| =
+          |‖nestedNeumann W φ₀ L i - W⁻¹‖ - ρ ^ ((L + 1) ^ i) * C| / ρ ^ ((L + 1) ^ i) := by
+        have hsub : f i - C =
+            (‖nestedNeumann W φ₀ L i - W⁻¹‖ - ρ ^ ((L + 1) ^ i) * C) / ρ ^ ((L + 1) ^ i) := by
+          dsimp [f]
+          field_simp [hρm_pos.ne']
+        rw [hsub, abs_div, abs_of_pos hρm_pos]
+      rw [h2]
+      calc
+        |‖nestedNeumann W φ₀ L i - W⁻¹‖ - ρ ^ ((L + 1) ^ i) * C| / ρ ^ ((L + 1) ^ i)
+          ≤ ((‖A‖ * ‖M‖) * ρrest ^ ((L + 1) ^ i)) / ρ ^ ((L + 1) ^ i) := h1
+        _ = (‖A‖ * ‖M‖) * (ρrest / ρ) ^ ((L + 1) ^ i) := by
+            rw [div_pow]; ring
+    simpa [Real.norm_eq_abs] using hdiv
+  have hf_succ : Tendsto (fun i ↦ f (i + 1)) atTop (𝓝 C) :=
+    hf_tend.comp (tendsto_add_atTop_nat 1)
+  have hf_pow : Tendsto (fun i ↦ f i ^ (L + 1)) atTop (𝓝 (C ^ (L + 1))) :=
+    hf_tend.pow (L + 1)
+  have hCpow_ne : C ^ (L + 1) ≠ 0 := pow_ne_zero (L + 1) hC_pos.ne'
+  refine ⟨C / C ^ (L + 1), div_pos hC_pos (pow_pos hC_pos (L + 1)), ?_⟩
+  have hquot : Tendsto (fun i ↦ f (i + 1) / f i ^ (L + 1)) atTop (𝓝 (C / C ^ (L + 1))) :=
+    hf_succ.div hf_pow hCpow_ne
+  refine hquot.congr' (Eventually.of_forall fun i ↦ ?_)
+  dsimp [f]
+  have hρ_pow_ne : ρ ^ ((L + 1) ^ i) ≠ 0 := (pow_pos hρ_pos _).ne'
+  have hρ_succ_eq : (ρ ^ ((L + 1) ^ i)) ^ (L + 1) = ρ ^ ((L + 1) ^ (i + 1)) := by
+    rw [← pow_mul, ← pow_succ]
+  rw [div_pow, hρ_succ_eq]
+  field_simp [hρ_pow_ne]
+
+/-- Exact asymptotic convergence rate of order `L + 1` (`1 ≤ L`) for arbitrary initial
+preconditioner `φ₀` whenever the initial residual `1 - φ₀ * W` is Hermitian with
+`‖1 - φ₀ * W‖ < 1` and `φ₀ * W ≠ 1`. -/
+theorem exists_rate_tendsto_nestedNeumann_of_isHermitian_residual [Nonempty n]
+    {W φ₀ : Matrix n n 𝕜} (hP : ((1 : Matrix n n 𝕜) - φ₀ * W).IsHermitian)
+    (hnorm : ‖(1 : Matrix n n 𝕜) - φ₀ * W‖ < 1) (hne : φ₀ * W ≠ 1)
+    {L : ℕ} (hL : 1 ≤ L) :
+    ∃ μ > 0, Tendsto
+      (fun i ↦ ‖nestedNeumann W φ₀ L (i + 1) - W⁻¹‖ /
+        ‖nestedNeumann W φ₀ L i - W⁻¹‖ ^ (L + 1))
+      atTop (𝓝 μ) :=
+  exists_rate_tendsto_nestedNeumann_of_conj_isHermitian (S := 1) isUnit_one
+    (by simpa using hP) hnorm hne hL
+
+/-- Exact asymptotic convergence rate of order `L + 1` (`1 ≤ L`) for a positive definite matrix `W`
+and an arbitrary Hermitian initial preconditioner `φ₀` (not necessarily `1` or commuting with `W`)
+satisfying `‖1 - φ₀ * W‖ < 1` and `φ₀ * W ≠ 1`. -/
+theorem exists_rate_tendsto_nestedNeumann_of_posDef_isHermitian [Nonempty n]
+    {W φ₀ : Matrix n n 𝕜} (hW : W.PosDef) (hφ₀ : φ₀.IsHermitian)
+    (hnorm : ‖(1 : Matrix n n 𝕜) - φ₀ * W‖ < 1) (hne : φ₀ * W ≠ 1)
+    {L : ℕ} (hL : 1 ≤ L) :
+    ∃ μ > 0, Tendsto
+      (fun i ↦ ‖nestedNeumann W φ₀ L (i + 1) - W⁻¹‖ /
+        ‖nestedNeumann W φ₀ L i - W⁻¹‖ ^ (L + 1))
+      atTop (𝓝 μ) := by
+  obtain ⟨S, hS_herm, hS_unit, hS_sq⟩ := posDef_exists_sqrt_isHermitian hW
+  have hS_det : IsUnit S.det := S.isUnit_iff_isUnit_det.mp hS_unit
+  have hSinv_unit : IsUnit S⁻¹ :=
+    ⟨⟨S⁻¹, S, Matrix.nonsing_inv_mul S hS_det, Matrix.mul_nonsing_inv S hS_det⟩, rfl⟩
+  have hconj_eq : (S⁻¹)⁻¹ * ((1 : Matrix n n 𝕜) - φ₀ * W) * S⁻¹ =
+      1 - S * φ₀ * S := by
+    have hSinv_inv : (S⁻¹ : Matrix n n 𝕜)⁻¹ = S := by
+      refine Matrix.inv_eq_right_inv ?_
+      exact Matrix.nonsing_inv_mul S hS_det
+    rw [hSinv_inv, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one,
+      Matrix.mul_nonsing_inv S hS_det]
+    have hmul : S * (φ₀ * W) * S⁻¹ = S * φ₀ * S := by
+      calc
+        S * (φ₀ * W) * S⁻¹ = S * φ₀ * (S * S) * S⁻¹ := by rw [hS_sq]; simp only [Matrix.mul_assoc]
+        _ = S * φ₀ * S * (S * S⁻¹) := by simp only [Matrix.mul_assoc]
+        _ = S * φ₀ * S := by rw [Matrix.mul_nonsing_inv S hS_det, Matrix.mul_one]
+    rw [hmul]
+  have hH : ((S⁻¹)⁻¹ * ((1 : Matrix n n 𝕜) - φ₀ * W) * S⁻¹).IsHermitian := by
+    rw [hconj_eq]
+    change (1 - S * φ₀ * S)ᴴ = 1 - S * φ₀ * S
+    rw [conjTranspose_sub, conjTranspose_one, conjTranspose_mul, conjTranspose_mul, hS_herm.eq,
+      hφ₀.eq, Matrix.mul_assoc]
+  exact exists_rate_tendsto_nestedNeumann_of_conj_isHermitian hSinv_unit hH hnorm hne hL
+
+/-- Exact asymptotic convergence rate of order `L + 1` (`1 ≤ L`) for a Hermitian matrix `W` and
+an arbitrary positive definite initial preconditioner `φ₀` (not necessarily `1` or commuting with
+`W`) satisfying `‖1 - φ₀ * W‖ < 1` and `φ₀ * W ≠ 1`. -/
+theorem exists_rate_tendsto_nestedNeumann_of_isHermitian_posDef [Nonempty n]
+    {W φ₀ : Matrix n n 𝕜} (hW : W.IsHermitian) (hφ₀ : φ₀.PosDef)
+    (hnorm : ‖(1 : Matrix n n 𝕜) - φ₀ * W‖ < 1) (hne : φ₀ * W ≠ 1)
+    {L : ℕ} (hL : 1 ≤ L) :
+    ∃ μ > 0, Tendsto
+      (fun i ↦ ‖nestedNeumann W φ₀ L (i + 1) - W⁻¹‖ /
+        ‖nestedNeumann W φ₀ L i - W⁻¹‖ ^ (L + 1))
+      atTop (𝓝 μ) := by
+  obtain ⟨S, hS_herm, hS_unit, hS_sq⟩ := posDef_exists_sqrt_isHermitian hφ₀
+  have hS_det : IsUnit S.det := S.isUnit_iff_isUnit_det.mp hS_unit
+  have hconj_eq : S⁻¹ * ((1 : Matrix n n 𝕜) - φ₀ * W) * S = 1 - S * W * S := by
+    rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, Matrix.nonsing_inv_mul S hS_det]
+    have hmul : S⁻¹ * (φ₀ * W) * S = S * W * S := by
+      calc
+        S⁻¹ * (φ₀ * W) * S = (S⁻¹ * S) * S * W * S := by
+          rw [← hS_sq]; simp only [Matrix.mul_assoc]
+        _ = S * W * S := by rw [Matrix.nonsing_inv_mul S hS_det, Matrix.one_mul]
+    rw [hmul]
+  have hH : (S⁻¹ * ((1 : Matrix n n 𝕜) - φ₀ * W) * S).IsHermitian := by
+    rw [hconj_eq]
+    change (1 - S * W * S)ᴴ = 1 - S * W * S
+    rw [conjTranspose_sub, conjTranspose_one, conjTranspose_mul, conjTranspose_mul, hS_herm.eq,
+      hW.eq, Matrix.mul_assoc]
+  exact exists_rate_tendsto_nestedNeumann_of_conj_isHermitian hS_unit hH hnorm hne hL
 
 /-- Exact asymptotic convergence rate of order `L + 1` (`1 ≤ L`) for a Hermitian matrix `W ≠ 1`
-satisfying `‖1 - W‖ < 1`: the ratio `‖nestedNeumann W 1 L (i + 1) - W⁻¹‖ /
-‖nestedNeumann W 1 L i - W⁻¹‖ ^ (L + 1)` converges to a strictly positive limit `μ > 0`. -/
+with default initialization `φ₀ = 1` satisfying `‖1 - W‖ < 1`: the ratio
+`‖nestedNeumann W 1 L (i + 1) - W⁻¹‖ / ‖nestedNeumann W 1 L i - W⁻¹‖ ^ (L + 1)` converges to a
+strictly positive limit `μ > 0`. -/
 theorem exists_rate_tendsto_nestedNeumann_of_isHermitian [Nonempty n] {W : Matrix n n 𝕜}
     (hW : W.IsHermitian) (hnorm : ‖(1 : Matrix n n 𝕜) - W‖ < 1) (hne : W ≠ 1)
     {L : ℕ} (hL : 1 ≤ L) :
     ∃ μ > 0, Tendsto
       (fun i ↦ ‖nestedNeumann W 1 L (i + 1) - W⁻¹‖ /
         ‖nestedNeumann W 1 L i - W⁻¹‖ ^ (L + 1))
-      atTop (𝓝 μ) := by
-  let r : n → ℝ := fun j ↦ |1 - hW.eigenvalues j|
-  let c : n → ℝ := fun j ↦ (hW.eigenvalues j)⁻¹
-  have heig_pos := isHermitian_eigenvalues_pos_of_norm_one_sub_lt_one hW hnorm
-  have hc_pos : ∀ j : n, 0 < c j := fun j ↦ inv_pos.mpr (heig_pos j)
-  have hex_r_pos : ∃ j₀ : n, 0 < r j₀ := by
-    by_contra! hall
-    apply hne
-    have hdiag1 : diagonal (RCLike.ofReal ∘ hW.eigenvalues) = (1 : Matrix n n 𝕜) := by
-      ext j k
-      by_cases hjk : j = k
-      · subst hjk
-        have hr0 : |1 - hW.eigenvalues j| = 0 := le_antisymm (hall j) (abs_nonneg _)
-        simp [show hW.eigenvalues j = 1 by linarith [abs_eq_zero.mp hr0]]
-      · simp [diagonal_apply_ne _ hjk, one_apply_ne hjk]
-    conv_lhs => rw [hW.spectral_theorem, hdiag1, map_one]
-  let ρ : ℝ := Finset.univ.sup' Finset.univ_nonempty r
-  have hρ_pos : 0 < ρ := by
-    obtain ⟨j₀, hj₀⟩ := hex_r_pos
-    exact hj₀.trans_le (Finset.le_sup' r (Finset.mem_univ j₀))
-  let Smax : Finset n := Finset.univ.filter fun j ↦ r j = ρ
-  have hSmax_ne : Smax.Nonempty := by
-    obtain ⟨j₁, _, hj₁⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty r
-    exact ⟨j₁, Finset.mem_filter.mpr ⟨Finset.mem_univ j₁, hj₁.symm⟩⟩
-  let Cmax : ℝ := Smax.sup' hSmax_ne c
-  have hCmax_pos : 0 < Cmax := by
-    obtain ⟨j₁, hj₁⟩ := hSmax_ne
-    exact (hc_pos j₁).trans_le (Finset.le_sup' c hj₁)
-  have hev_m : ∀ᶠ m : ℕ in atTop,
-      Finset.univ.sup' Finset.univ_nonempty (fun j : n ↦ r j ^ m * c j) = ρ ^ m * Cmax := by
-    have hev_j : ∀ j ∈ Finset.univ, ∀ᶠ m : ℕ in atTop, r j ^ m * c j ≤ ρ ^ m * Cmax := by
-      intro j _
-      by_cases hjS : j ∈ Smax
-      · exact Filter.Eventually.of_forall fun m ↦ by
-          rw [(Finset.mem_filter.mp hjS).2]
-          exact mul_le_mul_of_nonneg_left (Finset.le_sup' c hjS) (pow_nonneg hρ_pos.le m)
-      · have hrj_lt : r j < ρ := lt_of_le_of_ne (Finset.le_sup' r (Finset.mem_univ j))
-          fun heq ↦ hjS (Finset.mem_filter.mpr ⟨Finset.mem_univ j, heq⟩)
-        have htend : Tendsto (fun m : ℕ ↦ (r j / ρ) ^ m * c j) atTop (𝓝 0) := by
-          simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one
-            (div_nonneg (abs_nonneg _) hρ_pos.le) ((div_lt_one hρ_pos).mpr hrj_lt)).mul_const
-            (c j)
-        filter_upwards [htend.eventually_le_const hCmax_pos] with m hm
-        rw [div_pow, div_mul_eq_mul_div, div_le_iff₀ (pow_pos hρ_pos m)] at hm
-        linarith
-    filter_upwards [(eventually_all_finset Finset.univ).mpr hev_j] with m hm
-    refine le_antisymm (Finset.sup'_le Finset.univ_nonempty _ fun j hj ↦ hm j hj) ?_
-    obtain ⟨jstar, hjstar_mem, hjstar_eq⟩ := Finset.exists_mem_eq_sup' hSmax_ne c
-    have hr_jstar : r jstar = ρ := (Finset.mem_filter.mp hjstar_mem).2
-    calc
-      ρ ^ m * Cmax = r jstar ^ m * c jstar := by rw [hr_jstar, ← hjstar_eq]
-      _ ≤ Finset.univ.sup' Finset.univ_nonempty (fun j : n ↦ r j ^ m * c j) :=
-          Finset.le_sup' (fun j : n ↦ r j ^ m * c j) (Finset.mem_univ jstar)
-  have hexp : Tendsto (fun i : ℕ ↦ (L + 1) ^ i) atTop atTop :=
-    tendsto_pow_atTop_atTop_of_one_lt (by omega)
-  have hev_i : ∀ᶠ i : ℕ in atTop,
-      ‖nestedNeumann W 1 L i - W⁻¹‖ = ρ ^ ((L + 1) ^ i) * Cmax := by
-    filter_upwards [hexp.eventually hev_m] with i hi
-    rw [isHermitian_l2_opNorm_nestedNeumann_sub_inv hW hnorm L i,
-      pi_norm_eq_sup'_of_nonneg _ fun j ↦
-        mul_nonneg (pow_nonneg (abs_nonneg _) _) (hc_pos j).le]
-    exact hi
-  have hev_succ : ∀ᶠ i : ℕ in atTop,
-      ‖nestedNeumann W 1 L (i + 1) - W⁻¹‖ = ρ ^ ((L + 1) ^ (i + 1)) * Cmax :=
-    (tendsto_add_atTop_nat 1).eventually hev_i
-  refine ⟨Cmax / Cmax ^ (L + 1), div_pos hCmax_pos (pow_pos hCmax_pos (L + 1)), ?_⟩
-  refine tendsto_nhds_of_eventually_eq ?_
-  filter_upwards [hev_i, hev_succ] with i hi hisucc
-  rw [hisucc, hi, mul_pow, ← pow_mul, ← pow_succ]
-  have hρ_pow_ne : ρ ^ ((L + 1) ^ (i + 1)) ≠ 0 := ne_of_gt (pow_pos hρ_pos _)
-  field_simp [hρ_pow_ne]
+      atTop (𝓝 μ) :=
+  exists_rate_tendsto_nestedNeumann_of_isHermitian_residual
+    (by simpa using isHermitian_one.sub hW) (by simpa using hnorm) (by simpa using hne) hL
 
 end ConvergenceRate
 
@@ -746,9 +1115,8 @@ section ConditionNumberBounds
 variable {n k 𝕜 : Type*} [Fintype n] [DecidableEq n] [Fintype k] [DecidableEq k] [RCLike 𝕜]
 
 /-- Generalized required nest count `i(L) = log_{L+1}(2 κ^{2 / log₂ e}) - 1` formalizing
- (`nestedNeumann.tex:203`), which underestimates the required
-condition-number exponent as proved in `ErrataCounterexamples.lean`
-(`cor5_nnRequiredNests_insufficient`). -/
+Eq. (21) (`nestedNeumann.tex:203`), which underestimates the required condition-number exponent as
+proved in `ErrataCounterexamples.lean` (`cor5_nnRequiredNests_insufficient`). -/
 noncomputable def nnRequiredNests (L κ : ℝ) : ℝ :=
   Real.logb (L + 1) (2 * κ ^ (2 / Real.logb 2 (Real.exp 1))) - 1
 
@@ -1004,6 +1372,83 @@ theorem twoByTwoShear_nnLinearSystemApprox_tendsto :
   have hA₀ : IsUnit A₀ :=
     A₀.isUnit_iff_isUnit_det.mpr (by simp [A₀, Matrix.det_fin_two])
   exact ⟨hA₀, fun B ↦ tendsto_nnLinearSystemApprox_nests hA₀ B (by decide)⟩
+
+/-- Concrete `2 × 2` non-identity, non-commuting initial preconditioner witness
+`W₀ = !![3, 1; 1, 3]`, `φ₀ = diag(1 / 4, 1 / 3)` demonstrating that the exact positive
+asymptotic rate limit holds for general `φ₀ ≠ 1`. -/
+theorem twoByTwoPosDef_nonIdentityInit_rate_tendsto :
+    let W₀ : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![3, 1], ![1, 3]]
+    let φ₀ : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![(1 / 4 : ℝ), 1 / 3]
+    W₀.PosDef ∧ φ₀.IsHermitian ∧ φ₀ ≠ 1 ∧
+      ∃ μ > 0, Tendsto
+        (fun i ↦ ‖nestedNeumann W₀ φ₀ 2 (i + 1) - W₀⁻¹‖ /
+          ‖nestedNeumann W₀ φ₀ 2 i - W₀⁻¹‖ ^ 3)
+        atTop (𝓝 μ) := by
+  dsimp only
+  set W₀ : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![3, 1], ![1, 3]]
+  set φ₀ : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![(1 / 4 : ℝ), 1 / 3]
+  have hW₀_herm : W₀.IsHermitian := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [W₀]
+  have hW₀_posDef : W₀.PosDef := by
+    refine posDef_iff_dotProduct_mulVec.mpr ⟨hW₀_herm, fun x hx ↦ ?_⟩
+    simp only [star_trivial, dotProduct, mulVec, Fin.sum_univ_two, W₀, Matrix.of_apply,
+      Matrix.cons_val_zero, Matrix.cons_val_one]
+    have hx_ne : x 0 ≠ 0 ∨ x 1 ≠ 0 := by
+      by_contra! h0
+      apply hx
+      ext i
+      fin_cases i <;> simp [h0.1, h0.2]
+    have hsq : 0 < x 0 ^ 2 + x 1 ^ 2 := by
+      rcases hx_ne with h0 | h1
+      · exact add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero h0) (sq_nonneg _)
+      · exact add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero h1)
+    nlinarith [sq_nonneg (x 0 + x 1)]
+  have hφ₀_herm : φ₀.IsHermitian := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [φ₀]
+  have hφ₀_ne : φ₀ ≠ 1 := by
+    intro h
+    have h00 := congr_arg (fun M : Matrix (Fin 2) (Fin 2) ℝ ↦ M 0 0) h
+    simp [φ₀] at h00
+  have hne : φ₀ * W₀ ≠ 1 := by
+    intro h
+    have h01 := congr_arg (fun M : Matrix (Fin 2) (Fin 2) ℝ ↦ M 0 1) h
+    simp [φ₀, W₀, Matrix.mul_apply, Fin.sum_univ_two] at h01
+  have hP_eval : (1 : Matrix (Fin 2) (Fin 2) ℝ) - φ₀ * W₀ =
+      Matrix.of ![![(1 / 4 : ℝ), -1 / 4], ![-1 / 3, 0]] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [φ₀, W₀, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
+  have hnorm_le : ‖(1 : Matrix (Fin 2) (Fin 2) ℝ) - φ₀ * W₀‖ ≤ 1 / 2 := by
+    rw [← l2_opNorm_toEuclideanCLM (𝕜 := ℝ)]
+    refine ContinuousLinearMap.opNorm_le_bound _ (by norm_num) fun x ↦ ?_
+    have hclm_eq :
+        toEuclideanCLM (n := Fin 2) (𝕜 := ℝ) (1 - φ₀ * W₀) x =
+          (1 - φ₀ * W₀).toEuclideanLin x := by
+      apply WithLp.ofLp_injective 2
+      simp [toEuclideanLin, toLpLin_apply]
+    rw [hclm_eq]
+    have hx_norm : ‖x‖ ^ 2 = x 0 ^ 2 + x 1 ^ 2 := by
+      rw [EuclideanSpace.norm_eq, Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _),
+        Fin.sum_univ_two]
+      simp [Real.norm_eq_abs, sq_abs]
+    have hPx_norm : ‖(1 - φ₀ * W₀).toEuclideanLin x‖ ^ 2 =
+        (1 / 4 * x 0 - 1 / 4 * x 1) ^ 2 + (-1 / 3 * x 0) ^ 2 := by
+      rw [hP_eval, EuclideanSpace.norm_eq,
+        Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _), Fin.sum_univ_two]
+      simp only [toEuclideanLin, toLpLin_apply, WithLp.ofLp_toLp, Real.norm_eq_abs, sq_abs,
+        mulVec, dotProduct, Fin.sum_univ_two, Matrix.of_apply,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+      ring
+    have hsq_diff : ‖(1 - φ₀ * W₀).toEuclideanLin x‖ ^ 2 ≤ ((1 / 2 : ℝ) * ‖x‖) ^ 2 := by
+      rw [mul_pow, hx_norm, hPx_norm]
+      nlinarith [sq_nonneg (x 0 + x 1), sq_nonneg (x 0), sq_nonneg (x 1)]
+    nlinarith [norm_nonneg ((1 - φ₀ * W₀).toEuclideanLin x), norm_nonneg x]
+  have hnorm : ‖(1 : Matrix (Fin 2) (Fin 2) ℝ) - φ₀ * W₀‖ < 1 :=
+    lt_of_le_of_lt hnorm_le (by norm_num)
+  exact ⟨hW₀_posDef, hφ₀_herm, hφ₀_ne,
+    exists_rate_tendsto_nestedNeumann_of_posDef_isHermitian hW₀_posDef hφ₀_herm hnorm hne
+      (by decide)⟩
 
 end NonVacuityWitnesses
 

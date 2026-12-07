@@ -28,7 +28,7 @@ This module formalizes the Moore–Penrose pseudoinverse sensitivity calculus fo
 compliance function `c_j(a) = f_jᵀ K_j(a)† f_j` and analyzes its boundary behavior when an
 element cross-section variable vanishes, following Appendix A (`app:sensitivity`) and the
 derivative discussion in Section 3.2 (`sec:complprop`, proof of Proposition `prop:quasiconvex`) of
-Tyburec, Kočvara, and Kružík (`arXiv:2211.14066v1`) under standard Lean axioms.
+Tyburec, Kočvara, and Kružík (`arXiv:2211.14066v2`) under standard Lean axioms.
 
 Whenever `a ≥ 0` and `a_e > 0` for an admissible frame, the column space `Im(K_j(a))` is locally
 constant along variations of `a_e` even when `K_j(a)` is singular. Projecting onto an orthonormal

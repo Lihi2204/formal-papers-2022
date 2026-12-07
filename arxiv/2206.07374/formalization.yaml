@@ -22,6 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2206.07374"
     source_category: "arxiv"
     arxiv: "2206.07374"
+    arxiv_version: "v1"
     doi: "10.1134/S0021364022601348"
     venue: "JETP Letters, 2022, Vol. 116, No. 4, pp. 268-274"
 
@@ -39,9 +40,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

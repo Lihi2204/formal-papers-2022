@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pengyu Liu and Jingzhou Na,
-   "A Generalized Hamming Distance of Sequence Patterns", arXiv:2204.01808 (v1),
+   "A Generalized Hamming Distance of Sequence Patterns", arXiv:2204.01808 (v2),
    https://arxiv.org/abs/2204.01808. Original paper copyright (c) 2022 Pengyu Liu and
    Jingzhou Na, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 # Enumeration of Sequence Patterns
 
 Formalizes Section 2.2 (lines 134–192) of Pengyu Liu and Jingzhou Na, *"A Generalized Hamming
-Distance of Sequence Patterns"*, `arXiv:2204.01808v1`: the Arndt–Sloane alternating-sum formula
+Distance of Sequence Patterns"*, `arXiv:2204.01808v2`: the Arndt–Sloane alternating-sum formula
 for standard sequences, the Burnside orbit-counting enumeration over permutations stratified by
 deranged-symbol count, the level-2 closed form `2^(n - 1)`, the Bell specialization at `n = ℓ`,
 and Dobiński's formula.
@@ -77,7 +77,7 @@ and Dobiński's formula.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2204.01808v1`):
+Anchored to `main.tex` (`arXiv:2204.01808v2`):
 
 - Section 2.2, Theorem  / Formula `\eqref{enum2}` (lines 134–141):
   `Papers.arxiv_2204_01808.card_standardSeqFinset_eq_alternating_sum_of_charZero`,

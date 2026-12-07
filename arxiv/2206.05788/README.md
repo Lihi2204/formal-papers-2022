@@ -1,10 +1,12 @@
 # Identifying and estimating effects of sustained interventions under parallel trends assumptions
 
-Lean 4 formalization of the causal identification, estimation, sensitivity analysis, dynamic regime, and latent confounding results of Renson, Hudgens, Keil, Zivich, and Aiello (`arXiv:2206.05788v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the causal identification, estimation, sensitivity analysis, dynamic regime, and latent confounding results of Renson, Hudgens, Keil, Zivich, and Aiello (`arXiv:2206.05788v2`).
 
 ## Formalization Notes
 
-Source: Audrey Renson, Michael G. Hudgens, Alexander P. Keil, Paul N. Zivich, and Allison E. Aiello, *Identifying and estimating effects of sustained interventions under parallel trends assumptions*, `arXiv:2206.05788v1` (DOI: `10.1111/biom.13862`).
+Source: Audrey Renson, Michael G. Hudgens, Alexander P. Keil, Paul N. Zivich, and Allison E. Aiello, *Identifying and estimating effects of sustained interventions under parallel trends assumptions*, `arXiv:2206.05788v2` (DOI: `10.1111/biom.13862`).
 
 None.
 
@@ -13,14 +15,14 @@ None.
 - **Title**: *Identifying and estimating effects of sustained interventions under parallel trends assumptions*
 - **Author(s)**: Audrey Renson, Michael Hudgens, Alexander Keil, Paul Zivich, Allison Aiello
 - **Copyright**: Copyright © 2022 Audrey Renson, Michael Hudgens, Alexander Keil, Paul Zivich, Allison Aiello (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.05788 (`arXiv:2206.05788v1`); DOI: https://doi.org/10.1111/biom.13862; arXiv stat.ME (2022)
+- **Source**: https://arxiv.org/abs/2206.05788 (`arXiv:2206.05788v2`); DOI: https://doi.org/10.1111/biom.13862; arXiv stat.ME (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Scope
 
-- **Scope**: All mathematical definitions, assumptions (Assumptions 1–9), lemmas (Lemmas 1–3), estimating equation properties, double robustness theorems, sensitivity decompositions, and Appendix A–B proofs in `arXiv:2206.05788v1` are formalized. The Monte Carlo simulation experiment tables (Section 5.2–5.3) and the empirical U.S. COVID-19 stay-at-home mortality analysis (Section 6) are numerical/empirical data studies rather than mathematical theorems; the theoretical parallel trends derivation for the simulation data-generating mechanism (Section 5.1) is formalized in `LatentConfounding.lean`.
+- **Scope**: All mathematical definitions, assumptions (Assumptions 1–9), lemmas (Lemmas 1–3), estimating equation properties, double robustness theorems, sensitivity decompositions, and Appendix A–B proofs in `arXiv:2206.05788v2` are formalized. The Monte Carlo simulation experiment tables (Section 5.2–5.3) and the empirical U.S. COVID-19 stay-at-home mortality analysis (Section 6) are numerical/empirical data studies rather than mathematical theorems; the theoretical parallel trends derivation for the simulation data-generating mechanism (Section 5.1) is formalized in `LatentConfounding.lean`.
 
 ## Module Overview
 

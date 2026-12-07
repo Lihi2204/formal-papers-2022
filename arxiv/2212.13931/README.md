@@ -1,13 +1,15 @@
-# Formalization of arXiv:2212.13931v1
+# Formalization of arXiv:2212.13931v3
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 **Title:** Transmitter Selection for Secrecy Against Colluding Eavesdroppers with Backhaul Uncertainty  
 **Authors:** Burhan Wafai, Ankit Dubey, Chinmoy Kundu  
-**Source:** [arXiv:2212.13931v1](https://arxiv.org/abs/2212.13931) (`BACKHAUL_BW.tex`)
+**Source:** [arXiv:2212.13931v3](https://arxiv.org/abs/2212.13931) (`BACKHAUL_BW.tex`)
 
 ## Overview
 
 This directory contains a complete, `sorry`-free Lean 4 formalization of the mathematical results
-in Sections II–VII of `arXiv:2212.13931v1` under standard Lean axioms. The paper analyzes physical
+in Sections II–VII of `arXiv:2212.13931v3` under standard Lean axioms. The paper analyzes physical
 layer secrecy over a multi-transmitter network with $N$ transmitters, a single destination user,
 $K$ colluding eavesdroppers (maximal-ratio combining, i.n.i.d. Rayleigh fading), and independent
 Bernoulli backhaul reliability $s \in (0, 1]$, comparing three transmitter selection schemes
@@ -18,14 +20,14 @@ Bernoulli backhaul reliability $s \in (0, 1]$, comparing three transmitter selec
 - **Title:** Transmitter Selection for Secrecy Against Colluding Eavesdroppers with Backhaul Uncertainty
 - **Authors:** Burhan Wafai, Ankit Dubey, and Chinmoy Kundu
 - **Original copyright:** Copyright (c) 2023 Burhan Wafai, Ankit Dubey, and Chinmoy Kundu
-- **Source URL & version:** https://arxiv.org/abs/2212.13931 (`arXiv:2212.13931v1`)
+- **Source URL & version:** https://arxiv.org/abs/2212.13931 (`arXiv:2212.13931v3`)
 - **License:** Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ (legalcode: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of warranties (CC BY 4.0 §5):** The adapted material is provided as-is, without warranties or representations of any kind.
 - **Modifications & non-endorsement:** Adapted into an AI-generated Lean 4 formalization translating and proving the mathematical definitions, lemmas, closed-form distributions, ergodic secrecy rates, and asymptotic laws; no endorsement by the original authors is implied.
 
 ## Formalization Notes
 
-During formalization of `arXiv:2212.13931v1` (`BACKHAUL_BW.tex`), several minor typographical omissions and sign/argument discrepancies in intermediate or closed-form display equations were identified, documented with explicit counterexamples, and sharply repaired:
+During formalization of `arXiv:2212.13931v3` (`BACKHAUL_BW.tex`), several minor typographical omissions and sign/argument discrepancies in intermediate or closed-form display equations were identified, documented with explicit counterexamples, and sharply repaired:
 
 1. **Missing index factor in `TTS-BKU` SNR-ratio CDF (`BACKHAUL_BW.tex:503`, Eq. `gamma_r_tts_without`):**  
    In `BACKHAUL_BW.tex:501-502`, the integrand contains $e^{-n\lambda_{\mathrm{D}}(y(x+1)-1)}$, whose integral yields $e^{-n\lambda_{\mathrm{D}}(y-1)} / (ny\lambda_{\mathrm{D}} + \lambda_{\mathrm{E}}^{(k)})$ (matching Section IV-C, `BACKHAUL_BW.tex:736`). However, the displayed closed form at `BACKHAUL_BW.tex:503` omits the factor $n$ in the exponent and writes $e^{-\lambda_{\mathrm{D}}(y-1)}$.  

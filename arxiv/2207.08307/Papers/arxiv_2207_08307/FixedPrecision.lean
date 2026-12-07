@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Salman Ahmadi-Asl, "An Efficient Randomized
-   Fixed-Precision Algorithm for Tensor Singular Value Decomposition", arXiv:2207.08307 (v1),
+   Fixed-Precision Algorithm for Tensor Singular Value Decomposition", arXiv:2207.08307 (v11),
    https://arxiv.org/abs/2207.08307. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -53,7 +53,7 @@ witnesses, formalized under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2207.08307v1`):
+* `main.tex` (`arXiv:2207.08307v11`):
   * Section III (`\label{ProApp}`, lines 404–468, Eqs. `\label{Err_1}`, Algorithm 3
     `\label{ALgRRM}`): `matrixRandQBResidual`, `frobenius_norm_sub_concatMatrixCols_mul_sq`,
     `range_concatMatrixCols_eq_range_mul_concatMatrixCols`,

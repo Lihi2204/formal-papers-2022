@@ -65,10 +65,10 @@ $L^2(\Omega, \mu)$:
 ## Source correspondence
 
 * `CompactEmbedding3.tex` (`arXiv:2206.07432v1`):
-  - Section 1, `\label{kDiag}` (lines 162–166): `aeStronglyMeasurable_scalarKernel_diag`,
+  - Section 1, Eq. (2) (lines 162–166): `aeStronglyMeasurable_scalarKernel_diag`,
     `integrable_scalarKernel_diag_iff_mem_hilbertSchmidt`, `hilbertSchmidtNorm_sq_rkhsToL2CLM`,
     `isCompactOperator_rkhsToL2CLM_of_integrable_scalarKernel_diag`.
-  - Section 1.1, `\label{MainTheorem}` and weak-zero characterization in its proof (lines 205–218,
+  - Section 1.1, Theorem 1.2 and weak-zero characterization in its proof (lines 205–218,
     251–288): `tendstoWeakZero_rkhs_iff`, `isCompactOperator_rkhsIntegralOpHH_iff`,
     `isCompactOperator_rkhsIntegralOpHL2_iff`, `isCompactOperator_rkhsIntegralOpL2L2_iff`,
     `isCompactOperator_rkhsToL2CLM_iff_forall_bounded_tendsto_zero`,

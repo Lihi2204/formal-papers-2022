@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chongjun Ouyang, Yuanwei Liu, Hongwen Yang,
-   "On the Performance of Uplink ISAC Systems", arXiv:2201.01422 (v1),
+   "On the Performance of Uplink ISAC Systems", arXiv:2201.01422 (v2),
    https://arxiv.org/abs/2201.01422. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -17,7 +17,7 @@ public import Papers.arxiv_2201_01422.OutageProbabilitySeries
 Formalization in Lean 4 under standard Lean axioms of the high-SNR outage probability asymptotics,
 NOMA and OMA diversity orders, and intended-domain source discrepancy counterexample from Section
 III-B (Theorem 1, Remarks 1–2) and Section III-C (Remark 5) of Chongjun Ouyang, Yuanwei Liu, and
-Hongwen Yang, "On the Performance of Uplink ISAC Systems" (`arXiv:2201.01422v1`). Re-exports all
+Hongwen Yang, "On the Performance of Uplink ISAC Systems" (`arXiv:2201.01422v2`). Re-exports all
 definitions, closed-form identities, OMA specializations, and Moschopoulos series results from
 `Papers.arxiv-2201.01422.OutageProbabilitySeries`.
 
@@ -46,7 +46,7 @@ definitions, closed-form identities, OMA specializations, and Moschopoulos serie
 
 ## Formalization notes
 
-- **Section III-B, Theorem 1, eq. (5a) and eq. (6a) (`arXiv:2201.01422v1`)**: The `n!` factor from
+- **Section III-B, Theorem 1, eq. (5a) and eq. (6a) (`arXiv:2201.01422v2`)**: The `n!` factor from
   integrating `y^n exp(-(ε_k γ̄_{k,i} + 1) y)` cancels the `n!` in `1 / ((l - n)! n!)`, leaving
   `(l - n)!` rather than `(l - n)! n!` in eq. (5a) and removing the extra `/ l!` factor in
   eq. (6a). `counterexample_unrepaired_eq_5a_and_6a` exhibits an explicit instance (`N = 3, M = 1,

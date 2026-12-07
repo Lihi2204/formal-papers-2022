@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Filip Blaschke, Ondřej Nicolas Karpíšek,
-   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v1),
+   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v2),
    https://arxiv.org/abs/2202.05675. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 This module formalizes the kinematic construction, piecewise-linear representation, weak
 derivative, and Fourier representation of a mechanized 1+1-dimensional scalar field from
 Sections II.A–II.B of Filip Blaschke and Ondřej Nicolas Karpíšek,
-*Mechanization of scalar field theory in 1+1 dimensions* (`arXiv:2202.05675v1`):
+*Mechanization of scalar field theory in 1+1 dimensions* (`arXiv:2202.05675v2`):
 
 * **Kinematics and piecewise-linear geometry**: joint field values `jointPhi` interpolating
   between fixed asymptotic vacua `vL` and `vR`, segment widths `segWidth`, field jumps `segJump`,
@@ -63,7 +63,7 @@ Sections II.A–II.B of Filip Blaschke and Ondřej Nicolas Karpíšek,
 
 ## Source correspondence
 
-* `master2.tex` (`arXiv:2202.05675v1`), Sections II.A–II.B:
+* `master2.tex` (`arXiv:2202.05675v2`), Sections II.A–II.B:
   * Section II.A (–): `jointPhi`, `segWidth`, `segJump`,
     `segSlope`, `extSlope`, `slopeJump`, `mechField`, `mechFieldHeaviside`, `mechFieldDeriv`.
   * Section II.B: `mechFourierCoeff`, `mechFourierRealIntegrand`,

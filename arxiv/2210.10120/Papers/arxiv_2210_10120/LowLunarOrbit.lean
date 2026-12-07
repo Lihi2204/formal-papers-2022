@@ -16,7 +16,7 @@ public import Papers.arxiv_2210_10120.OrbitDetermination
 # Low Lunar Orbit Example and Joint Intended-Domain Non-Vacuity (`arXiv:2210.10120`, Section 4)
 
 Formalizes Section 4 (*"Numerical Example"*, Tables 1–4, `main.tex:434–545`) of John A. Christian,
-*"Initial Orbit Determination from Only Heading Measurements"* (`arXiv:2210.10120v1`), together with
+*"Initial Orbit Determination from Only Heading Measurements"* (`arXiv:2210.10120v2`), together with
 joint intended-domain non-vacuity of the complete heading-only IOD pipeline and two-body dynamics:
 
 1. **3-1-3 Euler-angle perifocal frame (Table 1, `main.tex:447–452`)**:

@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.KantorovichRubinstein
 
 This module formalizes the Hellinger and $\chi^2$ transportation-cost inequalities of Amedeo
 Roberto Esposito and Michael Gastpar, *From Generalisation Error to Transportation-cost
-Inequalities and Back* (`arXiv:2202.03956v1`, Section V, Theorem 3):
+Inequalities and Back* (`arXiv:2202.03956v3`, Section V, Theorem 3):
 
 * **Scaled Hellinger integral and $f$-divergence identification**:
   `Papers.arxiv_2202_03956.scaledHellingerIntegral` and
@@ -61,13 +61,13 @@ Inequalities and Back* (`arXiv:2202.03956v1`, Section V, Theorem 3):
 
 ## Source correspondence
 
-* `conference_041818.tex` (`arXiv:2202.03956v1`):
+* `conference_041818.tex` (`arXiv:2202.03956v3`):
   Section V Theorem 3 (, , Eqs. `(25)`–`(27)`, lines
   498–522).
 
 ## Formalization Notes
 
-* Theorem 3 (, Eqs. `(25)`–`(27)`, lines 498–522 of `arXiv:2202.03956v1`)
+* Theorem 3 (, Eqs. `(25)`–`(27)`, lines 498–522 of `arXiv:2202.03956v3`)
   omits centering `∫ x, f x ∂μ = 0` and `0 < lam` in Eq. `(25)`, and the fixed-`c` converse from
   Eq. `(26)` (or Eq. `(27)`) to Eq. `(25)` requires `2 ^ (1 / β) * c` on the moment side because
   `W₁(μ, ν)` restricts `ν` to probability measures rather than all signed measures (restoring full

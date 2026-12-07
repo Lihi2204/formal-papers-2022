@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Burhan Wafai, Ankit Dubey, and Chinmoy Kundu, "Transmitter Selection for Secrecy Against
-Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v1),
+Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v3),
 https://arxiv.org/abs/2212.13931. Original paper copyright (c) 2023 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,7 +18,7 @@ import TauCeti.Probability.Distributions.Relations
 # Traditional Transmitter Selection in the BKU Case (`TTS-BKU`)
 
 This module formalizes Section III-C (`\label{sub_sec_tts_bku}`, Lemma 3 and Eqs. (20)–(24))
-of `arXiv:2212.13931v1`:
+of `arXiv:2212.13931v3`:
 1. The closed-form CDF of $\Gamma_{\mathrm{SD}}^{(n^*)} = \max_{n \in \{1,\dots,N\}}
    \Gamma_{\mathrm{SD}}^{(n)}$ (Lemma 3, Eq. (24) / `\label{CDF_TTS_without_max}`).
 2. The corrected closed-form CDF of the end-to-end SNR ratio $\Gamma_{\mathrm{R}}^{(n^*)}$

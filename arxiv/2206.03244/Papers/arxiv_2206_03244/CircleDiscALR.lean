@@ -25,7 +25,7 @@ import Mathlib.Topology.Instances.Real.Lemmas
 
 This module formalizes the geometric ALR-map examples on circles, closed arcs, the closed
 complex unit disc, and topological closed balls from Subsection 3.1 (Examples 3.12 and 3.13) of
-Magdalena Nowak, *Pointwise attractors which are not strict* (`arXiv:2206.03244v1`), in Lean with
+Magdalena Nowak, *Pointwise attractors which are not strict* (`arXiv:2206.03244v3`), in Lean with
 standard axioms:
 
 1. **Arcs and the circle** (Example 3.12 `\label{pfarc}`):
@@ -63,7 +63,7 @@ standard axioms:
 
 ## Source correspondence
 
-- `arXiv:2206.03244v1`, Subsection 3.1:
+- `arXiv:2206.03244v3`, Subsection 3.1:
   - Example 3.12: `arcSet`, `arcHomeomorphIcc`, `arcQuadALR`,
     `isALRMap_arcQuadALR`, `circleArcQuadALR`, `isALRMap_circleArcQuadALR`, `circleFullALR`,
     `isALRMap_circleFullALR`, `not_isHomeomorph_circleExp_Ico`.

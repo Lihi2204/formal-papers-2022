@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Thomas O'Leary-Roseberry, Peng Chen,
 Umberto Villa, and Omar Ghattas, "Derivative-Informed Neural Operator: An Efficient Framework
-for High-Dimensional Parametric Derivative Learning", arXiv:2206.10745 (v2),
+for High-Dimensional Parametric Derivative Learning", arXiv:2206.10745 (v4),
 https://arxiv.org/abs/2206.10745. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ prior objectives, exact data-misfit gradients, surrogate gradient error propagat
 and reduced Gauss–Newton Hessians, nullspace corruption analysis, and generalization accuracy
 metrics for Thomas O'Leary-Roseberry, Peng Chen, Umberto Villa, and Omar Ghattas,
 *Derivative-Informed Neural Operator: An Efficient Framework for High-Dimensional Parametric
-Derivative Learning* (`arXiv:2206.10745v2`).
+Derivative Learning* (`arXiv:2206.10745v4`).
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ Derivative Learning* (`arXiv:2206.10745v2`).
 
 ## Source correspondence
 
-Source: `jcp_dino_rev2.tex` (`arXiv:2206.10745v2`).
+Source: `jcp_dino_rev2.tex` (`arXiv:2206.10745v4`).
 
 * Section 3.2, Eqs. (17a)–(17d) (`\label{eq:opt_formulations}`):
   `l2TrainingLoss`, `fullH1TrainingLoss`,

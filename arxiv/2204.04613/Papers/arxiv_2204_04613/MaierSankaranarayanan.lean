@@ -47,22 +47,22 @@ The proof combines:
 
 ## Main declarations
 
-- `Papers.«arxiv-2204.04613».sum_zeroDensityCount_changeLevel_eq_zeroDensitySum`:
+- `Papers.arxiv_2204_04613.sum_zeroDensityCount_changeLevel_eq_zeroDensitySum`:
   invariance identity $\sum_{\chi \bmod q/d} N(\sigma, T, \chi_q) =
   \mathrm{zeroDensitySum}(q / d, \sigma, T)$.
-- `Papers.«arxiv-2204.04613».nonempty_maierSankaranarayanan_image`,
-  `Papers.«arxiv-2204.04613».bddAbove_maierSankaranarayanan_image`:
+- `Papers.arxiv_2204_04613.nonempty_maierSankaranarayanan_image`,
+  `Papers.arxiv_2204_04613.bddAbove_maierSankaranarayanan_image`:
   explicit `Set.Nonempty` and `BddAbove` witnesses for the height-supremum set on $[1, y^3]$.
-- `Papers.«arxiv-2204.04613».exists_norm_moebiusExpSum_le_maierSankaranarayanan`,
-  `Papers.«arxiv-2204.04613».exists_norm_moebiusExpSum_le_maierSankaranarayanan_sqrt`:
+- `Papers.arxiv_2204_04613.exists_norm_moebiusExpSum_le_maierSankaranarayanan`,
+  `Papers.arxiv_2204_04613.exists_norm_moebiusExpSum_le_maierSankaranarayanan_sqrt`:
   Maier–Sankaranarayanan rational-approximation zero-density upper bounds on `moebiusExpSum`.
-- `Papers.«arxiv-2204.04613».nonempty_rpow_mul_rpow_image`,
-  `Papers.«arxiv-2204.04613».bddAbove_rpow_mul_rpow_image`:
+- `Papers.arxiv_2204_04613.nonempty_rpow_mul_rpow_image`,
+  `Papers.arxiv_2204_04613.bddAbove_rpow_mul_rpow_image`:
   explicit `Set.Nonempty` and `BddAbove` witnesses for the abscissa-supremum set on $[1 / 2, a]$.
-- `Papers.«arxiv-2204.04613».exists_norm_moebiusExpSum_le_of_zeroDensity_exponent`:
+- `Papers.arxiv_2204_04613.exists_norm_moebiusExpSum_le_of_zeroDensity_exponent`:
   conditional rational-approximation bound for `moebiusExpSum` from a general zero-density
   exponent $0 \le B(\sigma) \le 1$ on $[1 / 2, a]$ under `GeneralizedQuasiRiemannHypothesis a`.
-- `Papers.«arxiv-2204.04613».exists_norm_moebiusExpSum_le_of_densityHypothesis`:
+- `Papers.arxiv_2204_04613.exists_norm_moebiusExpSum_le_of_densityHypothesis`:
   specialization to `DirichletCharacter.DensityHypothesis` ($B(\sigma) = 2 - 2\sigma$).
 
 ## Source correspondence

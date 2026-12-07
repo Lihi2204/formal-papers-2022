@@ -1,5 +1,7 @@
 # Formalization of *Smaller ACC0 Circuits for Symmetric Functions* (`lipics-itcs-2022-38`)
 
+> This formalization is of the published version of the paper (DOI `10.4230/LIPIcs.ITCS.2022.38`) — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then, e.g. in a subsequent revision or extended publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of Brynmor Chapman and R. Ryan Williams's
 ITCS 2022 paper *Smaller ACC0 Circuits for Symmetric Functions* (LIPIcs ITCS 2022, DOI
 `10.4230/LIPIcs.ITCS.2022.38`), verified under standard Lean axioms (`propext`,
@@ -26,8 +28,8 @@ ITCS 2022 paper *Smaller ACC0 Circuits for Symmetric Functions* (LIPIcs ITCS 202
 
 All 22 numbered statements in the source paper (Theorems 1–4, 8, 11, 15, 16, 19, 22;
 Corollaries 5, 6, 18; Propositions 9, 10, 17; Lemmas 12, 13, 14, 20, 21; and Hypothesis 7)
-are formalized in `namespace Papers.lipics_itcs_2022_38` and re-exported from
-`Papers.lipics_itcs_2022_38`:
+are formalized in `namespace Papers.lipics_itcs_2022_38` across the modules under
+`Papers/lipics_itcs_2022_38/`:
 
 | Paper Item | Lean Declaration | Module |
 | :--- | :--- | :--- |
@@ -56,7 +58,7 @@ are formalized in `namespace Papers.lipics_itcs_2022_38` and re-exported from
 
 ## Module Structure
 
-- `ModCircuits.lean`: `MOD_m` / `MOD_m^c` circuit foundations (`modSignature`, `modGateCost`),
+- `ModCircuits.lean`: `MOD_m` / `MOD_m^c` circuit foundations (`modSignature`, `extGateCost`),
   Propositions 9–10, Lucas's prime-power theorem (Theorem 11), and elementary symmetric
   polynomial modulo-prime-power identities (Lemma 12).
 - `LinearizedSymAnd.lean`: Generalized linearized `SYM ∘ AND` collapse for modular polynomial
@@ -72,7 +74,8 @@ are formalized in `namespace Papers.lipics_itcs_2022_38` and re-exported from
 - `SymCircuits.lean` & `AllenderKoucky.lean`: Symmetric-gate circuit model, base-`B`
   carry-save reduction (Allender–Koucký), and Theorem 3 (`theorem3_cc0_multiplicative_tradeoff`).
 - `ExtProgramOps.lean` & `RestrictExt.lean`: Unbounded-fan-in `AC⁰[m]` (`Unbounded.extSignature`)
-  program composition, input restriction, and root-gate merging.
+  program composition, input restriction, root-gate merging, and chained-negation collapse
+  (`collapseNotCircuit`).
 - `ArithmeticCircuits.lean`: Alternating depth-`2h` `+`/`×` arithmetic circuits over `ℤ/pℤ`,
   Lemma 13 (`lemma13_esymm_arithmetic_circuit`), and `lemma13_depth2_mul_counterexample`.
 - `ArithmeticToACC0.lean`, `ArithmeticToACC0Rad.lean`, & `Mod42Circuit.lean`: Conversion of
@@ -98,8 +101,9 @@ are formalized in `namespace Papers.lipics_itcs_2022_38` and re-exported from
    `(1/ε)^(2/ε)` evaluates to `< 30` (in fact `16 < 30`) and `1 < 6`, respectively, which is too
    small for the two-prime modulus construction; the formalization records this literal failure
    via the compiling witness `Papers.lipics_itcs_2022_38.theorem1_boundary_counterexample`.
-   Accordingly, `theorem1_all_pos_eps` proves the theorem for all `ε > 0` with the relaxed
-   modulus bound `m ≤ max 30 ((1/ε)^(2/ε))`.
+   Accordingly, `theorem1_all_pos_eps` proves the theorem for all `ε > 0` with the same
+   depth-3 `MOD_{p₁} ∘ MOD_{m/p₁} ∘ MOD_{p₁}` and lifted uniform `MOD_m` circuit certification
+   and the relaxed modulus bound `m ≤ max 30 ((1/ε)^(2/ε))`.
 
 2. **Lemma 13 alternating layer convention (`Σ ∘ Π` vs `Π ∘ Σ` at depth `2h`):**
    Lemma 13 constructs an alternating depth-`2h` arithmetic circuit over `ℤ/pℤ` computing the

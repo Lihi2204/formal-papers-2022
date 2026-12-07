@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hugo Melchers, Daan Crommelin, Barry Koren,
    Vlado Menkovski, Benjamin Sanderse, "Comparison of neural closure models for discretised
-   PDEs", arXiv:2210.14675 (v1), https://arxiv.org/abs/2210.14675, DOI:
+   PDEs", arXiv:2210.14675 (v2), https://arxiv.org/abs/2210.14675, DOI:
    https://doi.org/10.1016/j.camwa.2023.04.030. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ public import Papers.arxiv_2210_14675.Preliminaries
 This module formalizes the theoretical error analysis and chaotic trajectory evaluation metrics for
 neural ODEs and neural closure models from Sections 3 and 4.2 of Melchers, Crommelin, Koren,
 Menkovski, and Sanderse, *Comparison of neural closure models for discretised PDEs*
-(`arXiv:2210.14675v1`), under standard Lean axioms.
+(`arXiv:2210.14675v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Menkovski, and Sanderse, *Comparison of neural closure models for discretised PD
   trajectory-fitting error bound
   $\|\mathbf{u}(t_k) - \mathbf{u}_{\mathrm{ref}}(t_k)\| \leq \varepsilon \frac{C^k - 1}{C - 1}$,
   shifted recurrence $r_{k+1} \leq C r_k$, tightness, and counterexample to the literal
-  $i \in \{1, \dots, N_t\}$ index range in `arXiv:2210.14675v1`.
+  $i \in \{1, \dots, N_t\}$ index range in `arXiv:2210.14675v2`.
 * `Papers.arxiv_2210_14675.error_bound_discrete_of_eq_one`,
   `Papers.arxiv_2210_14675.error_bound_discrete_contraction_uniform`,
   `Papers.arxiv_2210_14675.reference_trajectory_bounded_of_contraction`,
@@ -99,7 +99,7 @@ Menkovski, and Sanderse, *Comparison of neural closure models for discretised PD
 
 ## Formalization Notes
 
-* Theorem 3.2 (`3-theory.tex:81-98` in `arXiv:2210.14675v1`): condition `a)` is printed for
+* Theorem 3.2 (`3-theory.tex:81-98` in `arXiv:2210.14675v2`): condition `a)` is printed for
   $i = 1, 2, \dots, N_t$ while the conclusion is stated for all $k = 0, 1, 2, \dots$. See
   `error_bound_discrete_literal_counterexample` and `README.md#formalization-notes`.
 -/
@@ -486,7 +486,7 @@ theorem error_bound_discrete_tight (C ε : ℝ) (hC : 0 < C) (hC1 : C ≠ 1) (h�
   · rw [zero_sub, norm_neg, Real.norm_of_nonneg (discreteErrorBound_nonneg hC.le hC1 hε k),
       discreteErrorBound_def]
 
-/-- Counterexample to the literal index range printed in Theorem 3.2 of `arXiv:2210.14675v1`
+/-- Counterexample to the literal index range printed in Theorem 3.2 of `arXiv:2210.14675v2`
 (`3-theory.tex:81-98`), where condition `a)` is written for $i = 1, 2, \dots, N_t$ while the
 conclusion is stated for all $k = 0, 1, 2, \dots$. On any nontrivial Euclidean space
 $\mathbb{R}^{N_x}$ ($N_x \ge 1$) and for any $N_t \ge 1$, $C > 0$ with $C \neq 1$, and

@@ -38,7 +38,7 @@ expression for $L_1$, the explicit degree-$(20 + 4n)$ polynomial formulas for $U
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2207.06712v1):
+- `main.tex` (arXiv:2207.06712v2):
   - Eq. `\label{L1inx}` (`LSeries_one_eq`, `two_pow_dvd_l1Coeffs`)
   - Theorem 2.2 (`\label{modeqntheorem}`, `\label{modX}`: `modX_thm`)
   - Appendix `\label{relationapu1}`–`\label{relationapux3}` (`UOp_one_eq`,

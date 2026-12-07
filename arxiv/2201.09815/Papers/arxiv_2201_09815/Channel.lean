@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 # Information-Theoretic Formulation of Bayesian Neural Networks
 
 This module formalizes Section 2 of Jae Oh Woo,
-*Analytic Mutual Information in Bayesian Neural Networks* (`arXiv:2201.09815v1`).
+*Analytic Mutual Information in Bayesian Neural Networks* (`arXiv:2201.09815v3`).
 
 A Bayesian neural network on an input `x` with random model parameters `ω ~ P` produces an
 encoded probability vector `Φ(x, ω) = (P_1(x, ω), ..., P_C(x, ω))` in the standard simplex
@@ -60,7 +60,7 @@ encoded probability vector `Φ(x, ω) = (P_1(x, ω), ..., P_C(x, ω))` in the st
 
 * Section 2, Figure 1, and Equations (1)–(4)
   (–) of `main.tex`
-  (`arXiv:2201.09815v1`).
+  (`arXiv:2201.09815v3`).
 
 ## Formalization Notes
 

@@ -23,7 +23,7 @@ This module proves, solely under standard Lean axioms (`propext`, `Classical.cho
 `Quot.sound`):
 
 * `theorem_1_4_counterexample`: refutation of the unhypothesized `(b) → (a)` implication of
-  Theorem 1.4 (`\label{t01}`, `main.tex:154-161`) in `arXiv:2207.09623v1`. Using James's
+  Theorem 1.4 (`\label{t01}`, `main.tex:154-161`) in `arXiv:2207.09623v2`. Using James's
   non-proximinal hyperplane `C₀(ℕ, ℝ)` kernel `NormedSpace.dyadicFunctional` from
   `PaperLib.Analysis.Normed.BestApproximation`, we build the Banach space
   `DyadicLiftSpace = (C₀(ℕ, ℝ) × ℝ)` with norm `‖(v, t)‖ = |t| + infDist v (|t| • C)`, where
@@ -36,7 +36,7 @@ This module proves, solely under standard Lean axioms (`propext`, `Classical.cho
 
 ## Formalization notes
 
-* Theorem 1.4 (`\label{t01}`, `main.tex:154-161`, `arXiv:2207.09623v1`) — refuted without
+* Theorem 1.4 (`\label{t01}`, `main.tex:154-161`, `arXiv:2207.09623v2`) — refuted without
   invariance hypotheses on `ℱ` by `theorem_1_4_counterexample`; repaired under translation and
   positive-scaling invariance in `Defs.lean` (`hasStrongPropertyR1_tfae`); see
   `README.md` (`## Formalization Notes`).
@@ -649,7 +649,7 @@ private lemma not_hasStrongPropertyR1_dyadicLift :
   linarith
 
 /-- **Refutation of unhypothesized Theorem 1.4 `(b) → (a)`** (`\label{t01}`,
-`main.tex:154-161`, `arXiv:2207.09623v1`): there exist a real Banach space `X` (`DyadicLiftSpace`),
+`main.tex:154-161`, `arXiv:2207.09623v2`): there exist a real Banach space `X` (`DyadicLiftSpace`),
 a closed linear subspace `V ≤ X` (`dyadicLiftSubspace`), and a nonempty closed bounded family
 `ℱ ⊆ ℬ(X)` (`dyadicLiftFamily`) such that `(X, V, ℱ)` exhibits property-$(R_1)$ and `(X, B_V, ℱ)`
 exhibits `rcp`, yet `(X, V, ℱ)` does NOT exhibit strong property-$(R_1)$. -/

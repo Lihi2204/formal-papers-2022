@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shih Yu Chang, "Random Parametrization Double Tensors Integrals and Their Applications",
-arXiv:2205.03523 (v2), https://arxiv.org/abs/2205.03523. Original paper copyright (c) 2022 Shih Yu
+arXiv:2205.03523 (v1), https://arxiv.org/abs/2205.03523. Original paper copyright (c) 2022 Shih Yu
 Chang, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (Section 5; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 # Multi-Index Einstein Tensors, Spectral Decomposition, and Functional Calculus
 
 This module develops the multi-index complex tensor algebra under the Einstein product and its
-Hermitian spectral calculus for `arXiv:2205.03523v2`:
+Hermitian spectral calculus for `arXiv:2205.03523v1`:
 
 1. Multi-index sets `TensorIdx N I = (k : Fin N) → Fin (I k)` of cardinality
    `dimProd N I = ∏ k, I k`, partitioned complex tensors `Tensor M N I J`, square tensors
@@ -65,7 +65,7 @@ Hermitian spectral calculus for `arXiv:2205.03523v2`:
 
 ## Formalization Notes
 
-- Section 6 (notation preceding `\label{thm:15lma}`, `arXiv:2205.03523v2`) writes the tensor
+- Section 6 (notation preceding `\label{thm:15lma}`, `arXiv:2205.03523v1`) writes the tensor
   modulus of $\mathcal{A} \in \mathbb{C}^{I_1 \times \cdots \times I_N \times I_1 \times \cdots
   \times I_N}$ with the ordinary transpose $\sqrt{\mathcal{A}^{\mathrm{T}} \star_N \mathcal{A}}$
   rather than the conjugate transpose $\sqrt{\mathcal{A}^{\mathrm{H}} \star_N \mathcal{A}}$. Over

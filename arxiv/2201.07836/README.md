@@ -1,5 +1,7 @@
 # Log-Convexity and the Overpartition Function (`arXiv:2201.07836`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Gargi Mukherjee,
 *Log-convexity and the overpartition function*
 (`arXiv:2201.07836`, published in *The Ramanujan Journal* (2022), DOI
@@ -70,7 +72,7 @@ considered below.
 - **Title**: *Log-convexity and the overpartition function*
 - **Author(s)**: Gargi Mukherjee
 - **Copyright**: Copyright © 2022 Gargi Mukherjee (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.07836 (`arXiv:2201.07836`); DOI:
+- **Source**: https://arxiv.org/abs/2201.07836 (`arXiv:2201.07836v1`); DOI:
   https://doi.org/10.1007/s11139-022-00578-0; *The Ramanujan Journal*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:

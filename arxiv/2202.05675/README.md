@@ -1,12 +1,14 @@
-# Mechanization of Scalar Field Theory in 1+1 Dimensions (`arXiv:2202.05675v1`)
+# Mechanization of Scalar Field Theory in 1+1 Dimensions (`arXiv:2202.05675v2`)
 
-Lean 4 formalization of Filip Blaschke and Ondřej Nicolas Karpíšek, *"Mechanization of scalar field theory in 1+1 dimensions"* ([arXiv:2202.05675](https://arxiv.org/abs/2202.05675), version `arXiv:2202.05675v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Filip Blaschke and Ondřej Nicolas Karpíšek, *"Mechanization of scalar field theory in 1+1 dimensions"* ([arXiv:2202.05675](https://arxiv.org/abs/2202.05675), version `arXiv:2202.05675v2`).
 
 All declarations are isolated inside `namespace Papers.arxiv_2202_05675` and verified with zero `sorry`s strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms.
 
 ## Scope & Verification
 
-This formalization covers all analytical definitions, identities, equations of motion, Noether conservation laws, moduli-space metric factorizations and determinants, continuum convergence theorems, collective-coordinate universality results, exact kink and oscillon solutions, asymptotic decay limits, and multi-cluster decompositions across Sections I–V of `master2.tex` (`arXiv:2202.05675v1`), together with machine-checked counterexamples and amended statements for the compiled-source discrepancies logged in `## Formalization Notes`.
+This formalization covers all analytical definitions, identities, equations of motion, Noether conservation laws, moduli-space metric factorizations and determinants, continuum convergence theorems, collective-coordinate universality results, exact kink and oscillon solutions, asymptotic decay limits, and multi-cluster decompositions across Sections I–V of `master2.tex` (`arXiv:2202.05675v2`), together with machine-checked counterexamples and amended statements for the compiled-source discrepancies logged in `## Formalization Notes`.
 
 Outside the scope of this analytical formalization (not claimed as formalized theorems):
 - Numerical ODE integration trajectories, bouncing-window plots, and the lifetime scan (Section IV.A) in Sections III–V and the Gallery;
@@ -39,13 +41,13 @@ Exported via [Papers/arxiv_2202_05675.lean](Papers/arxiv_2202_05675/) from 18 su
 
 ## Formalization Notes
 
-All entries below document mathematical discrepancies verified against the compiled LaTeX source `master2.tex` (`arXiv:2202.05675v1`, Filip Blaschke and Ondřej Nicolas Karpíšek, *"Mechanization of scalar field theory in 1+1 dimensions"*), together with repaired Lean 4 statements and compiling counterexamples on canonical carriers in `Papers/arxiv_2202_05675/`.
+All entries below document mathematical discrepancies verified against the compiled LaTeX source `master2.tex` (`arXiv:2202.05675v2`, Filip Blaschke and Ondřej Nicolas Karpíšek, *"Mechanization of scalar field theory in 1+1 dimensions"*), together with repaired Lean 4 statements and compiling counterexamples on canonical carriers in `Papers/arxiv_2202_05675/`.
 
 ---
 
 ### 1. Quadratic Velocity Term in the `x_i` Momentum Flux (Eq. (31))
 
-- **Source location**: `master2.tex` (`arXiv:2202.05675v1`), Section II.D, Eq. (31) (lines 384–385).
+- **Source location**: `master2.tex` (`arXiv:2202.05675v2`), Section II.D, Eq. (31) (lines 384–385).
 - **Printed formula**: Inside the time derivative $\frac{\mathrm{d}}{\mathrm{d}t}[\cdots]$ of the coordinate $x_i$ Euler–Lagrange equation, the paper writes
   $$\frac{1}{6}(\Delta x_a)^2 \dot{k}_{a+1}^2 - \frac{1}{2}\Delta\phi_a \Phi_{a+1,a}\,.$$
 - **Amended mathematics**: Varying the kinetic term $\frac{1}{6}\dot{k}_{a+1}^2 (\Delta x_a)^3$ of $L_M$ (Eq. (18), lines 303–310) with respect to $\dot{x}_a$ uses $\partial\dot{k}_{a+1}/\partial\dot{x}_a = k_{a+1}/\Delta x_a$ and yields
@@ -60,7 +62,7 @@ All entries below document mathematical discrepancies verified against the compi
 
 ### 2. Omitted `a = 0` Segment in `totalMass`
 
-- **Source location**: `master2.tex` (`arXiv:2202.05675v1`), Section II.D, Eq. (23) (lines 339–341).
+- **Source location**: `master2.tex` (`arXiv:2202.05675v2`), Section II.D, Eq. (23) (lines 339–341).
 - **Printed formula**: The total mass of the mech-field is printed as
   $$M \equiv \sum_{a=1}^{N-1} M_a = \sum_{a=1}^{N-1} k_{a+1}^2 \Delta x_a\,.$$
 - **Amended mathematics**: Summing from $a = 1$ omits the first interior segment $M_0 = k_1^2 \Delta x_0$. For $N = 1$, this sum is empty ($0$), conflicting with both the paper's Galilean boost transformation $L_M \to L_M - P_M V + \frac{1}{2} M V^2$ (Eq. (25), lines 357–359) and the static $N = 1$ mass relation $m_K = M_0 = (\Delta\phi_0)^2 / \Delta x_0$ (line 480). Summing over all $N$ segments $a = 0, \dots, N - 1$ (`MechLagrangian.totalMass`) restores both identities.
@@ -72,7 +74,7 @@ All entries below document mathematical discrepancies verified against the compi
 
 ### 3. Moduli-Space Metric Determinant and Interior-Flat Positivity
 
-- **Source location**: `master2.tex` (`arXiv:2202.05675v1`), Section II.E, Eq. (40) (lines 427–429) and line 430.
+- **Source location**: `master2.tex` (`arXiv:2202.05675v2`), Section II.E, Eq. (40) (lines 427–429) and line 430.
 - **Printed statement**: Eq. (40) writes
   $$\lvert \mathbf{g}^{\mathbf{X}\mathbf{X}}\rvert = \frac{1}{12^N}\prod_{a=0}^{N-1}\frac{(\Delta\phi_a)^4 (\Delta\phi_a \Delta x_{a+1} - \Delta\phi_{a+1}\Delta x_a)^2}{(\Delta x_a)^2}$$
   (referencing out-of-range $\Delta x_N, \Delta\phi_N$ at $a = N - 1$), and line 430 states that the determinant vanishes whenever *any* $\Delta\phi_a = 0$.
@@ -89,7 +91,7 @@ All entries below document mathematical discrepancies verified against the compi
 
 ### 4. Linearized `N = 1` Width ODE (`2κ` vs `κ`) and `φ⁴` Derrick Frequency
 
-- **Source location**: `master2.tex` (`arXiv:2202.05675v1`), Section III.A, line 523, line 525, and Eq. (55) (lines 526–528).
+- **Source location**: `master2.tex` (`arXiv:2202.05675v2`), Section III.A, line 523, line 525, and Eq. (55) (lines 526–528).
 - **Printed text and equations**:
   1. Line 525 cites Eq. (44) when referring to the width EOM Eq. (43), and Eq. (55) writes
      $$\Delta\ddot{x}_0 = \frac{12 E_K}{(\Delta\phi_0)^2} - \frac{12}{(\Delta\phi_0)^2}\Delta x_0\Bigl(\kappa + \frac{P_K^2}{(\Delta\phi_0)^2}\Bigr)\,.$$
@@ -109,7 +111,7 @@ All entries below document mathematical discrepancies verified against the compi
 
 ### 5. Factor of `2` in the `N = 2` Static Interior Slope Equation
 
-- **Source location**: `master2.tex` (`arXiv:2202.05675v1`), Section III.B, Eq. (59) (lines 575–577) and prose at line 579.
+- **Source location**: `master2.tex` (`arXiv:2202.05675v2`), Section III.B, Eq. (59) (lines 575–577) and prose at line 579.
 - **Printed equation and prose**: Eq. (59) writes $k_0 - k_1 + V(\phi_1)(1/k_0 - 1/k_1) = 0$, and the text at line 579 states that for $k_0 \neq k_1$ this reduces to $V(\phi_1) = k_0 k_1$.
 - **Amended mathematics**: Varying $L_M$ with respect to $\phi_1$ yields
   $$\frac{1}{2}(k_0 - k_1) + V(\phi_1)\biggl(\frac{1}{k_0} - \frac{1}{k_1}\biggr) = 0\,,$$
@@ -122,7 +124,7 @@ All entries below document mathematical discrepancies verified against the compi
 
 ### 6. Single-Segment vs. Two-Segment Vacuum-Plateau Decoupling (`N = 3` vs. `N ≥ 4`)
 
-- **Source location**: `master2.tex` (`arXiv:2202.05675v1`), Section III.B footnote `[7]` (first footnote in Section III.B, line 557), Section IV.B (line 768), and Section V (lines 822–826).
+- **Source location**: `master2.tex` (`arXiv:2202.05675v2`), Section III.B footnote `[7]` (first footnote in Section III.B, line 557), Section IV.B (line 768), and Section V (lines 822–826).
 - **Printed statement**: Lines 557 and 822–826 state that an $N = 3$ kink–antikink configuration separated by a single flat vacuum segment ($\phi_1 = \phi_2 = v_{\mathrm{mid}}$) is an exact dynamically decoupled solution of the equations of motion describing free moving $N = 1$ kinks.
 - **Clarified mathematics**:
   - With $\phi_1, \phi_2$ held fixed at the vacuum $v_{\mathrm{mid}}$, the Lagrangian, energy, momentum, and all four position ($x_i$) Euler–Lagrange equations do decouple into an independent boosted $N = 1$ kink and anti-kink (`MechOscillonAsymptotics.mechLagrangian_N3_kink_antikink_split`, `MechOscillonAsymptotics.mechMovingKinkAntikink_N3_x_eom_and_energy`).
@@ -136,7 +138,7 @@ All entries below document mathematical discrepancies verified against the compi
 
 - **Title**: *"Mechanization of scalar field theory in 1+1 dimensions"*
 - **Creators**: Filip Blaschke and Ondřej Nicolas Karpíšek
-- **Source**: `master2.tex` (`arXiv:2202.05675v1`, submitted `2022-02-11`, updated `2022-05-17`; [https://arxiv.org/abs/2202.05675](https://arxiv.org/abs/2202.05675))
+- **Source**: `master2.tex` (`arXiv:2202.05675v2`, submitted `2022-02-11`, updated `2022-05-17`; [https://arxiv.org/abs/2202.05675](https://arxiv.org/abs/2202.05675))
 - **Original copyright**: Copyright (c) 2022 the author(s).
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/); full legal text at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Warranty disclaimer**: The original work and this adaptation are provided without warranties; see the CC BY 4.0 legalcode (`https://creativecommons.org/licenses/by/4.0/legalcode`).

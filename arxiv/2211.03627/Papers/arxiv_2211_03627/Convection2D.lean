@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos Uriarte, David Pardo, Ignacio Muga,
    Judit Muñoz-Matute, "A Deep Double Ritz Method (D$^2$RM) for solving Partial Differential
-   Equations using Neural Networks", arXiv:2211.03627 (v1), https://arxiv.org/abs/2211.03627v1, DOI:
+   Equations using Neural Networks", arXiv:2211.03627 (v3), https://arxiv.org/abs/2211.03627v3, DOI:
    https://doi.org/10.1016/j.cma.2023.115892. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 This module formalizes Section 5.5 (`\label{2D section}`,
 `main.tex`, lines 1074–1117) of Carlos Uriarte, David Pardo,
 Ignacio Muga, and Judit Muñoz-Matute, *A Deep Double Ritz Method (D²RM) for solving Partial
-Differential Equations using Neural Networks* (`arXiv:2211.03627v1`):
+Differential Equations using Neural Networks* (`arXiv:2211.03627v3`):
 
 1. **Strong variational formulation**: on `U = TransportInflowH1` and `V = UnitSquareL2`, the
    continuous bilinear form `convection2DBilin u v = ⟪advL u, v⟫_{L²}` satisfies the upper
@@ -84,7 +84,7 @@ Differential Equations using Neural Networks* (`arXiv:2211.03627v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2211.03627v1`, Section 5.5, lines 1074–1117):
+* `main.tex` (`arXiv:2211.03627v3`, Section 5.5, lines 1074–1117):
   * Strong variational problem `(1084)`–`(1086)` on `U = TransportInflowH1`,
     `V = UnitSquareL2`: `convection2DBilin`, `convection2DBilin_eq_integral`,
     `convection2DRHS`, `convection2DRHS_eq_integral`,

@@ -21,7 +21,7 @@ import TauCeti.Combinatorics.SimpleGraph.Connectivity.ArrowWalk
 
 This module formalizes Theorem 1 (the Araujo-Pardo–Hernández-Cruz–Montellano-Ballesteros
 lower bound) from Geoffrey Exoo, *"A Mixed Graph Achieving a Moore-like Bound"*
-(`arXiv:2206.07153v1`):
+(`arXiv:2206.07153v2`):
 
 $$f(r, 1, g) \ge \sum_{i=0}^{g-1} n(r, \min(i, g - i - 1)).$$
 
@@ -51,7 +51,7 @@ without any `3 ≤ g` restriction.
 
 ## Source correspondence
 
-- `note.tex` (`arXiv:2206.07153v1`, lines 89–112):
+- `note.tex` (`arXiv:2206.07153v2`, lines 89–112):
   Theorem 1 (The AHM Bound).
 
 ## Formalization notes

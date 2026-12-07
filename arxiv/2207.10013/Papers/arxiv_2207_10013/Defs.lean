@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emily Tallman, Mike West, "On Entropic
-   Tilting and Predictive Conditioning", arXiv:2207.10013 (v1),
+   Tilting and Predictive Conditioning", arXiv:2207.10013 (v2),
    https://arxiv.org/abs/2207.10013. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Probability.Moments.Tilted
 # Entropic Tilting: Core Definitions, KL Divergence, Bayes' Factors, and Importance Sampling
 
 This module establishes the foundational definitions and Section 1 identities of Tallman and West,
-*On Entropic Tilting and Predictive Conditioning* (`arXiv:2207.10013v1`), on canonical `Mathlib`,
+*On Entropic Tilting and Predictive Conditioning* (`arXiv:2207.10013v2`), on canonical `Mathlib`,
 `TauCeti`, and `PaperLib` carriers.
 
 ## Main declarations

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zixiang Ren, Xianxin Song, Yuan Fang, Ling
    Qiu, Jie Xu, "Fundamental CRB-Rate Tradeoff in Multi-antenna Multicast Channel with ISAC",
-   arXiv:2205.15615 (v1), https://arxiv.org/abs/2205.15615. Original paper copyright (c) 2022
+   arXiv:2205.15615 (v2), https://arxiv.org/abs/2205.15615. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -52,7 +52,7 @@ standard Lean axioms.
 
 Corresponds to the first half of Section IV (Joint Communication and Sensing Beamforming) of
 Zixiang Ren, Xianxin Song, Yuan Fang, Ling Qiu, and Jie Xu, *Fundamental CRB-Rate Tradeoff in
-Multi-antenna Multicast Channel with ISAC* (`arXiv:2205.15615v1`):
+Multi-antenna Multicast Channel with ISAC* (`arXiv:2205.15615v2`):
 * Superimposed transmit signal `\boldsymbol{x}(n) = \boldsymbol{w} x_{\mathrm{com}}(n) +
   \boldsymbol{s}(n)` with independent `x_{\mathrm{com}}(n) \sim \mathcal{CN}(0, 1)` and
   `\boldsymbol{s}(n) \sim \mathcal{CN}(\boldsymbol{0}, \boldsymbol{S}_s)`, transmit covariance
@@ -71,7 +71,7 @@ Multi-antenna Multicast Channel with ISAC* (`arXiv:2205.15615v1`):
 
 ## Formalization Notes
 
-* **Compiled Taylor lower-bound inequality direction**: In Section IV of `arXiv:2205.15615v1`,
+* **Compiled Taylor lower-bound inequality direction**: In Section IV of `arXiv:2205.15615v2`,
   the display defining the first-order Taylor surrogate `\psi_k^{(i)}(\boldsymbol{w})` prints
   `|\boldsymbol{h}_k^H \boldsymbol{w}|^2 \le 2 \mathrm{Re}(\boldsymbol{w}^H \boldsymbol{h}_k
   \boldsymbol{h}_k^H \boldsymbol{w}^{(i)}) - \boldsymbol{w}^{(i)H} \boldsymbol{h}_k

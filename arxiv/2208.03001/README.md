@@ -1,6 +1,8 @@
-# Born-Oppenheimer and the Geometry of Ray Space (`arXiv:2208.03001v1`)
+# Born-Oppenheimer and the Geometry of Ray Space (`arXiv:2208.03001v2`)
 
-Lean 4 formalization of Joseph Samuel, *Born-Oppenheimer and the Geometry of Ray Space: an application to cold atoms* (`arXiv:2208.03001v1`, J. Phys. A: Math. Theor., DOI `10.1088/1751-8121/aca63b`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Joseph Samuel, *Born-Oppenheimer and the Geometry of Ray Space: an application to cold atoms* (`arXiv:2208.03001v2`, J. Phys. A: Math. Theor., DOI `10.1088/1751-8121/aca63b`).
 
 All declarations are contained in `namespace Papers.arxiv_2208_03001`, proved with zero `sorry` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), and organized across the 15 leaf modules under `Papers/arxiv_2208_03001/`.
 
@@ -9,18 +11,18 @@ All declarations are contained in `namespace Papers.arxiv_2208_03001`, proved wi
 - **Title**: *Born-Oppenheimer and the Geometry of Ray Space*
 - **Author(s)**: Joseph Samuel
 - **Copyright**: Copyright © 2022 Joseph Samuel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.03001 (`arXiv:2208.03001v1`); DOI: 10.1088/1751-8121/aca63b; arXiv quant-ph (2022)
+- **Source**: https://arxiv.org/abs/2208.03001 (`arXiv:2208.03001v2`); DOI: 10.1088/1751-8121/aca63b; arXiv quant-ph (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Summary
 
-This formalization covers all mathematical definitions, derivations, geometric identities, no-go theorems, scaling laws, and static cold-atom trap constructions across Sections 1–8 of `mainclean.tex` (`arXiv:2208.03001v1`), including the Figure 1 (`geomwaveguide.pdf`) `N = 10` waveguide barrier profile:
+This formalization covers all mathematical definitions, derivations, geometric identities, no-go theorems, scaling laws, and static cold-atom trap constructions across Sections 1–8 of `mainclean.tex` (`arXiv:2208.03001v2`), including the Figure 1 (`geomwaveguide.pdf`) `N = 10` waveguide barrier profile:
 
 - **Sections 1–3 (Spin-1/2 toy model & reduced Hamiltonian)**: Fast Pauli Hamiltonian `H_f = -μ B · σ` on `ℂ²`, Bloch-sphere spectral characterization, local unitary diagonalization `U† H_T U`, Maurer-Cartan flatness of the induced `U(n)` gauge connection `ωᵢ = U† ∂ᵢ U`, projector splitting into minimal-coupling Berry terms `(∇ᵢ + Aᵢ)²` and geometric scalar potential `V_geom = (ħ²/2m) ∑ᵢ (‖∂ᵢ e₊‖² - ‖⟨e₊ | ∂ᵢ e₊⟩‖²)`, nonnegativity and constant-direction characterization, and a joint non-vacuity witness (`toyModel_nonvacuous`).
 - **Section 4 (Geometry of ray space)**: Fubini-Study overlap law `|⟨u | v⟩| = cos(d_FS([u], [v])) = cos(θ / 2)` on `ℂℙ¹ = S²`, gauge invariance of the Fubini-Study Hermitian form and metric, identification with the density-matrix trace metric `(1/2) Re Tr(ρ̇₁ ρ̇₂)`, Berry curvature as the antisymmetric symplectic part, Bargmann invariant and `±1` quantization for time-reversal-invariant (real) states, Bloch-sphere pullback `γᵢⱼ = (1/4) ⟨∂ᵢ n̂, ∂ⱼ n̂⟩`, contraction with positive semidefinite inverse spatial metrics, and a smooth degenerate pullback witness (`pullback_degeneracy_example`).
-- **Section 5 (Isolating separate effects & discrepancy resolution)**: Concrete magnetic field configurations isolating `V_dyn` (unidirectional field), `A_geom` (constant-magnitude helical field with nonzero `2π`-periodic holonomy `-i π (1 - 1/√2)` in `berryPhase_ex2GroundState_nonzero` and vanishing local 3D curvature `Fᵢⱼ = 0` in `berryCurvature_ex2GroundState_zero`), and `V_geom` (`(ħ²/8m)(a'(y))²` with `Aᵢ = 0`). Two minor statement discrepancies in Section 5 of `arXiv:2208.03001v1` (the sign of `Aᵢ` in Eq. (28) vs. Eq. (18) and the Pauli-axis/eigenstate sign in Example 3) are formally refuted by counterexample theorems and repaired in `MagneticFields.lean`; see [Formalization Notes](#formalization-notes).
+- **Section 5 (Isolating separate effects & discrepancy resolution)**: Concrete magnetic field configurations isolating `V_dyn` (unidirectional field), `A_geom` (constant-magnitude helical field with nonzero `2π`-periodic holonomy `-i π (1 - 1/√2)` in `berryPhase_ex2GroundState_nonzero` and vanishing local 3D curvature `Fᵢⱼ = 0` in `berryCurvature_ex2GroundState_zero`), and `V_geom` (`(ħ²/8m)(a'(y))²` with `Aᵢ = 0`). Two minor statement discrepancies in Section 5 of `arXiv:2208.03001v2` (the sign of `Aᵢ` in Eq. (28) vs. Eq. (18) and the Pauli-axis/eigenstate sign in Example 3) are formally refuted by counterexample theorems and repaired in `MagneticFields.lean`; see [Formalization Notes](#formalization-notes).
 - **Section 6 (Multi-level molecular Hamiltonian & quantum geometric tensor)**: Hellmann-Feynman theorem, completeness relation, identification of the quantum geometric tensor `𝒱ᵢⱼ` with `⟨∂ᵢ eₙ | (I - |eₙ⟩⟨eₙ|) | ∂ⱼ eₙ⟩`, real-part Fubini-Study pullback, positive semidefiniteness and mass-weighted nuclear metric contraction, imaginary-part Berry curvature `Fᵢⱼ`, and smooth witnesses—formalized both for arbitrary finite-dimensional `N`-level Hermitian matrix Hamiltonians (`GeometricTensor.lean`, witness `sphereBloch_qgt_witness`) and for arbitrary (possibly infinite-dimensional) complex Hilbert spaces `ℋ` with unbounded symmetric `LinearPMap` molecular Hamiltonians `H_f(R) = H₀ + V_Ne(R)` and a `HilbertBasis` of eigenstates (`GeometricTensorHilbert.lean`, including automatic unconditional convergence of the QGT series via `HilbertBasis.hasSum_inner_mul_inner`, exact specialization `quantumGeometricTensor_eq_hilbert`, and the unbounded `ℓ²(ℕ, ℂ)` witness `ell2Bloch_qgt_witness`).
 - **Section 7 (Cold-atom trapping, Earnshaw's & Wing's theorems, and scaling laws)**: Earnshaw's theorem for harmonic potentials, Wing's identity `Δ‖B‖ = ‖B‖ ∑ᵢ ‖∂ᵢ B̂‖² ≥ 0` and strict local minimum exclusion via the strong maximum principle, curl-freeness and non-divergence-freeness of `E_geom = -∇V_geom`, exact complex Biot-Savart formulas and harmonicity for `N`-wire waveguides and the 12-wire cube trap, strict 2D transverse confinement for all `N ≥ 3` waveguides, `2π k / N` symmetry and the Figure 1 (`N = 10`) confining-barrier/asymptotic-falloff profile, strict 3D quadratic confinement at `p₀ = (-1/4, 0, 0)` for the 12-wire cube trap (`CubeTrapMin.lean`), an explicit topological homeomorphism `≃ₜ S²` for every sufficiently small local equipotential level set around `p₀` (`cubeTrap_equipotentials_homeomorph_sphere` in `CubeTrapEquipotentials.lean`), and the `1/f²` spatial and `c` field-magnitude scaling laws.
 - **Section 8 (Spin-state symmetry)**: Quaternionic anti-unitary spin-flip operator reversing `V_dyn` and `A_geom` (`Fᵢⱼ`) while preserving `V_geom` (`spinFlip_opposite_dyn_berry_same_vgeom`).
@@ -72,11 +74,11 @@ python3 .lake/packages/PaperLib/scripts/pre_commit.py --repo-root .
 
 ## Formalization Notes
 
-This note documents minor mathematical discrepancies identified in the compiled LaTeX source `mainclean.tex` (`arXiv:2208.03001v1`, Joseph Samuel, *Born-Oppenheimer and the Geometry of Ray Space: an application to cold atoms*, DOI `10.1088/1751-8121/aca63b`) during formalization, together with their Lean 4 counterexamples and sharp repairs in `Papers/arxiv_2208_03001/MagneticFields.lean`.
+This note documents minor mathematical discrepancies identified in the compiled LaTeX source `mainclean.tex` (`arXiv:2208.03001v2`, Joseph Samuel, *Born-Oppenheimer and the Geometry of Ray Space: an application to cold atoms*, DOI `10.1088/1751-8121/aca63b`) during formalization, together with their Lean 4 counterexamples and sharp repairs in `Papers/arxiv_2208_03001/MagneticFields.lean`.
 
 ### 1. Section 5, Eq. (28): Sign of the Berry Connection
 
-- **Source location**: `mainclean.tex:386` (Eq. (28)) vs. `mainclean.tex:273` (Eq. (18)), in `arXiv:2208.03001v1`.
+- **Source location**: `mainclean.tex:386` (Eq. (28)) vs. `mainclean.tex:273` (Eq. (18)), in `arXiv:2208.03001v2`.
 - **Discrepancy**: In Section 3 (`mainclean.tex:264–275`), projecting the kinetic term onto the fast ground eigenstate $|e_+(\vec{R})\rangle$ with connection $A_i = \langle e_+ | \partial_i e_+ \rangle$ (purely imaginary, $\operatorname{Re} A_i = 0$) yields the slow-mode minimal-coupling operator $(\nabla_i + A_i)(\nabla_i + A_i)$, proved in `Papers.arxiv_2208_03001.reduced_hamiltonian_identity` (`ToyModel.lean`). At `mainclean.tex:386`, Eq. (28) instead writes
   $$
   \mathcal{H}_{\mathrm{red}} = V_{\mathrm{dyn}}(\vec{R}) - \frac{\hbar^2}{2m}(\nabla_i - A_i(\vec{R}))(\nabla_i - A_i(\vec{R})) + V_{\mathrm{geom}}(\vec{R}),
@@ -87,7 +89,7 @@ This note documents minor mathematical discrepancies identified in the compiled 
 
 ### 2. Section 5, Example 3: Pauli Matrix Assignment and Ground-State Eigenvector
 
-- **Source location**: `mainclean.tex:415–432` (Eq. (30) and surrounding display), in `arXiv:2208.03001v1`.
+- **Source location**: `mainclean.tex:415–432` (Eq. (30) and surrounding display), in `arXiv:2208.03001v2`.
 - **Discrepancy (a) — swapped $\sigma_1$ and $\sigma_3$ components**: At `mainclean.tex:415`, the magnetic field is written as
   $$
   \vec{B}(\vec{R}) = B_0(\cos a(y)\,\hat{i} + \sin a(y)\,\hat{k}),

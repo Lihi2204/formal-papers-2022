@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryotaro Mitsuboshi, Kohei Hatano, Eiji
-   Takimoto, "Boosting as Frank-Wolfe", arXiv:2209.10831 (v1), https://arxiv.org/abs/2209.10831.
+   Takimoto, "Boosting as Frank-Wolfe", arXiv:2209.10831 (v2), https://arxiv.org/abs/2209.10831.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Topology.Order.Compact
 This module formalizes Lemma 1, Theorem 1 (via the Borwein–Lewis algebraic-core qualification
 condition), Lemma 4, Corollary 2, and restricted-subset (`J : Finset (Fin n)`) primal-dual
 strong duality from Section 2, Section 4.1, and Appendix A.1 of Mitsuboshi, Hatano, and Takimoto,
-*Boosting as Frank-Wolfe* (`arXiv:2209.10831v1`).
+*Boosting as Frank-Wolfe* (`arXiv:2209.10831v2`).
 
 ## Main declarations
 

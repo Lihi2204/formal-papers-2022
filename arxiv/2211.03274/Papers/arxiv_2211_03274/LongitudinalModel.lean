@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yang Liu and Robert J. B. Goudie, "A General Framework for Cutting Feedback within Modularised
-Bayesian Inference", arXiv:2211.03274 (v1), https://arxiv.org/abs/2211.03274 (published in J R Stat
+Bayesian Inference", arXiv:2211.03274 (v3), https://arxiv.org/abs/2211.03274 (published in J R Stat
 Soc Series B Stat Methodol (2025) 87(4):1171-1199, https://doi.org/10.1093/jrsssb/qkaf012).
 Original paper copyright (c) 2022-2025 Yang Liu and Robert J. B. Goudie, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -32,7 +32,7 @@ model, exact bivariate Gaussian conditional module posterior density, and single
 cut inference bias analysis of Section 3.2.1
 (`\label{SE3.3}`, Figure 10, `\label{E15}`–`\label{E16}`)
 of Yang Liu and Robert J. B. Goudie, *"A General Framework for Cutting Feedback within Modularised
-Bayesian Inference"* (`arXiv:2211.03274v1`), under standard Lean axioms.
+Bayesian Inference"* (`arXiv:2211.03274v3`), under standard Lean axioms.
 
 ## Main declarations
 

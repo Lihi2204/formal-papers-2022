@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr O. Smirnov, Aleksandra A.
    Caplieva, "The vector form of Kundu-Eckhaus equation and its simplest solutions",
-   arXiv:2211.12895 (v1), https://arxiv.org/abs/2211.12895, DOI:
+   arXiv:2211.12895 (v2), https://arxiv.org/abs/2211.12895, DOI:
    https://doi.org/10.13108/2023-15-3-148. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -32,7 +32,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Proves the differential gauge identity relating the scalar nonlinear Schrödinger equation to the
 scalar Kundu–Eckhaus equation, constructs both the fixed-endpoint gauge phase (`t = 0`) and the
-full boundary-flux-corrected gauge phase for `arXiv:2211.12895v1`, and exhibits a plane-wave
+full boundary-flux-corrected gauge phase for `arXiv:2211.12895v2`, and exhibits a plane-wave
 counterexample when the `t = 0` probability current is nonzero, all under standard Lean axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ counterexample when the `t = 0` probability current is nonzero, all under standa
 
 ## Source correspondence
 
-* `manres.tex` (`arXiv:2211.12895v1`):
+* `manres.tex` (`arXiv:2211.12895v2`):
   * Introduction (`\label{eq.Kundu}` and the unnumbered display following it):
     `scalarKunduPhase`, `scalarKunduGauge`, `scalarKunduFullPhase`, `scalarKunduFullGauge`,
     `scalar_nls_kundu_gauge_identity`, `isScalarKunduEckhausSolution_of_isScalarNLSSolution`,
@@ -61,7 +61,7 @@ counterexample when the `t = 0` probability current is nonzero, all under standa
 
 ## Formalization notes
 
-* In `arXiv:2211.12895v1` (Introduction, p. 2, unnumbered display after `\eqref{eq.Kundu}`),
+* In `arXiv:2211.12895v2` (Introduction, p. 2, unnumbered display after `\eqref{eq.Kundu}`),
   the gauge phase is written as an indefinite integral `\theta = \alpha \int |p|^2 \, dt`
   without specifying its `z`-dependent integration constant. Fixing the lower limit at `t = 0`
   via `\theta(t, z) = \alpha \int_0^t |\widehat{p}(\tau, z)|^2 \, d\tau` yields

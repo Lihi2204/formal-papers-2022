@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Marrero and Eduardo J. Acuña T.,
-   "Primal Conjecture in Matrix E_\phi^9", arXiv:2205.09212 (v1),
+   "Primal Conjecture in Matrix E_\phi^9", arXiv:2205.09212 (v2),
    https://arxiv.org/abs/2205.09212 (DOI: 10.5281/zenodo.6595095). Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ import Mathlib.Tactic
 # Arithmetic Primal Tables (Tables 4–9)
 
 This module formalizes Section 12 of Paul Marrero and Eduardo J. Acuña T., *Primal Conjecture in
-Matrix $E_\phi^9$* (`main.tex`, `arXiv:2205.09212v1`, lines 642–979),
+Matrix $E_\phi^9$* (`main.tex`, `arXiv:2205.09212v2`, lines 642–979),
 covering the five arithmetic tables of primal classes (Tables 4–9), modular division solution sets
 and reciprocity, nilpotency of multiples of $3$ modulo $9$, and multiplicative orders and period-$6$
 cycles of powers in `MacroPrimal`.
@@ -97,14 +97,14 @@ cycles of powers in `MacroPrimal`.
 
 ## Formalization notes
 
-- In Table 6 (Section 12.2, lines 767–810 of `arXiv:2205.09212v1`), the cell at row $\phi^a$,
+- In Table 6 (Section 12.2, lines 767–810 of `arXiv:2205.09212v2`), the cell at row $\phi^a$,
   column $\phi^{-b}$ records $\hat{\mho}_{-9}(b - a)$ rather than $\hat{\mho}_{-9}(a - b)$, so
   row $\phi^1$, column $\phi^{-2}$ prints $-8_\phi$ instead of $-1_\phi$
   (`table6_sub_neg_orientation_erratum`). In lines 815–819, vanishing of the signed digital root
   of a difference characterizes integer equality (`signedDigitalRoot_sub_eq_zero_iff`), whereas
   class equality $\Phi^{10} = \Phi^1$ does not imply $10 - 1 = 0$
   (`primalClass_eq_not_imp_sub_eq_zero`).
-- In Table 7 (Section 12.3, line 836 of `arXiv:2205.09212v1`), row $\phi^2$, column $\phi^8$ is
+- In Table 7 (Section 12.3, line 836 of `arXiv:2205.09212v2`), row $\phi^2$, column $\phi^8$ is
   printed as $7_\phi$ instead of $4_\phi$ (`table7_row2_col8_erratum`). In line 879, division
   reciprocity holds relationally (`mem_primalDivSet_comm`) and uniquely when the quotient class is
   coprime to $9$ (`primal_div_reciprocity_of_coprime`), but fails to uniquely determine the divisor

@@ -1,5 +1,7 @@
 # Formalization of *Root structures of polynomials with sparse exponents* (`arXiv:2204.05046`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package formalizes Reuben Wheeler's paper *"Root structures of polynomials with sparse exponents"* (`arXiv:2204.05046`) in Lean 4. Every definition, lemma, proposition, theorem, and structural remark in `main.tex` is formalized inside `namespace Papers.arxiv_2204_05046` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers, with zero `sorry`s and solely under standard Lean axioms. For four local statements where the literal compiled formulation admits counterexamples (plus one typographical inequality reversal), we commit explicit counterexample theorems alongside the sharp repaired theorems and all downstream results (detailed in [Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ This package formalizes Reuben Wheeler's paper *"Root structures of polynomials 
 - **Title**: *Root structures of polynomials with sparse exponents*
 - **Author(s)**: Reuben Wheeler
 - **Copyright**: Copyright © 2022 Reuben Wheeler (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.05046 (`arXiv:2204.05046`); arXiv math.CA
+- **Source**: https://arxiv.org/abs/2204.05046 (`arXiv:2204.05046v1`); arXiv math.CA
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

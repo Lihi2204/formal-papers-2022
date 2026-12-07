@@ -1,13 +1,15 @@
 # Comparison of Neural Closure Models for Discretised PDEs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, error bounds, spatial PDE discretizations,
 convolutional neural network closure architectures, and pseudospectral Kuramoto-Sivashinsky
-formulation from `arXiv:2210.14675v1`, proved under standard Lean axioms (`propext`,
+formulation from `arXiv:2210.14675v2`, proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-1. **Theorem 3.2 (`3-theory.tex:81-98`, , `arXiv:2210.14675v1`) —
+1. **Theorem 3.2 (`3-theory.tex:81-98`, , `arXiv:2210.14675v2`) —
    index range in condition `a)`**:
    - **Compiled statement**: Condition `a)` requires
      $\|\mathbf{u}_{\mathrm{ref}}(t_{i+1}) - G(\mathbf{u}_{\mathrm{ref}}(t_i); \vartheta)\|
@@ -34,7 +36,7 @@ formulation from `arXiv:2210.14675v1`, proved under standard Lean axioms (`prope
 - **Title**: *Comparison of neural closure models for discretised PDEs*
 - **Author(s)**: Hugo Melchers, Daan Crommelin, Barry Koren, Vlado Menkovski, Benjamin Sanderse
 - **Copyright**: Copyright © 2022 Hugo Melchers, Daan Crommelin, Barry Koren, Vlado Menkovski, Benjamin Sanderse (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.14675 (`arXiv:2210.14675v1`); DOI: https://doi.org/10.1016/j.camwa.2023.04.030; arXiv cs.LG (2022)
+- **Source**: https://arxiv.org/abs/2210.14675 (`arXiv:2210.14675v2`); DOI: https://doi.org/10.1016/j.camwa.2023.04.030; arXiv cs.LG (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -44,14 +46,14 @@ formulation from `arXiv:2210.14675v1`, proved under standard Lean axioms (`prope
 All formalizable mathematical definitions, theorems, analytical bounds, differential and discrete
 equations, spatial discretizations, convolutional neural network closure architectures,
 conservation laws, symmetry properties, and evaluation metrics from Sections 2–4 and Appendices A–B
-of `arXiv:2210.14675v1` are formalized under standard Lean axioms. The floating-point training runs
+of `arXiv:2210.14675v2` are formalized under standard Lean axioms. The floating-point training runs
 and empirical test-set tables reported in Section 4 (`Tables 2–3` and numerical plots) are
 empirical computational experiments rather than mathematical theorems; their underlying loss
 functionals, discrete and continuous dynamical models, spatial operators, convolutional
 architectures, and structural invariants are formalized.
 
 See `## Formalization Notes` for a minor index-range discrepancy in the printed
-statement of Theorem 3.2 (`3-theory.tex:81-98` in `arXiv:2210.14675v1`), formalized with a
+statement of Theorem 3.2 (`3-theory.tex:81-98` in `arXiv:2210.14675v2`), formalized with a
 compiling counterexample and both the infinite-horizon and finite-horizon amended bounds.
 
 ## Section-to-Module Mapping

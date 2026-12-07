@@ -39,7 +39,7 @@ Yamabe gradient solitons, the contact metric structure operators `h = (1 / 2) �
   with the structure tensor `φ`.
 
 ## Source correspondence
-- `484.tex` (`arXiv:2206.04898v1`):
+- `484.tex` (`arXiv:2206.04898v2`):
   - Section 1: `IsYamabeSoliton`, `IsYamabeGradientSoliton`,
     `IsQuasiYamabeSoliton`, `IsQuasiYamabeGradientSoliton`.
   - Section 2 (Eq. (6), `484.tex:81`, `Q φ = φ Q`): `hOp`, `lOp`,

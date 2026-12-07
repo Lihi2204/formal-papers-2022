@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger,
-   "Partial Dyck paths with Air Pockets", arXiv:2202.10205 (v1),
+   "Partial Dyck paths with Air Pockets", arXiv:2202.10205 (v2),
    https://arxiv.org/abs/2202.10205. Original paper copyright (c) 2022
    Helmut Prodinger, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -17,7 +17,7 @@ public import Papers.arxiv_2202_10205.QuadraticKernel
 # Left-to-Right Generating Functions for Partial Dyck Paths with Air Pockets
 
 Complete formalization of Section 2 (*Generating functions*) of Helmut Prodinger,
-*Partial Dyck paths with Air Pockets* (`arXiv:2202.10205v1`):
+*Partial Dyck paths with Air Pockets* (`arXiv:2202.10205v2`):
 
 1. **Closed-form level generating functions**: formal power series identities
    $f_k(z) = z^k s_2(z)^k$, $g_k(z) = z^k (s_2(z)^{k+1} - s_2(z)^k)$, and

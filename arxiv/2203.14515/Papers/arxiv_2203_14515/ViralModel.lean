@@ -145,7 +145,7 @@ def IsViralLipschitzSemigroup (Npop : ℝ)
       I₁.real univ + I₂.real univ ≤ M →
       ∀ t₁ ∈ Icc 0 T, ∀ t₂ ∈ Icc 0 T,
         ‖mkState2 (Ψ t₁ S₁ R₁ I₁).1 (Ψ t₁ S₁ R₁ I₁).2.1‖ ≤ C ∧
-        (Ψ t₁ S₁ R₁ I₁).2.2.support ⊆ Metric.ball 0 C ∧
+        (Ψ t₁ S₁ R₁ I₁).2.2.support ⊆ Metric.ball 0 (Real.exp (C * t₁) * (R + M + 1)) ∧
         (Ψ t₁ S₁ R₁ I₁).2.2.real univ ≤ C ∧
         viralStateDist (Ψ t₁ S₁ R₁ I₁) (Ψ t₁ S₂ R₂ I₂) ≤
           Real.exp (C * t₁) * viralStateDist (S₁, R₁, I₁) (S₂, R₂, I₂) ∧
@@ -176,7 +176,7 @@ theorem isViralLipschitzSemigroup_iff {Npop : ℝ}
           I₁.real univ + I₂.real univ ≤ M →
           ∀ t₁ ∈ Icc 0 T, ∀ t₂ ∈ Icc 0 T,
             ‖mkState2 (Ψ t₁ S₁ R₁ I₁).1 (Ψ t₁ S₁ R₁ I₁).2.1‖ ≤ C ∧
-            (Ψ t₁ S₁ R₁ I₁).2.2.support ⊆ Metric.ball 0 C ∧
+            (Ψ t₁ S₁ R₁ I₁).2.2.support ⊆ Metric.ball 0 (Real.exp (C * t₁) * (R + M + 1)) ∧
             (Ψ t₁ S₁ R₁ I₁).2.2.real univ ≤ C ∧
             viralStateDist (Ψ t₁ S₁ R₁ I₁) (Ψ t₁ S₂ R₂ I₂) ≤
               Real.exp (C * t₁) * viralStateDist (S₁, R₁, I₁) (S₂, R₂, I₂) ∧
@@ -570,7 +570,7 @@ theorem proposition_4_1 {Npop T Mφ Lφ Mβ Lβ Mν Lν : ℝ} {φ β ν : ℝ �
       ∀ t ∈ Icc 0 T,
         let p := S_res K hK t (mkState3 S₀ R₀ 1) I₀
         0 ≤ p.1 0 ∧ p.1 0 ≤ S₀ ∧ 0 ≤ p.1 1 ∧ 0 ≤ p.1 2 ∧ p.1 2 ≤ 1 ∧
-        p.2.support ⊆ Metric.closedBall 0 (R_init + (Mφ + 1) * T + 2) ∧
+        p.2.support ⊆ Metric.closedBall 0 (R_init + (Mφ + 1) * t) ∧
         p.2.real univ ≤ M_init * Real.exp (((S₀ / Npop) * Mβ + Mν) * T) + 1 := by
     intro S₀ R₀ R_init M_init K hK I₀ hS₀ hR₀ hR hMinit hI₀ hI₀_s hI₀_m hB
     refine viralRescaled_limit_in_box hNpop hMφ hMβ hMν hφ_meas hφ_bdd hβ_nn hβ_bdd hν_nn hν_bdd
@@ -641,6 +641,7 @@ theorem proposition_4_1 {Npop T Mφ Lφ Mβ Lβ Mν Lν : ℝ} {φ β ν : ℝ �
         (mkState3 S₀ R₀ 1) I₀ hI₀) fun t ht ↦ ?_
     obtain ⟨h0, h0S, _, h2, h21, hsupp, hmass⟩ := hbox t ht
     rw [viralBoxRadius_def] at hK_ge
+    have ht_le : (Mφ + 1) * t ≤ (Mφ + 1) * T := mul_le_mul_of_nonneg_left ht.2 (by linarith)
     refine ⟨h0, h0S.trans ((le_max_left _ _).trans ((le_max_left _ _).trans hK_ge)), h2, h21,
       hsupp.trans (Metric.closedBall_subset_ball (by
         linarith [le_max_right S₀ (R_of I₀ + (Mφ + 1) * T + 3),
@@ -731,7 +732,8 @@ theorem proposition_4_1 {Npop T Mφ Lφ Mβ Lβ Mν Lν : ℝ} {φ β ν : ℝ �
       have hK_B1_noinv : viralBoxRadius Npop Mφ Mβ Mν T (R_init + (Mφ + 1) * T + 3) (p₂.1 0) M₁ ≤
           K := by linarith [hK_B1', inv_pos.mpr hc_pos]
       have hJ2_s : p₂.2.support ⊆ Metric.ball 0 (R_init + (Mφ + 1) * T + 3) :=
-        hp2_box.2.2.2.2.2.1.trans (Metric.closedBall_subset_ball (by linarith))
+        hp2_box.2.2.2.2.2.1.trans (Metric.closedBall_subset_ball (by
+          linarith [mul_le_mul_of_nonneg_left ht₂.2 (by linarith : 0 ≤ Mφ + 1)]))
       have hJ2_m : p₂.2.real univ ≤ M₁ := hp2_box.2.2.2.2.2.2
       obtain ⟨N_sc, _, hsc⟩ := viralRescaled_eulerLAS_scale_invar hNpop hMφ hLφ hMβ hLβ hMν hLν
         hφ_meas hφ_bdd hφ_lip hβ_nn hβ_bdd hβ_lip hν_nn hν_bdd hν_lip hT hR1_pos hp2_S0 hp2_R0
@@ -813,8 +815,9 @@ theorem proposition_4_1 {Npop T Mφ Lφ Mβ Lβ Mν Lν : ℝ} {φ β ν : ℝ �
       have hK_pos : 0 < K := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
       obtain ⟨C_K, hCK_pos, hCK⟩ := (isLipschitzSemigroupWith_iff.mp
         (hS_semi K hK_pos)).2.2.2 R hR (2 * M + 2) (by positivity)
-      let C := max (max C_K (C_K + Mν * K)) (max (R + (Mφ + 1) * T + 3) (K + 1))
-      refine ⟨C, lt_of_lt_of_le hCK_pos ((le_max_left _ _).trans (le_max_left _ _)), ?_⟩
+      let C := max (max C_K (C_K + Mν * K)) (max (Mφ + 1) (K + 1))
+      have hC_pos : 0 < C := lt_of_lt_of_le hCK_pos ((le_max_left _ _).trans (le_max_left _ _))
+      refine ⟨C, hC_pos, ?_⟩
       intro S₁ R₁ S₂ R₂ I₁ I₂ hS₁ hS₁M hR₁ hR₁M hS₂ hS₂M hR₂ hR₂M hI₁ hI₂ hI₁_s hI₂_s hIm
         t₁ ht₁ t₂ ht₂
       have hI₁_m : I₁.real univ ≤ M := by linarith [measureReal_nonneg (μ := I₂) (s := univ)]
@@ -845,7 +848,7 @@ theorem proposition_4_1 {Npop T Mφ Lφ Mβ Lβ Mν Lν : ℝ} {φ β ν : ℝ �
       have hbox2 := hS_box hK_pos hS₁ hR₁ hR hM.le hI₁ hI₁_s hI₁_m (hvb_le hS₁M) t₂ ht₂
       have hCK_le_C : C_K ≤ C := (le_max_left _ _).trans (le_max_left _ _)
       have hCt_le_C : C_K + Mν * K ≤ C := (le_max_right _ _).trans (le_max_left _ _)
-      have hR_le_C : R + (Mφ + 1) * T + 3 ≤ C := (le_max_left _ _).trans (le_max_right _ _)
+      have hMphi_le_C : Mφ + 1 ≤ C := (le_max_left _ _).trans (le_max_right _ _)
       have hK_le_C : K + 1 ≤ C := (le_max_right _ _).trans (le_max_right _ _)
       have hJ1_m_le_K : (S_res K hK_pos t₁ (mkState3 S₁ R₁ 1) I₁).2.real univ ≤ K := by
         have hB := hvb_le hS₁M; rw [viralBoxRadius_def] at hB
@@ -861,7 +864,11 @@ theorem proposition_4_1 {Npop T Mφ Lφ Mβ Lβ Mν Lν : ℝ} {φ β ν : ℝ �
       · rw [hPsi1_1]; exact (norm_mkState2_le_euc3 _).trans (hCK_12.1.trans hCK_le_C)
       · rw [hPsi1_1]; dsimp only
         rw [Measure.support_smul_measure _ _ (ENNReal.ofReal_pos.mpr (Real.exp_pos _)).ne']
-        exact hbox1.2.2.2.2.2.1.trans (Metric.closedBall_subset_ball (by linarith))
+        refine hbox1.2.2.2.2.2.1.trans (Metric.closedBall_subset_ball ?_)
+        have hexp : (1 + C * t₁) * (R + M + 1) ≤ Real.exp (C * t₁) * (R + M + 1) :=
+          mul_le_mul_of_nonneg_right (by linarith [Real.add_one_le_exp (C * t₁)]) (by linarith)
+        have hmul_C : (Mφ + 1) * t₁ ≤ C * t₁ := mul_le_mul_of_nonneg_right hMphi_le_C ht₁.1
+        nlinarith [mul_nonneg hC_pos.le ht₁.1]
       · rw [hPsi1_1]; dsimp only [Measure.real]
         rw [smul_apply, smul_eq_mul, ENNReal.toReal_mul,
           ENNReal.toReal_ofReal (Real.exp_pos _).le]
@@ -919,31 +926,10 @@ theorem proposition_4_1 {Npop T Mφ Lφ Mβ Lβ Mν Lν : ℝ} {φ β ν : ℝ �
         linarith
   refine ⟨Ψ, hPsi_semi, ?_, ?_⟩
   · intro S₀ R₀ I₀ hS₀ hR₀ hI₀ t ht
-    obtain ⟨R_s, hRs, hI₀_s⟩ := hI₀.exists_support_subset_ball
-    let M_s := max (max S₀ R₀) (2 * I₀.real univ) + 1
-    obtain ⟨C_s, hCs, hbd_s⟩ := (isViralLipschitzSemigroup_iff.mp hPsi_semi).2.2.2.2
-      R_s hRs M_s (by positivity)
-    have hsupp_unif : ∃ R_supp > (0 : ℝ), ∀ τ ∈ Icc 0 T,
-        (Ψ τ S₀ R₀ I₀).2.2.support ⊆ Metric.ball 0 R_supp :=
-      ⟨C_s, hCs, fun τ hτ ↦ (hbd_s S₀ R₀ S₀ R₀ I₀ I₀ hS₀
-        (by dsimp only [M_s]; linarith [le_max_left (max S₀ R₀) (2 * I₀.real univ),
-          le_max_left S₀ R₀])
-        hR₀
-        (by dsimp only [M_s]; linarith [le_max_left (max S₀ R₀) (2 * I₀.real univ),
-          le_max_right S₀ R₀])
-        hS₀
-        (by dsimp only [M_s]; linarith [le_max_left (max S₀ R₀) (2 * I₀.real univ),
-          le_max_left S₀ R₀])
-        hR₀
-        (by dsimp only [M_s]; linarith [le_max_left (max S₀ R₀) (2 * I₀.real univ),
-          le_max_right S₀ R₀])
-        hI₀ hI₀ hI₀_s hI₀_s
-        (by dsimp only [M_s]; linarith [le_max_right (max S₀ R₀) (2 * I₀.real univ)])
-        τ hτ τ hτ).2.1⟩
-    exact lemma_4_2_mass_conservation (isPVF_quantilePVF hφ_meas hφ_bdd) hβ_cont hν_cont
+    exact lemma_4_2_mass_conservation hφ_meas hβ_cont hν_cont hφ_bdd
       (fun α ↦ abs_le.mpr ⟨by linarith [hβ_nn α], hβ_bdd α⟩)
       (fun α ↦ abs_le.mpr ⟨by linarith [hν_nn α], hν_bdd α⟩) hT
-      (hPsi_sol S₀ R₀ I₀ hS₀ hR₀ hI₀).2 hsupp_unif t ht
+      (hPsi_sol S₀ R₀ I₀ hS₀ hR₀ hI₀).2 t ht
   · intro S₀ R₀ R_init M_init K I₀ hS₀ hR₀ hR hMinit hI₀ hI₀_s hI₀_m hK
     have hK_pos : 0 < K := lt_of_lt_of_le zero_lt_one ((le_max_left _ _).trans hK)
     have hK_B : viralBoxRadius Npop Mφ Mβ Mν T R_init S₀ M_init ≤ K :=

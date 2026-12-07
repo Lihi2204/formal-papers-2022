@@ -8,7 +8,7 @@ import Mathlib.Tactic.Group
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Caroline Namanya, "Pure braid group
-   presentations via longest elements", arXiv:2208.02120v1, https://arxiv.org/abs/2208.02120,
+   presentations via longest elements", arXiv:2208.02120v3, https://arxiv.org/abs/2208.02120,
    DOI: https://doi.org/10.1016/j.jalgebra.2023.02.033. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ box relations, and constructs the well-defined group homomorphism
 `phiHom n : ClassicalGroup n →* NewPresGroup n` sending
 `A_{i,j} ↦ g_{i,j-2}⁻¹ * g_{i,j-1} * g_{i+1,j-2} * g_{i+1,j-1}⁻¹`, following Section 3.2
 (Lemma `lem:well defined`) of Caroline Namanya, *Pure braid group presentations via longest
-elements* (`arXiv:2208.02120v1`).
+elements* (`arXiv:2208.02120v3`).
 
 All results in this module are proved under standard Lean axioms.
 -/

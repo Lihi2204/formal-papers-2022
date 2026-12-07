@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr O. Smirnov, Aleksandra A.
    Caplieva, "The vector form of Kundu-Eckhaus equation and its simplest solutions",
-   arXiv:2211.12895 (v1), https://arxiv.org/abs/2211.12895, DOI:
+   arXiv:2211.12895 (v2), https://arxiv.org/abs/2211.12895, DOI:
    https://doi.org/10.13108/2023-15-3-148. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -30,7 +30,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 Constructs the canonical differential-polynomial realization of `IsLaxRecurrence` for arbitrary
 smooth potentials `(p, q, r)` via recursive formal dressing series `W(λ⁻¹)` and Laurent resolvent
 coefficients `C_m(t) = (W(λ⁻¹) (-J) W(λ⁻¹)⁻¹)_m`, proving tracelessness, formal series inversion,
-smoothness, and non-degenerate inhabitation for `arXiv:2211.12895v1` under standard Lean axioms.
+smoothness, and non-degenerate inhabitation for `arXiv:2211.12895v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ smoothness, and non-degenerate inhabitation for `arXiv:2211.12895v1` under stand
 
 ## Source correspondence
 
-* `manres.tex` (`arXiv:2211.12895v1`):
+* `manres.tex` (`arXiv:2211.12895v2`):
   * Section 1 (`\label{lax.1}`–`\label{eq.rec}`, lines 210–278): `dressingW`, `dressingD`,
     `dressingWInv`, `canonicalV0Coeff`, `canonicalH`, `canonicalG`, `canonicalF`,
     `isLaxRecurrence_canonical`, `exists_isLaxRecurrence_nondegenerate`.

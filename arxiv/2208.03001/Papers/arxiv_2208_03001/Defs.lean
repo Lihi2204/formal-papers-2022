@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph Samuel, "Born-Oppenheimer and the
-   Geometry of Ray Space", arXiv:2208.03001 (v1), https://arxiv.org/abs/2208.03001v1, DOI:
+   Geometry of Ray Space", arXiv:2208.03001 (v2), https://arxiv.org/abs/2208.03001v2, DOI:
    https://doi.org/10.1088/1751-8121/aca63b. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import Mathlib.Basic.Real.Basic
 
 This module defines the shared mathematical objects used throughout the formalization of
 Joseph Samuel, *Born-Oppenheimer and the Geometry of Ray Space: an application to cold atoms*
-(`arXiv:2208.03001v1`), built on canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib`:
+(`arXiv:2208.03001v2`), built on canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib`:
 spin-1/2 basis vectors and projectors, Pauli Hamiltonians, Bloch vectors and density matrices,
 spatial partial derivatives, Born-Oppenheimer gauge potentials and scalar potentials, Fubini-Study
 metrics, the multi-level quantum geometric tensor, and the static wire-array magnetic fields.
@@ -49,7 +49,7 @@ metrics, the multi-level quantum geometric tensor, and the static wire-array mag
 
 ## Source correspondence
 
-Corresponds to notation and definitions in Sections 1–7 of `mainclean.tex` (`arXiv:2208.03001v1`).
+Corresponds to notation and definitions in Sections 1–7 of `mainclean.tex` (`arXiv:2208.03001v2`).
 
 ## Formalization Notes
 

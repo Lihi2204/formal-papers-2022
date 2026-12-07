@@ -24,13 +24,13 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.PSeries
 
 /-!
-# Applications and Benchmark Objectives for IRG Methods (`arXiv:2204.01806v1`)
+# Applications and Benchmark Objectives for IRG Methods (`arXiv:2204.01806v2`)
 
 This module formalizes the mathematical foundations of the Section 6 applications and smooth
 global-optimization benchmark functions from:
 
 - Pham Duy Khanh, Boris S. Mordukhovich, Dat Ba Tran,
-  *Inexact reduced gradient methods in nonconvex optimization*, `arXiv:2204.01806v1` (2022).
+  *Inexact reduced gradient methods in nonconvex optimization*, `arXiv:2204.01806v2` (2022).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ global-optimization benchmark functions from:
 
 ## Source correspondence
 
-Compiled `main.tex` (`arXiv:2204.01806v1`), Section 6:
+Compiled `main.tex` (`arXiv:2204.01806v2`), Section 6:
 Subsection 6.1 (lines 1250–1292: `\eqref{LAD}`, `\eqref{Moreau}`, `\eqref{phi lambda}`,
 `\eqref{gradientMoreau}`, `\eqref{ineq IRG}`, `\eqref{ineq lambda eps}`, `\eqref{def omega}`) and
 Subsection 6.2 (lines 1363–1381: Dixon & Price and Rosenbrock 1 benchmark functions).

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Abhishek Das, "Explicit structure of the vanishing viscosity limits with initial data consisting
-of delta-distributions starting from two point sources", arXiv:2209.07142 (v1),
+of delta-distributions starting from two point sources", arXiv:2209.07142 (v2),
 https://arxiv.org/abs/2209.07142. Original paper copyright (c) 2022 Abhishek Das, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 This module formalizes compiling counterexamples on genuine Case 2 Subcase 3 parameters
 `a = 0 < c = 1/2 < b = 1 < d = 10`, `u_a = 1 > 0`, `u_b = 1 > 0`, `ρ_c = 1`, `ρ_d = 1`
 (`case2_errata_data_valid`) for the three switching-time discrepancies in Case 2 of Abhishek Das's
-paper `arXiv:2209.07142v1`:
+paper `arXiv:2209.07142v2`:
 
 1. `γ_a` (`case2PaperGammaA`, writing `(d - a)^2` instead of `(b - a)^2` in `t_{a,2}`): both
    pointwise at `(x, t) = (5, 5)` (`case2_erratum_gammaA_counterexample`) and globally in Lebesgue
@@ -64,7 +64,7 @@ paper `arXiv:2209.07142v1`:
 
 ## Source correspondence
 
-* `Interaction_between_two_delta_waves.tex` (`arXiv:2209.07142v1`):
+* `Interaction_between_two_delta_waves.tex` (`arXiv:2209.07142v2`):
   Section 2, Case 2 theorem statement (lines 358–391 and 431–452) and Case 2 proof (lines
   1540–1575 and 1655–1672).
 

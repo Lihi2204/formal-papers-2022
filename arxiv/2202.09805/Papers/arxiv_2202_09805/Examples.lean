@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos E. Arreche, Yi Zhang, "Mahler
-   discrete residues and summability for rational functions", arXiv:2202.09805 (v1),
+   discrete residues and summability for rational functions", arXiv:2202.09805 (v5),
    https://arxiv.org/abs/2202.09805, DOI: https://doi.org/10.1145/3476446.3536186. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -16,7 +16,7 @@ public import Papers.arxiv_2202_09805.MainTheorem
 /-!
 # Worked Examples from Section 2.1 and Section 5
 
-Formal verification of the concrete examples in `arXiv:2202.09805v1`:
+Formal verification of the concrete examples in `arXiv:2202.09805v5`:
 
 * `not_isTorsionTree_two_three` and `mahlerCycle_two_three`: non-torsion Mahler tree
   `\tau(2)` for `p = 3` (`eg:trees`, Section 2.1).
@@ -60,7 +60,7 @@ theorem mahlerCycle_two_three :
 variable [IsAlgClosed K]
 
 omit [IsAlgClosed K] in
-/-- **Example `EG:summable` (`arXiv:2202.09805v1`, Section 5)**: for `p = 3` and `γ^3 = 2`, the
+/-- **Example `EG:summable` (`arXiv:2202.09805v5`, Section 5)**: for `p = 3` and `γ^3 = 2`, the
 rational function `f = -(x - 2)^{-2} + ∑_{i=0}^2 (\zeta_3^{2i}/(18 γ) (x - \zeta_3^i γ)^{-2} -
 \zeta_3^i/(9 γ^2) (x - \zeta_3^i γ)^{-1})` satisfies `f = Δ((x - 2)^{-2})`, has zero Mahler
 discrete residues everywhere, and is Mahler summable. -/
@@ -158,7 +158,7 @@ theorem example_summable_isMahlerSummable (sys : CompatibleRootsOfUnity K 3)
       (example_summable_eq_mahlerDelta sys hγ).symm⟩
   exact ⟨hsumm, ((isMahlerSummable_iff_residues_eq_zero sys (by omega) f).mp hsumm).2⟩
 
-/-- **Example `EG:nonsummable` (`arXiv:2202.09805v1`, Section 5)**: for `p = 3` and a primitive
+/-- **Example `EG:nonsummable` (`arXiv:2202.09805v5`, Section 5)**: for `p = 3` and a primitive
 `4`-th root of unity `ζ₄ : Kˣ`, the rational function `f(x) = 1 / (x^6 + 1)` has non-zero
 torsion Mahler discrete residue `dres(f, τ(ζ₄), 1)_{ζ₃ ζ₄} = (1 / 4) ζ₃ ζ₄^3 ≠ 0`, and hence is
 not Mahler summable. -/

@@ -21,7 +21,7 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 Counting properties, real-variable asymptotic density bridges, Romanov sumset monotonicity and
 conjecture equivalences, Ding's counting decomposition, and Section 3 open-question
 characterizations for Yuchen Ding's paper *"A counterexample of two Romanov type conjectures"*
-(`arXiv:2205.08511v1`, `main.tex`), all under
+(`arXiv:2205.08511v2`, `main.tex`), all under
 `Papers.arxiv_2205_08511`.
 
 ## Main declarations

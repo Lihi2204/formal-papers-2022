@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ju Liu, Ling-Wei Huang, Yuan-Hai Shao,
    Wei-Jie Chen, Chun-Na Li, "Nonlinear Kernel Support Vector Machine with 0-1 Soft Margin
-   Loss", arXiv:2203.00399 (v1), https://arxiv.org/abs/2203.00399. Original paper copyright (c)
+   Loss", arXiv:2203.00399 (v2), https://arxiv.org/abs/2203.00399. Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 This module formalizes the core mathematical objects, operators, optimization problems,
 optimality predicates, support-vector sets, and alternating direction method of multipliers
-(ADMM) operators from `arXiv:2203.00399v1` under standard Lean axioms:
+(ADMM) operators from `arXiv:2203.00399v2` under standard Lean axioms:
 
 1. **0-1 soft-margin loss and proximal operator**: scalar 0-1 loss $\ell_{0/1}$, positive part
    $t_+$, positive-support cardinality $\|\mathbf{u}_+\|_0$ via canonical
@@ -65,7 +65,7 @@ optimality predicates, support-vector sets, and alternating direction method of 
 
 ## Source correspondence
 
-* `L01-KSVM.tex` (`arXiv:2203.00399v1`):
+* `L01-KSVM.tex` (`arXiv:2203.00399v2`):
   - Section 1 (`L156-161`) and Table 1 (`\label{TableUCIInfo}`, `L204-234`): 0-1 loss,
     positive-part $\ell_0$ count, and matrix notations.
   - Definition 1 (`\label{pstationarypoint}`, `\label{aaalfi0}`, `\label{exp-proximal1LL01}`,

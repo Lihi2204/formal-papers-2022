@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eviatar Bach, Michael Ghil, "A multi-model
-   ensemble Kalman filter for data assimilation and forecasting", arXiv:2202.02272 (v1),
+   ensemble Kalman filter for data assimilation and forecasting", arXiv:2202.02272 (v2),
    https://arxiv.org/abs/2202.02272, DOI: https://doi.org/10.1029/2022MS003123. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 # Minimum-Variance Optimality, Multi-Model Kalman Recovery, and Weight-Matrix Analysis
 
 Second half of Appendix A and Section 2.3 (
-diagonal weights) for `arXiv:2202.02272v1`:
+diagonal weights) for `arXiv:2202.02272v2`:
 1. Completion of squares in covariance space, Loewner and trace MVLUE optimality, strict
    uniqueness `mvlueTraceObjective_eq_optimal_iff`, and stochastic minimum-variance optimality.
 2. Identity-operator multi-sensor fusion (`G = 1`) and diagonal vector-weight equivalence.
@@ -53,7 +53,7 @@ diagonal weights) for `arXiv:2202.02272v1`:
 
 ## Source correspondence
 
-* `mmda_arxiv_final.tex` (`arXiv:2202.02272v1`):
+* `mmda_arxiv_final.tex` (`arXiv:2202.02272v2`):
   * Section 2.3 diagonal vector-weight remark (line 410).
   * Appendix A, Theorem 1, $L = M + 1$ specialization to –,
     and post-proof remark (lines 897–1030).

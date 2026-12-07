@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Paige Helms, "An Extremal Property of the Square Lattice", arXiv:2212.01929v1,
+Paige Helms, "An Extremal Property of the Square Lattice", arXiv:2212.01929v2,
 https://arxiv.org/abs/2212.01929. Original paper copyright (c) 2022 Paige Helms, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -16,7 +16,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
-# Formalized Counterexamples for Source Discrepancies (`arXiv:2212.01929v1`)
+# Formalized Counterexamples for Source Discrepancies (`arXiv:2212.01929v2`)
 
 Compiling counterexamples on the canonical lattice, matrix, and shell carriers witnessing each
 compiled-source statement divergence documented under `## Formalization Notes` in
@@ -50,7 +50,7 @@ compiled-source statement divergence documented under `## Formalization Notes` i
 ## Source correspondence
 
 See `## Formalization Notes` in `Papers/arxiv_2212_01929/README.md` for line-by-line citations to
-`main.tex` (`arXiv:2212.01929v1`) and the corresponding repaired
+`main.tex` (`arXiv:2212.01929v2`) and the corresponding repaired
 theorems in `SquaredDistance`, `Hessian`, and `MainTheorem`.
 -/
 

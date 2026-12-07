@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Peiwen Qiu, Yining Li, Zhuqing Liu,
    Prashant Khanduri, Jia Liu, Ness B. Shroff, Elizabeth Serena Bentley, Kurt Turck, "DIAMOND:
    Taming Sample and Communication Complexities in Decentralized Bilevel Optimization",
-   arXiv:2212.02376 (v1), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
+   arXiv:2212.02376 (v4), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Counterexamples Documenting Literal Printed Discrepancies (`arXiv:2212.02376v1`)
+# Counterexamples Documenting Literal Printed Discrepancies (`arXiv:2212.02376v4`)
 
 Machine-checked counterexamples witnessing the four mathematical discrepancies in
 `Sec5_ConvergenceAnalysis.tex` documented in
@@ -32,28 +32,27 @@ under standard Lean axioms.
 ## Main declarations
 
 * `Papers.arxiv_2212_02376.counterexample_asmp_lo_squared_bound`: refutes the literal
-  squared Hessian bound `‖∇²_{xy} g_i‖² ≤ C_{g_{xy}}` in `Assumption \ref{asmp_lo}` item 5
+  squared Hessian bound `‖∇²_{xy} g_i‖² ≤ C_{g_{xy}}` in Assumption 2 item 5
   (`Sec5_ConvergenceAnalysis.tex:80`) against Lemma 1's `L_y = C_{g_{xy}} / μ_g`.
 * `Papers.arxiv_2212_02376.counterexample_lemma_lip_sg_unrooted`: refutes the literal
-  unrooted `L_K` formula in `Lemma \ref{lemma_Lip_sg}` (`Sec5_ConvergenceAnalysis.tex:116-127`).
+  unrooted `L_K` formula in Lemma 2 (`Sec5_ConvergenceAnalysis.tex:116-127`).
 * `Papers.arxiv_2212_02376.counterexample_printed_cBarU_zero_denom`: shows the literal printed
   `\bar{c}_u = min{1/(48 L_K²), 1/(3 \bar{c}_η)}` makes the denominator of `c_η` vanish in
-  `Theorem \ref{thm1}` (`Sec5_ConvergenceAnalysis.tex:144,149`).
+  Theorem 1 (`Sec5_ConvergenceAnalysis.tex:144,149`).
 * `Papers.arxiv_2212_02376.counterexample_printed_cBeta_potential_descent`: refutes the literal
   printed `\bar{c}_y` and `c_β` formulas (with `L_f` instead of `L_f²`) in
-  `Theorem \ref{thm1}` and `Lemma \ref{lemma:descent_potential_function}`
+  Theorem 1 and Lemma 9
   (`Sec5_ConvergenceAnalysis.tex:143,149,293-304`).
 
 ## Source correspondence
 
-Anchored to compiled `arXiv:2212.02376v1`:
+Anchored to compiled `arXiv:2212.02376v4`:
 
-* `Sec5_ConvergenceAnalysis.tex:80` (`\label{asmp_lo}` item 5):
+* `Sec5_ConvergenceAnalysis.tex:80` (Assumption 2 item 5):
   `counterexample_asmp_lo_squared_bound`.
-* `Sec5_ConvergenceAnalysis.tex:116-127` (`\label{lemma_Lip_sg}`, Lemma 2):
+* `Sec5_ConvergenceAnalysis.tex:116-127` (Lemma 2):
   `counterexample_lemma_lip_sg_unrooted`.
-* `Sec5_ConvergenceAnalysis.tex:143-152` (`\label{thm1}`, Theorem 1) and `293-304`
-  (`\label{lemma:descent_potential_function}`, Lemma 9):
+* `Sec5_ConvergenceAnalysis.tex:143-152` (Theorem 1) and `293-304` (Lemma 9):
   `counterexample_printed_cBarU_zero_denom`, `counterexample_printed_cBeta_potential_descent`.
 -/
 
@@ -129,7 +128,7 @@ private lemma contDiff_withLp_of_prod' {n : WithTop ℕ∞} {φ : ℝ × ℝ →
 
 end Helpers
 
-/-! ### 2. Counterexample 1: Squared Mixed-Hessian Bound in `Assumption \ref{asmp_lo}` -/
+/-! ### 2. Counterexample 1: Squared Mixed-Hessian Bound in Assumption 2 -/
 
 /-- Counterexample showing that `LowerLevelAssumptionVerbatim` (`‖∇²_{xy} g_i‖² ≤ C_{g_{xy}}`,
 `Sec5_ConvergenceAnalysis.tex:80`) does not imply Lemma 1's `L_y = C_{g_{xy}} / μ_g` Lipschitz
@@ -228,9 +227,9 @@ theorem counterexample_asmp_lo_squared_bound :
   rw [hyStar 1, hyStar 0, BilevelParams.L_y_def, argMinLipConst_apply]
   norm_num [pm]
 
-/-! ### 3. Counterexample 2: Unrooted `L_K` Formula in `Lemma \ref{lemma_Lip_sg}` -/
+/-! ### 3. Counterexample 2: Unrooted `L_K` Formula in Lemma 2 -/
 
-/-- Counterexample showing that the literal unrooted `L_K` expression in `Lemma \ref{lemma_Lip_sg}`
+/-- Counterexample showing that the literal unrooted `L_K` expression in Lemma 2
 (`Sec5_ConvergenceAnalysis.tex:116-127`, corresponding to `pm.L_K_sq K`) fails to bound the
 expected Lipschitz increment of `∇̂ f_i` even when every assumption holds: taking
 `f(x, y) = (1 / 8) x²` and `g(x, y) = y² / 2 - x y` with `L_{fx} = 1 / 4`, `L_{fy} = C_{fy} = 0`
@@ -427,10 +426,9 @@ theorem counterexample_printed_cBarU_zero_denom (pm : BilevelParams) (m K : ℕ)
 
 /-- Counterexample showing that substituting the literal printed `\bar{c}_y` and `c_β` formulas
 (missing the square on `L_f`, `Sec5_ConvergenceAnalysis.tex:143,149`) invalidates the potential
-descent inequality in `Lemma \ref{lemma:descent_potential_function}`
-(`Sec5_ConvergenceAnalysis.tex:293-304`): even under all hypotheses of Theorem 1 (including
-`α_0 ≤ α_max`, `c_β^{printed} α_0 ≤ 1 / (μ_g + L_g)`, and `ω ≥ 2`), the printed potential drops
-by strictly less than the RHS descent target. -/
+descent inequality in Lemma 9 (`Sec5_ConvergenceAnalysis.tex:293-304`): even under all hypotheses
+of Theorem 1 (including `α_0 ≤ α_max`, `c_β^{printed} α_0 ≤ 1 / (μ_g + L_g)`, and `ω ≥ 2`), the
+printed potential drops by strictly less than the RHS descent target. -/
 theorem counterexample_printed_cBeta_potential_descent :
     ∃ (P : DecentralizedBilevelProblem (Fin 1) ℝ ℝ) (net : ConsensusNetwork (Fin 1))
       (π_f : Fin 1 → Measure (Fin 1)) (π_g : Fin 1 → Measure (Fin 1))
@@ -444,6 +442,8 @@ theorem counterexample_printed_cBeta_potential_descent :
         2 ≤ ω_shift ∧ sched.α 0 ≤ pm.alphaMax 1 K net.lam ∧
         sched.β 0 ≤ (pm.μ_g + pm.L_g)⁻¹ ∧
         sched.α 0 = alphaSeq ω_shift 0 ∧ sched.β 0 = pm.printedCBeta 1 * alphaSeq ω_shift 0 ∧
+        sched.η = (pm.theoremSchedule 1 K ω_shift).η ∧
+        sched.γ = (pm.theoremSchedule 1 K ω_shift).γ ∧
         let st0 := diamondIter net fStoch gStoch pm.L_g K sched init
         let printedW (t : ℕ) (st : DiamondState (Fin 1) ℝ ℝ) : ℝ :=
           P.globalUpperObj (Matrix.consensusMean st.x) +
@@ -482,8 +482,8 @@ theorem counterexample_printed_cBeta_potential_descent :
   let sched : DiamondSchedule :=
     { α := fun t ↦ alphaSeq ω_shift t
       β := fun t ↦ pm.printedCBeta 1 * alphaSeq ω_shift t
-      η := fun | 0 => 1 | t + 1 => pm.cEta 1 1 * alphaSeq ω_shift t ^ 2
-      γ := fun | 0 => 1 | t + 1 => pm.cGamma 1 1 * alphaSeq ω_shift t ^ 2 }
+      η := (pm.theoremSchedule 1 1 ω_shift).η
+      γ := (pm.theoremSchedule 1 1 ω_shift).γ }
   let yInit : StackVec (Fin 1) ℝ := WithLp.toLp 2 fun _ ↦ Real.pi / 2
   let init : DiamondInit (Fin 1) ℝ ℝ :=
     { xPrev := 0, yPrev := yInit, x0 := 0, y0 := yInit }
@@ -858,7 +858,7 @@ theorem counterexample_printed_cBeta_potential_descent :
       (by simpa using (Real.hasDerivAt_sin 0).const_mul 200)).gradient
   refine ⟨P, net, π_f, π_g, fStoch, gStoch, pm, 1, inferInstance, ω_shift, sched, init,
     hup, hlo, by norm_num [pm], horacle, hsf, hsg, by dsimp [ω_shift]; norm_num,
-    halpha_le_max, hbeta_le, rfl, rfl, ?_⟩
+    halpha_le_max, hbeta_le, rfl, rfl, rfl, rfl, ?_⟩
   dsimp only
   have hprobA : IsProbabilityMeasure (algMeasure 1 π_f π_g 1) :=
     isProbabilityMeasure_algMeasure 1 1 hprobF hprobG
@@ -872,7 +872,7 @@ theorem counterexample_printed_cBeta_potential_descent :
       (diamondIter net fStoch gStoch pm.L_g 1 sched init ω 0).p = 0 := fun ω ↦ by
     ext i
     rw [Fin.eq_zero i, diamondIter_p_zero_apply]
-    have hη0 : sched.η 0 = 1 := rfl
+    have hη0 : sched.η 0 = 1 := pm.theoremSchedule_η_zero 1 1 ω_shift
     have hx0_eq : init.x0 0 = 0 := rfl
     have hy0_eq : init.y0 0 = Real.pi / 2 := rfl
     rw [hη0, sub_self, zero_smul, add_zero, hx0_eq, hy0_eq,
@@ -886,7 +886,7 @@ theorem counterexample_printed_cBeta_potential_descent :
       (diamondIter net fStoch gStoch pm.L_g 1 sched init ω 0).v = yInit := fun ω ↦ by
     ext i
     rw [Fin.eq_zero i, diamondIter_v_zero_apply]
-    have hγ0 : sched.γ 0 = 1 := rfl
+    have hγ0 : sched.γ 0 = 1 := pm.theoremSchedule_γ_zero 1 1 ω_shift
     have hx0_eq : init.x0 0 = 0 := rfl
     have hy0_eq : init.y0 0 = Real.pi / 2 := rfl
     rw [hγ0, sub_self, zero_smul, add_zero, hx0_eq, hy0_eq, hgY (sampleAt ω 0 0).2]

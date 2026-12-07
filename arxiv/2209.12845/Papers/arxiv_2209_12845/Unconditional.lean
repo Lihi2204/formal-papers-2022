@@ -37,20 +37,20 @@ proved in Lean 4 by Levent Alpöge, Nov 20, 2026, `https://alpo.ge/remark.pdf`) 
 - `Papers.arxiv_2209_12845.RH.tsum_two_inv_norm_zetaZero_shift_lt_bpt`:
   `RH`-instantiated shifted zeta-zero reciprocal bound `< 0.04620999` for `k > 0`.
 - `Papers.arxiv_2209_12845.RH.lemma7_integral_psiPow_sub_div_log`:
-  `RH`-instantiated `Lemma \ref{Lemma7}` bound for `k > 0`.
+  `RH`-instantiated Lemma 8 bound for `k > 0`.
 - `Papers.arxiv_2209_12845.RH.lemma3_explicit_formula_integral_psiPow`:
-  `RH`-instantiated `Lemma \ref{Lemma3}` explicit formula for $\int_2^x \psi_k(t)\,dt$ ($k > -1$).
+  `RH`-instantiated Lemma 4 explicit formula for $\int_2^x \psi_k(t)\,dt$ ($k > -1$).
 - `Papers.arxiv_2209_12845.RH.lemma4_asymptotic`:
-  `RH`-instantiated `Lemma \ref{Lemma4}` asymptotic for $\int_2^x \psi_k(t)\,dt$ ($k > -1$).
+  `RH`-instantiated Lemma 5 asymptotic for $\int_2^x \psi_k(t)\,dt$ ($k > -1$).
 - `Papers.arxiv_2209_12845.RH.psi_sub_self_isBigO`:
   `RH`-instantiated bound $\psi(x) - x = O(x^{1/2} \log^2 x)$.
 - `Papers.arxiv_2209_12845.RH.schoenfeld_primeCounting_sub_logIntegral`:
   `RH`-instantiated bound $\pi(\lfloor y \rfloor_+) - \mathrm{Li}(y) = O(y^{1/2} \log y)$.
 - `Papers.arxiv_2209_12845.RH.lemma5_piPow_sub_pi_rpow`:
-  `RH`-instantiated `Lemma \ref{Lemma5}` asymptotic for $\pi_k(x) - \pi(\lfloor x^{k+1} \rfloor_+)$.
+  `RH`-instantiated Lemma 6 asymptotic for $\pi_k(x) - \pi(\lfloor x^{k+1} \rfloor_+)$.
 - `Papers.arxiv_2209_12845.RH.lemma6_smoothed_psiPow_general` and
   `Papers.arxiv_2209_12845.RH.lemma6_smoothed_psiPow`:
-  `RH`-instantiated `Lemma \ref{Lemma6}` smoothed average formulas for $\psi_k$.
+  `RH`-instantiated Lemma 7 smoothed average formulas for $\psi_k$.
 - `Papers.arxiv_2209_12845.RH.littlewood_psiPow_sub`:
   `RH`-instantiated Littlewood $\Omega_{\pm}$ oscillation for $\psi_k(x) - x^{k+1}/(k+1)$.
 - `Papers.arxiv_2209_12845.RH.theorem1_pos`,

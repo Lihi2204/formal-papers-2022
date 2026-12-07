@@ -10,29 +10,35 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 See README.md. -/
 
 public import Papers.arxiv_2209_04279.CurveWindingAndNormals
+public import Papers.arxiv_2209_04279.FiniteCriticalPoints
+public import Papers.arxiv_2209_04279.PlanarIndexAndMorse
+public import Papers.arxiv_2209_04279.Preliminaries
+public import Papers.arxiv_2209_04279.ProjectedVectorFields
 
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2209_04279.PoleIndices
 
 /-!
 # Section 3.5 & Section 3.6: Evolute Winding Index (Theorem 3), Cusp Relation, and Matrix Summary
 
-Formalization of Sections 3.5–3.6 (Theorem 3, Equations `\eqref{wbp}` and `\eqref{wpbN}`, the
+Formalization of Sections 3.5–3.6 (Theorem 3, Equations (3) and (4), the
 evolute derivative and cusp/vertex rotation relation, and the `4 × 4` matrix summary at lines
 136–147) of *The normal map as a vector field* (`arXiv:2209.04279`):
 
-* **Theorem 3 (`theorem_three_evolute_winding`, `\eqref{wbp}`) & total normals
-  (`total_normals_evolute_winding`, `\eqref{wpbN}`)**: applies
+* **Theorem 3 (`theorem_three_evolute_winding`, Equation (3)) & total normals
+  (`total_normals_evolute_winding`, Equation (4))**: applies
   `starDegree_eq_sum_planarPoincareIndex` to the star-shaped singular curve `ρ = 1/κ(s)` on the
   northern hemisphere together with Theorem 1, Theorem 2 (`i_N = 1 + r^α`), and the northern
   Lemma 1 (`lemma_one_relCircleDegree_proj`) to prove `w^β_p = r^α - n_p` and
   `2 * w^β_p = 2 * r^α - N_p`.
-* **Evolute derivative, cusp/vertex rotation relation, and `4 × 4` matrix summary**: proves
-  `β'(s) = (-κ'(s)/κ(s)²) • n(s)` (`deriv_planarEvolute_of_norm_deriv_eq_one`), the evolute
-  rotation-index relation `2 * r^β = ν + 2 * r^α` (`evolute_rotationIndex_cusp_relation`), and
-  the `4 × 4` linear system expressing `(r^α, r^β, w^α_p, w^β_p)` in terms of
-  `(i_N, ν, m_p, n_p)` (`section_three_matrix_identity`, lines 136–147).
+* **Evolute derivative, vertex/cusp equivalence, and `4 × 4` matrix summary**: proves
+  `β'(s) = (-κ'(s)/κ(s)²) • n(s)` (`deriv_planarEvolute_of_norm_deriv_eq_one`), vertex/cusp
+  equivalence `β'(s) = 0 ↔ κ'(s) = 0` (`deriv_planarEvolute_eq_zero_iff`), and the `4 × 4` linear
+  system expressing `(r^α, r^β, w^α_p, w^β_p)` in terms of `(i_N, ν, m_p, n_p)`
+  (`section_three_matrix_identity`, lines 136–147, taking `2 * r^β = ν + 2 * r^α` from
+  Waters [21] as an explicit hypothesis).
 * **Reparametrization invariance & non-circle ellipse witness**: proves positive reparametrization
   invariance of `rotationIndex` (`rotationIndex_comp_of_pos`) and verifies `r^α = 1`, `i_N = 2`,
   `i_S = 0`, `n_0 = 2`, `N_0 = 4`, `m_0 = 0`, `w^α_0 = 1`, and `w^β_0 = -1` on an arc-length
@@ -43,7 +49,7 @@ evolute derivative and cusp/vertex rotation relation, and the `4 × 4` matrix su
 * `Papers.arxiv_2209_04279.theorem_three_evolute_winding`,
   `Papers.arxiv_2209_04279.total_normals_evolute_winding`.
 * `Papers.arxiv_2209_04279.deriv_planarEvolute_of_norm_deriv_eq_one`,
-  `Papers.arxiv_2209_04279.evolute_rotationIndex_cusp_relation`,
+  `Papers.arxiv_2209_04279.deriv_planarEvolute_eq_zero_iff`,
   `Papers.arxiv_2209_04279.section_three_matrix_identity`.
 * `Papers.arxiv_2209_04279.rotationIndex_comp_of_pos`,
   `Papers.arxiv_2209_04279.ellipse_origin_winding_and_counts`.
@@ -51,14 +57,14 @@ evolute derivative and cusp/vertex rotation relation, and the `4 × 4` matrix su
 ## Source correspondence
 
 * `normal_map_vector_field.tex` (`arXiv:2209.04279`, Section 3
-  Theorem 3, Equations `\eqref{wbp}`, `\eqref{wpbN}`, and lines 136–147).
+  Theorem 3, Equations (3), (4), and lines 136–147).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -67,9 +73,9 @@ open scoped ContDiff EuclideanSpace RealInnerProductSpace
 
 namespace Papers.arxiv_2209_04279
 
-/-! ### Section 3.5: Theorem 3 (`w^β_p = r^α - n_p`) and Total Normals (`\eqref{wpbN}`) -/
+/-! ### Section 3.5: Theorem 3 (`w^β_p = r^α - n_p`) and Total Normals (Equation (4)) -/
 
-@[expose] section TheoremThreeEvoluteWinding
+section TheoremThreeEvoluteWinding
 
 private lemma shift_into_Ico_ev {L : ℝ} (hL : 0 < L) (s : ℝ) :
     ∃ k : ℤ, s - k * L ∈ Set.Ico (0 : ℝ) L := by
@@ -682,7 +688,7 @@ end TheoremThreeEvoluteWinding
 
 /-! ### Section 3.6: Evolute Derivative, Cusp/Vertex Relation, and `4 × 4` Matrix Summary -/
 
-@[expose] section EvoluteCuspsAndMatrixSummary
+section EvoluteCuspsAndMatrixSummary
 
 /-- **Tangent vector of the evolute (`β'(s) = (-κ'(s)/κ(s)²) • n(s)`)**: in arc-length
 parametrization (`‖α'(s)‖ = 1`), wherever `κ(s) ≠ 0`, the evolute `β(s) = α(s) + κ(s)⁻¹ • n(s)`
@@ -1300,6 +1306,8 @@ theorem ellipse_origin_winding_and_counts {a b : ℝ} (hb : 0 < b) (hba : b < a)
       (hα1.differentiable one_ne_zero) hreg 0)).symm
     rw [Nat.card_coe_set_eq, Nat.card_coe_set_eq] at h1
     have hτL : τ L = τ 0 + 2 * π := by simpa using hτ_per 0
+    have hdist_comp : distSqCurve α 0 = distSqCurve (ellipseCurve a b) 0 ∘ τ :=
+      funext fun r ↦ by simp [α, distSqCurve_def]
     let eqvTau : periodicCritSet (distSqCurve α 0) L ≃ St :=
       { toFun := fun s ↦ ⟨τ s.1, by
           have hs := mem_periodicCritSet.1 s.2
@@ -1308,7 +1316,7 @@ theorem ellipse_origin_winding_and_counts {a b : ℝ} (hb : 0 < b) (hba : b < a)
             rwa [hτL] at hlt⟩, ?_⟩
           have hd_comp : deriv (distSqCurve α 0) s.1 =
               deriv (distSqCurve (ellipseCurve a b) 0) (τ s.1) * deriv τ s.1 := by
-            change deriv (distSqCurve (ellipseCurve a b) 0 ∘ τ) s.1 = _
+            rw [congrArg (deriv · s.1) hdist_comp]
             exact deriv_comp s.1
               ((contDiff_distSqCurve (contDiff_ellipseCurve a b 1) 0).differentiable one_ne_zero _)
               (hτ_cd.differentiable (by norm_num) s.1)
@@ -1330,7 +1338,7 @@ theorem ellipse_origin_winding_and_counts {a b : ℝ} (hb : 0 < b) (hba : b < a)
           · have hd_comp : deriv (distSqCurve α 0) (Function.invFun τ t.1) =
                 deriv (distSqCurve (ellipseCurve a b) 0) (τ (Function.invFun τ t.1)) *
                   deriv τ (Function.invFun τ t.1) := by
-              change deriv (distSqCurve (ellipseCurve a b) 0 ∘ τ) (Function.invFun τ t.1) = _
+              rw [congrArg (deriv · (Function.invFun τ t.1)) hdist_comp]
               exact deriv_comp _
                 ((contDiff_distSqCurve (contDiff_ellipseCurve a b 1) 0).differentiable
                   one_ne_zero _)

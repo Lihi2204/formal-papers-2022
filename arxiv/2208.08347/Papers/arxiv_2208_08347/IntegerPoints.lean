@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yoshinori Kanamura and Hyuga Yoshizaki, "Some periodic integer continued fraction expansions of
-sqrt(m) and application to the Pell equations", arXiv:2208.08347 (v1),
+sqrt(m) and application to the Pell equations", arXiv:2208.08347 (v3),
 https://arxiv.org/abs/2208.08347. Original paper copyright (c) 2022 Yoshinori Kanamura and Hyuga
 Yoshizaki, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ import Mathlib.RingTheory.Int.Basic
 
 Complete determination of all non-degenerate integer points on the Periodic Continued Fraction
 (PCF) varieties `V(√m)_{1,l}` for `l = 1, 2, 3`, following Section 3 of Kanamura and Yoshizaki
-(`arXiv:2208.08347v1`), together with minimal-period refinements and genuine-carrier witnesses
+(`arXiv:2208.08347v3`), together with minimal-period refinements and genuine-carrier witnesses
 for compiled-source discrepancies.
 
 ## Main declarations
@@ -41,7 +41,7 @@ for compiled-source discrepancies.
 
 ## Source correspondence
 
-In `contifrac_third_draft_ver2.tex` (`arXiv:2208.08347v1`):
+In `contifrac_third_draft_ver2.tex` (`arXiv:2208.08347v3`):
 - Section 3.1 (Propositions 3.1–3.2):
   `exists_inPCFVarietyNonDeg_one_one_iff`, `inPCFVarietyNonDeg_one_one_iff_eq`,
   `pcfVarietyNonDeg_one_one_eq`.

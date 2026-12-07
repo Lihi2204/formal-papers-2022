@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aman Timalsina, Matthew G. Knepley,
-   "Tetrahedralization of a Hexahedral Mesh", arXiv:2208.07128 (v1),
+   "Tetrahedralization of a Hexahedral Mesh", arXiv:2208.07128 (v2),
    https://arxiv.org/abs/2208.07128. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes the Figure 11 five-cube Euclidean cross
 counterexample from Section 3.3 of Timalsina and Knepley, *Tetrahedralization of a Hexahedral
-Mesh* (`arXiv:2208.07128v1`), under standard Lean axioms:
+Mesh* (`arXiv:2208.07128v2`), under standard Lean axioms:
 
 - `fiveCubeCrossCells` and `fiveCubeCrossConfig`: center unit cube `(0, 0, 0)` and its four
   axis-adjacent neighbors `(±1, 0, 0)` and `(0, ±1, 0)` with globally conforming face cuts

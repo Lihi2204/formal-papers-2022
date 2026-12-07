@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Filip Blaschke, Ondřej Nicolas Karpíšek,
-   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v1),
+   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v2),
    https://arxiv.org/abs/2202.05675. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module formalizes the mechanized analog of the Lorentz boost generator `J^{01}` from
 Section II.D (Eq. (24), line 352) of Filip Blaschke and Ondřej Nicolas Karpíšek,
-*Mechanization of scalar field theory in 1+1 dimensions* (`arXiv:2202.05675v1`):
+*Mechanization of scalar field theory in 1+1 dimensions* (`arXiv:2202.05675v2`):
 
 * `mechBoostGenerator`: `J_M^{01}(t) = -t P_M + ∫ z ℰ(φ_M) dz`.
 * `mechBoostGenerator_N1_even`: exact closed-form evaluation for `N = 1` with symmetric vacua
@@ -36,7 +36,7 @@ Section II.D (Eq. (24), line 352) of Filip Blaschke and Ondřej Nicolas Karpíš
 
 ## Source correspondence
 
-* `master2.tex` (`arXiv:2202.05675v1`), Section II.D (Eq. (24),
+* `master2.tex` (`arXiv:2202.05675v2`), Section II.D (Eq. (24),
   line 352).
 -/
 

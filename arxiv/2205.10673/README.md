@@ -1,12 +1,14 @@
-# A Safety-Prioritized Receding Horizon Control Framework for Platoon Formation in a Mixed Traffic Environment (`arXiv:2205.10673v1`)
+# A Safety-Prioritized Receding Horizon Control Framework for Platoon Formation in a Mixed Traffic Environment (`arXiv:2205.10673v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All declarations in `Papers/arxiv_2205_10673/` are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Below we record three mathematical statement discrepancies identified in the compiled preprint `main.tex` (`arXiv:2205.10673v1`), together with their Lean counterexamples on genuine multi-vehicle trajectories and their amended theorems.
+All declarations in `Papers/arxiv_2205_10673/` are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Below we record three mathematical statement discrepancies identified in the compiled preprint `main.tex` (`arXiv:2205.10673v2`), together with their Lean counterexamples on genuine multi-vehicle trajectories and their amended theorems.
 
 ### 1. Omitted $L / v_{\min}$ Term in $\tau_2$ (Lemma 1, Eq. (15))
 
-- **Source location**: Section 2.4, Lemma 1, Eq. (15), and the proof of Case (b) (`main.tex`, lines 358–365 and 390–392, `arXiv:2205.10673v1`).
+- **Source location**: Section 2.4, Lemma 1, Eq. (15), and the proof of Case (b) (`main.tex`, lines 358–365 and 390–392, `arXiv:2205.10673v2`).
 - **Mathematical note**: For a roadway of length $L > L_s$ (Case (b)), the proof at `main.tex:391` writes $\tau_2 = (t^s - t^0) + \frac{L - L_s}{v_{\min}}$ (requiring $v_{\min} > 0$, alongside non-positive leader acceleration $u_1(t) \in [u_{\min}, 0]$ as discussed at `main.tex:355-356`), which expands to
   $$\tau_2 = \frac{L}{v_{\min}} + \frac{v_{\min} - v_1(t^0)}{u_{\min}} - \frac{v_{\min}^2 - v_1^2(t^0)}{2 u_{\min} v_{\min}}.$$
   In `main.tex:364` and `main.tex:392`, the term $\frac{L}{v_{\min}}$ is omitted from the displayed expression for $\tau_2$. Without $\frac{L}{v_{\min}}$, the printed expression simplifies to $\frac{(v_1(t^0) - v_{\min})^2}{2 u_{\min} v_{\min}}$, which is strictly negative whenever $u_{\min} < 0 < v_{\min} < v_1(t^0)$ and therefore cannot upper-bound $t^f \ge \frac{L}{v_1(t^0)} > 0$.
@@ -15,7 +17,7 @@ All declarations in `Papers/arxiv_2205_10673/` are proved under standard Lean ax
 
 ### 2. Feasibility Screening Direction and Case-(b) Sign Convention (Lemma 2, Eqs. (17)–(18))
 
-- **Source location**: Section 2.4, Lemma 2, Eqs. (17)–(18), and Remark 4 (`main.tex`, lines 404–439, `arXiv:2205.10673v1`).
+- **Source location**: Section 2.4, Lemma 2, Eqs. (17)–(18), and Remark 4 (`main.tex`, lines 404–439, `arXiv:2205.10673v2`).
 - **Mathematical note**:
   1. *Sufficiency phrasing vs. necessary roadway screen*: Lemma 2 states that Problem 1 is feasible *if* Eq. (17) ($L_s > L$) or Eq. (18) ($L_s \le L$) holds, whereas Remark 4 (`main.tex:436-439`) notes immediately afterward that satisfaction of Lemma 2 does not guarantee a solution to Problem 1 and is used to screen out limited-roadway configurations where platoon formation is impossible even under extremal braking. Because the catch-up balance models HDV-$N$ at constant initial speed $v_N(t^0)$ without enforcing terminal speed matching $v_i(t^p) = v_1(t^p)$ under bounded $u_{\max}$ or the speed-dependent safe gap $s_i(t^p) = \rho_i v_1(t^p) + s_0$, Eq. (17) can hold when no admissible `IsPlatoonControlSolution` exists.
   2. *Post-switch sign convention in Eq. (18)*: For $L_s \le L$ (written $L_s \ge L$ at `main.tex:433`), closing positive initial excess spacing $\Delta p_s = \sum_{i=2}^N (\Delta p_i(t^0) - s_i(t^0)) > 0$ after the braking switch requires $v_N(t^0)\tau_p - (L_s + v_{\min}(\tau_p - \tau_s)) = \Delta p_s$, giving $\tau_p = \frac{-\Delta p_s + v_{\min}\tau_s - L_s}{v_{\min} - v_N(t^0)} = \frac{\Delta p_s + L_s - v_{\min}\tau_s}{v_N(t^0) - v_{\min}}$ when $v_N(t^0) > v_{\min}$ (with repaired $\tau_2$). Solving the negated balance $L_s + v_{\min}(\tau_p - \tau_s) - v_N(t^0)\tau_p = \Delta p_s$ at `main.tex:433-434` flips the sign of $\Delta p_s$ in Eq. (18), making the printed ratio negative on admissible long-roadway platoon-formation trajectories.
@@ -24,7 +26,7 @@ All declarations in `Papers/arxiv_2205_10673/` are proved under standard Lean ax
 
 ### 3. Forgetting-Factor Weights in Batch Least-Squares Formula (Eqs. (27)–(28))
 
-- **Source location**: Section 3.2, Eqs. (27)–(28) (`main.tex`, lines 546–554, `arXiv:2205.10673v1`).
+- **Source location**: Section 3.2, Eqs. (27)–(28) (`main.tex`, lines 546–554, `arXiv:2205.10673v2`).
 - **Mathematical note**: The batch least-squares objective Eq. (27) (`main.tex:548`) weights squared prediction residuals by $\xi^{H^e - k}$ for $\xi \in [0, 1]$, whereas the displayed analytical minimizer Eq. (28) (`main.tex:553`) writes the unweighted normal-equation estimator $\bigl[\sum_{k=1}^{H^e} \boldsymbol{\phi}_i(k)\boldsymbol{\phi}_i^T(k)\bigr]^{-1} \sum_{k=1}^{H^e} \boldsymbol{\phi}_i(k) v_i(k)$. For $\xi = 1$ (as used in Section 4, `main.tex:619`), both expressions coincide (`weightedLsEstimate_one`). For $\xi \in (0, 1)$, the analytical minimizer of Eq. (27) retains the weights $\xi^{H^e - k}$ in both the Gram matrix and moment vector. (In addition, `main.tex:543` indexes the one-step CTH-RV regression as $v_i(k+1) = \boldsymbol{\gamma}_i^T \boldsymbol{\phi}_i(k)$ while `main.tex:548-550` writes $v_i(k) - \boldsymbol{\gamma}_i^T \boldsymbol{\phi}_i(k)$; `Estimation.lean` states the batch and recursive least-squares theorems for general observation-regressor sequences $(y_k, \boldsymbol{\phi}_k)$ and pairs $y_k = v_i(k)$ with $\boldsymbol{\phi}_k = \boldsymbol{\phi}_i(k-1)$ in `cthRvRlsParamError`.)
 - **Lean counterexample**: `Papers.arxiv_2205_10673.counterexample_unweightedLsEstimate_not_optimal` in `Papers/arxiv_2205_10673/Estimation.lean` constructs a 5-step constraint-admissible, rear-end-safe 3-vehicle ZOH trajectory at $\xi = 1/2$ with positive-definite weighted and unweighted Gram matrices on which `unweightedLsEstimate` has strictly higher weighted least-squares cost than `weightedLsEstimate`.
 - **Amended statements**: `weightedLsEstimate`, `isMinOn_weightedLsCost_iff_normal_eq`, `weightedLsEstimate_unique_minimizer_of_isUnit`, and `weightedLsEstimate_unique_minimizer` in `Papers/arxiv_2205_10673/Estimation.lean`.
@@ -34,20 +36,20 @@ All declarations in `Papers/arxiv_2205_10673/` are proved under standard Lean ax
 - **Title**: *A Safety-Prioritized Receding Horizon Control Framework for Platoon Formation in a Mixed Traffic Environment*
 - **Author(s)**: A M Ishtiaque Mahbub, Viet-Anh Le, Andreas A. Malikopoulos
 - **Copyright**: Copyright © 2022 A M Ishtiaque Mahbub, Viet-Anh Le, Andreas A. Malikopoulos (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.10673 (`arXiv:2205.10673`, formalized version `arXiv:2205.10673v1`, dated 2022-05-21); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2205.10673 (`arXiv:2205.10673`, formalized version `arXiv:2205.10673v2`, dated 2022-05-21); arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2205_10673.lean` and `Papers/arxiv_2205_10673/*.lean`) and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint `arXiv:2205.10673v1`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2205_10673.lean` and `Papers/arxiv_2205_10673/*.lean`) and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint `arXiv:2205.10673v2`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Foundations
 
 All declarations in `Papers/arxiv_2205_10673.lean` and `Papers/arxiv_2205_10673/` are proved in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero megatheorems, and zero unproved conjecture hypotheses.
 
-The formalization covers all mathematical definitions, vehicle dynamics, car-following models, roadway feasibility analyses (Lemmas 1 and 2), online recursive least-squares (RLS) parameter estimation, finite-horizon receding-horizon control (RHC) quadratic programming, closed-loop collision-avoidance guarantees, and simulation parameter configurations (`Table 1` and `Table 2`, instantiated on a concrete `N = 5`, `H = 20` multi-vehicle benchmark) in `main.tex` (`arXiv:2205.10673v1`). Empirical CasADi/qpOASES numerical trajectory plots (`Figures 3–7`) and average solver runtime measurements (`Table 3`) in Section 4 are numerical simulation outputs outside the theorem scope.
+The formalization covers all mathematical definitions, vehicle dynamics, car-following models, roadway feasibility analyses (Lemmas 1 and 2), online recursive least-squares (RLS) parameter estimation, finite-horizon receding-horizon control (RHC) quadratic programming, closed-loop collision-avoidance guarantees, and simulation parameter configurations (`Table 1` and `Table 2`, instantiated on a concrete `N = 5`, `H = 20` multi-vehicle benchmark) in `main.tex` (`arXiv:2205.10673v2`). Empirical CasADi/qpOASES numerical trajectory plots (`Figures 3–7`) and average solver runtime measurements (`Table 3`) in Section 4 are numerical simulation outputs outside the theorem scope.
 
 ## Module Map (`namespace Papers.arxiv_2205_10673`)
 
-| Source Section (`main.tex`, `arXiv:2205.10673v1`) | Lean Module | Main Formalized Results |
+| Source Section (`main.tex`, `arXiv:2205.10673v2`) | Lean Module | Main Formalized Results |
 |:--- |:--- |:--- |
 | §2 Problem Formulation, §2.1 Vehicle Dynamics & Constraints, §2.2 Communication Structure, §2.3 Platoon Formation Problem | `Papers/arxiv_2205_10673/Model.lean` | Vehicle sets (`vehicleSet`, `hdvSet`, `platoonSet`) & bijective lane-change re-indexing (`laneExitOldIndex`, `laneExitUpdatedId`, `laneEntryNewIndex`); double-integrator trajectories (`IsVehicleTrajectoryOn`, `IsSmoothVehicleTrajectoryOn`) & compact constraint intervals; safe following gap (`safeGap`, `vehicleSafeGap`), `headway`, `approachRate`, & `IsRearEndSafeAt`; OVM car-following law (`ovmEquilibriumSpeed`, `ovmControlLaw`, `ovmVehicleAccel`); observable `informationSet`; heterogeneous vs. conventional platoon formation (`IsConventionalPlatoonFrom`, `not_isConventionalPlatoonFrom_of_heterogeneous`, `IsPlatoonFormedAt`, `IsRmsePlatoonFormedFrom`, `IsPlatoonControlSolution`) |
 | §2.4 Feasibility of Platoon Formation (Lemma 1 & Eq. (15)) | `Papers/arxiv_2205_10673/Feasibility.lean` | Switching time/distance (`switchingDuration`, `switchingDistance`), horizon bounds (`horizonLowerBound`, `horizonUpperShort`, `horizonUpperLong`, `horizonUpperBound`), piecewise-extremal braking trajectory & lower-envelope comparison (`piecewiseBrakingPos`, `piecewiseBrakingSpeed`, `piecewiseBrakingControl`, `isVehicleTrajectoryOn_piecewiseBraking`, `piecewiseBraking_le_of_trajectory`), tight horizon bounds (`finalTime_mem_Icc_horizonBounds`, `IsPlatoonControlSolution.finalTime_mem_Icc_horizonBounds`, `finalTime_mem_Icc_of_lt_switchingDistance`), and Lemma 1 $\tau_2$ discrepancy witness (`counterexample_lemma1_literal_tau2`) |
@@ -60,7 +62,7 @@ The formalization covers all mathematical definitions, vehicle dynamics, car-fol
 
 ## Source Formalization Notes
 
-See `## Formalization Notes` for collegial notes, genuine multi-vehicle counterexamples, and amended statements for three mathematical discrepancies in `arXiv:2205.10673v1`:
+See `## Formalization Notes` for collegial notes, genuine multi-vehicle counterexamples, and amended statements for three mathematical discrepancies in `arXiv:2205.10673v2`:
 1. Omitted $L / v_{\min}$ term in the displayed formula for $\tau_2$ in Lemma 1 (Eq. (15)).
 2. Sufficiency phrasing vs. Remark 4 and post-switch sign convention in Lemma 2 (Eqs. (17)–(18)).
 3. Omitted exponential forgetting weights $\xi^{H^e - k}$ in the displayed analytical batch least-squares formula (Eq. (28)).

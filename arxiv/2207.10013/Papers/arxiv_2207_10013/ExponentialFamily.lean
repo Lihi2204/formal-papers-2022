@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emily Tallman, Mike West, "On Entropic
-   Tilting and Predictive Conditioning", arXiv:2207.10013 (v1),
+   Tilting and Predictive Conditioning", arXiv:2207.10013 (v2),
    https://arxiv.org/abs/2207.10013. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import TauCeti.Analysis.Convex.EffectiveDomain
 # Exponential Family Geometry of Entropic Tilting
 
 This module formalizes Section 3.1–3.3 of Tallman and West, *On Entropic Tilting and Predictive
-Conditioning* (`arXiv:2207.10013v1`), on canonical `Mathlib`, `TauCeti`, and `PaperLib`
+Conditioning* (`arXiv:2207.10013v2`), on canonical `Mathlib`, `TauCeti`, and `PaperLib`
 carriers.
 
 ## Main declarations

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hsiao-Wen Yu, Cheng-En Lee, Ruhui Zhang,
    Cheng-Shang Chang, Duan-Shin Lee, "Degree-degree Correlated Low-density Parity-check Codes
-   Over a Binary Erasure Channel", arXiv:2211.07085 (v1), https://arxiv.org/abs/2211.07085.
+   Over a Binary Erasure Channel", arXiv:2211.07085 (v2), https://arxiv.org/abs/2211.07085.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,17 +24,17 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Two-Degree Block LDPC Ensemble and Pearson Correlation (`arXiv:2211.07085v1`)
+# Two-Degree Block LDPC Ensemble and Pearson Correlation (`arXiv:2211.07085v2`)
 
 The two-degree block-correlated LDPC ensemble family, closed-form joint, marginal, and conditional
 edge-endpoint degree probabilities, closed-form Pearson degree-degree correlation $\rho = \mp q$,
 and the concrete 24-stub finite realization for Hsiao-Wen Yu, Cheng-En Lee, Ruhui Zhang,
 Cheng-Shang Chang, and Duan-Shin Lee, *Degree-degree Correlated Low-density Parity-check Codes
-Over a Binary Erasure Channel* (`arXiv:2211.07085v1`), formalized under standard Lean axioms.
+Over a Binary Erasure Channel* (`arXiv:2211.07085v2`), formalized under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `arXiv2023.tex` (`arXiv:2211.07085v1`):
+Anchored to `arXiv2023.tex` (`arXiv:2211.07085v2`):
 - Example 1, and `\label{eq:cor1111}`:
   `twoDegreeBipartiteEnsemble`, `twoDegreeBlockEnsemble`, `twoDegreeBivariateEnsemble`,
   `condCheckGivenVar_twoDegree_swap`, `condVarGivenCheck_twoDegree_swap`,

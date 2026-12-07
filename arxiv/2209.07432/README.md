@@ -1,5 +1,7 @@
 # Uncertainty Propagation for Nonlinear Dynamics: A Polynomial Optimization Approach
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Compiled from `root.tex` (`arXiv:2209.07432`, Proc. 2023 ACC, pp. 4142–4147). The formalization compiles under standard Lean axioms (`[propext, Classical.choice, Quot.sound]`).
@@ -27,7 +29,7 @@ With the literal right-hand side $\mathrm{d} x_1 / \mathrm{d} t = x_1$ in `\labe
 - **Title**: *Uncertainty propagation for nonlinear dynamics: A polynomial optimization approach*
 - **Author(s)**: Francesca Covella, Giovanni Fantuzzi
 - **Copyright**: Copyright © 2022 Francesca Covella, Giovanni Fantuzzi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.07432 (`arXiv:2209.07432`); DOI: https://doi.org/10.23919/ACC55779.2023.10156169; Proc. 2023 American Control Conference, pp. 4142-4147
+- **Source**: https://arxiv.org/abs/2209.07432 (`arXiv:2209.07432v2`); DOI: https://doi.org/10.23919/ACC55779.2023.10156169; Proc. 2023 American Control Conference, pp. 4142-4147
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

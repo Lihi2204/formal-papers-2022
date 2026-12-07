@@ -3,7 +3,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Ahmed S. Alahmed, Lang Tong, Qing Zhao,
 "Co-Optimizing Distributed Energy Resources in Linear Complexity under Net Energy Metering",
-arXiv:2208.09781 (v1), https://arxiv.org/abs/2208.09781 (DOI: 10.1109/TSTE.2024.3417249).
+arXiv:2208.09781 (v5), https://arxiv.org/abs/2208.09781 (DOI: 10.1109/TSTE.2024.3417249).
 Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 
 This module formalizes Section III (`prosumer_R1arX.tex`) and Appendix A (`AppendixA_R1arX.tex`)
 of Ahmed S. Alahmed, Lang Tong, and Qing Zhao, *Co-Optimizing Distributed Energy Resources in
-Linear Complexity under Net Energy Metering* (`arXiv:2208.09781v1`), and connects the closed-form
+Linear Complexity under Net Energy Metering* (`arXiv:2208.09781v5`), and connects the closed-form
 threshold policy to the multi-stage Markov decision process (MDP) Bellman formulation in
 `Papers.«arxiv-2208.09781».Bellman` and `Papers.«arxiv-2208.09781».PolicyVerification`.
 

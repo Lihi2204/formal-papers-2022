@@ -24,7 +24,7 @@ import TauCeti.Topology.Order.DecreasingRearrangement
 # Nested Orthonormal Basis Lemma and Weighted Orthonormal RKHS
 
 Formalization of the general-class foundation from Section 6 of
-Dolbeault, Krieg, and Ullrich (`arXiv:2204.12621v1`, `main.tex` L1346--1467), proved under
+Dolbeault, Krieg, and Ullrich (`arXiv:2204.12621v2`, `main.tex` L1346--1467), proved under
 standard Lean axioms:
 
 1. `kolmogorovWidthE_eq_zero_imp_rank_span_le`: vanishing extended Kolmogorov $k$-width forces
@@ -39,7 +39,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2204.12621v1`, Section 6.1):
+* `main.tex` (`arXiv:2204.12621v2`, Section 6.1):
   -  (L1346--1385): `lem_basis` and `kolmogorovWidthE_eq_zero_imp_rank_span_le`.
   - Weighted RKHS construction (L1414--1467): `WeightedOrthoRKHS` and its SVD/projection API.
 

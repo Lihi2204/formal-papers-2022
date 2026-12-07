@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuchen Liang, Venugopal V. Veeravalli,
-   "Quickest Change Detection with Leave-one-out Density Estimation", arXiv:2211.00223 (v1),
+   "Quickest Change Detection with Leave-one-out Density Estimation", arXiv:2211.00223 (v2),
    https://arxiv.org/abs/2211.00223. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,10 +21,9 @@ import Mathlib.Probability.Independence.InfinitePi
 /-!
 # Detection Delay Upper Bound for the Leave-One-Out CuSum Test — Lemma III.2
 
-Formalization of Section III-B (,  through
-) of Yuchen Liang and Venugopal V. Veeravalli, *"Quickest
-Change Detection with Leave-one-out Density Estimation"* (`arXiv:2211.00223v1`), proving every
-intermediate probabilistic step from first principles:
+Formalization of Section III-B (`main.tex:527–669`) of Yuchen Liang and Venugopal V.
+Veeravalli, *"Quickest Change Detection with Leave-one-out Density Estimation"*
+(`arXiv:2211.00223v2`), proving every intermediate probabilistic step from first principles:
 1. **Shift invariance** (`measure_looWindowSum_shift_eq`) and **block-geometric WADD upper bound**
    (`wadd_le_of_block_failure_prob`) via `condExp_indep_eq` and `indep_obsFiltration_future`.
 2. **Two-term decomposition, Chebyshev bound, and Case 1 / Case 2 rate identities**
@@ -32,8 +31,8 @@ intermediate probabilistic step from first principles:
    `mean_and_variance_loo_discrepancy_le`, `chebyshev_loo_discrepancy_le`,
    `delayCase1_identity`, `delayCase2_identity`, `delay_true_llr_threshold_le`).
 3. **Unconditional Lemma III.2** (`lemma_delay`, `lemma_delay_looThreshold`) under
-   `\eqref{eq:malpha}`, `\eqref{eq:converg_m1_upper_bound}`, `\eqref{eq:converg_m2_bound}`, and
-   `\eqref{eq:lai_lower}`.
+   Eq. (18) (`main.tex:338`), Eq. (1) (`main.tex:139`), Eq. (2) (`main.tex:151`), and
+   Eq. (13) (`main.tex:305`).
 
 ## Main declarations
 
@@ -49,18 +48,18 @@ intermediate probabilistic step from first principles:
 
 ## Source correspondence
 
--  (`main.tex`, lines 538–546):
+- Eq. (22) (`main.tex:538–546`):
   `delayBlockSize`, `delayBlockSize_le_div`, `delayBlockSize_le_window`,
   `lt_delayBlockSize_add_one`.
--  (lines 552–587): `window_candidate_mem_looWindowRange`,
+- Eqs. (23)–(24) (`main.tex:552–587`): `window_candidate_mem_looWindowRange`,
   `measure_looWindowSum_shift_eq`, `wadd_le_of_block_failure_prob`.
-- , ,  (lines 591–618):
+- Eqs. (25)–(27) (`main.tex:591–618`):
   `measureReal_looWindowSum_lt_le_add`, `looSampleDiscrepancy`,
   `mean_and_variance_loo_discrepancy_le`, `chebyshev_loo_discrepancy_le`.
-- – (lines 621–668):
+- Eqs. (28)–(31) (`main.tex:621–668`):
   `delayEpsCase1`, `delayDeltaCase1`, `delayCase1_identity`, `delayEpsCase2`, `delayDeltaCase2`,
   `delayCase2_identity`, `delay_true_llr_threshold_le`, `measureReal_looWindowSum_lt_le_two_mul_sq`.
--  (lines 527–535): `lemma_delay`, `lemma_delay_looThreshold`.
+- Lemma III.2 (`main.tex:527–535`): `lemma_delay`, `lemma_delay_looThreshold`.
 -/
 
 public section
@@ -79,7 +78,7 @@ variable {Ω α : Type*}
 section BlockLength
 
 /-- The block size `n_b = ⌊b / (I * (1 - δ_b))⌋₊` from the proof of Lemma III.2
-(, line 541 of `arXiv:2211.00223v1`). -/
+(Eq. (22), `main.tex:539–541` of `arXiv:2211.00223v2`). -/
 def delayBlockSize (b I δ : ℝ) : ℕ :=
   ⌊b / (I * (1 - δ))⌋₊
 
@@ -93,8 +92,8 @@ theorem delayBlockSize_le_div {b I δ : ℝ} (hb : 0 ≤ b) (hI : 0 < I) (hδ : 
   rw [delayBlockSize_def]
   exact Nat.floor_le (div_nonneg hb (mul_pos hI (sub_pos.mpr hδ)).le)
 
-/-- Strict upper bound from the floor definition of `delayBlockSize` (,
-line 541 of `arXiv:2211.00223v1`): for `0 < I` and `δ < 1`,
+/-- Strict upper bound from the floor definition of `delayBlockSize` (Eq. (22),
+`main.tex:541` of `arXiv:2211.00223v2`): for `0 < I` and `δ < 1`,
 `b < (1 - δ) * ((delayBlockSize b I δ + 1 : ℕ) : ℝ) * I`. -/
 theorem lt_delayBlockSize_add_one {b I δ : ℝ} (hI : 0 < I) (hδ : δ < 1) :
     b < (1 - δ) * ((delayBlockSize b I δ + 1 : ℕ) : ℝ) * I := by
@@ -105,7 +104,7 @@ theorem lt_delayBlockSize_add_one {b I δ : ℝ} (hI : 0 < I) (hδ : δ < 1) :
   push_cast
   linarith
 
-/-- **Window inclusion for `delayBlockSize`** (lines 544–546 of `arXiv:2211.00223v1`):
+/-- **Window inclusion for `delayBlockSize`** (lines 544–546 of `arXiv:2211.00223v2`):
 if `1 < f`, `0 < I`, `0 ≤ b`, `δ ≤ 1 - f⁻¹`, and `f * b / I ≤ m`, then
 `delayBlockSize b I δ ≤ m`. -/
 theorem delayBlockSize_le_window {b f I δ : ℝ} {m : ℕ}
@@ -127,7 +126,7 @@ theorem delayBlockSize_le_window {b f I δ : ℝ} {m : ℕ}
   exact Nat.cast_le.mp hle_m
 
 /-- **Candidate change-point inclusion and stopping bound** (lines 564–570 of
-`arXiv:2211.00223v1`): for `1 ≤ ν`, `1 ≤ k`, `2 ≤ n_b`, and `n_b ≤ m`, the block start
+`arXiv:2211.00223v2`): for `1 ≤ ν`, `1 ≤ k`, `2 ≤ n_b`, and `n_b ≤ m`, the block start
 `t = ν + (k - 1) * n_b` belongs to `looWindowRange m (ν + k * n_b - 1)`; consequently, if
 `b ≤ looWindowSum p₀ pHat X (ν + k * n_b - 1) (ν + (k - 1) * n_b) ω`, then
 `looCusumStoppingTime p₀ pHat X m b ω ≤ ν + k * n_b - 1` and
@@ -209,7 +208,7 @@ private lemma map_shift_block_eq_pi {m0 : MeasurableSpace Ω} [MeasurableSpace �
   rw [Equiv.symm_apply_apply]
   rfl
 
-/-- **Shift invariance of window LOO sums** (lines 595–596 of `arXiv:2211.00223v1`):
+/-- **Shift invariance of window LOO sums** (lines 595–596 of `arXiv:2211.00223v2`):
 for any `IsWindowLOOEstimator X pHat` on independent post-change observations with common density
 `p₁` w.r.t. `μ`, for all `1 ≤ ν ≤ t` and `1 ≤ n_b`,
 `(P ν) {ω | looWindowSum p₀ pHat X (t + n_b - 1) t ω < b} =
@@ -284,7 +283,7 @@ private lemma measurable_looWindowSum_future [MeasurableSpace α]
     MeasurableSpace.comap (X i) inferInstance) i hiν
 
 /-- **Block-geometric WADD upper bound from first principles** (lines 556–587 of
-`arXiv:2211.00223v1`): if `2 ≤ n_b ≤ m` and the canonical post-change single-block failure
+`arXiv:2211.00223v2`): if `2 ≤ n_b ≤ m` and the canonical post-change single-block failure
 probability satisfies `(P 1).real {ω | looWindowSum p₀ pHat X n_b 1 ω < b} ≤ q < 1`, then
 `waddENNReal P (obsFiltration X hX) (looCusumStoppingTime p₀ pHat X m b) ≤
   ENNReal.ofReal ((n_b : ℝ) / (1 - q))` and
@@ -544,7 +543,7 @@ end BlockGeometricWADD
 section DiscrepancyAndRates
 
 /-- Algebraic cancellation identity for the log-likelihood ratio discrepancy (line 600 of
-`arXiv:2211.00223v1`): whenever `p₀(X_i(ω)) ≠ 0`, `p₁(X_i(ω)) ≠ 0`, and
+`arXiv:2211.00223v2`): whenever `p₀(X_i(ω)) ≠ 0`, `p₁(X_i(ω)) ≠ 0`, and
 `p̂^{n,k}_{-i}(ω, X_i(ω)) ≠ 0` on `[k, n]`,
 `∑_{i=k}^n (Z_i - Ẑ^{n,k}_i) = ∑_{i=k}^n log(p₁(X_i) / p̂^{n,k}_{-i}(X_i))`. -/
 theorem trueWindowSum_sub_looWindowSum {p₀ p₁ : α → ℝ} {pHat : ℕ → ℕ → ℕ → Ω → α → ℝ}
@@ -560,8 +559,8 @@ theorem trueWindowSum_sub_looWindowSum {p₀ p₁ : α → ℝ} {pHat : ℕ → 
     ← Real.log_div (div_ne_zero (hp₁ i hi) (hp₀ i hi)) (div_ne_zero (hpHat i hi) (hp₀ i hi)),
     div_div_div_cancel_right₀ (hp₀ i hi)]
 
-/-- **Two-term probability decomposition (, lines 591–596 of
-`arXiv:2211.00223v1`)**: for any `t`, block length `n_b ≥ 1`, threshold `b`, and slack `ε`,
+/-- **Two-term probability decomposition (Eq. (25), `main.tex:591–596` of
+`arXiv:2211.00223v2`)**: for any `t`, block length `n_b ≥ 1`, threshold `b`, and slack `ε`,
 `ℙ_ν(∑_{i=t}^{t+n_b-1} Ẑ^{t+n_b-1,t}_i < b) ≤
   ℙ_ν(∑_{i=t}^{t+n_b-1} Z_i ≤ b + ε) +
   ℙ_ν((1 / n_b) ∑_{i=t}^{t+n_b-1} (Z_i - Ẑ^{t+n_b-1,t}_i) ≥ ε / n_b)`. -/
@@ -591,7 +590,7 @@ theorem measureReal_looWindowSum_lt_le_add [MeasurableSpace Ω] {P_ν : Measure 
 
 /-- The sample-average leave-one-out log-density ratio discrepancy
 `D_{t, n_b}(ω) = (1 / n_b) ∑_{i=t}^{t+n_b-1} log(p₁(X_i(ω)) / p̂^{t+n_b-1, t}_{-i}(ω, X_i(ω)))`
-over a block of length `n_b` starting at `t` (lines 600–604 of `arXiv:2211.00223v1`). -/
+over a block of length `n_b` starting at `t` (`main.tex:600–604` of `arXiv:2211.00223v2`). -/
 def looSampleDiscrepancy (p₁ : α → ℝ) (pHat : ℕ → ℕ → ℕ → Ω → α → ℝ)
     (X : ℕ → Ω → α) (t n_b : ℕ) (ω : Ω) : ℝ :=
   (∑ i ∈ Finset.Icc t (t + n_b - 1),
@@ -699,9 +698,9 @@ theorem integral_log_ratio_windowLOO_eq_klLoss {m0 : MeasurableSpace Ω} [Measur
   exact integral_log_ratio_eq_klLoss hY_meas (hX i) hind_YX hp₁_meas hp₁_nn hXi_law
     (hΦ_meas L r) hint
 
-/-- **Mean and variance bounds for the sample-average LOO discrepancy** (lines 601–604 of
-`arXiv:2211.00223v1`): under `SatisfiesKLLossRate` (`\eqref{eq:converg_m1_upper_bound}`) and
-`SatisfiesTotalVarianceRate` (`\eqref{eq:converg_m2_bound}`) on window `[t, t + n_b - 1]` with
+/-- **Mean and variance bounds for the sample-average LOO discrepancy** (`main.tex:601–604` of
+`arXiv:2211.00223v2`): under `SatisfiesKLLossRate` (Eq. (1), `main.tex:139`) and
+`SatisfiesTotalVarianceRate` (Eq. (2), `main.tex:151`) on window `[t, t + n_b - 1]` with
 `1 ≤ n_b`,
 1. `∫ ω, looSampleDiscrepancy p₁ pHat X t n_b ω ∂P_ν ≤ C₁ / (n_b - 1) ^ β₁`, and
 2. `Var[looSampleDiscrepancy p₁ pHat X t n_b; P_ν] ≤ C₂ / n_b ^ (2 - β₂)`. -/
@@ -761,8 +760,8 @@ theorem mean_and_variance_loo_discrepancy_le [MeasurableSpace Ω] [MeasurableSpa
       _ = C₂ * ((n_b : ℝ) ^ β₂ * ((n_b : ℝ)⁻¹) ^ 2) := by ring
       _ = C₂ / (n_b : ℝ) ^ (2 - β₂) := by rw [hpow, div_eq_mul_inv]
 
-/-- **Chebyshev bound for the LOO-LLR discrepancy term ( and
-, lines 605–618 of `arXiv:2211.00223v1`)**:
+/-- **Chebyshev bound for the LOO-LLR discrepancy term (Eqs. (26)–(27),
+`main.tex:605–618` of `arXiv:2211.00223v2`)**:
 if the sample-average discrepancy `D_b : Ω → ℝ` has mean `μ_D = ∫ ω, D_b ω ∂P₁` and variance
 `Var[D_b; P₁] ≤ C₂ / n_b ^ (2 - β₂)`, then:
 1. For every `ε > n_b * μ_D`,
@@ -848,7 +847,7 @@ theorem chebyshev_loo_discrepancy_le [MeasurableSpace Ω] {P₁ : Measure Ω}
         field_simp [hC₂.ne', hrpow_ne]
 
 /-- The Case 1 (`4 * β₁ + β₂ > 2`) slack choice `ε_b = 2 * √C₂ * n_b ^ (β₂ / 2) / δ_b`
-(, line 624 of `arXiv:2211.00223v1`). -/
+(Eq. (28), `main.tex:624` of `arXiv:2211.00223v2`). -/
 def delayEpsCase1 (C₂ β₂ : ℝ) (n_b : ℕ) (δ : ℝ) : ℝ :=
   2 * Real.sqrt C₂ * (n_b : ℝ) ^ (β₂ / 2) / δ
 
@@ -858,7 +857,7 @@ lemma delayEpsCase1_def (C₂ β₂ : ℝ) (n_b : ℕ) (δ : ℝ) :
 
 /-- The Case 1 (`4 * β₁ + β₂ > 2`) rate choice
 `δ_b = (4 * f^2 * C₂) ^ (1 / 4) / (n_b ^ ((2 - β₂) / 4) * √I)`
-(, line 636 of `arXiv:2211.00223v1`). -/
+(Eq. (29), `main.tex:636` of `arXiv:2211.00223v2`). -/
 def delayDeltaCase1 (f C₂ β₂ I : ℝ) (n_b : ℕ) : ℝ :=
   (4 * f ^ 2 * C₂) ^ ((1 : ℝ) / 4) / ((n_b : ℝ) ^ ((2 - β₂) / 4) * Real.sqrt I)
 
@@ -867,7 +866,7 @@ lemma delayDeltaCase1_def (f C₂ β₂ I : ℝ) (n_b : ℕ) :
     delayDeltaCase1 f C₂ β₂ I n_b =
       (4 * f ^ 2 * C₂) ^ ((1 : ℝ) / 4) / ((n_b : ℝ) ^ ((2 - β₂) / 4) * Real.sqrt I) := by rfl
 
-/-- **Case 1 matching identity** (line 640 of `arXiv:2211.00223v1`):
+/-- **Case 1 matching identity** (`main.tex:640` of `arXiv:2211.00223v2`):
 with `δ_b = delayDeltaCase1 f C₂ β₂ I n_b` and `ε_b = delayEpsCase1 C₂ β₂ n_b δ_b`,
 `2 * f * √C₂ / (δ_b * n_b ^ ((2 - β₂) / 2) * I) = δ_b` and `f * ε_b / (n_b * I) = δ_b`. -/
 theorem delayCase1_identity {f C₂ β₂ I : ℝ} {n_b : ℕ}
@@ -927,7 +926,7 @@ theorem delayCase1_identity {f C₂ β₂ I : ℝ} {n_b : ℕ}
   rw [hrewrite, hid1]
 
 /-- The Case 2 (`4 * β₁ + β₂ ≤ 2`) slack choice `ε_b = 2 * C₁ * n_b ^ (1 - β₁)`
-(, line 652 of `arXiv:2211.00223v1`). -/
+(Eq. (31), `main.tex:652` of `arXiv:2211.00223v2`). -/
 def delayEpsCase2 (C₁ β₁ : ℝ) (n_b : ℕ) : ℝ :=
   2 * C₁ * (n_b : ℝ) ^ (1 - β₁)
 
@@ -936,7 +935,7 @@ lemma delayEpsCase2_def (C₁ β₁ : ℝ) (n_b : ℕ) :
     delayEpsCase2 C₁ β₁ n_b = 2 * C₁ * (n_b : ℝ) ^ (1 - β₁) := by rfl
 
 /-- The Case 2 (`4 * β₁ + β₂ ≤ 2`) rate choice `δ_b = (2 * f * C₁ / I) * n_b ^ (-β₁)`
-(, line 653 of `arXiv:2211.00223v1`). -/
+(Eq. (31), `main.tex:653` of `arXiv:2211.00223v2`). -/
 def delayDeltaCase2 (f C₁ β₁ I : ℝ) (n_b : ℕ) : ℝ :=
   (2 * f * C₁ / I) * (n_b : ℝ) ^ (-β₁)
 
@@ -944,8 +943,8 @@ def delayDeltaCase2 (f C₁ β₁ I : ℝ) (n_b : ℕ) : ℝ :=
 lemma delayDeltaCase2_def (f C₁ β₁ I : ℝ) (n_b : ℕ) :
     delayDeltaCase2 f C₁ β₁ I n_b = (2 * f * C₁ / I) * (n_b : ℝ) ^ (-β₁) := by rfl
 
-/-- **Case 2 matching identity** (, line 653 of
-`arXiv:2211.00223v1`): `f * delayEpsCase2 C₁ β₁ n_b / (n_b * I) = delayDeltaCase2 f C₁ β₁ I n_b`. -/
+/-- **Case 2 matching identity** (Eq. (31), `main.tex:653` of
+`arXiv:2211.00223v2`): `f * delayEpsCase2 C₁ β₁ n_b / (n_b * I) = delayDeltaCase2 f C₁ β₁ I n_b`. -/
 theorem delayCase2_identity {f C₁ β₁ I : ℝ} {n_b : ℕ} (hI : I ≠ 0) (hnb : 1 ≤ n_b) :
     f * delayEpsCase2 C₁ β₁ n_b / ((n_b : ℝ) * I) = delayDeltaCase2 f C₁ β₁ I n_b := by
   have hnb_pos : (0 : ℝ) < (n_b : ℝ) := Nat.cast_pos.mpr hnb
@@ -955,8 +954,8 @@ theorem delayCase2_identity {f C₁ β₁ I : ℝ} {n_b : ℕ} (hI : I ≠ 0) (h
   rw [hrpow]
   field_simp [hnb_pos.ne', hI]
 
-/-- **True-LLR threshold shift bound (, lines 628–645 and 655 of
-`arXiv:2211.00223v1`)**: in both Case 1 and Case 2, whenever `0 ≤ δ_b`, `f⁻¹ ≤ 1 - δ_b`,
+/-- **True-LLR threshold shift bound (Eq. (30), `main.tex:628–645` and `655` of
+`arXiv:2211.00223v2`)**: in both Case 1 and Case 2, whenever `0 ≤ δ_b`, `f⁻¹ ≤ 1 - δ_b`,
 `b ≤ (1 - δ_b) * n_b * I`, and `f * ε_b / (n_b * I) ≤ δ_b` (with `0 < f`, `0 < I`, `1 ≤ n_b`),
 we have `b + ε_b ≤ (1 - δ_b ^ 2) * n_b * I`, and therefore
 `ℙ₁(∑_{i=1}^{n_b} Z_i ≤ b + ε_b) ≤ ℙ₁(∑_{i=1}^{n_b} Z_i ≤ (1 - δ_b ^ 2) * n_b * I)`. -/
@@ -979,8 +978,8 @@ theorem delay_true_llr_threshold_le [MeasurableSpace Ω] {P₁ : Measure Ω}
   have hle : b + ε ≤ (1 - δ ^ 2) * (n_b : ℝ) * I := by linarith
   exact ⟨hle, measureReal_mono (fun ω hω ↦ hω.trans hle) (measure_ne_top P₁ _)⟩
 
-/-- **Single-block LOO failure bound (, lines 591–668 of
-`arXiv:2211.00223v1`)**: combines `measureReal_looWindowSum_lt_le_add`,
+/-- **Single-block LOO failure bound (`main.tex:591–668` of
+`arXiv:2211.00223v2`)**: combines `measureReal_looWindowSum_lt_le_add`,
 `mean_and_variance_loo_discrepancy_le`, `chebyshev_loo_discrepancy_le`, and
 `delay_true_llr_threshold_le`. -/
 theorem measureReal_looWindowSum_lt_le_two_mul_sq [MeasurableSpace Ω] [MeasurableSpace α]
@@ -1065,10 +1064,10 @@ private lemma lemma_delay_eps {m0 : MeasurableSpace Ω} [MeasurableSpace α]
     {pHat : ℕ → ℕ → ℕ → Ω → α → ℝ} (hwin : IsWindowLOOEstimator X pHat)
     (hpHat_pos : ∀ n k i ω x, 1 ≤ k → k ≤ i → i ≤ n → 0 < p₁ x → 0 < pHat n k i ω x)
     {C₁ β₁ C₂ β₂ : ℝ} (hβ₁ : 0 < β₁) (hC₂ : 0 < C₂) (hβ₂ : β₂ < 2)
-    (hlog_memLp : ∀ n_b, 2 ≤ n_b → ∀ i ∈ Finset.Icc 1 n_b,
+    (hlog_memLp : ∀ᶠ n_b in atTop, ∀ i ∈ Finset.Icc 1 n_b,
       MemLp (fun ω ↦ Real.log (p₁ (X i ω) / pHat n_b 1 i ω (X i ω))) 2 (P 1))
-    (hm1 : ∀ n_b, 2 ≤ n_b → SatisfiesKLLossRate (P 1) μ p₁ pHat C₁ β₁ n_b 1)
-    (hm2 : ∀ n_b, 2 ≤ n_b → SatisfiesTotalVarianceRate (P 1) X p₁ pHat C₂ β₂ n_b 1)
+    (hm1 : ∀ᶠ n_b in atTop, SatisfiesKLLossRate (P 1) μ p₁ pHat C₁ β₁ n_b 1)
+    (hm2 : ∀ᶠ n_b in atTop, SatisfiesTotalVarianceRate (P 1) X p₁ pHat C₂ β₂ n_b 1)
     {m : ℝ → ℕ} {f : ℝ} (hm : IsValidWindowSchedule m f (densityKL μ p₁ p₀))
     {b : ℝ → ℝ} (hb_lim : Tendsto (fun α : ℝ ↦ b α / |Real.log α|) (𝓝[>] (0 : ℝ)) (𝓝 1))
     (hlai_lower : SatisfiesLaiLower P (trueLLR p₀ p₁ X) (densityKL μ p₁ p₀))
@@ -1163,15 +1162,19 @@ private lemma lemma_delay_eps {m0 : MeasurableSpace Ω} [MeasurableSpace α]
     exact hsub.eventually hlai_ev
   have hkl_ev_α := hn_atTop'.eventually hkl_small
   have hvar_ev_α := hn_atTop'.eventually hvar_small
+  have hlog_ev_α := hn_atTop'.eventually hlog_memLp
+  have hm1_ev_α := hn_atTop'.eventually hm1
+  have hm2_ev_α := hn_atTop'.eventually hm2
   have hb_near1 : ∀ᶠ α in 𝓝[>] (0 : ℝ),
       b α / |Real.log α| ≤ min (c * I / f) (1 + δ) := by
     have hgt1 : 1 < min (c * I / f) (1 + δ) := lt_min (by linarith) (by linarith)
     exact hb_lim.eventually (Iic_mem_nhds hgt1)
   have hb_pos_ev : ∀ᶠ α in 𝓝[>] (0 : ℝ), 0 ≤ b α :=
     hb_atTop.eventually (eventually_ge_atTop 0)
-  filter_upwards [hc_ev, hnb_ev_N, hlai_ev_α, hkl_ev_α, hvar_ev_α, hb_near1, hb_pos_ev,
+  filter_upwards [hc_ev, hnb_ev_N, hlai_ev_α, hkl_ev_α, hvar_ev_α,
+    hlog_ev_α, hm1_ev_α, hm2_ev_α, hb_near1, hb_pos_ev,
     Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1 / 2)] with
-      α hα_c hα_N hα_lai hα_kl hα_var hα_b1 hα_bnn hα_Ioo
+      α hα_c hα_N hα_lai hα_kl hα_var hα_log hα_m1 hα_m2 hα_b1 hα_bnn hα_Ioo
   have hα_pos : 0 < α := hα_Ioo.1
   have hα_lt1 : α < 1 := hα_Ioo.2.trans (by norm_num)
   have habs_pos : 0 < |Real.log α| := abs_pos.mpr (Real.log_neg hα_pos hα_lt1).ne
@@ -1237,7 +1240,7 @@ private lemma lemma_delay_eps {m0 : MeasurableSpace Ω} [MeasurableSpace α]
       Integrable (fun ω ↦ Real.log (p₁ (X i ω) / pHat (1 + n_of α - 1) 1 i ω (X i ω))) (P 1) := by
     rw [h1_add_eq]
     intro i hi
-    exact (hlog_memLp (n_of α) hnb_ge2 i hi).integrable one_le_two
+    exact (hα_log i hi).integrable one_le_two
   have hkl_all : ∀ i ∈ Finset.Icc 1 (1 + n_of α - 1),
       ∫ ω, Real.log (p₁ (X i ω) / pHat (1 + n_of α - 1) 1 i ω (X i ω)) ∂(P 1) =
         klLoss (P 1) μ p₁ (pHat (1 + n_of α - 1) 1 i) := by
@@ -1245,8 +1248,8 @@ private lemma lemma_delay_eps {m0 : MeasurableSpace Ω} [MeasurableSpace α]
     refine integral_log_ratio_windowLOO_eq_klLoss hp₁_meas hp₁_nn hX
       (hind_P 1 le_rfl) hwin hi (hpost_law 1 le_rfl i (Finset.mem_Icc.mp hi).1) (hint_all i hi)
   have hmv := mean_and_variance_loo_discrepancy_le hnb_ge1 hint_all hkl_all
-    (by simpa only [h1_add_eq] using hm1 (n_of α) hnb_ge2)
-    (by simpa only [h1_add_eq] using hm2 (n_of α) hnb_ge2)
+    (by simpa only [h1_add_eq] using hα_m1)
+    (by simpa only [h1_add_eq] using hα_m2)
   have hD_memLp : MemLp (looSampleDiscrepancy p₁ pHat X 1 (n_of α)) 2 (P 1) := by
     have hfun : looSampleDiscrepancy p₁ pHat X 1 (n_of α) =
         fun ω ↦ (n_of α : ℝ)⁻¹ * ∑ i ∈ Finset.Icc 1 (n_of α),
@@ -1274,7 +1277,7 @@ private lemma lemma_delay_eps {m0 : MeasurableSpace Ω} [MeasurableSpace α]
               (fun ω ↦ ∑ i ∈ s, Real.log (p₁ (X i ω) / pHat (n_of α) 1 i ω (X i ω))) := by
             ext ω; exact Finset.sum_insert ha
           rwa [heq]
-      exact hgen (Finset.Icc 1 (n_of α)) (fun i hi ↦ hlog_memLp (n_of α) hnb_ge2 i hi)
+      exact hgen (Finset.Icc 1 (n_of α)) (fun i hi ↦ hα_log i hi)
     exact hsum.const_mul (n_of α : ℝ)⁻¹
   have hε_div_eq : ε_s / (n_of α : ℝ) = (δ / 3) * I := by
     dsimp only [ε_s]; field_simp [hnb_pos.ne']
@@ -1361,16 +1364,17 @@ private lemma lemma_delay_eps {m0 : MeasurableSpace Ω} [MeasurableSpace α]
     _ ≤ (1 + ε) * (|Real.log α| / I) :=
         mul_le_mul_of_nonneg_right hrat_le (div_nonneg habs_pos.le hI.le)
 
-/-- **Lemma III.2 (, lines 527–535 of `arXiv:2211.00223v1`) — Unconditional
+/-- **Lemma III.2 (`main.tex:527–535` of `arXiv:2211.00223v2`) — Unconditional
 Asymptotic Detection Delay Upper Bound**:
 for pre- and post-change densities `p₀, p₁` with respect to `μ` satisfying support containment
 (`0 < p₁ x → 0 < p₀ x`) and positive KL divergence `I = densityKL μ p₁ p₀`, an independent
 observation sequence `X` with post-change density `p₁`, a window leave-one-out estimator `pHat`
 positive on `densitySupport p₁` satisfying `IsWindowLOOEstimator X pHat`,
-`\eqref{eq:converg_m1_upper_bound}` (`SatisfiesKLLossRate` with `β₁ > 0`),
-`\eqref{eq:converg_m2_bound}` (`SatisfiesTotalVarianceRate` with `C₂ > 0, β₂ < 2`),
+Eq. (1) (`main.tex:139`, `SatisfiesKLLossRate` with `β₁ > 0`) and
+Eq. (2) (`main.tex:151`, `SatisfiesTotalVarianceRate` with `C₂ > 0, β₂ < 2`) eventually as
+`n_b → ∞` (`main.tex:138`),
 a valid window schedule `m` (`IsValidWindowSchedule m f I`), a threshold rule
-`b_α / |log α| → 1`, and Lai's lower-tail condition `\eqref{eq:lai_lower}` (`SatisfiesLaiLower`),
+`b_α / |log α| → 1`, and Lai's lower-tail condition Eq. (13) (`main.tex:305`, `SatisfiesLaiLower`),
 there exists `r : ℝ → ℝ` with `r(α) → 0` as `α → 0^+` such that eventually
 `waddENNReal P (obsFiltration X hX) (τ̂(b_α)) ≤ ENNReal.ofReal ((|log α| / I) * (1 + r α))` and
 `wadd P (obsFiltration X hX) (τ̂(b_α)) ≤ (|log α| / I) * (1 + r α)`. -/
@@ -1385,10 +1389,10 @@ theorem lemma_delay {m0 : MeasurableSpace Ω} [MeasurableSpace α]
     {pHat : ℕ → ℕ → ℕ → Ω → α → ℝ} (hwin : IsWindowLOOEstimator X pHat)
     (hpHat_pos : ∀ n k i ω x, 1 ≤ k → k ≤ i → i ≤ n → 0 < p₁ x → 0 < pHat n k i ω x)
     {C₁ β₁ C₂ β₂ : ℝ} (hβ₁ : 0 < β₁) (hC₂ : 0 < C₂) (hβ₂ : β₂ < 2)
-    (hlog_memLp : ∀ n_b, 2 ≤ n_b → ∀ i ∈ Finset.Icc 1 n_b,
+    (hlog_memLp : ∀ᶠ n_b in atTop, ∀ i ∈ Finset.Icc 1 n_b,
       MemLp (fun ω ↦ Real.log (p₁ (X i ω) / pHat n_b 1 i ω (X i ω))) 2 (P 1))
-    (hm1 : ∀ n_b, 2 ≤ n_b → SatisfiesKLLossRate (P 1) μ p₁ pHat C₁ β₁ n_b 1)
-    (hm2 : ∀ n_b, 2 ≤ n_b → SatisfiesTotalVarianceRate (P 1) X p₁ pHat C₂ β₂ n_b 1)
+    (hm1 : ∀ᶠ n_b in atTop, SatisfiesKLLossRate (P 1) μ p₁ pHat C₁ β₁ n_b 1)
+    (hm2 : ∀ᶠ n_b in atTop, SatisfiesTotalVarianceRate (P 1) X p₁ pHat C₂ β₂ n_b 1)
     {m : ℝ → ℕ} {f : ℝ} (hm : IsValidWindowSchedule m f (densityKL μ p₁ p₀))
     {b : ℝ → ℝ} (hb_lim : Tendsto (fun α : ℝ ↦ b α / |Real.log α|) (𝓝[>] (0 : ℝ)) (𝓝 1))
     (hlai_lower : SatisfiesLaiLower P (trueLLR p₀ p₁ X) (densityKL μ p₁ p₀)) :
@@ -1470,10 +1474,10 @@ theorem lemma_delay_looThreshold {m0 : MeasurableSpace Ω} [MeasurableSpace α]
     {pHat : ℕ → ℕ → ℕ → Ω → α → ℝ} (hwin : IsWindowLOOEstimator X pHat)
     (hpHat_pos : ∀ n k i ω x, 1 ≤ k → k ≤ i → i ≤ n → 0 < p₁ x → 0 < pHat n k i ω x)
     {C₁ β₁ C₂ β₂ : ℝ} (hβ₁ : 0 < β₁) (hC₂ : 0 < C₂) (hβ₂ : β₂ < 2)
-    (hlog_memLp : ∀ n_b, 2 ≤ n_b → ∀ i ∈ Finset.Icc 1 n_b,
+    (hlog_memLp : ∀ᶠ n_b in atTop, ∀ i ∈ Finset.Icc 1 n_b,
       MemLp (fun ω ↦ Real.log (p₁ (X i ω) / pHat n_b 1 i ω (X i ω))) 2 (P 1))
-    (hm1 : ∀ n_b, 2 ≤ n_b → SatisfiesKLLossRate (P 1) μ p₁ pHat C₁ β₁ n_b 1)
-    (hm2 : ∀ n_b, 2 ≤ n_b → SatisfiesTotalVarianceRate (P 1) X p₁ pHat C₂ β₂ n_b 1)
+    (hm1 : ∀ᶠ n_b in atTop, SatisfiesKLLossRate (P 1) μ p₁ pHat C₁ β₁ n_b 1)
+    (hm2 : ∀ᶠ n_b in atTop, SatisfiesTotalVarianceRate (P 1) X p₁ pHat C₂ β₂ n_b 1)
     {m : ℝ → ℕ} {f : ℝ} (hm : IsValidWindowSchedule m f (densityKL μ p₁ p₀))
     (hlai_lower : SatisfiesLaiLower P (trueLLR p₀ p₁ X) (densityKL μ p₁ p₀)) :
     ∃ r : ℝ → ℝ,

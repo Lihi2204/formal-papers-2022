@@ -38,11 +38,11 @@ standard Lean axioms:
    and the twisted de Rham integration-by-parts relations (`twistedDeRham_ibp_vanish` and
    `twistedDeRham_ibp_reduce`).
 4. The Milnor box `fermatBox = {a | ∀ i, a i + 1 < r i}`, the explicit polynomial reduction map
-   `fermatReduce`, the monomial basis `hypercoh_for_fermat_basis`, and the dimension formula
+   `fermatReduce`, the monomial basis `hypercohForFermatBasis`, and the dimension formula
    `finrank_twistedDeRhamTop : Module.finrank ℂ (TwistedDeRhamTop n r ℏ) = ∏ i, (r i - 1)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_02423
 
@@ -51,7 +51,7 @@ open Finset MvPolynomial
 /-! ### 1. Fermat Potential and the Twisted de Rham Complex -/
 
 /-- The Fermat Landau–Ginzburg potential `W(x) = ∑ i, x_i ^ (r i)` in `ℂ[x_0, ..., x_{n-1}]`. -/
-noncomputable def fermatPotential (n : ℕ) (r : Fin n → ℕ) : MvPolynomial (Fin n) ℂ :=
+@[expose] noncomputable def fermatPotential (n : ℕ) (r : Fin n → ℕ) : MvPolynomial (Fin n) ℂ :=
   ∑ i : Fin n, (X i) ^ (r i)
 
 /-- Partial derivative of the Fermat potential with respect to the `i`-th coordinate. -/
@@ -345,7 +345,7 @@ theorem topFormEquiv_symm_apply (n : ℕ) (f : MvPolynomial (Fin n) ℂ)
 
 /-- Reindexing linear map identifying `(Fin n → ℂ) [⋀^Fin (n - 1 + 1)]→ₗ[ℂ] MvPolynomial (Fin n) ℂ`
 with top forms when `1 ≤ n`. -/
-noncomputable def domCongrTopLM (n : ℕ) (h : 1 ≤ n) :
+@[expose] noncomputable def domCongrTopLM (n : ℕ) (h : 1 ≤ n) :
     ((Fin n → ℂ) [⋀^Fin (n - 1 + 1)]→ₗ[ℂ] MvPolynomial (Fin n) ℂ) →ₗ[ℂ]
       ((Fin n → ℂ) [⋀^Fin n]→ₗ[ℂ] MvPolynomial (Fin n) ℂ) where
   toFun := AlternatingMap.domDomCongr (finCongr (Nat.sub_add_cancel h))
@@ -353,7 +353,7 @@ noncomputable def domCongrTopLM (n : ℕ) (h : 1 ≤ n) :
   map_smul' _ _ := rfl
 
 /-- Top twisted de Rham coboundary submodule `δ(Ω^{n-1}_{ℂ^n}) ⊆ Ω^n_{ℂ^n}` (for `1 ≤ n`). -/
-noncomputable def twistedCoboundaryTop (n : ℕ) (r : Fin n → ℕ) (ℏ : ℂ) :
+@[expose] noncomputable def twistedCoboundaryTop (n : ℕ) (r : Fin n → ℕ) (ℏ : ℂ) :
     Submodule ℂ ((Fin n → ℂ) [⋀^Fin n]→ₗ[ℂ] MvPolynomial (Fin n) ℂ) :=
   if h : 1 ≤ n then
     Submodule.map (domCongrTopLM n h) (LinearMap.range (twistedDiff n r ℏ (n - 1)))
@@ -537,7 +537,7 @@ theorem twistedDeRham_ibp_reduce (n : ℕ) (r : Fin n → ℕ) (ℏ : ℂ) (hn :
 
 /-- The Milnor box `{a : Fin n →₀ ℕ | ∀ i, a i + 1 < r i}` indexing the monomial basis
 `{x^a Ω | 0 ≤ a_i ≤ r_i - 2}` of `TwistedDeRhamTop n r ℏ`. -/
-def fermatBox (n : ℕ) (r : Fin n → ℕ) : Set (Fin n →₀ ℕ) :=
+@[expose] def fermatBox (n : ℕ) (r : Fin n → ℕ) : Set (Fin n →₀ ℕ) :=
   {a | ∀ i, a i + 1 < r i}
 
 /-- Single-variable exponent reduction mapping `k ↦ (k, 1)` for `k + 1 < r_i`, `r_i - 1 ↦ (0, 0)`,
@@ -868,7 +868,7 @@ private noncomputable def fermatBoxEquivPi (n : ℕ) (r : Fin n → ℕ) (hr : �
 
 /-- For `1 ≤ n`, `ℏ ≠ 0`, and `1 ≤ r i`, the monomial forms
 `M = {∏ i, x_i^{a_i} Ω | 0 ≤ a_i ≤ r_i - 2}` form a `ℂ`-basis of `TwistedDeRhamTop n r ℏ`. -/
-noncomputable def hypercoh_for_fermat_basis (n : ℕ) (r : Fin n → ℕ) (ℏ : ℂ)
+noncomputable def hypercohForFermatBasis (n : ℕ) (r : Fin n → ℕ) (ℏ : ℂ)
     (hn : 1 ≤ n) (hℏ : ℏ ≠ 0) (hr : ∀ i, 1 ≤ r i) :
     Module.Basis (fermatBox n r) ℂ (TwistedDeRhamTop n r ℏ) :=
   Module.Basis.mk
@@ -881,7 +881,7 @@ theorem finrank_twistedDeRhamTop (n : ℕ) (r : Fin n → ℕ) (ℏ : ℂ)
     (hn : 1 ≤ n) (hℏ : ℏ ≠ 0) (hr : ∀ i, 1 ≤ r i) :
     Module.finrank ℂ (TwistedDeRhamTop n r ℏ) = ∏ i : Fin n, (r i - 1) := by
   let _ : Fintype (fermatBox n r) := Fintype.ofEquiv _ (fermatBoxEquivPi n r hr).symm
-  rw [Module.finrank_eq_card_basis (hypercoh_for_fermat_basis n r ℏ hn hℏ hr),
+  rw [Module.finrank_eq_card_basis (hypercohForFermatBasis n r ℏ hn hℏ hr),
     Fintype.card_congr (fermatBoxEquivPi n r hr), Fintype.card_pi]
   simp
 

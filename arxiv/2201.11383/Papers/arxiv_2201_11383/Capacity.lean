@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Yen-Chi Lee, Min-Hsiu Hsieh, "On the Capacity of Zero-Drift First Arrival Position Channels in
-   Diffusive Molecular Communication", arXiv:2201.11383 (v1), https://arxiv.org/abs/2201.11383,
+   Diffusive Molecular Communication", arXiv:2201.11383 (v3), https://arxiv.org/abs/2201.11383,
    DOI: https://doi.org/10.1109/ICC51166.2024.10622901. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -32,7 +32,7 @@ Cauchy dispersion families, uniqueness of the capacity-achieving input and outpu
 distributions (including the zero-capacity boundary `A = λ`), comparison with the additive white
 Gaussian noise (AWGN) channel, and intended-domain non-vacuity witnesses, from Yen-Chi Lee and
 Min-Hsiu Hsieh, *On the Capacity of Zero-Drift First Arrival Position Channels in Diffusive
-Molecular Communication* (`arXiv:2201.11383v1`, <https://arxiv.org/abs/2201.11383>).
+Molecular Communication* (`arXiv:2201.11383v3`, <https://arxiv.org/abs/2201.11383>).
 
 ## Main declarations
 
@@ -91,7 +91,7 @@ Molecular Communication* (`arXiv:2201.11383v1`, <https://arxiv.org/abs/2201.1138
 
 ## Source correspondence
 
-`arXiv:2201.11383v1`:
+`arXiv:2201.11383v3`:
 
 * Section II (`recap-A.tex`, AWGN capacity `C_G`, Eq. `(2)`): `gaussianCapacity`,
   `additiveGaussianKernel`, `achievableRatesGaussian`, `capacity_gaussian`,

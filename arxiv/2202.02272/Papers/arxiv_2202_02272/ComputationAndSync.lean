@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eviatar Bach, Michael Ghil, "A multi-model
-   ensemble Kalman filter for data assimilation and forecasting", arXiv:2202.02272 (v1),
+   ensemble Kalman filter for data assimilation and forecasting", arXiv:2202.02272 (v2),
    https://arxiv.org/abs/2202.02272, DOI: https://doi.org/10.1029/2022MS003123. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import TauCeti.Topology.Instances.Matrix
 
 Sections 1.2.2 (singular covariances and order-independence), 2.3,
 2.4, 3.1 (non-vanishing weights), and 3.2 for
-`arXiv:2202.02272v1`:
+`arXiv:2202.02272v2`:
 1. **Singular PSD gain system, PSD preservation, & order-independence**:
    `kalmanPseudoGain_mul_innovCov`, `posSemidef_kalmanPseudoCov`,
    `posSemidef_mmSequentialAssimilate_snd`, `kalmanPseudoCov_comm`,
@@ -76,7 +76,7 @@ Sections 1.2.2 (singular covariances and order-independence), 2.3,
 
 ## Source correspondence
 
-* `mmda_arxiv_final.tex` (`arXiv:2202.02272v1`):
+* `mmda_arxiv_final.tex` (`arXiv:2202.02272v2`):
   * Singular covariances & order-independence in iterative MM-DA (line 249).
   * , ,  (lines 370–415).
   * ,  (lines 416–430).

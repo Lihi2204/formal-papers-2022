@@ -53,7 +53,8 @@ B. Chaouchi, M. Kostić, and D. Velinov (`arXiv:2209.13576v1`).
   witness quantifier of Definition 2.5(ii) (see `README.md#formalization-notes` and
   `Papers/arxiv_2209_13576/Errata.lean`); both sharp repairs — per-index witnesses
   (`bebutovUniformlyRecurrentType1PerK_of_bebutovPerK`) and functional relations
-  (`bebutovUniformlyRecurrentType1_of_isFunctionalRel`) — are proved here.
+  (`bebutovUniformlyRecurrentType1_of_isFunctionalRel`) — are proved here, with `hex_mem`
+  supplying `P_K`-membership for initial diagonal indices before `K ⊆ [-m, m]^n`.
 -/
 
 public section

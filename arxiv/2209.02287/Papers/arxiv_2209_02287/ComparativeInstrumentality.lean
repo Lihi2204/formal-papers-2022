@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kees van Berkel, Tim S. Lyon, Matteo
    Pascucci, "A logical analysis of instrumentality judgments: means-end relations in the
-   context of experience and expectations", arXiv:2209.02287 (v1),
+   context of experience and expectations", arXiv:2209.02287 (v2),
    https://arxiv.org/abs/2209.02287.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 
 Formalizes comparative instrumentality relations, witness-count thresholds, and success-ratio
 goodness and poorness thresholds over $\mathcal{L}_{\mathsf{TLAE}}$-models from
-`arXiv:2209.02287v1` under standard Lean axioms.
+`arXiv:2209.02287v2` under standard Lean axioms.
 
 ## Main declarations
 

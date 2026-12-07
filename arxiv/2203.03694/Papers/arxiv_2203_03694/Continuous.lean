@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucas Backes, Davor Dragičević, "Multiscale
-   linearization of nonautonomous systems", arXiv:2203.03694, https://arxiv.org/abs/2203.03694,
+   linearization of nonautonomous systems", arXiv:2203.03694v1, https://arxiv.org/abs/2203.03694,
    DOI: https://doi.org/10.1017/prm.2022.63. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,42 +20,41 @@ import Mathlib.Topology.MetricSpace.Contracting
 /-!
 # Continuous-Time Multiscale Nonautonomous Linearization
 
-Formalization of the continuous-time multiscale linearization theory (Section 3, `\label{THM2}`)
-of Lucas Backes and Davor Dragičević, *Multiscale linearization of nonautonomous systems*
-(`arXiv:2203.03694`).
+Formalization of the continuous-time multiscale linearization theory (Section 3, Theorem 2 at
+`main.tex:609–645`) of Lucas Backes and Davor Dragičević, *Multiscale linearization of
+nonautonomous systems* (`arXiv:2203.03694v1`).
 
 Given a continuous linear generator family $A : [0, \infty) \to \mathcal{B}(X)$ and a jointly
 continuous nonlinearity $f : [0, \infty) \times X \to X$ on a real Banach space $X$, together
 with a finite disjoint measurable multiscale splitting $K = K^s \sqcup K^u \sqcup K^c$,
-standing Green-integral assumptions `\eqref{c1}`–`\eqref{c4}`, projected supremum and Lipschitz
-bounds `\eqref{c1c}`–`\eqref{c2c}` along $K^s \cup K^u$, and contraction bound
+standing Green-integral assumptions Eq. (24)–Eq. (27), projected supremum and Lipschitz
+bounds Eq. (28)–Eq. (29) along $K^s \cup K^u$, and contraction bound
 $\sum_{k \in K^s \cup K^u} \lambda_k < 1$:
 
-- `Papers.«arxiv-2203.03694».continuous_multiscale_forward_quasi_conjugacy`: constructs the
+- `Papers.arxiv_2203_03694.continuous_multiscale_forward_quasi_conjugacy`: constructs the
   jointly continuous boundedly-deviating forward quasi-conjugacy $H : [0, \infty) \times X \to X$
-  sending classical solutions of `\eqref{lde}` to Carathéodory / integral, a.e.-differentiable,
-  and mild variation-of-constants solutions of `\eqref{sde1}` (upgrading automatically to
+  sending classical solutions of Eq. (23) to Carathéodory / integral, a.e.-differentiable,
+  and mild variation-of-constants solutions of Eq. (30) (upgrading automatically to
   classical solutions when each $P^k$ for $k \in K^s \cup K^u$ is continuous on $[0, \infty)$).
-- `Papers.«arxiv-2203.03694».continuous_multiscale_quasi_conjugacy`: given in addition a global
+- `Papers.arxiv_2203_03694.continuous_multiscale_quasi_conjugacy`: given in addition a global
   nonlinear evolution family $U$ satisfying `IsHalfLineNonlinearEvol A f U`, constructs both $H$
   and a jointly continuous boundedly-deviating backward quasi-conjugacy
-  $\bar H : [0, \infty) \times X \to X$ sending classical solutions of `\eqref{sde}` to
+  $\bar H : [0, \infty) \times X \to X$ sending classical solutions of Eq. (22) to
   integral, a.e.-differentiable, and (when $P^k$ is continuous for $k \in K^c$) classical
-  solutions of `\eqref{sde2}`.
-- `Papers.«arxiv-2203.03694».continuous_multiscale_linearization`: when the center component
+  solutions of Eq. (31).
+- `Papers.arxiv_2203_03694.continuous_multiscale_linearization`: when the center component
   vanishes ($K^c = \emptyset$ or $P^k(t) f(t, \cdot) \equiv 0$ on $K^c$), constructs the
   nonlinear evolution family $U$ unconditionally and proves that $H(t, \cdot)$ and
-  $\bar H(t, \cdot)$ are mutually inverse homeomorphisms satisfying `\eqref{HH}` and
-  `\eqref{213}` and intertwining classical solutions of `\eqref{lde}` and `\eqref{sde}`.
+  $\bar H(t, \cdot)$ are mutually inverse homeomorphisms satisfying Eq. (33) and
+  Eq. (34) and intertwining classical solutions of Eq. (23) and Eq. (22).
 
 All results in this module are proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 3, Theorem 2 (`\label{THM2}`,
-lines 609–864, including `\eqref{sde1}`, `\eqref{sde2}`, `\eqref{Bound}`, `\eqref{HH}`,
-`\eqref{213}`).
+Corresponds to `main.tex`, Section 3, Theorem 2 (`main.tex:609–864`, including
+Eq. (30), Eq. (31), Eq. (32), Eq. (33), and Eq. (34)).
 -/
 
 public section
@@ -1121,15 +1120,14 @@ private lemma barH_cocycle_and_quasi_conjugacy {ι : Type*}
     continuousOn_finsetSum Kc fun k hk ↦ (hP_cont k hk).clm_apply hf_y_cont
   exact (hmild y hy).isHalfLineForcedSol_of_continuousOn hA hg_cont
 
-/-- Continuous-time multiscale forward quasi-conjugacy (`\label{THM2}`, bullet 1 and `\eqref{Bound}`
-for `H`): on an arbitrary real Banach space `X`, under continuous `A` and `f`, measurable
-multiscale splitting `IsContinuousMultiscale`, standing Green-integral bounds
-`\eqref{c1}`–`\eqref{c4}`, projected bounds `\eqref{c1c}`–`\eqref{c2c}` along `Ks ∪ Ku`, and
-contraction condition `(∑ k ∈ Ks, lam k) + (∑ k ∈ Ku, lam k) < 1`, there exists a jointly
-continuous map `H : ℝ → X → X` uniformly close to the identity on `[0, ∞)` sending every classical
-solution of `\eqref{lde}` to an integral, a.e.-differentiable, and mild variation-of-constants
-solution of `\eqref{sde1}` (upgrading to a classical solution when `P k` is continuous on `[0, ∞)`
-for `k ∈ Ks ∪ Ku`). -/
+/-- Continuous-time multiscale forward quasi-conjugacy (Theorem 2 at `main.tex:609–645`, bullet 1
+and Eq. (32) for `H`): on an arbitrary real Banach space `X`, under continuous `A` and `f`,
+measurable multiscale splitting `IsContinuousMultiscale`, standing Green-integral bounds
+Eq. (24)–Eq. (27), projected bounds Eq. (28)–Eq. (29) along `Ks ∪ Ku`, and contraction condition
+`(∑ k ∈ Ks, lam k) + (∑ k ∈ Ku, lam k) < 1`, there exists a jointly continuous map `H : ℝ → X → X`
+uniformly close to the identity on `[0, ∞)` sending every classical solution of Eq. (23) to an
+integral, a.e.-differentiable, and mild variation-of-constants solution of Eq. (30) (upgrading to a
+classical solution when `P k` is continuous on `[0, ∞)` for `k ∈ Ks ∪ Ku`). -/
 theorem continuous_multiscale_forward_quasi_conjugacy {ι : Type*}
     {A : ℝ → X →L[ℝ] X} (hA : ContinuousOn A (Ici 0))
     {f : ℝ → X → X} (hf_cont : ContinuousOn (fun p : ℝ × X ↦ f p.1 p.2) (Ici 0 ×ˢ univ))
@@ -1170,11 +1168,11 @@ theorem continuous_multiscale_forward_quasi_conjugacy {ι : Type*}
   exact ⟨fun t x ↦ x + h_fp t x,
     forward_quasi_conjugacy_of_fixed hA hf_cont hmulti hstand hf_bound hh_cont hh_bd hh_eq⟩
 
-/-- Full continuous-time multiscale quasi-conjugacy (`\label{THM2}`, bullets 1–3) given a global
-nonlinear evolution family `U` satisfying `IsHalfLineNonlinearEvol A f U`: constructs both the
-forward map `H` (as in `continuous_multiscale_forward_quasi_conjugacy`) and a jointly continuous
-backward map `barH` uniformly close to the identity on `[0, ∞)` sending every classical solution
-`y` of `\eqref{sde}` to an integral and a.e.-differentiable solution of `\eqref{sde2}` (upgrading
+/-- Full continuous-time multiscale quasi-conjugacy (Theorem 2 at `main.tex:609–645`, bullets 1–3)
+given a global nonlinear evolution family `U` satisfying `IsHalfLineNonlinearEvol A f U`: constructs
+both the forward map `H` (as in `continuous_multiscale_forward_quasi_conjugacy`) and a jointly
+continuous backward map `barH` uniformly close to the identity on `[0, ∞)` sending every classical
+solution `y` of Eq. (22) to an integral and a.e.-differentiable solution of Eq. (31) (upgrading
 to a classical solution when `P k` is continuous on `[0, ∞)` for `k ∈ Kc`). -/
 theorem continuous_multiscale_quasi_conjugacy {ι : Type*}
     {A : ℝ → X →L[ℝ] X} (hA : ContinuousOn A (Ici 0))
@@ -1234,13 +1232,13 @@ theorem continuous_multiscale_quasi_conjugacy {ι : Type*}
     hH.1, hH.2.1, hH.2.2.1, hH.2.2.2.1, hH.2.2.2.2.1, hH.2.2.2.2.2,
     hbarH.1, hbarH.2.1, hbarH.2.2.2.1, hbarH.2.2.2.2.1, hbarH.2.2.2.2.2⟩
 
-/-- Continuous-time multiscale linearization (`\label{THM2}` in the center-zero case): when
-`Kc = ∅` or `P k t (f t x) = 0` for all `k ∈ Kc`, `t ≥ 0`, `x : X`, there exist a global
-nonlinear evolution family `U` satisfying `IsHalfLineNonlinearEvol A f U` and jointly continuous
-maps `H, barH : ℝ → X → X` uniformly close to the identity on `[0, ∞)` such that for every
-`t ≥ 0`, `H t` and `barH t` are mutually inverse homeomorphisms satisfying `\eqref{HH}`,
-intertwining the linear and nonlinear evolution families `\eqref{213}`, and conjugating
-classical solutions of `\eqref{lde}` and `\eqref{sde}`. -/
+/-- Continuous-time multiscale linearization (Theorem 2 at `main.tex:609–645` in the center-zero
+case): when `Kc = ∅` or `P k t (f t x) = 0` for all `k ∈ Kc`, `t ≥ 0`, `x : X`, there exist a
+global nonlinear evolution family `U` satisfying `IsHalfLineNonlinearEvol A f U` and jointly
+continuous maps `H, barH : ℝ → X → X` uniformly close to the identity on `[0, ∞)` such that for
+every `t ≥ 0`, `H t` and `barH t` are mutually inverse homeomorphisms satisfying Eq. (33),
+intertwining the linear and nonlinear evolution families Eq. (34), and conjugating classical
+solutions of Eq. (23) and Eq. (22). -/
 theorem continuous_multiscale_linearization {ι : Type*}
     {A : ℝ → X →L[ℝ] X} (hA : ContinuousOn A (Ici 0))
     {f : ℝ → X → X} (hf_cont : ContinuousOn (fun p : ℝ × X ↦ f p.1 p.2) (Ici 0 ×ˢ univ))

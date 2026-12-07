@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sina Kamali, Shayan Shabihi, Mohammad Taha
    Fakharian, Alireza Arbabi, Pouriya Tajmehrabi, Mohammad Saadati, Behnam Bahrak, "RPoA:
-   Redefined Proof of Activity", arXiv:2210.08923 (v1), https://arxiv.org/abs/2210.08923.
+   Redefined Proof of Activity", arXiv:2210.08923 (v3), https://arxiv.org/abs/2210.08923.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 Formalization of the activity subsystem of Redefined Proof of Activity (RPoA) from Section III.B
 of Kamali, Shabihi, Fakharian, Arbabi, Tajmehrabi, Saadati, and Bahrak,
-*RPoA: Redefined Proof of Activity*, `arXiv:2210.08923v1`.
+*RPoA: Redefined Proof of Activity*, `arXiv:2210.08923v3`.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ of Kamali, Shabihi, Fakharian, Arbabi, Tajmehrabi, Saadati, and Bahrak,
 
 Formalizes the definitions and analytic properties of the time factor, worth factor, service
 transaction activity, and cumulative user activity in Section III.B and Figure 1 of
-`arXiv:2210.08923v1`.
+`arXiv:2210.08923v3`.
 
 ## Formalization Notes
 

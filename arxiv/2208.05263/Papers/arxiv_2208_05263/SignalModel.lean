@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shidong Zhang, Zhengchun Zhou, Guolong Cui,
    Xiaohu Tang, Pingzhi Fan, "Enhanced Low-Redundancy Restricted Array for Direction of Arrival
-   Estimation", arXiv:2208.05263 (v1), https://arxiv.org/abs/2208.05263. Original paper
+   Estimation", arXiv:2208.05263 (v3), https://arxiv.org/abs/2208.05263. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ the `B`-band mutual coupling matrix and inverse-lag coupling profile model, the 
 coupling leakage metric (Definition 1), and the Section IV simulation coupling profile and DOA
 root-mean-square error (RMSE) metric from Shidong Zhang, Zhengchun Zhou, Guolong Cui, Xiaohu Tang,
 and Pingzhi Fan, "Enhanced Low-Redundancy Restricted Array for Direction of Arrival Estimation"
-(`arXiv:2208.05263v1`).
+(`arXiv:2208.05263v3`).
 
 ## Main declarations
 

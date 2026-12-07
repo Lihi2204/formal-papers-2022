@@ -26,13 +26,14 @@ This module provides:
      non-trivial interpolation data and uniform scaling $\alpha_{n7} = 1/3$, proving joint
      satisfiability of `ValidTriangulation`, `Nonempty (InterpSpace D)`, and bounded horizontal
      linear coefficients.
-   - `strictFourSubtriangleIFS` on `T_strict` ($D = \mathrm{conv}\{(0, 0), (4, 1), (1, 4)\}$) with
-     4-subtriangle midpoint subdivision `fourSubVertsOf` and uniform scaling $\alpha_{n7} = 1/3$,
-     proving `ValidTriangulation`, `Nonempty (InterpSpace D)`, strict $\ell_1$ horizontal
-     contraction (`strictFourSubtriangleIFS_strict_contraction`), and the attractor–graph identity
+   - `strictFourSubtriangleIFS` on `strictTriangle`
+     ($D = \mathrm{conv}\{(0, 0), (4, 1), (1, 4)\}$) with 4-subtriangle midpoint subdivision
+     `fourSubVertsOf` and uniform scaling $\alpha_{n7} = 1/3$, proving `ValidTriangulation`,
+     `Nonempty (InterpSpace D)`, strict $\ell_1$ horizontal contraction
+     (`strictFourSubtriangleIFS_strict_contraction`), and the attractor–graph identity
      (`strictFourSubtriangleIFS_attractor_eq_graph`).
-2. Compiling Lean counterexamples on genuine `TriangulationIFSData` instances for the four
-   source discrepancies documented in `Papers/arxiv_2210_06435/README.md` (*Formalization Notes*):
+2. Compiling Lean counterexamples on genuine `TriangulationIFSData` instances for the
+   source discrepancies documented in `README.md` (*Formalization Notes*):
    - `prop2_1_weightedR3_counterexample`: in `main.tex` (Section 2.2, Proposition 2.1,
      lines 184–227), no $\theta > 0$ makes `canonicalFourSubtriangleIFS` hyperbolic in the
      weighted $\ell_1$ metric $\sigma$ on `WeightedR3 θ` because $L_1$ preserves the horizontal
@@ -454,6 +455,18 @@ private theorem fourSubVerts_valid_geom {ε : ℝ} (hε : 0 < ε) (n m : Fin 4) 
   | 3, 1 => ((1 : ℝ) / 2) • (T.v₁ + T.v₂)
   | 3, 2 => ((1 : ℝ) / 2) • (T.v₁ + T.v₃)
 
+theorem fourSubVertsOf_0_0 (T : Triangle2) : fourSubVertsOf T 0 0 = T.v₁ := rfl
+theorem fourSubVertsOf_0_1 (T : Triangle2) :
+    fourSubVertsOf T 0 1 = ((1 : ℝ) / 2) • (T.v₁ + T.v₂) := rfl
+theorem fourSubVertsOf_0_2 (T : Triangle2) :
+    fourSubVertsOf T 0 2 = ((1 : ℝ) / 2) • (T.v₁ + T.v₃) := rfl
+theorem fourSubVertsOf_1_0 (T : Triangle2) :
+    fourSubVertsOf T 1 0 = ((1 : ℝ) / 2) • (T.v₂ + T.v₃) := rfl
+theorem fourSubVertsOf_3_1 (T : Triangle2) :
+    fourSubVertsOf T 3 1 = ((1 : ℝ) / 2) • (T.v₁ + T.v₂) := rfl
+theorem fourSubVertsOf_3_2 (T : Triangle2) :
+    fourSubVertsOf T 3 2 = ((1 : ℝ) / 2) • (T.v₁ + T.v₃) := rfl
+
 /-- Canonical affine equivalence mapping the standard reference triangle
 $\mathrm{conv}\{(0, 0), (1, 0), (0, 1)\}$ onto `T`. -/
 noncomputable def stdToTriangle (T : Triangle2) : Point2 ≃ᵃ[ℝ] Point2 :=
@@ -688,7 +701,7 @@ theorem canonicalFourSubtriangleIFS_horizontal_bounds (n : Fin 4) :
 
 /-- Non-degenerate acute triangle $T_{\mathrm{strict}} = \mathrm{conv}\{(0, 0), (4, 1), (1, 4)\}$
 for which all four midpoint-subdivision affine maps $L_n$ are strict $\ell_1$ contractions. -/
-@[expose] noncomputable def T_strict : Triangle2 where
+@[expose] noncomputable def strictTriangle : Triangle2 where
   v₁ := mkPoint2 0 0
   v₂ := mkPoint2 4 1
   v₃ := mkPoint2 1 4
@@ -696,30 +709,30 @@ for which all four midpoint-subdivision affine maps $L_n$ are strict $\ell_1$ co
     simp only [twiceSignedArea_def, xCoord_mkPoint2, yCoord_mkPoint2]
     norm_num
 
-/-- Strict contraction 4-subtriangle `TriangulationIFSData` witness on `T_strict` with midpoint
-subdivision `fourSubVertsOf T_strict`, affine interpolation data $z(x, y) = 1 + x + 2y$, and
-uniform vertical scaling $\alpha_{n7} = 1/3$. -/
+/-- Strict contraction 4-subtriangle `TriangulationIFSData` witness on `strictTriangle` with
+midpoint subdivision `fourSubVertsOf strictTriangle`, affine interpolation data
+$z(x, y) = 1 + x + 2y$, and uniform vertical scaling $\alpha_{n7} = 1/3$. -/
 @[expose] noncomputable def strictFourSubtriangleIFS : TriangulationIFSData where
-  base := T_strict
+  base := strictTriangle
   zBase j :=
-    let q := T_strict.vertex j
+    let q := strictTriangle.vertex j
     1 + xCoord q + 2 * yCoord q
   ι := Fin 4
-  subVerts := fourSubVertsOf T_strict
-  subVerts_nondeg := fourSubVertsOf_nondeg T_strict
-  subVerts_mem_domain := fourSubVertsOf_mem_domain T_strict
+  subVerts := fourSubVertsOf strictTriangle
+  subVerts_nondeg := fourSubVertsOf_nondeg strictTriangle
+  subVerts_mem_domain := fourSubVertsOf_mem_domain strictTriangle
   zSub n j :=
-    let q := fourSubVertsOf T_strict n j
+    let q := fourSubVertsOf strictTriangle n j
     1 + xCoord q + 2 * yCoord q
   zSub_consistent := fun _ _ _ _ h => by dsimp only; rw [h]
   zSub_base_consistent := fun _ _ _ h => by dsimp only; rw [h]
   alpha7 := fun _ => 1 / 3
   abs_alpha7_lt_one := fun _ => by norm_num
-  cover_domain := fourSubVertsOf_cover T_strict
+  cover_domain := fourSubVertsOf_cover strictTriangle
 
 /-- `strictFourSubtriangleIFS` satisfies `ValidTriangulation`. -/
 theorem strictFourSubtriangleIFS_valid : strictFourSubtriangleIFS.ValidTriangulation :=
-  ⟨fun n m p hn hm => fourSubVertsOf_valid_geom T_strict n m p hn hm,
+  ⟨fun n m p hn hm => fourSubVertsOf_valid_geom strictTriangle n m p hn hm,
    fun _ _ _ _ _ _ => rfl⟩
 
 /-- The affine function $f_0(x, y) = 1 + x + 2y$ inhabits `InterpSpace strictFourSubtriangleIFS`. -/
@@ -743,7 +756,7 @@ theorem strictFourSubtriangleIFS_strict_contraction :
     simp [strictFourSubtriangleIFS, TriangulationIFSData.alpha1_def,
       TriangulationIFSData.alpha2_def, TriangulationIFSData.alpha3_def,
       TriangulationIFSData.alpha4_def, TriangulationIFSData.baseDet_def,
-      T_strict, fourSubVertsOf, twiceSignedArea_def,
+      strictTriangle, fourSubVertsOf, twiceSignedArea_def,
       xCoord_add_pt, yCoord_add_pt, xCoord_smul_pt, yCoord_smul_pt,
       xCoord_mkPoint2, yCoord_mkPoint2] <;>
     norm_num
@@ -944,25 +957,25 @@ theorem erratum1_shared_edge_mismatch :
 
 /-- **Erratum 1 Strict-Contraction Counterexample** (`main.tex`,
 Section 2.2, Proof of Theorem 2.1, lines 243–276):
-Variant of `erratum1IFS` on the acute triangle `T_strict` (`fourSubVertsOf T_strict`) with zero
-interpolation data $z_{nj} = 0$ and $\alpha_{0,7} = 1/2 \neq -1/2 = \alpha_{3,7}$. Unlike
+Variant of `erratum1IFS` on the acute triangle `strictTriangle` (`fourSubVertsOf strictTriangle`)
+with zero interpolation data $z_{nj} = 0$ and $\alpha_{0,7} = 1/2 \neq -1/2 = \alpha_{3,7}$. Unlike
 `erratum1IFS`, this instance satisfies BOTH the strict horizontal $\ell_1$-contraction condition
 (`erratum1Strict_hbase`) AND `WeightedR3`-hyperbolicity (`erratum1Strict_hyperbolic`), yet still
 exhibits a shared-edge Read–Bajraktarević branch mismatch (`erratum1Strict_shared_edge_mismatch`).
 -/
 @[expose] noncomputable def erratum1StrictIFS : TriangulationIFSData where
-  base := T_strict
+  base := strictTriangle
   zBase := fun _ => 0
   ι := Fin 4
-  subVerts := fourSubVertsOf T_strict
-  subVerts_nondeg := fourSubVertsOf_nondeg T_strict
-  subVerts_mem_domain := fourSubVertsOf_mem_domain T_strict
+  subVerts := fourSubVertsOf strictTriangle
+  subVerts_nondeg := fourSubVertsOf_nondeg strictTriangle
+  subVerts_mem_domain := fourSubVertsOf_mem_domain strictTriangle
   zSub := fun _ _ => 0
   zSub_consistent := fun _ _ _ _ _ => rfl
   zSub_base_consistent := fun _ _ _ _ => rfl
   alpha7 := ![1 / 2, 0, 0, -1 / 2]
   abs_alpha7_lt_one := fun n => by fin_cases n <;> norm_num
-  cover_domain := fourSubVertsOf_cover T_strict
+  cover_domain := fourSubVertsOf_cover strictTriangle
 
 /-- `erratum1StrictIFS` satisfies the strict horizontal $\ell_1$-contraction condition `hbase`. -/
 theorem erratum1Strict_hbase :
@@ -1004,33 +1017,33 @@ theorem erratum1Strict_shared_edge_mismatch :
       p.1 ∈ erratum1StrictIFS.subDomain (3 : Fin 4) ∧
       erratum1StrictIFS.rbBranch (0 : Fin 4) f p ≠
         erratum1StrictIFS.rbBranch (3 : Fin 4) f p := by
-  let b1 : Point2 → ℝ := baryCoord T_strict 1
+  let b1 : Point2 → ℝ := baryCoord strictTriangle 1
   have hb1_cont : Continuous b1 := by
-    convert (T_strict.affineBasis.coord 1).continuous_of_finiteDimensional using 1
+    convert (strictTriangle.affineBasis.coord 1).continuous_of_finiteDimensional using 1
     ext q
-    exact baryCoord_eq_simplex_coord T_strict 1 q
+    exact baryCoord_eq_simplex_coord strictTriangle 1 q
   have hb1_sub : Continuous fun q : erratum1StrictIFS.base.domain => b1 q.1 :=
     hb1_cont.comp continuous_subtype_val
-  have hb1_v0 : b1 T_strict.v₁ = 0 := by
-    simpa [b1, Triangle2.vertex_zero] using baryCoord_apply_vertex T_strict 1 0
-  have hb1_v1 : b1 T_strict.v₂ = 1 := by
-    simpa [b1, Triangle2.vertex_one] using baryCoord_apply_vertex T_strict 1 1
-  have hb1_v2 : b1 T_strict.v₃ = 0 := by
-    simpa [b1, Triangle2.vertex_two] using baryCoord_apply_vertex T_strict 1 2
-  have hb1_m12 : b1 (((1 : ℝ) / 2) • (T_strict.v₁ + T_strict.v₂)) = 1 / 2 := by
+  have hb1_v0 : b1 strictTriangle.v₁ = 0 := by
+    simpa [b1, Triangle2.vertex_zero] using baryCoord_apply_vertex strictTriangle 1 0
+  have hb1_v1 : b1 strictTriangle.v₂ = 1 := by
+    simpa [b1, Triangle2.vertex_one] using baryCoord_apply_vertex strictTriangle 1 1
+  have hb1_v2 : b1 strictTriangle.v₃ = 0 := by
+    simpa [b1, Triangle2.vertex_two] using baryCoord_apply_vertex strictTriangle 1 2
+  have hb1_m12 : b1 (((1 : ℝ) / 2) • (strictTriangle.v₁ + strictTriangle.v₂)) = 1 / 2 := by
     dsimp only [b1]
-    rw [smul_add, baryCoord_combo T_strict 1 (by norm_num)]
-    change (1 / 2 : ℝ) * b1 T_strict.v₁ + (1 / 2 : ℝ) * b1 T_strict.v₂ = 1 / 2
+    rw [smul_add, baryCoord_combo strictTriangle 1 (by norm_num)]
+    change (1 / 2 : ℝ) * b1 strictTriangle.v₁ + (1 / 2 : ℝ) * b1 strictTriangle.v₂ = 1 / 2
     rw [hb1_v0, hb1_v1]; norm_num
-  have hb1_m13 : b1 (((1 : ℝ) / 2) • (T_strict.v₁ + T_strict.v₃)) = 0 := by
+  have hb1_m13 : b1 (((1 : ℝ) / 2) • (strictTriangle.v₁ + strictTriangle.v₃)) = 0 := by
     dsimp only [b1]
-    rw [smul_add, baryCoord_combo T_strict 1 (by norm_num)]
-    change (1 / 2 : ℝ) * b1 T_strict.v₁ + (1 / 2 : ℝ) * b1 T_strict.v₃ = 0
+    rw [smul_add, baryCoord_combo strictTriangle 1 (by norm_num)]
+    change (1 / 2 : ℝ) * b1 strictTriangle.v₁ + (1 / 2 : ℝ) * b1 strictTriangle.v₃ = 0
     rw [hb1_v0, hb1_v2]; norm_num
-  have hb1_m23 : b1 (((1 : ℝ) / 2) • (T_strict.v₂ + T_strict.v₃)) = 1 / 2 := by
+  have hb1_m23 : b1 (((1 : ℝ) / 2) • (strictTriangle.v₂ + strictTriangle.v₃)) = 1 / 2 := by
     dsimp only [b1]
-    rw [smul_add, baryCoord_combo T_strict 1 (by norm_num)]
-    change (1 / 2 : ℝ) * b1 T_strict.v₂ + (1 / 2 : ℝ) * b1 T_strict.v₃ = 1 / 2
+    rw [smul_add, baryCoord_combo strictTriangle 1 (by norm_num)]
+    change (1 / 2 : ℝ) * b1 strictTriangle.v₂ + (1 / 2 : ℝ) * b1 strictTriangle.v₃ = 1 / 2
     rw [hb1_v1, hb1_v2]; norm_num
   let f : InterpSpace erratum1StrictIFS :=
     ⟨⟨fun q => b1 q.1 * (b1 q.1 - 1 / 2) * (b1 q.1 - 1),
@@ -1045,19 +1058,20 @@ theorem erratum1Strict_shared_edge_mismatch :
           hb1_m12, hb1_m13, hb1_m23] <;>
         norm_num⟩
   let p : Point2 :=
-    ((1 : ℝ) / 4) • fourSubVertsOf T_strict 0 1 + ((3 : ℝ) / 4) • fourSubVertsOf T_strict 0 2
+    ((1 : ℝ) / 4) • fourSubVertsOf strictTriangle 0 1 +
+      ((3 : ℝ) / 4) • fourSubVertsOf strictTriangle 0 2
   have hp0 : p ∈ erratum1StrictIFS.subDomain (0 : Fin 4) :=
     convex_convexHull ℝ _ (subset_convexHull ℝ _ (Set.mem_range_self 1))
       (subset_convexHull ℝ _ (Set.mem_range_self 2)) (by norm_num) (by norm_num) (by norm_num)
   have hp3 : p ∈ erratum1StrictIFS.subDomain (3 : Fin 4) := by
-    change ((1 : ℝ) / 4) • fourSubVertsOf T_strict 3 1 +
-        ((3 : ℝ) / 4) • fourSubVertsOf T_strict 3 2 ∈
-      convexHull ℝ (Set.range (fourSubVertsOf T_strict 3))
+    change ((1 : ℝ) / 4) • fourSubVertsOf strictTriangle 3 1 +
+        ((3 : ℝ) / 4) • fourSubVertsOf strictTriangle 3 2 ∈
+      convexHull ℝ (Set.range (fourSubVertsOf strictTriangle 3))
     exact convex_convexHull ℝ _ (subset_convexHull ℝ _ (Set.mem_range_self 1))
       (subset_convexHull ℝ _ (Set.mem_range_self 2)) (by norm_num) (by norm_num) (by norm_num)
   have hp_dom : p ∈ erratum1StrictIFS.base.domain :=
     erratum1StrictIFS.subDomain_subset_domain (0 : Fin 4) hp0
-  let u : Point2 := ((1 : ℝ) / 4) • T_strict.v₂ + ((3 : ℝ) / 4) • T_strict.v₃
+  let u : Point2 := ((1 : ℝ) / 4) • strictTriangle.v₂ + ((3 : ℝ) / 4) • strictTriangle.v₃
   have haff_combo : ∀ (A : Point2 →ᵃ[ℝ] Point2) (a b : Point2),
       A (((1 : ℝ) / 4) • a + ((3 : ℝ) / 4) • b) = ((1 : ℝ) / 4) • A a + ((3 : ℝ) / 4) • A b := by
     intro A a b
@@ -1099,8 +1113,8 @@ theorem erratum1Strict_shared_edge_mismatch :
       erratum1StrictIFS.base.domain) = ⟨u, hu_dom⟩ := Subtype.ext hinv3
   have hb1_u : b1 u = 1 / 4 := by
     dsimp only [b1, u]
-    rw [baryCoord_combo T_strict 1 (by norm_num)]
-    change (1 / 4 : ℝ) * b1 T_strict.v₂ + (3 / 4 : ℝ) * b1 T_strict.v₃ = 1 / 4
+    rw [baryCoord_combo strictTriangle 1 (by norm_num)]
+    change (1 / 4 : ℝ) * b1 strictTriangle.v₂ + (3 / 4 : ℝ) * b1 strictTriangle.v₃ = 1 / 4
     rw [hb1_v1, hb1_v2]; norm_num
   refine ⟨f, ⟨p, hp_dom⟩, hp0, hp3, ?_⟩
   rw [erratum1StrictIFS.rbBranch_eq_of_mem (0 : Fin 4) f ⟨p, hp_dom⟩ hp0,

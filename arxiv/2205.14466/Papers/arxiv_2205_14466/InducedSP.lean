@@ -18,9 +18,8 @@ import Mathlib.Data.Finset.Sort
 /-!
 # Induced SP-Covers/Partitions and Main Sufficiency Bounds (`arXiv:2205.14466`)
 
-Formalization of Claim 3.2 (`\label{cl2-rev-1}`), Claims 3.6–3.8 (`\label{cl2.4}`, `\label{cl2.4+}`,
-`\label{cl2.5}`), Propositions 3.1–3.2 (`\label{mainthm-2}`, `\label{remark-mainthm-2}`,
-`\label{mainthm-star/path}`), and the isometric path sufficiency bounds for Theorem 5.2 in
+Formalization of Claim 3.2, Claims 3.6–3.8, Propositions 3.1–3.2 (including Remark 1),
+and the isometric path sufficiency bounds for Theorem 5.2 in
 Chiba–Furuya (`arXiv:2205.14466v2`, `main.tex`: L1641–1695, L3342–3630).
 
 **Axiom scope**: All declarations in this module—including `cl2_rev_1_one`, `cl2_rev_1_two`,
@@ -41,7 +40,7 @@ Chiba–Furuya (`arXiv:2205.14466v2`, `main.tex`: L1641–1695, L3342–3630).
 `mainthm_2_i`–`ii`, `mainthm_star_path_i`–`iv`, `mainthm_isometric_i`–`ii`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_14466
 
@@ -150,6 +149,7 @@ section
 variable {V : Type*} [Finite V] {G : SimpleGraph V} {x₀ : V} {n : ℕ}
 
 /-- The subset `X^{(l)}_i` of `X_i` consisting of vertices adjacent to `Q_l`. -/
+@[expose]
 def Xli (d : LayerDecomp G x₀ n) (l i : ℕ) : Set V :=
   {y ∈ bfsLayer G x₀ i | (G.neighborSet y ∩ {z : V | z ∈ (d.Q l).support}).Nonempty}
 
@@ -175,7 +175,7 @@ lemma getVert_mem_Xli (d : LayerDecomp G x₀ n) {l i : ℕ} (hl1 : 1 ≤ l) (hl
   exact ⟨Walk.IsGeodesic.getVert_mem_bfsLayer hQl (hlen.symm ▸ hi),
     (d.Q l).getVert (i - 1), hadj.symm, (d.Q l).getVert_mem_support _⟩
 
-/-- Claim 3.6(1) (`\label{cl2.4}` (1)): for `1 ≤ h ≤ d.h₀` and `i ∈ d.Jset h`, `bfsLayer G x₀ i`
+/-- Claim 3.6(1): for `1 ≤ h ≤ d.h₀` and `i ∈ d.Jset h`, `bfsLayer G x₀ i`
 is the pairwise disjoint union of `Xli d l i` over `1 ≤ l ≤ h`. -/
 theorem cl2_4_partition (hF1 : G.IsInducedSubgraphFree (graphF1 n))
     (hF2 : G.IsInducedSubgraphFree (graphF2 n)) (d : LayerDecomp G x₀ n) {h i : ℕ}
@@ -210,7 +210,7 @@ theorem cl2_4_partition (hF1 : G.IsInducedSubgraphFree (graphF1 n))
     fun l₁ hl₁ l₂ hl₂ hne ↦ by rw [Finset.coe_Icc, Set.mem_Icc] at hl₁ hl₂; exact
       (lt_or_gt_of_ne hne).elim (fun h ↦ haux hl₁.1 h hl₂.2) fun h ↦ (haux hl₂.1 h hl₁.2).symm⟩
 
-/-- Claim 3.6(2) (`\label{cl2.4}` (2)): if `i, i + 1 ∈ d.Jset h` and `1 ≤ l ≤ h ≤ d.h₀`, then
+/-- Claim 3.6(2): if `i, i + 1 ∈ d.Jset h` and `1 ≤ l ≤ h ≤ d.h₀`, then
 every `y ∈ Xli d l i` is adjacent to every `y' ∈ Xli d l (i + 1)`. -/
 theorem cl2_4_adj (hF1 : G.IsInducedSubgraphFree (graphF1 n))
     (hF2 : G.IsInducedSubgraphFree (graphF2 n)) (d : LayerDecomp G x₀ n) {h l i : ℕ}
@@ -272,7 +272,7 @@ private lemma Q_branches_adj_facts {d : LayerDecomp G x₀ n} {l i : ℕ} (hl1 :
   · have hl := hlay_Q (m := i + 1 + s.val) (by omega); rw [h] at hw
     dsimp only [z] at hw; rw [mem_bfsLayer] at hw hl; omega
 
-/-- Claim 3.6(5) (`\label{cl2.4}` (5)): under
+/-- Claim 3.6(5): under
 `{F^{(1)}_n, F^{(2)}_n, F^{(4)}_n, F^{(5)}_n}`-freeness (without `K_n`- or `F^{(3)}_n`-freeness),
 every vertex of `bfsLayer G x₀ i` (`i ∈ d.Jset h`) lies on some geodesic `d.Q l` (`1 ≤ l ≤ h`). -/
 theorem cl2_4_subset_Q (hF1 : G.IsInducedSubgraphFree (graphF1 n))
@@ -350,7 +350,7 @@ private lemma three_le_n_of_cliqueFree (d : LayerDecomp G x₀ n) (hK : G.Clique
       at ha hb; rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;>
       first | exact (hab rfl).elim | exact hadj | exact hadj.symm, Finset.card_pair hadj.ne⟩
 
-/-- Claim 3.6(3) (`\label{cl2.4}` (3)): under `{K_n, F^{(1)}_n, F^{(2)}_n, F^{(3)}_n}`-freeness,
+/-- Claim 3.6(3): under `{K_n, F^{(1)}_n, F^{(2)}_n, F^{(3)}_n}`-freeness,
 `(Xli d l i).ncard ≤ cliqueRamsey (n - 1) n - 1` for `1 ≤ l ≤ h ≤ d.h₀` and `i ∈ d.Jset h`. -/
 theorem cl2_4_ncard_Xli_le (hK : G.CliqueFree n) (hF1 : G.IsInducedSubgraphFree (graphF1 n))
     (hF2 : G.IsInducedSubgraphFree (graphF2 n)) (hF3 : G.IsInducedSubgraphFree (graphF3 n))
@@ -402,7 +402,7 @@ theorem cl2_4_ncard_Xli_le (hK : G.CliqueFree n) (hF1 : G.IsInducedSubgraphFree 
       | exact (hab rfl).elim | exact (h_adj_nbr _ (hemb_mem (g k₂))).1.symm
       | exact (h_adj_nbr _ (hemb_mem (g k₁))).1 | exact g.toHom.map_adj (fun h ↦ hab (h ▸ rfl))
 
-/-- Claim 3.6(4) (`\label{cl2.4}` (4)): under `{K_n, F^{(1)}_n, F^{(2)}_n, F^{(3)}_n}`-freeness,
+/-- Claim 3.6(4): under `{K_n, F^{(1)}_n, F^{(2)}_n, F^{(3)}_n}`-freeness,
 `(bfsLayer G x₀ i).ncard ≤ h * (cliqueRamsey (n - 1) n - 1)` for `1 ≤ h ≤ d.h₀` and
 `i ∈ d.Jset h`. -/
 theorem cl2_4_ncard_bfsLayer_le (hK : G.CliqueFree n) (hF1 : G.IsInducedSubgraphFree (graphF1 n))
@@ -431,6 +431,7 @@ variable {V : Type*} [Finite V] {G : SimpleGraph V} {x₀ : V} {n : ℕ}
 namespace LayerDecomp
 
 /-- Reduced gap interval `J'_h = J_h \ {m_h - 1}` for `1 ≤ h ≤ d.h₀`. -/
+@[expose]
 def J'set (d : LayerDecomp G x₀ n) (h : ℕ) : Finset ℕ := d.Jset h \ {d.mset h - 1}
 lemma J'set_def (d : LayerDecomp G x₀ n) (h : ℕ) : d.J'set h = d.Jset h \ {d.mset h - 1} := rfl
 lemma J'set_subset (d : LayerDecomp G x₀ n) (h : ℕ) : d.J'set h ⊆ d.Jset h := Finset.sdiff_subset
@@ -456,7 +457,7 @@ private lemma isIsometricPathSet_walkOfStepSeq {V : Type*} {G : SimpleGraph V}
     rw [← hr, ← getVert_walkOfStepSeq vert hadj r.val (Nat.le_of_lt_succ r.isLt)]
     exact (walkOfStepSeq vert hadj).getVert_mem_support _
 
-/-- Claim 3.7(1) (`\label{cl2.4+}` (1)): under `{K_n, F^{(1)}_n, F^{(2)}_n, F^{(3)}_n}`-freeness,
+/-- Claim 3.7(1): under `{K_n, F^{(1)}_n, F^{(2)}_n, F^{(3)}_n}`-freeness,
 `⋃ i ∈ d.J'set h, bfsLayer G x₀ i` is covered by at most `h * (R(n - 1, n) - 1)` isometric paths
 in `G`. -/
 theorem cl2_4_plus_cover (hconn : G.Connected) (hK : G.CliqueFree n)
@@ -520,7 +521,7 @@ theorem cl2_4_plus_cover (hconn : G.Connected) (hK : G.CliqueFree n)
         subst i'; rw [Fin.ext hidx]; exact congrArg Subtype.val ((e l i).symm_apply_apply _)
       exact haux hi_eq _ (min_eq_left (Nat.le_pred_of_lt (hi_eq.symm ▸ k.isLt)))
 
-/-- Claim 3.7(2) (`\label{cl2.4+}` (2)): under `{F^{(1)}_n, F^{(2)}_n, F^{(4)}_n, F^{(5)}_n}`-
+/-- Claim 3.7(2): under `{F^{(1)}_n, F^{(2)}_n, F^{(4)}_n, F^{(5)}_n}`-
 freeness (without `K_n`- or `F^{(3)}_n`-freeness), `⋃ i ∈ d.J'set h, bfsLayer G x₀ i` is
 partitioned by at most `h` isometric paths in `G`. -/
 theorem cl2_4_plus_partition (hconn : G.Connected)
@@ -682,7 +683,7 @@ private lemma cl2_rev_1_decomp {V : Type*} [Finite V] {G : SimpleGraph V} (hconn
     Reachable.trans (.symm ⟨w₁⟩) ⟨w₂⟩, nonempty := ⟨r⟩ },
     fun z ↦ let ⟨w, hw⟩ := hreach z; (dist_le w).trans hw⟩
 
-/-- Claim 3.2(1) (`\label{cl2-rev-1}` (1)): for `i ≤ i'`, the induced subgraph on BFS layers
+/-- Claim 3.2(1): for `i ≤ i'`, the induced subgraph on BFS layers
 `i` through `i'` satisfies `insc ≤ |X_i| * c_1(n, 2 * (i' - i))`. -/
 theorem cl2_rev_1_one {V : Type*} [Finite V] {G : SimpleGraph V} {x₀ : V} {n i i' : ℕ}
     (hn : 3 ≤ n) (hconn : G.Connected) (hK : G.CliqueFree n)
@@ -698,7 +699,7 @@ theorem cl2_rev_1_one {V : Type*} [Finite V] {G : SimpleGraph V} {x₀ : V} {n i
       (c1Bound_mono (by omega))).trans ?_)
   simp [← hrootSet]
 
-/-- Claim 3.2(2) (`\label{cl2-rev-1}` (2)): for `i ≤ i'`, if `G` is `{K_n, S^*_n, \tilde{S}_n}`-free
+/-- Claim 3.2(2): for `i ≤ i'`, if `G` is `{K_n, S^*_n, \tilde{S}_n}`-free
 then the induced subgraph on BFS layers `i` through `i'` satisfies
 `insp ≤ |X_i| * c_2(n, 2 * (i' - i))`. -/
 theorem cl2_rev_1_two {V : Type*} [Finite V] {G : SimpleGraph V} {x₀ : V} {n i i' : ℕ}
@@ -722,6 +723,7 @@ section LAndIPrime
 variable {V : Type*} [Finite V] {G : SimpleGraph V} {x₀ : V} {n : ℕ} (d : LayerDecomp G x₀ n)
 
 /-- Indices `h ∈ {1, ..., d.h₀}` whose gap layer interval `d.Jset h` is nonempty. -/
+@[expose]
 def Lset : Finset ℕ := (Finset.Icc 1 d.h₀).filter fun h ↦ (d.Jset h).Nonempty
 lemma Lset_def : d.Lset = (Finset.Icc 1 d.h₀).filter fun h ↦ (d.Jset h).Nonempty := rfl
 lemma Lset_subset : d.Lset ⊆ Finset.Icc 1 d.h₀ := Finset.filter_subset _ _
@@ -739,6 +741,7 @@ lemma Lset_nonempty (hd : 4 * n + 3 ≤ bfsEcc G x₀) : d.Lset.Nonempty := by
   have := d.sum_card_Iset_le; simp only [Nat.card_Icc, tsub_zero] at hcard; omega
 
 /-- Monotone enumeration `p_1 < ... < p_r` of `d.Lset`, with `p_0 = 0`. -/
+@[expose]
 noncomputable def pSeq (j : ℕ) : ℕ :=
   if hj : 1 ≤ j ∧ j ≤ d.Lset.card then d.Lset.orderEmbOfFin rfl ⟨j - 1, by omega⟩ else 0
 lemma pSeq_zero : d.pSeq 0 = 0 := by simp [pSeq]
@@ -765,6 +768,7 @@ lemma mem_Lset_iff_exists_pSeq (l : ℕ) :
    fun ⟨j, hj, hEq⟩ ↦ hEq ▸ d.pSeq_mem_Lset (Finset.mem_Icc.mp hj).1 (Finset.mem_Icc.mp hj).2⟩
 
 /-- Merged star-region layer interval `I'_h` for `1 ≤ h ≤ d.Lset.card + 1`. -/
+@[expose]
 noncomputable def I'set (h : ℕ) : Finset ℕ :=
   if 1 ≤ h ∧ h ≤ d.Lset.card then Finset.Icc (d.mset (d.pSeq h) - 1) (d.k (d.pSeq (h - 1) + 1))
   else if h = d.Lset.card + 1 then Finset.Icc 0 (d.k (d.pSeq d.Lset.card + 1)) else ∅
@@ -944,7 +948,7 @@ private lemma ncard_bfsLayer_zero (hconn : G.Connected) : (bfsLayer G x₀ 0).nc
     Set.ext fun y ↦ by simp [mem_bfsLayer, hconn.dist_eq_zero_iff, eq_comm]
   rw [h, Set.ncard_singleton]
 
-/-- Claim 3.8(2) (`\label{cl2.5}` (2)): induced star cover bound for `I'_{r+1}`. -/
+/-- Claim 3.8(2): induced star cover bound for `I'_{r+1}`. -/
 theorem cl2_5_two (hn : 4 ≤ n) (hconn : G.Connected) (hK : G.CliqueFree n)
     (hS : G.IsInducedSubgraphFree (subdividedStarOneGraph n))
     (hF1 : G.IsInducedSubgraphFree (graphF1 n))
@@ -956,7 +960,7 @@ theorem cl2_5_two (hn : 4 ≤ n) (hconn : G.Connected) (hK : G.CliqueFree n)
   rw [ncard_bfsLayer_zero hconn, one_mul]
   exact c1Bound_mono (by have := d.k_pSeq_last_add_one_le (d.Lset_nonempty hd); omega)
 
-/-- Claim 3.8(4) (`\label{cl2.5}` (4)): induced star partition bound for `I'_{r+1}` under
+/-- Claim 3.8(4): induced star partition bound for `I'_{r+1}` under
 `{K_n, S^*_n, \tilde{S}_n}`-freeness (standard Lean axioms). -/
 theorem cl2_5_four (hn : 4 ≤ n) (hconn : G.Connected) (hK : G.CliqueFree n)
     (hS : G.IsInducedSubgraphFree (subdividedStarOneGraph n))
@@ -969,7 +973,7 @@ theorem cl2_5_four (hn : 4 ≤ n) (hconn : G.Connected) (hK : G.CliqueFree n)
   rw [ncard_bfsLayer_zero hconn, one_mul]
   exact c2Bound_mono (by have := d.k_pSeq_last_add_one_le (d.Lset_nonempty hd); omega)
 
-/-- Claim 3.8(1) (`\label{cl2.5}` (1)): induced star cover bound for `I'_h` (`1 ≤ h ≤ r`). -/
+/-- Claim 3.8(1): induced star cover bound for `I'_h` (`1 ≤ h ≤ r`). -/
 theorem cl2_5_one (hn : 4 ≤ n) (hconn : G.Connected) (hK : G.CliqueFree n)
     (hS : G.IsInducedSubgraphFree (subdividedStarOneGraph n))
     (hF1 : G.IsInducedSubgraphFree (graphF1 n)) (hF2 : G.IsInducedSubgraphFree (graphF2 n))
@@ -987,7 +991,7 @@ theorem cl2_5_one (hn : 4 ≤ n) (hconn : G.Connected) (hK : G.CliqueFree n)
       (Nat.mul_le_mul_right _ (hpb.2.1.trans d.h₀_le))
   · exact c1Bound_mono (by have := d.I'set_sub_bound hh1 hh; omega)
 
-/-- Claim 3.8(3) (`\label{cl2.5}` (3)): induced star partition bound for `I'_h` (`1 ≤ h ≤ r`)
+/-- Claim 3.8(3): induced star partition bound for `I'_h` (`1 ≤ h ≤ r`)
 under `{K_n, S^*_n, \tilde{S}_n, F^{(1)}_n, F^{(2)}_n, F^{(3)}_n}`-freeness
 (standard Lean axioms). -/
 theorem cl2_5_three (hn : 4 ≤ n) (hconn : G.Connected) (hK : G.CliqueFree n)
@@ -1008,7 +1012,7 @@ theorem cl2_5_three (hn : 4 ≤ n) (hconn : G.Connected) (hK : G.CliqueFree n)
       (Nat.mul_le_mul_right _ (hpb.2.1.trans d.h₀_le))
   · exact c2Bound_mono (by have := d.I'set_sub_bound hh1 hh; omega)
 
-/-- Tightened Claim 3.8(3) (`\label{cl2.5}` (3)) for `I'_h` (`1 ≤ h ≤ r`) under
+/-- Tightened Claim 3.8(3) for `I'_h` (`1 ≤ h ≤ r`) under
 `{K_n, S^*_n, \tilde{S}_n, F^{(1)}_n, F^{(2)}_n, F^{(4)}_n, F^{(5)}_n}`-freeness
 (without `F^{(3)}_n`-freeness, strictly under standard Lean axioms). -/
 theorem cl2_5_three_of_F4_F5 (hn : 4 ≤ n) (hconn : G.Connected) (hK : G.CliqueFree n)
@@ -1035,31 +1039,39 @@ end Claim38
 
 section Prop31AndProp32
 
-/-- Upper bound constant $c_{\mathrm{inspc}}(n)$ in Proposition 3.1(i) (`\label{mainthm-2}`). -/
+/-- Upper bound constant $c_{\mathrm{inspc}}(n)$ in Proposition 3.1(i). -/
+@[expose]
 noncomputable def cInspc (n : ℕ) : ℕ := 3 * (cliqueRamsey (n - 1) n - 1) +
   4 * (cliqueRamsey (n - 1) n - 1) * c1Bound n (4 * n + 4) + c1Bound n (8 * n + 4)
 
-/-- Upper bound constant $c_{\mathrm{inspp}}(n)$ in Proposition 3.1(ii) (`\label{mainthm-2}`),
+/-- Upper bound constant $c_{\mathrm{inspp}}(n)$ in Proposition 3.1(ii),
 defined without `c1Bound`/`cChi`. -/
+@[expose]
 noncomputable def cInspp (n : ℕ) : ℕ :=
   3 + 4 * c2Bound n (4 * n + 4) + c2Bound n (8 * n + 4)
 
 /-- Upper bound constant $c_{\mathrm{insc}}(n)$ in Proposition 3.2(i). -/
+@[expose]
 noncomputable def cInsc (n : ℕ) : ℕ := n * cInspc n
 
 /-- Upper bound constant $c_{\mathrm{insp}}(n)$ in Proposition 3.2(ii). -/
+@[expose]
 noncomputable def cInsp (n : ℕ) : ℕ := n * cInspp n
 
-/-- Upper bound constant $c_{\mathrm{ispc}}(n)$ for isometric path covers (`\label{mainthm-3}`). -/
+/-- Upper bound constant $c_{\mathrm{ispc}}(n)$ for isometric path covers (Theorem 5.2(i)). -/
+@[expose]
 noncomputable def cIspc (n : ℕ) : ℕ := n * cInspc n
 
 /-- Upper bound constant $c_{\mathrm{ispp}}(n)$ for isometric path partitions. -/
+@[expose]
 noncomputable def cIspp (n : ℕ) : ℕ := n * cInspp n
 
 /-- Upper bound constant $c_{\mathrm{inpc}}(n)$ in Proposition 3.2(iii). -/
+@[expose]
 noncomputable def cInpc (n : ℕ) : ℕ := cIspc n
 
 /-- Upper bound constant $c_{\mathrm{inpp}}(n)$ in Proposition 3.2(iv). -/
+@[expose]
 noncomputable def cInpp (n : ℕ) : ℕ := cIspp n
 
 private lemma sum_pSeq_le {V : Type*} [Finite V] {G : SimpleGraph V} {x₀ : V} {n : ℕ}
@@ -1215,8 +1227,7 @@ private lemma biUnion_split {V : Type*} {P Q : Set V → Prop}
 section
 variable {V : Type*} [Finite V] {G : SimpleGraph V} {n : ℕ}
 
-/-- Isometric-path SP-cover form of Proposition 3.1(i) (`\label{mainthm-2}`,
-`\label{remark-mainthm-2}`). -/
+/-- Isometric-path SP-cover form of Proposition 3.1(i) (Remark 1). -/
 theorem exists_isometricSPCover_le (hn : 4 ≤ n) (hconn : G.Connected) (hK : G.CliqueFree n)
     (hS : G.IsInducedSubgraphFree (subdividedStarOneGraph n))
     (hF1 : G.IsInducedSubgraphFree (graphF1 n)) (hF2 : G.IsInducedSubgraphFree (graphF2 n))
@@ -1246,8 +1257,8 @@ theorem exists_isometricSPCover_le (hn : 4 ≤ n) (hconn : G.Connected) (hK : G.
       (fun h hh ↦ (cR h hh).choose_spec.2.2) (fun p ↦ (cR p.1 p.2).choose_spec.1)
     exact ⟨_, hcard.trans (by rw [cInspc]; nlinarith), hcov⟩
 
-/-- Isometric-path SP-partition form of Proposition 3.1(ii) (`\label{mainthm-2}`,
-`\label{remark-mainthm-2}`), strictly under standard Lean axioms. -/
+/-- Isometric-path SP-partition form of Proposition 3.1(ii) (Remark 1), strictly under standard
+Lean axioms. -/
 theorem exists_isometricSPPartition_le (hn : 4 ≤ n) (hconn : G.Connected) (hK : G.CliqueFree n)
     (hS : G.IsInducedSubgraphFree (subdividedStarOneGraph n))
     (hStilde : G.IsInducedSubgraphFree (triangleStarGraph n))
@@ -1282,7 +1293,7 @@ theorem exists_isometricSPPartition_le (hn : 4 ≤ n) (hconn : G.Connected) (hK 
       (fun h _ ↦ (pS h).choose_spec.2.2.1) (fun h _ ↦ (pS h).choose_spec.2.2.2.2)
       (fun p ↦ (pR p.1 p.2).choose_spec.2.2.1)⟩
 
-/-- Proposition 3.1(i) (`\label{mainthm-2}` (i)): for `4 ≤ n`, every finite connected
+/-- Proposition 3.1(i): for `4 ≤ n`, every finite connected
 `{K_n, S^*_n, F^{(1)}_n, F^{(2)}_n, F^{(3)}_n}`-free graph `G` satisfies `inspc G ≤ cInspc n`. -/
 theorem mainthm_2_i (hn : 4 ≤ n) (hconn : G.Connected) (hK : G.CliqueFree n)
     (hS : G.IsInducedSubgraphFree (subdividedStarOneGraph n))
@@ -1293,7 +1304,7 @@ theorem mainthm_2_i (hn : 4 ≤ n) (hconn : G.Connected) (hK : G.CliqueFree n)
     ⟨fun S hSm ↦ (hcov.1 S hSm).elim IsInducedStarSet.isInducedSPSet
       (fun h ↦ h.isInducedPathSet.isInducedSPSet), hcov.2⟩)).trans hcard
 
-/-- Proposition 3.1(ii) (`\label{mainthm-2}` (ii)): for `4 ≤ n`, every finite connected
+/-- Proposition 3.1(ii): for `4 ≤ n`, every finite connected
 `{K_n, S^*_n, \tilde{S}_n, F^{(1)}_n, F^{(2)}_n, F^{(4)}_n, F^{(5)}_n}`-free graph `G`
 satisfies `inspp G ≤ cInspp n` (strictly under standard Lean axioms). -/
 theorem mainthm_2_ii (hn : 4 ≤ n) (hconn : G.Connected) (hK : G.CliqueFree n)
@@ -1333,7 +1344,7 @@ private lemma split_SP_to_stars (hn : 1 ≤ n) (hP : G.IsInducedSubgraphFree (pa
         let ⟨_, _, b⟩ := Finset.mem_image.mp h₂
         a ▸ b ▸ Set.disjoint_singleton.mpr fun h ↦ hne (a ▸ b ▸ congrArg _ h)⟩
 
-/-- Proposition 3.2(i) (`\label{mainthm-star/path}` (i)): for `4 ≤ n`, every finite connected
+/-- Proposition 3.2(i): for `4 ≤ n`, every finite connected
 `{K_n, S^*_n, P_n}`-free graph `G` satisfies `insc G ≤ cInsc n`. -/
 theorem mainthm_star_path_i (hn : 4 ≤ n) (hconn : G.Connected) (hK : G.CliqueFree n)
     (hS : G.IsInducedSubgraphFree (subdividedStarOneGraph n))
@@ -1346,7 +1357,7 @@ theorem mainthm_star_path_i (hn : 4 ≤ n) (hconn : G.Connected) (hK : G.CliqueF
     biUnion_split hcard hcov fun _ hS' ↦ split_SP_to_stars (by omega) hP (hcov.1 _ hS')
   exact (insc_le_of_isInducedCover ((isInducedCover_familyStar_iff G fam').mpr hcov')).trans hcard'
 
-/-- Proposition 3.2(ii) (`\label{mainthm-star/path}` (ii)): for `4 ≤ n`, every finite connected
+/-- Proposition 3.2(ii): for `4 ≤ n`, every finite connected
 `{K_n, S^*_n, \tilde{S}_n, P_n}`-free graph `G` satisfies `insp G ≤ cInsp n` (strictly under
 standard Lean axioms). -/
 theorem mainthm_star_path_ii (hn : 4 ≤ n) (hconn : G.Connected) (hK : G.CliqueFree n)
@@ -1460,14 +1471,14 @@ theorem mainthm_isometric_ii (hn : 4 ≤ n) (hconn : G.Connected) (hK : G.Clique
     fun _ hS' ↦ split_SP_to_isometricPaths hn hconn hStar (hpart.1.1 _ hS')
   exact (ispp_le_of_isVertexPartitionBy ⟨hcov', hdisj' hpart.2⟩).trans hcard'
 
-/-- Proposition 3.2(iii) (`\label{mainthm-star/path}` (iii)): for `4 ≤ n`, every finite connected
+/-- Proposition 3.2(iii): for `4 ≤ n`, every finite connected
 `{K_n, K_{1,n}, F^{(1)}_n, F^{(2)}_n}`-free graph `G` satisfies `inpc G ≤ cInpc n`. -/
 theorem mainthm_star_path_iii (hn : 4 ≤ n) (hconn : G.Connected) (hK : G.CliqueFree n)
     (hStar : G.IsInducedSubgraphFree (optionStarGraph n))
     (hF1 : G.IsInducedSubgraphFree (graphF1 n)) (hF2 : G.IsInducedSubgraphFree (graphF2 n)) :
     inpc G ≤ cInpc n := (inpc_le_ispc G).trans (mainthm_isometric_i hn hconn hK hStar hF1 hF2)
 
-/-- Proposition 3.2(iv) (`\label{mainthm-star/path}` (iv)): for `4 ≤ n`, every finite connected
+/-- Proposition 3.2(iv): for `4 ≤ n`, every finite connected
 `{K_n, K_{1,n}, F^{(1)}_n, F^{(2)}_n, F^{(4)}_n, F^{(5)}_n}`-free graph `G` satisfies
 `inpp G ≤ cInpp n` (strictly under standard Lean axioms). -/
 theorem mainthm_star_path_iv (hn : 4 ≤ n) (hconn : G.Connected) (hK : G.CliqueFree n)

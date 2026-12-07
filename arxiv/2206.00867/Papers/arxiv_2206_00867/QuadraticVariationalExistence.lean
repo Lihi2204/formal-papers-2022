@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Authors: Ting Wang, Jaroslaw Knap
 Title: Stochastic Deep-Ritz for Parametric Uncertainty Quantification
-Source: arXiv:2206.00867 (v1), https://arxiv.org/abs/2206.00867
+Source: arXiv:2206.00867 (v3), https://arxiv.org/abs/2206.00867
 Copyright © 2022 Ting Wang, Jaroslaw Knap. Retained under CC BY 4.0.
 License: Creative Commons Attribution 4.0 International (CC BY 4.0),
   https://creativecommons.org/licenses/by/4.0/
@@ -32,7 +32,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 /-!
 # Existence and Uniqueness for the Quadratic Stochastic Variational Problem
 
-Formalization of Appendix A of `arXiv:2206.00867v1`
+Formalization of Appendix A of `arXiv:2206.00867v3`
 (`stochastic_deep_Ritz_final.tex`), establishing the Hilbert space structure on
 $L^2(\Gamma, H_0^1(D))$, quadratic coercivity, the Gateaux derivative identity, and existence
 and uniqueness of the minimizer $u^* \in L^2(\Gamma, H_0^1(D))$ solving the stochastic weak form.
@@ -58,7 +58,7 @@ and uniqueness of the minimizer $u^* \in L^2(\Gamma, H_0^1(D))$ solving the stoc
 
 ## Source correspondence
 
-From `arXiv:2206.00867v1` (`stochastic_deep_Ritz_final.tex`), Appendix A:
+From `arXiv:2206.00867v3` (`stochastic_deep_Ritz_final.tex`), Appendix A:
 - `\eqref{eqn:Hilbert-space}`, `\eqref{eqn:inner-product}`: `StochasticSobolevSpace`,
   `inner_stochasticSobolevSpace_eq`.
 - `\eqref{eqn:weak-form}`: `SatisfiesStochasticWeakForm`.

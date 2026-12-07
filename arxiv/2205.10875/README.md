@@ -1,10 +1,12 @@
-# *On an elastic strain-limiting special Cosserat rod model* (`arXiv:2205.10875v1`)
+# *On an elastic strain-limiting special Cosserat rod model* (`arXiv:2205.10875v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies and proof-display slips identified when
 formalizing K. R. Rajagopal and Casey Rodriguez, *"On an elastic strain-limiting special Cosserat
-rod model"* (`arXiv:2205.10875v1`, source file `Strain_Limited_SCRod.tex`),
+rod model"* (`arXiv:2205.10875v2`, source file `Strain_Limited_SCRod.tex`),
 together with exact repairs proved in Lean 4 and compiling counterexamples on genuine Cosserat rod
 carriers satisfying the standing assumptions of the paper.
 
@@ -143,7 +145,7 @@ carriers satisfying the standing assumptions of the paper.
 - **Title**: *On an elastic strain-limiting special Cosserat rod model*
 - **Author(s)**: K. R. Rajagopal, Casey Rodriguez
 - **Copyright**: Copyright © 2022 K. R. Rajagopal, Casey Rodriguez (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.10875 (`arXiv:2205.10875v1`); arXiv math-ph (2022)
+- **Source**: https://arxiv.org/abs/2205.10875 (`arXiv:2205.10875v2`); arXiv math-ph (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -153,7 +155,7 @@ carriers satisfying the standing assumptions of the paper.
 This folder contains a Lean 4 formalization of the mathematical theory, constitutive analysis,
 equilibrium reductions, bifurcation theorems, explicit solutions, and viscoelastic static reductions
 from K. R. Rajagopal and Casey Rodriguez, *"On an elastic strain-limiting special Cosserat rod
-model"* (`arXiv:2205.10875v1`, compiled source `Strain_Limited_SCRod.tex`),
+model"* (`arXiv:2205.10875v2`, compiled source `Strain_Limited_SCRod.tex`),
 verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero
 external axiomatized theorems and zero `sorry`s, strictly inside `namespace Papers.arxiv_2205_10875`.
 

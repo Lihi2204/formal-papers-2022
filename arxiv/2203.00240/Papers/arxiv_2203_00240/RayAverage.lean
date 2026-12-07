@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module formalizes Theorems 3.1 and 5.1 from
 `arXiv:2203.00240v1` under standard Lean axioms, covering both the repaired single-ray /
-cross-ray formulations and the literal one-step collapse under .
+cross-ray formulations and the literal one-step collapse under Eq. (2.3).
 
 ## Main declarations
 
@@ -41,25 +41,25 @@ cross-ray formulations and the literal one-step collapse under .
   contraction ratios.
 * `Papers.arxiv_2203_00240.theorem_5_1_linear_repaired`,
   `Papers.arxiv_2203_00240.theorem_5_1_order_repaired`: repaired local convergence under weak
-  $\kappa$-average (, –).
+  $\kappa$-average (Theorem 5.1, Eqs. (5.1)–(5.9)).
 * `Papers.arxiv_2203_00240.theorem_3_1_repaired`: repaired local convergence under monotone
-  $\kappa$-average (, –).
+  $\kappa$-average (Theorem 3.1, Eqs. (3.1)–(3.6)).
 * `Papers.arxiv_2203_00240.literal_eq_2_3_exact_one_step`: exact one-step convergence
-  consequence of the literal cross-point hypothesis .
+  consequence of the literal cross-point hypothesis Eq. (2.3).
 
 ## Source correspondence
 
-* Monotone $\kappa$-average local convergence (, –
-  ) $\leftrightarrow$ `theorem_3_1_repaired`.
-* Weak $\kappa$-average local convergence (, –)
+* Monotone $\kappa$-average local convergence (Theorem 3.1, Eqs. (3.1)–(3.6))
+  $\leftrightarrow$ `theorem_3_1_repaired`.
+* Weak $\kappa$-average local convergence (Theorem 5.1, Eqs. (5.1)–(5.9))
   $\leftrightarrow$ `theorem_5_1_linear_repaired`, `theorem_5_1_order_repaired`.
-* Literal cross-point condition $\leftrightarrow$
+* Literal cross-point condition Eq. (2.3) $\leftrightarrow$
   `literal_eq_2_3_exact_one_step`.
 
 ## Formalization Notes
 
 * **Cross-point bound vs. single-ray / cross-ray bounds**: The literal
-  cross-point inequality  forces $G'$ to be constant on $B(x^*, \delta)$ when
+  cross-point inequality Eq. (2.3) forces $G'$ to be constant on $B(x^*, \delta)$ when
   $\tau = 1$ (recorded in `literal_eq_2_3_exact_one_step`, where $y_0 = z_0 = x_1 = x^*$).
   Under the genuine single-ray and cross-ray hypotheses (`IsRayAverageLipschitz` and
   `IsCrossRayAverageLipschitz`), the cross-substep averages use `crossRayIntegral`, giving the
@@ -67,14 +67,18 @@ cross-ray formulations and the literal one-step collapse under .
   $\mathrm{crossRayIntegral}(\kappa, \delta, \delta) + \int_0^{2\delta} \kappa_0(u)\,du \le 1$ in
   `theorem_5_1_linear_repaired` and `theorem_5_1_order_repaired`, and the paired sufficient
   condition in `theorem_3_1_repaired`.
-* **Squared $C_1$ factor in the order constant $E$**: The display in  prints
-  $E = C_1 C_2 \frac{\rho(x_0)^2}{\rho(y_0)\rho(z_0)}$ while the paper's induction step in
-   and  uses $C_1^2 C_2 \frac{\rho(x_0)^2}{\rho(y_0)\rho(z_0)}$.
-  Both `theorem3OrderFactor` (unsquared) and `crossRayOrderFactor` (squared) are verified in
-  `theorem_3_1_repaired`.
+* **Squared $C_1$ factor and non-contraction ($\ge 1$) of explicit order factors**: The display
+  in Eq. (3.6) prints $E = C_1 C_2 \frac{\rho(x_0)^2}{\rho(y_0)\rho(z_0)}$ while the paper's
+  induction step in Theorem 3.1 and Eq. (5.8) uses
+  $C_1^2 C_2 \frac{\rho(x_0)^2}{\rho(y_0)\rho(z_0)}$.
+  Whenever $y_0, z_0 \ne x^*$, $\rho(y_0) \le C_1 \rho(x_0)$ and $\rho(z_0) \le C_1 C_2 \rho(x_0)$
+  force $1 \le \mathrm{crossRayOrderFactor} \le \mathrm{theorem3OrderFactor}$, so those closed-form
+  source factors diverge rather than contract; `theorem_5_1_order_repaired` and
+  `theorem_3_1_repaired` guard all pole divisions, include the exact one-step branch
+  $y_0 = x^* \lor z_0 = x^*$, and additionally prove a genuine contracting bound with $0 \le E < 1$.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter
 
@@ -165,7 +169,7 @@ variable {X : Type*} [NormedAddCommGroup X]
 /-- First-substep single-ray contraction ratio
 $C_1 = \frac{\int_0^{2\rho(x_0)} \kappa(u)\,u\,du}
 {2\rho(x_0)(1 - \int_0^{2\rho(x_0)} \kappa_0(u)\,du)}$. -/
-noncomputable def rayRateC1 (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) : ℝ :=
+@[expose] noncomputable def rayRateC1 (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) : ℝ :=
   (∫ u in (0 : ℝ)..(2 * radialDist xStar x₀), κ u * u) /
     (2 * radialDist xStar x₀ * (1 - ∫ u in (0 : ℝ)..(2 * radialDist xStar x₀), κ₀ u))
 
@@ -176,7 +180,7 @@ theorem rayRateC1_def (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) :
 
 /-- Weak-average first-substep linear contraction ratio
 $q_1 = \frac{\int_0^{2\rho(x_0)} \kappa(u)\,du}{1 - \int_0^{2\rho(x_0)} \kappa_0(u)\,du}$. -/
-noncomputable def weakRateQ1 (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) : ℝ :=
+@[expose] noncomputable def weakRateQ1 (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) : ℝ :=
   (∫ u in (0 : ℝ)..(2 * radialDist xStar x₀), κ u) /
     (1 - ∫ u in (0 : ℝ)..(2 * radialDist xStar x₀), κ₀ u)
 
@@ -203,32 +207,24 @@ private lemma rayRateC1_nonneg_and_lt_one {xStar x₀ : X} {δ : ℝ} {κ κ₀ 
       hNonneg u ⟨hu.1, hu.2.trans (by linarith)⟩) (by linarith)
   rcases hrx₀_nn.eq_or_lt with h0 | hrx₀_pos
   · have hC₁_zero : rayRateC1 xStar κ κ₀ x₀ = 0 := by
-      rw [rayRateC1_def]; change (∫ u in (0 : ℝ)..(2 * rx₀), κ u * u) / _ = 0
-      rw [← h0]; simp
-    rw [hC₁_zero]
-    exact ⟨le_rfl, hq₁_nn, zero_lt_one⟩
+      rw [rayRateC1_def]; change (∫ u in (0 : ℝ)..(2 * rx₀), κ u * u) / _ = 0; rw [← h0]; simp
+    rw [hC₁_zero]; exact ⟨le_rfl, hq₁_nn, zero_lt_one⟩
   · have hInt_mul_nn : 0 ≤ ∫ u in (0 : ℝ)..(2 * rx₀), κ u * u :=
       intervalIntegral.integral_nonneg (by positivity) fun u hu ↦
         mul_nonneg (hNonneg u ⟨hu.1, hu.2.trans (by linarith)⟩) hu.1
     have hMul := integral_mul_id_le_const_mul_integral (mul_nonneg two_pos.le hrx₀_pos.le)
       (by linarith) hInt hNonneg
     have hC₁_nn : 0 ≤ rayRateC1 xStar κ κ₀ x₀ := by
-      rw [rayRateC1_def]
-      exact div_nonneg hInt_mul_nn (mul_nonneg (by positivity) (by linarith))
+      rw [rayRateC1_def]; exact div_nonneg hInt_mul_nn (mul_nonneg (by positivity) (by linarith))
     have hC₁_le : rayRateC1 xStar κ κ₀ x₀ ≤ weakRateQ1 xStar κ κ₀ x₀ := by
       rw [rayRateC1_def, weakRateQ1_def]
       have hden : 1 - ∫ u in (0 : ℝ)..(2 * rx₀), κ₀ u ≠ 0 := by linarith
-      have hdiv :
-          (∫ u in (0 : ℝ)..(2 * rx₀), κ u * u) /
-              (2 * rx₀ * (1 - ∫ u in (0 : ℝ)..(2 * rx₀), κ₀ u)) ≤
-            ((2 * rx₀) * ∫ u in (0 : ℝ)..(2 * rx₀), κ u) /
-              (2 * rx₀ * (1 - ∫ u in (0 : ℝ)..(2 * rx₀), κ₀ u)) :=
-        div_le_div_of_nonneg_right hMul (mul_nonneg (by positivity) (by linarith))
-      refine hdiv.trans_eq ?_
+      refine (div_le_div_of_nonneg_right hMul
+        (mul_nonneg (by positivity) (by linarith))).trans_eq ?_
       change ((2 * rx₀) * ∫ u in (0 : ℝ)..(2 * rx₀), κ u) /
-          (2 * rx₀ * (1 - ∫ u in (0 : ℝ)..(2 * rx₀), κ₀ u)) =
-        (∫ u in (0 : ℝ)..(2 * rx₀), κ u) / (1 - ∫ u in (0 : ℝ)..(2 * rx₀), κ₀ u)
-      field_simp [hrx₀_pos.ne', hden]
+          (2 * rx₀ * (1 - ∫ u in (0 : ℝ)..(2 * rx₀), κ₀ u)) = _
+      dsimp only [rx₀]; field_simp [hrx₀_pos.ne', hden]
+      rw [mul_div_cancel_left₀ _ (show radialDist xStar x₀ ≠ 0 from hrx₀_pos.ne')]
     exact ⟨hC₁_nn, hC₁_le, hC₁_le.trans_lt hq₁_lt⟩
 
 end RayRateQ1
@@ -241,7 +237,7 @@ variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 /-- Second-substep cross-ray contraction ratio
 $C_2^{\mathrm{cross}} = \frac{\mathrm{crossRayIntegral}(\kappa, \rho(x_0), \rho(y_0))}
 {1 - \int_0^{2\rho(x_0)} \kappa_0(u)\,du}$. -/
-noncomputable def crossRayRateC2 (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) : ℝ :=
+@[expose] noncomputable def crossRayRateC2 (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) : ℝ :=
   crossRayIntegral κ (radialDist xStar x₀) (radialDist xStar (newtonTraubY G x₀)) /
     (1 - ∫ u in (0 : ℝ)..(2 * radialDist xStar x₀), κ₀ u)
 
@@ -253,7 +249,7 @@ theorem crossRayRateC2_def (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x
 /-- Third-substep cross-ray contraction ratio
 $C_3^{\mathrm{cross}} = \frac{\mathrm{crossRayIntegral}(\kappa, \rho(y_0), \rho(z_0))}
 {1 - \int_0^{2\rho(y_0)} \kappa_0(u)\,du}$. -/
-noncomputable def crossRayRateC3 (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) : ℝ :=
+@[expose] noncomputable def crossRayRateC3 (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) : ℝ :=
   crossRayIntegral κ (radialDist xStar (newtonTraubY G x₀))
       (radialDist xStar (newtonTraubZ G x₀)) /
     (1 - ∫ u in (0 : ℝ)..(2 * radialDist xStar (newtonTraubY G x₀)), κ₀ u)
@@ -266,7 +262,8 @@ theorem crossRayRateC3_def (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x
 
 /-- Repaired cross-ray order factor
 $E^{\mathrm{cross}} = C_1^2 C_2^{\mathrm{cross}} \frac{\rho(x_0)^2}{\rho(y_0)\rho(z_0)}$. -/
-noncomputable def crossRayOrderFactor (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) : ℝ :=
+@[expose] noncomputable def crossRayOrderFactor (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) :
+    ℝ :=
   (rayRateC1 xStar κ κ₀ x₀) ^ 2 * crossRayRateC2 G xStar κ κ₀ x₀ * (radialDist xStar x₀) ^ 2 /
     (radialDist xStar (newtonTraubY G x₀) * radialDist xStar (newtonTraubZ G x₀))
 
@@ -278,7 +275,8 @@ theorem crossRayOrderFactor_def (G : X → Y) (xStar : X) (κ κ₀ : ℝ → �
 
 /-- Unsquared cross-ray order factor
 $E = C_1 C_2^{\mathrm{cross}} \frac{\rho(x_0)^2}{\rho(y_0)\rho(z_0)}$. -/
-noncomputable def theorem3OrderFactor (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) : ℝ :=
+@[expose] noncomputable def theorem3OrderFactor (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) :
+    ℝ :=
   rayRateC1 xStar κ κ₀ x₀ * crossRayRateC2 G xStar κ κ₀ x₀ * (radialDist xStar x₀) ^ 2 /
     (radialDist xStar (newtonTraubY G x₀) * radialDist xStar (newtonTraubZ G x₀))
 
@@ -291,7 +289,7 @@ theorem theorem3OrderFactor_def (G : X → Y) (xStar : X) (κ κ₀ : ℝ → �
 /-- Second-substep contraction ratio using the summed-radius integral
 $\frac{\int_0^{\rho(x_0)+\rho(y_0)} \kappa(u)\,u\,du}
 {(\rho(x_0)+\rho(y_0))(1 - \int_0^{2\rho(x_0)} \kappa_0(u)\,du)}$. -/
-noncomputable def literalRateC2 (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) : ℝ :=
+@[expose] noncomputable def literalRateC2 (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) : ℝ :=
   (∫ u in (0 : ℝ)..(radialDist xStar x₀ + radialDist xStar (newtonTraubY G x₀)), κ u * u) /
     ((radialDist xStar x₀ + radialDist xStar (newtonTraubY G x₀)) *
       (1 - ∫ u in (0 : ℝ)..(2 * radialDist xStar x₀), κ₀ u))
@@ -305,7 +303,7 @@ theorem literalRateC2_def (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x�
 /-- Third-substep contraction ratio using the summed-radius integral
 $\frac{\int_0^{\rho(y_0)+\rho(z_0)} \kappa(u)\,u\,du}
 {(\rho(y_0)+\rho(z_0))(1 - \int_0^{2\rho(y_0)} \kappa_0(u)\,du)}$. -/
-noncomputable def literalRateC3 (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) : ℝ :=
+@[expose] noncomputable def literalRateC3 (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) : ℝ :=
   (∫ u in (0 : ℝ)..(radialDist xStar (newtonTraubY G x₀) +
       radialDist xStar (newtonTraubZ G x₀)), κ u * u) /
     ((radialDist xStar (newtonTraubY G x₀) + radialDist xStar (newtonTraubZ G x₀)) *
@@ -320,7 +318,8 @@ theorem literalRateC3_def (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x�
 
 /-- Order factor $E = C_1^2 C_2 \frac{\rho(x_0)^2}{\rho(y_0)\rho(z_0)}$ using the summed-radius
 ratio `literalRateC2`. -/
-noncomputable def literalOrderFactorE (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) : ℝ :=
+@[expose] noncomputable def literalOrderFactorE (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) :
+    ℝ :=
   (rayRateC1 xStar κ κ₀ x₀) ^ 2 * literalRateC2 G xStar κ κ₀ x₀ * (radialDist xStar x₀) ^ 2 /
     (radialDist xStar (newtonTraubY G x₀) * radialDist xStar (newtonTraubZ G x₀))
 
@@ -332,7 +331,7 @@ theorem literalOrderFactorE_def (G : X → Y) (xStar : X) (κ κ₀ : ℝ → �
 /-- Weak-average second-substep linear contraction ratio
 $q_2 = \frac{\int_0^{\rho(x_0)+\rho(y_0)} \kappa(u)\,du}
 {1 - \int_0^{2\rho(x_0)} \kappa_0(u)\,du}$. -/
-noncomputable def weakRateQ2 (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) : ℝ :=
+@[expose] noncomputable def weakRateQ2 (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) : ℝ :=
   (∫ u in (0 : ℝ)..(radialDist xStar x₀ + radialDist xStar (newtonTraubY G x₀)), κ u) /
     (1 - ∫ u in (0 : ℝ)..(2 * radialDist xStar x₀), κ₀ u)
 
@@ -344,7 +343,7 @@ theorem weakRateQ2_def (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ 
 /-- Weak-average third-substep linear contraction ratio
 $q_3 = \frac{\int_0^{\rho(y_0)+\rho(z_0)} \kappa(u)\,du}
 {1 - \int_0^{2\rho(y_0)} \kappa_0(u)\,du}$. -/
-noncomputable def weakRateQ3 (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) : ℝ :=
+@[expose] noncomputable def weakRateQ3 (G : X → Y) (xStar : X) (κ κ₀ : ℝ → ℝ) (x₀ : X) : ℝ :=
   (∫ u in (0 : ℝ)..(radialDist xStar (newtonTraubY G x₀) +
       radialDist xStar (newtonTraubZ G x₀)), κ u) /
     (1 - ∫ u in (0 : ℝ)..(2 * radialDist xStar (newtonTraubY G x₀)), κ₀ u)
@@ -877,8 +876,7 @@ theorem theorem_5_1_linear_repaired [CompleteSpace X] [CompleteSpace Y]
 /-! ### Repaired Weak $\kappa$-Average Order-$(1 + 3a + a^2)$ Convergence -/
 
 private lemma cross_ray_order_step_y {a rx₀ C₁ rxt ryt δ : ℝ} {κ κ₀ : ℝ → ℝ}
-    (ha₀ : 0 ≤ a)
-    (hInt : IntervalIntegrable κ volume 0 (2 * δ))
+    (ha₀ : 0 ≤ a) (hInt : IntervalIntegrable κ volume 0 (2 * δ))
     (hNonneg : ∀ u ∈ Icc 0 (2 * δ), 0 ≤ κ u)
     (hMono : MonotoneOn (weakAverageFn a κ) (Ioc 0 (2 * δ)))
     (hrx₀_pos : 0 < rx₀) (h2rx₀_le_2δ : 2 * rx₀ ≤ 2 * δ)
@@ -886,117 +884,82 @@ private lemma cross_ray_order_step_y {a rx₀ C₁ rxt ryt δ : ℝ} {κ κ₀ :
     (hIxt₀_le_Ix₀₀ : (∫ u in (0 : ℝ)..(2 * rxt), κ₀ u) ≤ ∫ u in (0 : ℝ)..(2 * rx₀), κ₀ u)
     (hC₁_eq : C₁ = (∫ u in (0 : ℝ)..(2 * rx₀), κ u * u) /
       (2 * rx₀ * (1 - ∫ u in (0 : ℝ)..(2 * rx₀), κ₀ u)))
-    (hrxt_nn : 0 ≤ rxt) (hrxt_le_rx₀ : rxt ≤ rx₀)
-    (hryt_nn : 0 ≤ ryt)
-    (hryt_raw : ryt ≤
-      (∫ u in (0 : ℝ)..(2 * rxt), κ u * u) / (2 * (1 - ∫ u in (0 : ℝ)..(2 * rxt), κ₀ u)))
-    (hryt_le_rxt : ryt ≤ rxt) :
-    ryt ≤ (C₁ / rx₀ ^ a) * rxt ^ (a + 1) := by
+    (hrxt_nn : 0 ≤ rxt) (hrxt_le_rx₀ : rxt ≤ rx₀) (hryt_nn : 0 ≤ ryt)
+    (hryt_raw : ryt ≤ (∫ u in (0 : ℝ)..(2 * rxt), κ u * u) /
+      (2 * (1 - ∫ u in (0 : ℝ)..(2 * rxt), κ₀ u)))
+    (hryt_le_rxt : ryt ≤ rxt) : ryt ≤ (C₁ / rx₀ ^ a) * rxt ^ (a + 1) := by
   have hC₁_nn : 0 ≤ C₁ := by
     rw [hC₁_eq]
     refine div_nonneg (intervalIntegral.integral_nonneg (by positivity) fun u hu ↦
-      mul_nonneg (hNonneg u ⟨hu.1, hu.2.trans h2rx₀_le_2δ⟩) hu.1)
-      (mul_nonneg (by positivity) (by linarith))
+      mul_nonneg (hNonneg u ⟨hu.1, hu.2.trans h2rx₀_le_2δ⟩) hu.1) ?_
+    exact mul_nonneg (by positivity) (by linarith)
   rcases eq_or_lt_of_le hrxt_nn with h0 | hrxt_pos
-  · have hyt0 : ryt ≤ 0 := by simpa [← h0] using hryt_le_rxt
-    have : ryt = 0 := le_antisymm hyt0 hryt_nn
+  · have : ryt = 0 := le_antisymm (by simpa [← h0] using hryt_le_rxt) hryt_nn
     rw [this, ← h0, Real.zero_rpow (by linarith), mul_zero]
-  · have hratio := single_ray_integral_le_of_mono hInt hNonneg hMono
-      (by positivity : 0 < 2 * rxt) (by linarith) h2rx₀_le_2δ
-    have h2div : (2 * rxt) / (2 * rx₀) = rxt / rx₀ := by field_simp
-    rw [h2div] at hratio
-    have hInt_mul_nn : 0 ≤ ∫ u in (0 : ℝ)..(2 * rxt), κ u * u :=
-      intervalIntegral.integral_nonneg (by positivity) fun u hu ↦
-        mul_nonneg (hNonneg u ⟨hu.1, hu.2.trans (by linarith)⟩) hu.1
+  · have hratio := single_ray_integral_le_of_mono hInt hNonneg hMono (by positivity : 0 < 2 * rxt)
+      (by linarith) h2rx₀_le_2δ
+    rw [show (2 * rxt) / (2 * rx₀) = rxt / rx₀ by field_simp] at hratio
     have hInt₀_mul_nn : 0 ≤ ∫ u in (0 : ℝ)..(2 * rx₀), κ u * u :=
       intervalIntegral.integral_nonneg (by positivity) fun u hu ↦
         mul_nonneg (hNonneg u ⟨hu.1, hu.2.trans h2rx₀_le_2δ⟩) hu.1
     have hAvg_le : ((∫ u in (0 : ℝ)..(2 * rxt), κ u * u) / (2 * rxt)) /
-          (1 - ∫ u in (0 : ℝ)..(2 * rxt), κ₀ u) ≤ (rxt / rx₀) ^ a * C₁ := by
+        (1 - ∫ u in (0 : ℝ)..(2 * rxt), κ₀ u) ≤ (rxt / rx₀) ^ a * C₁ := by
       have h1 : ((∫ u in (0 : ℝ)..(2 * rxt), κ u * u) / (2 * rxt)) /
             (1 - ∫ u in (0 : ℝ)..(2 * rxt), κ₀ u) ≤
           ((rxt / rx₀) ^ a * ((∫ u in (0 : ℝ)..(2 * rx₀), κ u * u) / (2 * rx₀))) /
             (1 - ∫ u in (0 : ℝ)..(2 * rx₀), κ₀ u) :=
         div_le_div₀ (mul_nonneg (Real.rpow_nonneg (div_nonneg hrxt_pos.le hrx₀_pos.le) _)
           (div_nonneg hInt₀_mul_nn (by positivity))) hratio (by linarith) (by linarith)
-      refine h1.trans_eq ?_
-      rw [hC₁_eq]
+      refine h1.trans_eq ?_; rw [hC₁_eq]
       have hden : 1 - ∫ u in (0 : ℝ)..(2 * rx₀), κ₀ u ≠ 0 := by linarith
       field_simp [hrx₀_pos.ne', hden]
-    have hRaw_eq :
-        (∫ u in (0 : ℝ)..(2 * rxt), κ u * u) / (2 * (1 - ∫ u in (0 : ℝ)..(2 * rxt), κ₀ u)) =
-          (((∫ u in (0 : ℝ)..(2 * rxt), κ u * u) / (2 * rxt)) /
-            (1 - ∫ u in (0 : ℝ)..(2 * rxt), κ₀ u)) * rxt := by
+    have hRaw_eq : (∫ u in (0 : ℝ)..(2 * rxt), κ u * u) /
+          (2 * (1 - ∫ u in (0 : ℝ)..(2 * rxt), κ₀ u)) =
+        (((∫ u in (0 : ℝ)..(2 * rxt), κ u * u) / (2 * rxt)) /
+          (1 - ∫ u in (0 : ℝ)..(2 * rxt), κ₀ u)) * rxt := by
       have hden : 1 - ∫ u in (0 : ℝ)..(2 * rxt), κ₀ u ≠ 0 := by linarith
       field_simp [hrxt_pos.ne', hden]
-    calc
-      ryt ≤ (∫ u in (0 : ℝ)..(2 * rxt), κ u * u) /
-            (2 * (1 - ∫ u in (0 : ℝ)..(2 * rxt), κ₀ u)) := hryt_raw
-      _ = (((∫ u in (0 : ℝ)..(2 * rxt), κ u * u) / (2 * rxt)) /
-            (1 - ∫ u in (0 : ℝ)..(2 * rxt), κ₀ u)) * rxt := hRaw_eq
-      _ ≤ ((rxt / rx₀) ^ a * C₁) * rxt := mul_le_mul_of_nonneg_right hAvg_le hrxt_pos.le
-      _ = (C₁ / rx₀ ^ a) * rxt ^ (a + 1) := by
-          rw [Real.div_rpow hrxt_pos.le hrx₀_pos.le, Real.rpow_add hrxt_pos, Real.rpow_one]
-          ring
+    refine (hryt_raw.trans_eq hRaw_eq).trans
+      ((mul_le_mul_of_nonneg_right hAvg_le hrxt_pos.le).trans_eq ?_)
+    rw [Real.div_rpow hrxt_pos.le hrx₀_pos.le, Real.rpow_add hrxt_pos, Real.rpow_one]; ring
 
 private lemma cross_ray_order_step_z {a rx₀ ry₀ C₁ C₂ rxt ryt rzt δ : ℝ} {κ κ₀ : ℝ → ℝ}
-    (ha₀ : 0 ≤ a)
-    (hInt : IntervalIntegrable κ volume 0 (4 * δ))
+    (ha₀ : 0 ≤ a) (hInt : IntervalIntegrable κ volume 0 (4 * δ))
     (hNonneg : ∀ u ∈ Icc 0 (4 * δ), 0 ≤ κ u)
     (hMono : MonotoneOn (weakAverageFn a κ) (Ioc 0 (4 * δ)))
-    (hrx₀_pos : 0 < rx₀) (hry₀_pos : 0 < ry₀)
-    (hry₀_le_rx₀ : ry₀ ≤ rx₀) (hrx₀_lt_δ : rx₀ < δ)
+    (hrx₀_pos : 0 < rx₀) (hry₀_pos : 0 < ry₀) (hry₀_le_rx₀ : ry₀ ≤ rx₀) (hrx₀_lt_δ : rx₀ < δ)
     (hIx₀₀_lt_one : (∫ u in (0 : ℝ)..(2 * rx₀), κ₀ u) < 1)
     (hIxt₀_le_Ix₀₀ : (∫ u in (0 : ℝ)..(2 * rxt), κ₀ u) ≤ ∫ u in (0 : ℝ)..(2 * rx₀), κ₀ u)
     (hC₁_nn : 0 ≤ C₁) (hC₂_nn : 0 ≤ C₂)
     (hC₂_eq : C₂ = crossRayIntegral κ rx₀ ry₀ / (1 - ∫ u in (0 : ℝ)..(2 * rx₀), κ₀ u))
-    (hrxt_nn : 0 ≤ rxt) (hrxt_le_rx₀ : rxt ≤ rx₀)
-    (hryt_nn : 0 ≤ ryt) (hryt_le_rxt : ryt ≤ rxt) (hryt_le_ry₀ : ryt ≤ ry₀)
-    (hrzt_nn : 0 ≤ rzt)
+    (hrxt_nn : 0 ≤ rxt) (hrxt_le_rx₀ : rxt ≤ rx₀) (hryt_nn : 0 ≤ ryt) (hryt_le_rxt : ryt ≤ rxt)
+    (hryt_le_ry₀ : ryt ≤ ry₀) (hrzt_nn : 0 ≤ rzt)
     (hyt_a : ryt ≤ (C₁ / rx₀ ^ a) * rxt ^ (a + 1))
-    (hrzt_raw : rzt ≤
-      (crossRayIntegral κ rxt ryt / (1 - ∫ u in (0 : ℝ)..(2 * rxt), κ₀ u)) * ryt)
-    (hrzt_le_ryt : rzt ≤ ryt) :
-    rzt ≤ (C₁ * C₂ / (rx₀ ^ a * ry₀ ^ a)) * rxt ^ (2 * a + 1) := by
+    (hrzt_raw : rzt ≤ (crossRayIntegral κ rxt ryt / (1 - ∫ u in (0 : ℝ)..(2 * rxt), κ₀ u)) * ryt)
+    (hrzt_le_ryt : rzt ≤ ryt) : rzt ≤ (C₁ * C₂ / (rx₀ ^ a * ry₀ ^ a)) * rxt ^ (2 * a + 1) := by
   rcases eq_or_lt_of_le hryt_nn with h0 | hryt_pos
-  · have hzt0 : rzt ≤ 0 := by simpa [← h0] using hrzt_le_ryt
-    have : rzt = 0 := le_antisymm hzt0 hrzt_nn
-    rw [this]
-    exact mul_nonneg (div_nonneg (mul_nonneg hC₁_nn hC₂_nn)
-      (mul_nonneg (Real.rpow_nonneg hrx₀_pos.le _) (Real.rpow_nonneg hry₀_pos.le _)))
-      (Real.rpow_nonneg hrxt_nn _)
+  · have : rzt = 0 := le_antisymm (by simpa [← h0] using hrzt_le_ryt) hrzt_nn
+    rw [this]; positivity
   · have hrxt_pos : 0 < rxt := hryt_pos.trans_le hryt_le_rxt
     have hCross_le := crossRayIntegral_le_rpow_mul ha₀ hInt hNonneg hMono hrxt_nn hrxt_le_rx₀
       hryt_nn hryt_le_ry₀ hryt_le_rxt hry₀_pos hry₀_le_rx₀ (by linarith)
-    have hCross₀_nn : 0 ≤ crossRayIntegral κ rx₀ ry₀ :=
-      crossRayIntegral_nonneg hrx₀_pos.le hry₀_pos.le fun u hu ↦
-        hNonneg u ⟨hu.1, hu.2.trans (by linarith)⟩
+    have hCross₀_nn : 0 ≤ crossRayIntegral κ rx₀ ry₀ := crossRayIntegral_nonneg
+      hrx₀_pos.le hry₀_pos.le fun u hu ↦ hNonneg u ⟨hu.1, hu.2.trans (by linarith)⟩
     have hRatio : crossRayIntegral κ rxt ryt / (1 - ∫ u in (0 : ℝ)..(2 * rxt), κ₀ u) ≤
         (rxt / ry₀) ^ a * C₂ := by
       have h1 : crossRayIntegral κ rxt ryt / (1 - ∫ u in (0 : ℝ)..(2 * rxt), κ₀ u) ≤
           ((rxt / ry₀) ^ a * crossRayIntegral κ rx₀ ry₀) /
-            (1 - ∫ u in (0 : ℝ)..(2 * rx₀), κ₀ u) :=
-        div_le_div₀ (mul_nonneg (Real.rpow_nonneg (div_nonneg hrxt_pos.le hry₀_pos.le) _)
-          hCross₀_nn) hCross_le (by linarith) (by linarith)
-      refine h1.trans_eq ?_
-      rw [hC₂_eq]; ring
-    have hProd_nn : 0 ≤ (rxt / ry₀) ^ a * C₂ :=
-      mul_nonneg (Real.rpow_nonneg (div_nonneg hrxt_pos.le hry₀_pos.le) _) hC₂_nn
+            (1 - ∫ u in (0 : ℝ)..(2 * rx₀), κ₀ u) := div_le_div₀ (mul_nonneg
+        (Real.rpow_nonneg (div_nonneg hrxt_pos.le hry₀_pos.le) _) hCross₀_nn)
+        hCross_le (by linarith) (by linarith)
+      refine h1.trans_eq ?_; rw [hC₂_eq]; ring
     have hre : rxt ^ a * rxt ^ (a + 1) = rxt ^ (2 * a + 1) := by
       rw [← Real.rpow_add hrxt_pos]; congr 1; ring
-    calc
-      rzt ≤ (crossRayIntegral κ rxt ryt / (1 - ∫ u in (0 : ℝ)..(2 * rxt), κ₀ u)) * ryt :=
-          hrzt_raw
-      _ ≤ ((rxt / ry₀) ^ a * C₂) * ((C₁ / rx₀ ^ a) * rxt ^ (a + 1)) :=
-          mul_le_mul hRatio hyt_a hryt_nn hProd_nn
-      _ = (C₁ * C₂ / (rx₀ ^ a * ry₀ ^ a)) * (rxt ^ a * rxt ^ (a + 1)) := by
-          rw [Real.div_rpow hrxt_pos.le hry₀_pos.le]; ring
-      _ = (C₁ * C₂ / (rx₀ ^ a * ry₀ ^ a)) * rxt ^ (2 * a + 1) := by rw [hre]
+    refine (hrzt_raw.trans (mul_le_mul hRatio hyt_a hryt_nn (by positivity))).trans_eq ?_
+    rw [Real.div_rpow hrxt_pos.le hry₀_pos.le, ← hre]; ring
 
 private lemma cross_ray_order_step_x {a rx₀ ry₀ rz₀ C₁ C₂ C₃ rxt ryt rzt rx1 δ : ℝ}
-    {κ κ₀ : ℝ → ℝ}
-    (ha₀ : 0 ≤ a)
-    (hInt : IntervalIntegrable κ volume 0 (4 * δ))
+    {κ κ₀ : ℝ → ℝ} (ha₀ : 0 ≤ a) (hInt : IntervalIntegrable κ volume 0 (4 * δ))
     (hNonneg : ∀ u ∈ Icc 0 (4 * δ), 0 ≤ κ u)
     (hMono : MonotoneOn (weakAverageFn a κ) (Ioc 0 (4 * δ)))
     (hrx₀_pos : 0 < rx₀) (hry₀_pos : 0 < ry₀) (hrz₀_pos : 0 < rz₀)
@@ -1005,202 +968,155 @@ private lemma cross_ray_order_step_x {a rx₀ ry₀ rz₀ C₁ C₂ C₃ rxt ryt
     (hIyt₀_le_Iy₀₀ : (∫ u in (0 : ℝ)..(2 * ryt), κ₀ u) ≤ ∫ u in (0 : ℝ)..(2 * ry₀), κ₀ u)
     (hC₁_pos : 0 < C₁) (hC₂_nn : 0 ≤ C₂) (hC₃_nn : 0 ≤ C₃)
     (hC₃_eq : C₃ = crossRayIntegral κ ry₀ rz₀ / (1 - ∫ u in (0 : ℝ)..(2 * ry₀), κ₀ u))
-    (hrxt_nn : 0 ≤ rxt) (hryt_nn : 0 ≤ ryt) (hryt_le_ry₀ : ryt ≤ ry₀)
-    (hrzt_nn : 0 ≤ rzt) (hrzt_le_ryt : rzt ≤ ryt) (hrzt_le_rz₀ : rzt ≤ rz₀)
-    (hrx1_nn : 0 ≤ rx1)
+    (hrxt_nn : 0 ≤ rxt) (hryt_nn : 0 ≤ ryt) (hryt_le_ry₀ : ryt ≤ ry₀) (hrzt_nn : 0 ≤ rzt)
+    (hrzt_le_ryt : rzt ≤ ryt) (hrzt_le_rz₀ : rzt ≤ rz₀) (hrx1_nn : 0 ≤ rx1)
     (hyt_a : ryt ≤ (C₁ / rx₀ ^ a) * rxt ^ (a + 1))
     (hzt_a : rzt ≤ (C₁ * C₂ / (rx₀ ^ a * ry₀ ^ a)) * rxt ^ (2 * a + 1))
-    (hrx1_raw : rx1 ≤
-      (crossRayIntegral κ ryt rzt / (1 - ∫ u in (0 : ℝ)..(2 * ryt), κ₀ u)) * rzt)
+    (hrx1_raw : rx1 ≤ (crossRayIntegral κ ryt rzt / (1 - ∫ u in (0 : ℝ)..(2 * ryt), κ₀ u)) * rzt)
     (hrx1_le_rzt : rx1 ≤ rzt) :
     rx1 ≤ (C₁ ^ (a + 1) * C₂ * C₃ / (rx₀ ^ (a + a ^ 2) * ry₀ ^ a * rz₀ ^ a)) *
       rxt ^ ((a + 1) ^ 2 + a) := by
   rcases eq_or_lt_of_le hrzt_nn with h0 | hrzt_pos
-  · have hx10 : rx1 ≤ 0 := by simpa [← h0] using hrx1_le_rzt
-    have : rx1 = 0 := le_antisymm hx10 hrx1_nn
-    rw [this]
-    exact mul_nonneg (div_nonneg (mul_nonneg (mul_nonneg (Real.rpow_nonneg hC₁_pos.le _) hC₂_nn)
-      hC₃_nn) (mul_nonneg (mul_nonneg (Real.rpow_nonneg hrx₀_pos.le _)
-      (Real.rpow_nonneg hry₀_pos.le _)) (Real.rpow_nonneg hrz₀_pos.le _)))
-      (Real.rpow_nonneg hrxt_nn _)
+  · have : rx1 = 0 := le_antisymm (by simpa [← h0] using hrx1_le_rzt) hrx1_nn
+    rw [this]; positivity
   · have hryt_pos : 0 < ryt := hrzt_pos.trans_le hrzt_le_ryt
     have hrxt_pos : 0 < rxt := by
       by_contra hle
       have h0 : rxt = 0 := le_antisymm (not_lt.mp hle) hrxt_nn
-      have hy0 : ryt ≤ 0 := by
-        simpa [h0, Real.zero_rpow (by linarith : a + 1 ≠ 0)] using hyt_a
+      have : ryt ≤ 0 := by simpa [h0, Real.zero_rpow (by linarith : a + 1 ≠ 0)] using hyt_a
       linarith
     have hCross_le := crossRayIntegral_le_rpow_mul ha₀ hInt hNonneg hMono hryt_nn hryt_le_ry₀
       hrzt_nn hrzt_le_rz₀ hrzt_le_ryt hrz₀_pos hrz₀_le_ry₀ (by linarith)
-    have hCross₁_nn : 0 ≤ crossRayIntegral κ ry₀ rz₀ :=
-      crossRayIntegral_nonneg hry₀_pos.le hrz₀_pos.le fun u hu ↦
-        hNonneg u ⟨hu.1, hu.2.trans (by linarith)⟩
+    have hCross₁_nn : 0 ≤ crossRayIntegral κ ry₀ rz₀ := crossRayIntegral_nonneg
+      hry₀_pos.le hrz₀_pos.le fun u hu ↦ hNonneg u ⟨hu.1, hu.2.trans (by linarith)⟩
     have hRatio : crossRayIntegral κ ryt rzt / (1 - ∫ u in (0 : ℝ)..(2 * ryt), κ₀ u) ≤
         (ryt / rz₀) ^ a * C₃ := by
       have h1 : crossRayIntegral κ ryt rzt / (1 - ∫ u in (0 : ℝ)..(2 * ryt), κ₀ u) ≤
           ((ryt / rz₀) ^ a * crossRayIntegral κ ry₀ rz₀) /
-            (1 - ∫ u in (0 : ℝ)..(2 * ry₀), κ₀ u) :=
-        div_le_div₀ (mul_nonneg (Real.rpow_nonneg (div_nonneg hryt_pos.le hrz₀_pos.le) _)
-          hCross₁_nn) hCross_le (by linarith) (by linarith)
-      refine h1.trans_eq ?_
-      rw [hC₃_eq]; ring
+            (1 - ∫ u in (0 : ℝ)..(2 * ry₀), κ₀ u) := div_le_div₀ (mul_nonneg
+        (Real.rpow_nonneg (div_nonneg hryt_pos.le hrz₀_pos.le) _) hCross₁_nn)
+        hCross_le (by linarith) (by linarith)
+      refine h1.trans_eq ?_; rw [hC₃_eq]; ring
     have hryt_a : ryt ^ a ≤ (C₁ ^ a / rx₀ ^ (a ^ 2)) * rxt ^ (a ^ 2 + a) := by
-      have h1 : ryt ^ a ≤ ((C₁ / rx₀ ^ a) * rxt ^ (a + 1)) ^ a :=
-        Real.rpow_le_rpow hryt_nn hyt_a ha₀
-      have h2 : ((C₁ / rx₀ ^ a) * rxt ^ (a + 1)) ^ a =
-          (C₁ ^ a / rx₀ ^ (a ^ 2)) * rxt ^ (a ^ 2 + a) := by
-        rw [Real.mul_rpow (by positivity) (by positivity),
-          Real.div_rpow hC₁_pos.le (by positivity),
-          ← Real.rpow_mul hrx₀_pos.le, ← Real.rpow_mul hrxt_pos.le]
-        have he1 : a * a = a ^ 2 := by ring
-        have he2 : (a + 1) * a = a ^ 2 + a := by ring
-        rw [he1, he2]
-      exact h1.trans_eq h2
+      refine (Real.rpow_le_rpow hryt_nn hyt_a ha₀).trans_eq ?_
+      rw [Real.mul_rpow (by positivity) (by positivity), Real.div_rpow hC₁_pos.le (by positivity),
+        ← Real.rpow_mul hrx₀_pos.le, ← Real.rpow_mul hrxt_pos.le,
+        show a * a = a ^ 2 by ring, show (a + 1) * a = a ^ 2 + a by ring]
     have hRatio_a : crossRayIntegral κ ryt rzt / (1 - ∫ u in (0 : ℝ)..(2 * ryt), κ₀ u) ≤
         (C₁ ^ a / (rx₀ ^ (a ^ 2) * rz₀ ^ a)) * rxt ^ (a ^ 2 + a) * C₃ := by
       refine hRatio.trans (mul_le_mul_of_nonneg_right ?_ hC₃_nn)
       rw [Real.div_rpow hryt_pos.le hrz₀_pos.le]
-      calc
-        ryt ^ a / rz₀ ^ a
-          ≤ ((C₁ ^ a / rx₀ ^ (a ^ 2)) * rxt ^ (a ^ 2 + a)) / rz₀ ^ a :=
-            div_le_div_of_nonneg_right hryt_a (by positivity)
-        _ = (C₁ ^ a / (rx₀ ^ (a ^ 2) * rz₀ ^ a)) * rxt ^ (a ^ 2 + a) := by ring
-    have hC_exp : C₁ ^ a * C₁ = C₁ ^ (a + 1) := by
-      rw [Real.rpow_add hC₁_pos, Real.rpow_one]
+      exact (div_le_div_of_nonneg_right hryt_a (by positivity)).trans_eq (by ring)
+    have hC_exp : C₁ ^ a * C₁ = C₁ ^ (a + 1) := by rw [Real.rpow_add hC₁_pos, Real.rpow_one]
     have hrx_exp : rx₀ ^ (a ^ 2) * rx₀ ^ a = rx₀ ^ (a + a ^ 2) := by
       rw [← Real.rpow_add hrx₀_pos, add_comm]
     have hrxt_exp : rxt ^ (a ^ 2 + a) * rxt ^ (2 * a + 1) = rxt ^ ((a + 1) ^ 2 + a) := by
       rw [← Real.rpow_add hrxt_pos]; congr 1; ring
-    have hZ_nn : 0 ≤ C₁ * C₂ / (rx₀ ^ a * ry₀ ^ a) * rxt ^ (2 * a + 1) :=
-      mul_nonneg (div_nonneg (mul_nonneg hC₁_pos.le hC₂_nn)
-        (mul_nonneg (Real.rpow_nonneg hrx₀_pos.le _) (Real.rpow_nonneg hry₀_pos.le _)))
-        (Real.rpow_nonneg hrxt_pos.le _)
-    calc
-      rx1 ≤ (crossRayIntegral κ ryt rzt / (1 - ∫ u in (0 : ℝ)..(2 * ryt), κ₀ u)) * rzt := hrx1_raw
-      _ ≤ ((C₁ ^ a / (rx₀ ^ (a ^ 2) * rz₀ ^ a)) * rxt ^ (a ^ 2 + a) * C₃) *
-            ((C₁ * C₂ / (rx₀ ^ a * ry₀ ^ a)) * rxt ^ (2 * a + 1)) :=
-          mul_le_mul hRatio_a hzt_a hrzt_nn (by positivity)
-      _ = ((C₁ ^ a * C₁) * C₂ * C₃ / ((rx₀ ^ (a ^ 2) * rx₀ ^ a) * ry₀ ^ a * rz₀ ^ a)) *
+    refine (hrx1_raw.trans (mul_le_mul hRatio_a hzt_a hrzt_nn (by positivity))).trans_eq ?_
+    calc ((C₁ ^ a / (rx₀ ^ (a ^ 2) * rz₀ ^ a)) * rxt ^ (a ^ 2 + a) * C₃) *
+          ((C₁ * C₂ / (rx₀ ^ a * ry₀ ^ a)) * rxt ^ (2 * a + 1))
+        = ((C₁ ^ a * C₁) * C₂ * C₃ / ((rx₀ ^ (a ^ 2) * rx₀ ^ a) * ry₀ ^ a * rz₀ ^ a)) *
             (rxt ^ (a ^ 2 + a) * rxt ^ (2 * a + 1)) := by ring
-      _ = (C₁ ^ (a + 1) * C₂ * C₃ / (rx₀ ^ (a + a ^ 2) * ry₀ ^ a * rz₀ ^ a)) *
-            rxt ^ ((a + 1) ^ 2 + a) := by
-          rw [hC_exp, hrx_exp, hrxt_exp]
+      _ = _ := by rw [hC_exp, hrx_exp, hrxt_exp]
 
 /-- Order-$(1 + 3a + a^2)$ convergence under the weak $\kappa$-average conditions: if in addition
-$P \mapsto P^{1-a} \kappa(P)$ is non-decreasing on $(0, 4\delta]$ for some $a \in [0, 1]$, and
-$x_0 \in B(x^*, \delta)$ is non-degenerate with $y_0 \ne x^*$ and $z_0 \ne x^*$, then
-$0 \le C_1 < 1$ and $\rho(x_t) \le (E^{\mathrm{cross}})^{(1 + 3a + a^2)^t - 1} \rho(x_0)$ for
-all $t \in \mathbb{N}$. -/
+$P \mapsto P^{1-a} \kappa(P)$ is non-decreasing on $(0, 4\delta]$ for some $a \in [0, 1]$, then for
+every $x_0 \in B(x^*, \delta)$:
+1. $0 \le C_1 < 1$ when $x_0 \ne x^*$;
+2. $y_0 = x^* \lor z_0 = x^*$ yields exact convergence $x_t = x^*$ for all $t \ge 1$;
+3. guarded order-$(1 + 3a + a^2)$ substep bounds and the explicit `crossRayOrderFactor` bound
+   hold whenever the denominator distances are nonzero (noting `crossRayOrderFactor ≥ 1`); and
+4. a genuine contracting bound $\rho(x_t) \le E^{(1 + 3a + a^2)^t - 1} \rho(x_0)$ holds with
+   $0 \le E < 1$. -/
 theorem theorem_5_1_order_repaired [CompleteSpace X] [CompleteSpace Y]
     {G : X → Y} {xStar x₀ : X} {δ a : ℝ} {κ κ₀ : ℝ → ℝ}
-    (hδ : 0 < δ)
-    (ha₀ : 0 ≤ a) (ha₁ : a ≤ 1)
-    (hRoot : G xStar = 0)
+    (hδ : 0 < δ) (ha₀ : 0 ≤ a) (ha₁ : a ≤ 1) (hRoot : G xStar = 0)
     (hDiff : ∀ x ∈ Metric.ball xStar δ, DifferentiableAt ℝ G x)
     (hCont : ContinuousOn (fderiv ℝ G) (Metric.ball xStar δ))
-    (hInv : (fderiv ℝ G xStar).IsInvertible)
-    (hLip₀ : IsAverageCenterLipschitz G xStar δ κ₀)
+    (hInv : (fderiv ℝ G xStar).IsInvertible) (hLip₀ : IsAverageCenterLipschitz G xStar δ κ₀)
     (hLipRay : IsRayAverageLipschitz G xStar δ κ)
     (hLipCross : IsCrossRayAverageLipschitz G xStar δ κ)
-    (hInt₀ : IntervalIntegrable κ₀ volume 0 (2 * δ))
-    (hNonneg₀ : ∀ u ∈ Icc 0 (2 * δ), 0 ≤ κ₀ u)
-    (hInt : IntervalIntegrable κ volume 0 (4 * δ))
-    (hNonneg : ∀ u ∈ Icc 0 (4 * δ), 0 ≤ κ u)
-    (hPos : ∀ u ∈ Ioo 0 (4 * δ), 0 < κ u)
-    (hMono : MonotoneOn (weakAverageFn a κ) (Ioc 0 (4 * δ)))
+    (hInt₀ : IntervalIntegrable κ₀ volume 0 (2 * δ)) (hNonneg₀ : ∀ u ∈ Icc 0 (2 * δ), 0 ≤ κ₀ u)
+    (hInt : IntervalIntegrable κ volume 0 (4 * δ)) (hNonneg : ∀ u ∈ Icc 0 (4 * δ), 0 ≤ κ u)
+    (hPos : ∀ u ∈ Ioo 0 (4 * δ), 0 < κ u) (hMono : MonotoneOn (weakAverageFn a κ) (Ioc 0 (4 * δ)))
     (hRadius : crossRayIntegral κ δ δ + (∫ u in (0 : ℝ)..(2 * δ), κ₀ u) ≤ 1)
-    (hx₀ : x₀ ∈ Metric.ball xStar δ)
-    (hy₀_ne : newtonTraubY G x₀ ≠ xStar)
-    (hz₀_ne : newtonTraubZ G x₀ ≠ xStar) :
-    (0 ≤ rayRateC1 xStar κ κ₀ x₀ ∧ rayRateC1 xStar κ κ₀ x₀ < 1) ∧
-      (∀ t : ℕ,
-        let xt := newtonTraubIter G x₀ t
-        let yt := newtonTraubY G xt
-        let zt := newtonTraubZ G xt
-        radialDist xStar yt ≤
+    (hx₀ : x₀ ∈ Metric.ball xStar δ) :
+    (x₀ ≠ xStar → 0 ≤ rayRateC1 xStar κ κ₀ x₀ ∧ rayRateC1 xStar κ κ₀ x₀ < 1) ∧
+      (newtonTraubY G x₀ = xStar ∨ newtonTraubZ G x₀ = xStar →
+        ∀ t : ℕ, 1 ≤ t → newtonTraubIter G x₀ t = xStar) ∧
+      (x₀ ≠ xStar → ∀ t : ℕ,
+        radialDist xStar (newtonTraubY G (newtonTraubIter G x₀ t)) ≤
           (rayRateC1 xStar κ κ₀ x₀ / radialDist xStar x₀ ^ a) *
-            radialDist xStar xt ^ (a + 1) ∧
-          radialDist xStar zt ≤
-            (rayRateC1 xStar κ κ₀ x₀ * crossRayRateC2 G xStar κ κ₀ x₀ /
-              (radialDist xStar x₀ ^ a * radialDist xStar (newtonTraubY G x₀) ^ a)) *
-              radialDist xStar xt ^ (2 * a + 1) ∧
-          radialDist xStar (newtonTraubIter G x₀ (t + 1)) ≤
-            (rayRateC1 xStar κ κ₀ x₀ ^ (a + 1) * crossRayRateC2 G xStar κ κ₀ x₀ *
-                crossRayRateC3 G xStar κ κ₀ x₀ /
-              (radialDist xStar x₀ ^ (a + a ^ 2) *
-                radialDist xStar (newtonTraubY G x₀) ^ a *
-                radialDist xStar (newtonTraubZ G x₀) ^ a)) *
-              radialDist xStar xt ^ ((a + 1) ^ 2 + a)) ∧
-      ∀ t : ℕ,
+            radialDist xStar (newtonTraubIter G x₀ t) ^ (a + 1)) ∧
+      (x₀ ≠ xStar → newtonTraubY G x₀ ≠ xStar → ∀ t : ℕ,
+        radialDist xStar (newtonTraubZ G (newtonTraubIter G x₀ t)) ≤
+          (rayRateC1 xStar κ κ₀ x₀ * crossRayRateC2 G xStar κ κ₀ x₀ /
+            (radialDist xStar x₀ ^ a * radialDist xStar (newtonTraubY G x₀) ^ a)) *
+            radialDist xStar (newtonTraubIter G x₀ t) ^ (2 * a + 1)) ∧
+      (x₀ ≠ xStar → newtonTraubY G x₀ ≠ xStar → newtonTraubZ G x₀ ≠ xStar → ∀ t : ℕ,
+        radialDist xStar (newtonTraubIter G x₀ (t + 1)) ≤
+          (rayRateC1 xStar κ κ₀ x₀ ^ (a + 1) * crossRayRateC2 G xStar κ κ₀ x₀ *
+              crossRayRateC3 G xStar κ κ₀ x₀ /
+            (radialDist xStar x₀ ^ (a + a ^ 2) *
+              radialDist xStar (newtonTraubY G x₀) ^ a *
+              radialDist xStar (newtonTraubZ G x₀) ^ a)) *
+            radialDist xStar (newtonTraubIter G x₀ t) ^ ((a + 1) ^ 2 + a)) ∧
+      (x₀ ≠ xStar → newtonTraubY G x₀ ≠ xStar → newtonTraubZ G x₀ ≠ xStar → ∀ t : ℕ,
         radialDist xStar (newtonTraubIter G x₀ t) ≤
           (crossRayOrderFactor G xStar κ κ₀ x₀) ^ ((1 + 3 * a + a ^ 2) ^ t - 1) *
-            radialDist xStar x₀ := by
-  have hLin := theorem_5_1_linear_repaired hδ hRoot hDiff hCont hInv hLip₀ hLipRay hLipCross
-    hInt₀ hNonneg₀ hInt hNonneg hPos hRadius hx₀
-  obtain ⟨⟨hq₁_nn, hq₁_lt⟩, ⟨hC₂_nn, hC₂_lt⟩, ⟨hC₃_nn, hC₃_lt⟩, _, hSubs, _, _⟩ := hLin
+            radialDist xStar x₀) ∧
+      (∃ E : ℝ, 0 ≤ E ∧ E < 1 ∧
+        ∀ t : ℕ,
+          radialDist xStar (newtonTraubIter G x₀ t) ≤
+            E ^ ((1 + 3 * a + a ^ 2) ^ t - 1) * radialDist xStar x₀) := by
+  obtain ⟨⟨hq₁_nn, hq₁_lt⟩, ⟨hC₂_nn, hC₂_lt⟩, ⟨hC₃_nn, hC₃_lt⟩, _, hSubs, _, _⟩ :=
+    theorem_5_1_linear_repaired hδ hRoot hDiff hCont hInv hLip₀ hLipRay hLipCross
+      hInt₀ hNonneg₀ hInt hNonneg hPos hRadius hx₀
   have h2δ_pos : 0 < 2 * δ := by positivity
   have h4δ_pos : 0 < 4 * δ := by positivity
-  have hInt2δ : IntervalIntegrable κ volume 0 (2 * δ) :=
-    hInt.mono_set (by
-      rw [uIcc_of_le h2δ_pos.le, uIcc_of_le h4δ_pos.le]; exact Icc_subset_Icc_right (by linarith))
+  have hInt2δ : IntervalIntegrable κ volume 0 (2 * δ) := hInt.mono_set (by
+    rw [uIcc_of_le h2δ_pos.le, uIcc_of_le h4δ_pos.le]; exact Icc_subset_Icc_right (by linarith))
   have hNonneg2δ : ∀ u ∈ Icc 0 (2 * δ), 0 ≤ κ u :=
     fun u hu ↦ hNonneg u ⟨hu.1, hu.2.trans (by linarith)⟩
   have hMono2δ : MonotoneOn (weakAverageFn a κ) (Ioc 0 (2 * δ)) :=
     hMono.mono (Ioc_subset_Ioc_right (by linarith))
   have hrx₀_lt : radialDist xStar x₀ < δ := mem_ball_iff_radialDist_lt.mp hx₀
-  have hIδ₀_lt_one : (∫ u in (0 : ℝ)..(2 * δ), κ₀ u) < 1 := by
-    have hCrossδ_pos : 0 < crossRayIntegral κ δ δ :=
-      crossRayIntegral_pos_of_pos_on_Ioo hδ hInt hPos
-    linarith [hRadius]
-  have hIx₀₀_lt_one : (∫ u in (0 : ℝ)..(2 * radialDist xStar x₀), κ₀ u) < 1 := by
-    have hle := integral_le_of_le_on hInt₀ hNonneg₀ (mul_nonneg two_pos.le (radialDist_nonneg _ _))
-      (by linarith) le_rfl
-    linarith
-  obtain ⟨hC₁_nn, _, hC₁_lt⟩ :=
-    rayRateC1_nonneg_and_lt_one hInt2δ hNonneg2δ hx₀ hIx₀₀_lt_one hq₁_lt
-  have hry₀_pos : 0 < radialDist xStar (newtonTraubY G x₀) := radialDist_pos_iff.mpr hy₀_ne
-  have hrz₀_pos : 0 < radialDist xStar (newtonTraubZ G x₀) := radialDist_pos_iff.mpr hz₀_ne
   have hrx₀_nn : 0 ≤ radialDist xStar x₀ := radialDist_nonneg _ _
-  have hrx₀_pos : 0 < radialDist xStar x₀ := by
-    by_contra hle
-    have h0 : radialDist xStar x₀ = 0 := le_antisymm (not_lt.mp hle) hrx₀_nn
-    have hy0 : radialDist xStar (newtonTraubY G x₀) ≤ 0 := by
-      simpa [newtonTraubIter_zero, h0, mul_zero] using (hSubs 0).2.1
+  have hIδ₀_lt_one : (∫ u in (0 : ℝ)..(2 * δ), κ₀ u) < 1 := by
+    have hCrossδ_pos := crossRayIntegral_pos_of_pos_on_Ioo hδ hInt hPos; linarith [hRadius]
+  have hIx₀₀_lt_one : (∫ u in (0 : ℝ)..(2 * radialDist xStar x₀), κ₀ u) < 1 := by
+    have hle := integral_le_of_le_on hInt₀ hNonneg₀
+      (mul_nonneg two_pos.le hrx₀_nn) (by linarith) le_rfl
     linarith
-  have hy₀_raw : radialDist xStar (newtonTraubY G x₀) ≤
-      rayRateC1 xStar κ κ₀ x₀ * radialDist xStar x₀ := by
-    have hraw := (hSubs 0).1
-    simp only [newtonTraubIter_zero] at hraw
-    refine hraw.trans_eq ?_
-    have hden : 1 - ∫ u in (0 : ℝ)..(2 * radialDist xStar x₀), κ₀ u ≠ 0 := by linarith
-    rw [rayRateC1_def]; field_simp [hrx₀_pos.ne', hden]
-  have hy₀_le_rx₀ : radialDist xStar (newtonTraubY G x₀) ≤ radialDist xStar x₀ :=
-    hy₀_raw.trans (mul_le_of_le_one_left hrx₀_nn hC₁_lt.le)
+  have hC₁_bds := rayRateC1_nonneg_and_lt_one hInt2δ hNonneg2δ hx₀ hIx₀₀_lt_one hq₁_lt
+  have hFinite : newtonTraubY G x₀ = xStar ∨ newtonTraubZ G x₀ = xStar →
+      ∀ t : ℕ, 1 ≤ t → newtonTraubIter G x₀ t = xStar := fun hDeg t ht ↦
+    newtonTraubIter_eq_root_of_ge hRoot (by
+      rw [newtonTraubIter_succ, newtonTraubIter_zero]
+      exact newtonTraubStep_eq_of_newtonTraubZ_eq_root hRoot
+        (hDeg.elim (newtonTraubZ_eq_of_newtonTraubY_eq_root hRoot) id)) ht
+  have hy₀_le_rx₀ : radialDist xStar (newtonTraubY G x₀) ≤ radialDist xStar x₀ := by
+    have h0 := (hSubs 0).2.1
+    simp only [newtonTraubIter_zero] at h0
+    exact h0.trans (mul_le_of_le_one_left hrx₀_nn hq₁_lt.le)
   have hy₀_lt_δ : radialDist xStar (newtonTraubY G x₀) < δ := hy₀_le_rx₀.trans_lt hrx₀_lt
-  have hC₁_pos : 0 < rayRateC1 xStar κ κ₀ x₀ := by
-    by_contra hle
-    have h0 : rayRateC1 xStar κ κ₀ x₀ = 0 := le_antisymm (not_lt.mp hle) hC₁_nn
-    rw [h0, zero_mul] at hy₀_raw; linarith
   have hz₀_le : radialDist xStar (newtonTraubZ G x₀) ≤
       crossRayRateC2 G xStar κ κ₀ x₀ * radialDist xStar (newtonTraubY G x₀) := by
     simpa only [newtonTraubIter_zero, crossRayRateC2_def] using (hSubs 0).2.2.1
   have hz₀_le_ry₀ : radialDist xStar (newtonTraubZ G x₀) ≤
       radialDist xStar (newtonTraubY G x₀) :=
-    hz₀_le.trans (mul_le_of_le_one_left hry₀_pos.le hC₂_lt.le)
-  have hIy₀₀_lt_one :
-      (∫ u in (0 : ℝ)..(2 * radialDist xStar (newtonTraubY G x₀)), κ₀ u) < 1 := by
-    have hle := integral_le_of_le_on hInt₀ hNonneg₀ (mul_nonneg two_pos.le hry₀_pos.le)
-      (by linarith) le_rfl
+    hz₀_le.trans (mul_le_of_le_one_left (radialDist_nonneg _ _) hC₂_lt.le)
+  have hIy₀₀_lt_one : (∫ u in (0 : ℝ)..(2 * radialDist xStar (newtonTraubY G x₀)), κ₀ u) < 1 := by
+    have hle := integral_le_of_le_on (a := 2 * radialDist xStar (newtonTraubY G x₀)) (b := 2 * δ)
+      hInt₀ hNonneg₀ (mul_nonneg two_pos.le (radialDist_nonneg _ _)) (by linarith) le_rfl
     linarith
   have hCrossRatioLeOne : ∀ r₁ r₂ : ℝ, 0 ≤ r₁ → r₁ < δ → 0 ≤ r₂ → r₂ < δ →
-      crossRayIntegral κ r₁ r₂ / (1 - ∫ u in (0 : ℝ)..(2 * r₁), κ₀ u) ≤ 1 := by
-    intro r₁ r₂ hr₁₀ hr₁δ hr₂₀ hr₂δ
-    have hI_le : (∫ u in (0 : ℝ)..(2 * r₁), κ₀ u) ≤ ∫ u in (0 : ℝ)..(2 * δ), κ₀ u :=
-      integral_le_of_le_on hInt₀ hNonneg₀ (by positivity) (by linarith) le_rfl
-    rw [div_le_one (by linarith)]
-    have hC_le : crossRayIntegral κ r₁ r₂ ≤ crossRayIntegral κ δ δ :=
-      crossRayIntegral_mono hr₁₀ hr₁δ.le hr₂₀ hr₂δ.le (by linarith) hNonneg hInt
-    linarith [hRadius]
+      crossRayIntegral κ r₁ r₂ / (1 - ∫ u in (0 : ℝ)..(2 * r₁), κ₀ u) ≤ 1 :=
+    fun r₁ r₂ hr₁₀ hr₁δ hr₂₀ hr₂δ ↦ by
+    have hI_le := integral_le_of_le_on (a := 2 * r₁) (b := 2 * δ) hInt₀ hNonneg₀ (by positivity)
+      (by linarith) le_rfl
+    have hC_le := crossRayIntegral_mono hr₁₀ hr₁δ.le hr₂₀ hr₂δ.le (by linarith) hNonneg hInt
+    rw [div_le_one (by linarith)]; linarith [hRadius]
   have hSubDecay : ∀ t : ℕ,
       radialDist xStar (newtonTraubIter G x₀ t) ≤ radialDist xStar x₀ ∧
       radialDist xStar (newtonTraubY G (newtonTraubIter G x₀ t)) ≤
@@ -1213,9 +1129,7 @@ theorem theorem_5_1_order_repaired [CompleteSpace X] [CompleteSpace Y]
         radialDist xStar (newtonTraubY G (newtonTraubIter G x₀ t)) ∧
       radialDist xStar (newtonTraubIter G x₀ (t + 1)) ≤
         radialDist xStar (newtonTraubZ G (newtonTraubIter G x₀ t)) := by
-    intro t
-    have hMonoStep : ∀ s : ℕ,
-        radialDist xStar (newtonTraubIter G x₀ s) < δ →
+    have hMonoStep : ∀ s : ℕ, radialDist xStar (newtonTraubIter G x₀ s) < δ →
         radialDist xStar (newtonTraubY G (newtonTraubIter G x₀ s)) ≤
           radialDist xStar (newtonTraubIter G x₀ s) ∧
         radialDist xStar (newtonTraubZ G (newtonTraubIter G x₀ s)) ≤
@@ -1223,81 +1137,197 @@ theorem theorem_5_1_order_repaired [CompleteSpace X] [CompleteSpace Y]
         radialDist xStar (newtonTraubIter G x₀ (s + 1)) ≤
           radialDist xStar (newtonTraubZ G (newtonTraubIter G x₀ s)) := by
       intro s hs_lt
-      have hSubs_s := hSubs s
-      dsimp only at hSubs_s
-      have hxs_nn := radialDist_nonneg xStar (newtonTraubIter G x₀ s)
-      have hys_nn := radialDist_nonneg xStar (newtonTraubY G (newtonTraubIter G x₀ s))
-      have hzs_nn := radialDist_nonneg xStar (newtonTraubZ G (newtonTraubIter G x₀ s))
-      have hys_le : radialDist xStar (newtonTraubY G (newtonTraubIter G x₀ s)) ≤
-          radialDist xStar (newtonTraubIter G x₀ s) :=
-        hSubs_s.2.1.trans (mul_le_of_le_one_left hxs_nn hq₁_lt.le)
-      have hys_lt : radialDist xStar (newtonTraubY G (newtonTraubIter G x₀ s)) < δ :=
-        hys_le.trans_lt hs_lt
-      have hzs_le : radialDist xStar (newtonTraubZ G (newtonTraubIter G x₀ s)) ≤
-          radialDist xStar (newtonTraubY G (newtonTraubIter G x₀ s)) :=
-        hSubs_s.2.2.1.trans (mul_le_of_le_one_left hys_nn
-          (hCrossRatioLeOne _ _ hxs_nn hs_lt hys_nn hys_lt))
-      have hzs_lt : radialDist xStar (newtonTraubZ G (newtonTraubIter G x₀ s)) < δ :=
-        hzs_le.trans_lt hys_lt
-      have hx1_le : radialDist xStar (newtonTraubIter G x₀ (s + 1)) ≤
-          radialDist xStar (newtonTraubZ G (newtonTraubIter G x₀ s)) :=
-        hSubs_s.2.2.2.2.1.trans (mul_le_of_le_one_left hzs_nn
-          (hCrossRatioLeOne _ _ hys_nn hys_lt hzs_nn hzs_lt))
+      have hSubs_s := hSubs s; dsimp only at hSubs_s
+      have hys_le := hSubs_s.2.1.trans (mul_le_of_le_one_left (radialDist_nonneg _ _) hq₁_lt.le)
+      have hzs_le := hSubs_s.2.2.1.trans (mul_le_of_le_one_left (radialDist_nonneg _ _)
+        (hCrossRatioLeOne _ _ (radialDist_nonneg _ _) hs_lt
+          (radialDist_nonneg _ _) (hys_le.trans_lt hs_lt)))
+      have hx1_le := hSubs_s.2.2.2.2.1.trans (mul_le_of_le_one_left (radialDist_nonneg _ _)
+        (hCrossRatioLeOne _ _ (radialDist_nonneg _ _) (hys_le.trans_lt hs_lt)
+          (radialDist_nonneg _ _) (hzs_le.trans_lt (hys_le.trans_lt hs_lt))))
       exact ⟨hys_le, hzs_le, hx1_le⟩
-    induction t with
+    intro t; induction t with
     | zero =>
       obtain ⟨hy0s, hz0s, hx1s⟩ := hMonoStep 0 (by simpa using hrx₀_lt)
       exact ⟨le_rfl, le_rfl, le_rfl, hy0s, hz0s, hx1s⟩
     | succ t ih =>
-      rcases ih with ⟨hxt_le, hyt_le, hzt_le, _, _, hx1_le_zt⟩
-      have hx1_le_z₀ : radialDist xStar (newtonTraubIter G x₀ (t + 1)) ≤
-          radialDist xStar (newtonTraubZ G x₀) := hx1_le_zt.trans hzt_le
-      have hx1_le_x₀ : radialDist xStar (newtonTraubIter G x₀ (t + 1)) ≤ radialDist xStar x₀ :=
-        hx1_le_z₀.trans (hz₀_le_ry₀.trans hy₀_le_rx₀)
+      rcases ih with ⟨_, _, hzt_le, _, _, hx1_le_zt⟩
+      have hx1_le_z₀ := hx1_le_zt.trans hzt_le
+      have hx1_le_x₀ := hx1_le_z₀.trans (hz₀_le_ry₀.trans hy₀_le_rx₀)
       obtain ⟨hy1s, hz1s, hx2s⟩ := hMonoStep (t + 1) (hx1_le_x₀.trans_lt hrx₀_lt)
-      have hy1_le_y₀ := hy1s.trans (hx1_le_z₀.trans hz₀_le_ry₀)
-      exact ⟨hx1_le_x₀, hy1_le_y₀, hz1s.trans (hy1s.trans hx1_le_z₀), hy1s, hz1s, hx2s⟩
-  have hOrderSteps := fun t : ℕ ↦ by
-    have hSubt := hSubs t
-    dsimp only at hSubt
-    rcases hSubDecay t with ⟨hxt_le_x₀, hyt_le_y₀, hzt_le_z₀, hyt_le_xt, hzt_le_yt, hx1_le_zt⟩
-    have hxt_nn := radialDist_nonneg xStar (newtonTraubIter G x₀ t)
-    have hyt_nn := radialDist_nonneg xStar (newtonTraubY G (newtonTraubIter G x₀ t))
-    have hzt_nn := radialDist_nonneg xStar (newtonTraubZ G (newtonTraubIter G x₀ t))
-    have hx1_nn := radialDist_nonneg xStar (newtonTraubIter G x₀ (t + 1))
-    have hIxt₀_le : (∫ u in (0 : ℝ)..(2 * radialDist xStar (newtonTraubIter G x₀ t)), κ₀ u) ≤
-        ∫ u in (0 : ℝ)..(2 * radialDist xStar x₀), κ₀ u :=
-      integral_le_of_le_on hInt₀ hNonneg₀ (mul_nonneg two_pos.le hxt_nn)
-        (by linarith) (by linarith)
-    have hIyt₀_le :
-        (∫ u in (0 : ℝ)..(2 * radialDist xStar (newtonTraubY G (newtonTraubIter G x₀ t))), κ₀ u) ≤
-          ∫ u in (0 : ℝ)..(2 * radialDist xStar (newtonTraubY G x₀)), κ₀ u :=
-      integral_le_of_le_on hInt₀ hNonneg₀ (mul_nonneg two_pos.le hyt_nn)
-        (by linarith) (by linarith)
-    have hyt_a := cross_ray_order_step_y ha₀ hInt2δ hNonneg2δ hMono2δ hrx₀_pos (by linarith)
-      hIx₀₀_lt_one hIxt₀_le (rayRateC1_def xStar κ κ₀ x₀) hxt_nn hxt_le_x₀ hyt_nn
-      hSubt.1 hyt_le_xt
-    have hzt_a := cross_ray_order_step_z ha₀ hInt hNonneg hMono hrx₀_pos hry₀_pos hy₀_le_rx₀
-      hrx₀_lt hIx₀₀_lt_one hIxt₀_le hC₁_nn hC₂_nn (crossRayRateC2_def G xStar κ κ₀ x₀)
-      hxt_nn hxt_le_x₀ hyt_nn hyt_le_xt hyt_le_y₀ hzt_nn hyt_a hSubt.2.2.1 hzt_le_yt
-    have hx1_a := cross_ray_order_step_x ha₀ hInt hNonneg hMono hrx₀_pos hry₀_pos hrz₀_pos
-      hz₀_le_ry₀ hy₀_lt_δ hIy₀₀_lt_one hIyt₀_le hC₁_pos hC₂_nn hC₃_nn
-      (crossRayRateC3_def G xStar κ κ₀ x₀) hxt_nn hyt_nn hyt_le_y₀ hzt_nn hzt_le_yt hzt_le_z₀
-      hx1_nn hyt_a hzt_a hSubt.2.2.2.2.1 hx1_le_zt
-    exact (⟨hyt_a, hzt_a, hx1_a⟩ :
-      radialDist xStar (newtonTraubY G (newtonTraubIter G x₀ t)) ≤ _ ∧
-        radialDist xStar (newtonTraubZ G (newtonTraubIter G x₀ t)) ≤ _ ∧
-        radialDist xStar (newtonTraubIter G x₀ (t + 1)) ≤ _)
-  let rx : ℕ → ℝ := fun t ↦ radialDist xStar (newtonTraubIter G x₀ t)
-  let ry : ℕ → ℝ := fun t ↦ radialDist xStar (newtonTraubY G (newtonTraubIter G x₀ t))
-  let rz : ℕ → ℝ := fun t ↦ radialDist xStar (newtonTraubZ G (newtonTraubIter G x₀ t))
-  have hMaster := master_order_recurrence (rx := rx) (ry := ry) (rz := rz) ha₀ ha₁
-    hC₁_nn hC₁_lt.le hC₂_nn hC₂_lt.le hC₃_nn hC₃_lt.le (fun _ ↦ radialDist_nonneg _ _)
-    (by simpa [ry] using hry₀_pos) (by simpa [rz] using hrz₀_pos)
-    (by simpa [rx, ry] using hy₀_raw) (by simpa [ry, rz] using hz₀_le)
-    (fun t ↦ by simpa [rx, ry, rz] using (hOrderSteps t).2.2)
-  refine ⟨⟨hC₁_nn, hC₁_lt⟩, hOrderSteps, fun t ↦ ?_⟩
-  simpa only [crossRayOrderFactor_def, rx, ry, rz, newtonTraubIter_zero] using hMaster t
+      exact ⟨hx1_le_x₀, hy1s.trans (hx1_le_z₀.trans hz₀_le_ry₀),
+        hz1s.trans (hy1s.trans hx1_le_z₀), hy1s, hz1s, hx2s⟩
+  have hIxt₀_le : ∀ t : ℕ, (∫ u in (0 : ℝ)..(2 * radialDist xStar (newtonTraubIter G x₀ t)), κ₀ u) ≤
+      ∫ u in (0 : ℝ)..(2 * radialDist xStar x₀), κ₀ u := fun t ↦
+    integral_le_of_le_on hInt₀ hNonneg₀ (mul_nonneg two_pos.le (radialDist_nonneg _ _))
+      (by linarith [(hSubDecay t).1]) (by linarith)
+  have hStepY : x₀ ≠ xStar → ∀ t : ℕ,
+      radialDist xStar (newtonTraubY G (newtonTraubIter G x₀ t)) ≤
+        (rayRateC1 xStar κ κ₀ x₀ / radialDist xStar x₀ ^ a) *
+          radialDist xStar (newtonTraubIter G x₀ t) ^ (a + 1) :=
+    fun hx₀_ne t ↦ cross_ray_order_step_y ha₀ hInt2δ hNonneg2δ hMono2δ
+      (radialDist_pos_iff.mpr hx₀_ne) (by linarith) hIx₀₀_lt_one (hIxt₀_le t)
+      (rayRateC1_def xStar κ κ₀ x₀) (radialDist_nonneg _ _) (hSubDecay t).1
+      (radialDist_nonneg _ _) (hSubs t).1 (hSubDecay t).2.2.2.1
+  have hStepZ : x₀ ≠ xStar → newtonTraubY G x₀ ≠ xStar → ∀ t : ℕ,
+      radialDist xStar (newtonTraubZ G (newtonTraubIter G x₀ t)) ≤
+        (rayRateC1 xStar κ κ₀ x₀ * crossRayRateC2 G xStar κ κ₀ x₀ /
+          (radialDist xStar x₀ ^ a * radialDist xStar (newtonTraubY G x₀) ^ a)) *
+          radialDist xStar (newtonTraubIter G x₀ t) ^ (2 * a + 1) := fun hx₀_ne hy₀_ne t ↦ by
+    rcases hSubDecay t with ⟨hxt_le_x₀, hyt_le_y₀, _, hyt_le_xt, hzt_le_yt, _⟩
+    exact cross_ray_order_step_z ha₀ hInt hNonneg hMono (radialDist_pos_iff.mpr hx₀_ne)
+      (radialDist_pos_iff.mpr hy₀_ne) hy₀_le_rx₀ hrx₀_lt hIx₀₀_lt_one (hIxt₀_le t)
+      hC₁_bds.1 hC₂_nn (crossRayRateC2_def G xStar κ κ₀ x₀) (radialDist_nonneg _ _) hxt_le_x₀
+      (radialDist_nonneg _ _) hyt_le_xt hyt_le_y₀ (radialDist_nonneg _ _)
+      (hStepY hx₀_ne t) (hSubs t).2.2.1 hzt_le_yt
+  have hy₀_raw : x₀ ≠ xStar →
+      radialDist xStar (newtonTraubY G x₀) ≤ rayRateC1 xStar κ κ₀ x₀ * radialDist xStar x₀ :=
+    fun hx₀_ne ↦ by
+    have hraw := (hSubs 0).1; simp only [newtonTraubIter_zero] at hraw
+    have hden : 1 - ∫ u in (0 : ℝ)..(2 * radialDist xStar x₀), κ₀ u ≠ 0 := by linarith
+    refine hraw.trans_eq ?_
+    rw [rayRateC1_def]; field_simp [(radialDist_pos_iff.mpr hx₀_ne).ne', hden]
+  have hStepX : x₀ ≠ xStar → newtonTraubY G x₀ ≠ xStar → newtonTraubZ G x₀ ≠ xStar → ∀ t : ℕ,
+      radialDist xStar (newtonTraubIter G x₀ (t + 1)) ≤
+        (rayRateC1 xStar κ κ₀ x₀ ^ (a + 1) * crossRayRateC2 G xStar κ κ₀ x₀ *
+            crossRayRateC3 G xStar κ κ₀ x₀ /
+          (radialDist xStar x₀ ^ (a + a ^ 2) * radialDist xStar (newtonTraubY G x₀) ^ a *
+            radialDist xStar (newtonTraubZ G x₀) ^ a)) *
+          radialDist xStar (newtonTraubIter G x₀ t) ^ ((a + 1) ^ 2 + a) :=
+    fun hx₀_ne hy₀_ne hz₀_ne t ↦ by
+    have hrx₀_pos : 0 < radialDist xStar x₀ := radialDist_pos_iff.mpr hx₀_ne
+    have hry₀_pos : 0 < radialDist xStar (newtonTraubY G x₀) := radialDist_pos_iff.mpr hy₀_ne
+    have hC₁_pos : 0 < rayRateC1 xStar κ κ₀ x₀ := by
+      by_contra hle
+      have h0 : rayRateC1 xStar κ κ₀ x₀ = 0 := le_antisymm (not_lt.mp hle) hC₁_bds.1
+      have := hy₀_raw hx₀_ne; rw [h0, zero_mul] at this; linarith
+    rcases hSubDecay t with ⟨_, hyt_le_y₀, hzt_le_z₀, _, hzt_le_yt, hx1_le_zt⟩
+    have hIyt₀_le := integral_le_of_le_on
+      (a := 2 * radialDist xStar (newtonTraubY G (newtonTraubIter G x₀ t)))
+      (b := 2 * radialDist xStar (newtonTraubY G x₀)) hInt₀ hNonneg₀
+      (mul_nonneg two_pos.le (radialDist_nonneg _ _)) (by linarith) (by linarith)
+    exact cross_ray_order_step_x ha₀ hInt hNonneg hMono hrx₀_pos hry₀_pos
+      (radialDist_pos_iff.mpr hz₀_ne) hz₀_le_ry₀ hy₀_lt_δ hIy₀₀_lt_one hIyt₀_le hC₁_pos hC₂_nn
+      hC₃_nn (crossRayRateC3_def G xStar κ κ₀ x₀) (radialDist_nonneg _ _)
+      (radialDist_nonneg _ _) hyt_le_y₀ (radialDist_nonneg _ _) hzt_le_yt
+      hzt_le_z₀ (radialDist_nonneg _ _) (hStepY hx₀_ne t) (hStepZ hx₀_ne hy₀_ne t)
+      (hSubs t).2.2.2.2.1 hx1_le_zt
+  have hFactor : x₀ ≠ xStar → newtonTraubY G x₀ ≠ xStar → newtonTraubZ G x₀ ≠ xStar → ∀ t : ℕ,
+      radialDist xStar (newtonTraubIter G x₀ t) ≤
+        (crossRayOrderFactor G xStar κ κ₀ x₀) ^ ((1 + 3 * a + a ^ 2) ^ t - 1) *
+          radialDist xStar x₀ := fun hx₀_ne hy₀_ne hz₀_ne ↦ by
+    have hMaster := master_order_recurrence
+      (rx := fun t ↦ radialDist xStar (newtonTraubIter G x₀ t))
+      (ry := fun t ↦ radialDist xStar (newtonTraubY G (newtonTraubIter G x₀ t)))
+      (rz := fun t ↦ radialDist xStar (newtonTraubZ G (newtonTraubIter G x₀ t)))
+      ha₀ ha₁ hC₁_bds.1 hC₁_bds.2.2.le hC₂_nn hC₂_lt.le hC₃_nn hC₃_lt.le
+      (fun _ ↦ radialDist_nonneg _ _) (radialDist_pos_iff.mpr hy₀_ne)
+      (radialDist_pos_iff.mpr hz₀_ne) (by simpa only [newtonTraubIter_zero] using hy₀_raw hx₀_ne)
+      (by simpa only [newtonTraubIter_zero] using hz₀_le)
+      (by simpa only [newtonTraubIter_zero] using hStepX hx₀_ne hy₀_ne hz₀_ne)
+    intro t; simpa only [crossRayOrderFactor_def, newtonTraubIter_zero] using hMaster t
+  have hContract : ∃ E : ℝ, 0 ≤ E ∧ E < 1 ∧ ∀ t : ℕ,
+      radialDist xStar (newtonTraubIter G x₀ t) ≤
+        E ^ ((1 + 3 * a + a ^ 2) ^ t - 1) * radialDist xStar x₀ := by
+    by_cases hx₀_eq : x₀ = xStar
+    · refine ⟨1 / 2, by norm_num, by norm_num, fun t ↦ ?_⟩
+      rw [hx₀_eq, newtonTraubIter_of_root hRoot, radialDist_self, mul_zero]
+    · have hrx₀_pos : 0 < radialDist xStar x₀ := radialDist_pos_iff.mpr hx₀_eq
+      set rx₀ := radialDist xStar x₀; set C₁ := rayRateC1 xStar κ κ₀ x₀
+      set D := crossRayIntegral κ rx₀ rx₀ / (1 - ∫ u in (0 : ℝ)..(2 * rx₀), κ₀ u)
+      have hCross_pos : 0 < crossRayIntegral κ rx₀ rx₀ := crossRayIntegral_pos_of_pos_on_Ioo
+        hrx₀_pos (hInt.mono_set (by
+          rw [uIcc_of_le (by positivity : (0 : ℝ) ≤ 4 * rx₀), uIcc_of_le h4δ_pos.le]
+          exact Icc_subset_Icc_right (by linarith)))
+        fun u hu ↦ hPos u ⟨hu.1, hu.2.trans_le (by linarith)⟩
+      have hCross_lt := crossRayIntegral_lt_of_pos_on_Ioo hδ
+        hrx₀_pos.le hrx₀_lt hrx₀_pos.le hrx₀_lt hInt hPos
+      have hI₀_le := integral_le_of_le_on (a := 2 * rx₀) (b := 2 * δ) hInt₀ hNonneg₀ (by positivity)
+        (by linarith) le_rfl
+      have hD_pos : 0 < D := div_pos hCross_pos (by linarith)
+      have hD_lt : D < 1 := (div_lt_one (by linarith)).mpr (by linarith [hRadius])
+      set E := max C₁ D; have hE_pos : 0 < E := hD_pos.trans_le (le_max_right _ _)
+      refine ⟨E, hE_pos.le, max_lt hC₁_bds.2.2 hD_lt, order_contracting_of_step ha₀ hE_pos hrx₀_pos
+        (fun _ ↦ radialDist_nonneg _ _) (fun t ↦ ?_)⟩
+      simp only [newtonTraubIter_zero]
+      set rxt := radialDist xStar (newtonTraubIter G x₀ t)
+      set ryt := radialDist xStar (newtonTraubY G (newtonTraubIter G x₀ t))
+      set rzt := radialDist xStar (newtonTraubZ G (newtonTraubIter G x₀ t))
+      set rx1 := radialDist xStar (newtonTraubIter G x₀ (t + 1))
+      rcases hSubDecay t with ⟨hrxt_le_rx₀, _, _, hryt_le_rxt, hrzt_le_ryt, hrx1_le_rzt⟩
+      by_cases hrzt_zero : rzt = 0
+      · have hrx1_zero : rx1 = 0 :=
+          le_antisymm (hrx1_le_rzt.trans_eq hrzt_zero) (radialDist_nonneg _ _)
+        rw [hrx1_zero]
+        exact mul_nonneg
+          (div_nonneg (Real.rpow_nonneg hE_pos.le _) (Real.rpow_nonneg hrx₀_pos.le _))
+          (Real.rpow_nonneg (radialDist_nonneg _ _) _)
+      have hrzt_pos : 0 < rzt := lt_of_le_of_ne (radialDist_nonneg _ _) (Ne.symm hrzt_zero)
+      have hryt_pos : 0 < ryt := hrzt_pos.trans_le hrzt_le_ryt
+      have hrxt_pos : 0 < rxt := hryt_pos.trans_le hryt_le_rxt
+      have hyt_E : ryt ≤ (E / rx₀ ^ a) * rxt ^ (a + 1) := (hStepY hx₀_eq t).trans
+        (mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right (le_max_left _ _) (by positivity))
+          (by positivity))
+      have hrzt_a : rzt ≤ (E ^ 2 / rx₀ ^ (2 * a)) * rxt ^ (2 * a + 1) := by
+        have hCr := crossRayIntegral_le_rpow_mul ha₀ hInt hNonneg hMono hrxt_pos.le hrxt_le_rx₀
+          hryt_pos.le (hryt_le_rxt.trans hrxt_le_rx₀) hryt_le_rxt hrx₀_pos le_rfl (by linarith)
+        have hRat : crossRayIntegral κ rxt ryt / (1 - ∫ u in (0 : ℝ)..(2 * rxt), κ₀ u) ≤
+            (rxt / rx₀) ^ a * E := by
+          have h1 : crossRayIntegral κ rxt ryt / (1 - ∫ u in (0 : ℝ)..(2 * rxt), κ₀ u) ≤
+              ((rxt / rx₀) ^ a * crossRayIntegral κ rx₀ rx₀) /
+                (1 - ∫ u in (0 : ℝ)..(2 * rx₀), κ₀ u) :=
+            div_le_div₀ (by positivity) hCr (by linarith) (by linarith [hIxt₀_le t])
+          exact (h1.trans_eq (by rw [show D = _ from rfl]; ring)).trans
+            (mul_le_mul_of_nonneg_left (le_max_right _ _) (by positivity))
+        refine ((hSubs t).2.2.1.trans
+          (mul_le_mul hRat hyt_E hryt_pos.le (by positivity))).trans_eq ?_
+        rw [Real.div_rpow hrxt_pos.le hrx₀_pos.le,
+          show rx₀ ^ (2 * a) = rx₀ ^ a * rx₀ ^ a by
+            rw [show (2 : ℝ) * a = a + a by ring, Real.rpow_add hrx₀_pos],
+          show rxt ^ (2 * a + 1) = rxt ^ a * rxt ^ (a + 1) by
+            rw [show (2 : ℝ) * a + 1 = a + (a + 1) by ring, Real.rpow_add hrxt_pos]]; ring
+      have hryt_a : (ryt / rx₀) ^ a ≤ (E ^ a / rx₀ ^ (a + a ^ 2)) * rxt ^ (a ^ 2 + a) := by
+        refine (Real.rpow_le_rpow (by positivity)
+          (div_le_div_of_nonneg_right hyt_E hrx₀_pos.le) ha₀).trans_eq ?_
+        rw [Real.div_rpow (by positivity) hrx₀_pos.le,
+          Real.mul_rpow (by positivity) (by positivity), Real.div_rpow hE_pos.le (by positivity),
+          ← Real.rpow_mul hrx₀_pos.le, ← Real.rpow_mul hrxt_pos.le,
+          show a * a = a ^ 2 by ring, show (a + 1) * a = a ^ 2 + a by ring,
+          Real.rpow_add hrx₀_pos]; ring
+      have hRatX : crossRayIntegral κ ryt rzt / (1 - ∫ u in (0 : ℝ)..(2 * ryt), κ₀ u) ≤
+          (ryt / rx₀) ^ a * E := by
+        have hryt_le_rx₀ := hryt_le_rxt.trans hrxt_le_rx₀
+        have hCr := crossRayIntegral_le_rpow_mul ha₀ hInt hNonneg hMono hryt_pos.le hryt_le_rx₀
+          hrzt_pos.le (hrzt_le_ryt.trans hryt_le_rx₀) hrzt_le_ryt hrx₀_pos le_rfl (by linarith)
+        have hIyt₀_le := integral_le_of_le_on (a := 2 * ryt) (b := 2 * rx₀) hInt₀ hNonneg₀
+          (mul_nonneg two_pos.le hryt_pos.le) (by linarith) (by linarith)
+        have h1 : crossRayIntegral κ ryt rzt / (1 - ∫ u in (0 : ℝ)..(2 * ryt), κ₀ u) ≤
+            ((ryt / rx₀) ^ a * crossRayIntegral κ rx₀ rx₀) /
+              (1 - ∫ u in (0 : ℝ)..(2 * rx₀), κ₀ u) :=
+          div_le_div₀ (by positivity) hCr (by linarith) (by linarith)
+        exact (h1.trans_eq (by rw [show D = _ from rfl]; ring)).trans
+          (mul_le_mul_of_nonneg_left (le_max_right _ _) (by positivity))
+      have hE_exp : E ^ (a + 3) ≤ E ^ (3 * a + a ^ 2) :=
+        Real.rpow_le_rpow_of_exponent_ge hE_pos (max_lt hC₁_bds.2.2 hD_lt).le (by nlinarith)
+      have hStep := (hSubs t).2.2.2.2.1.trans (mul_le_mul_of_nonneg_right
+        (hRatX.trans (mul_le_mul_of_nonneg_right hryt_a hE_pos.le)) hrzt_pos.le)
+      refine (hStep.trans (mul_le_mul_of_nonneg_left hrzt_a (by positivity))).trans ?_
+      rw [show rx₀ ^ (3 * a + a ^ 2) = rx₀ ^ (a + a ^ 2) * rx₀ ^ (2 * a) by
+            rw [← Real.rpow_add hrx₀_pos]; congr 1; ring,
+          show rxt ^ (1 + 3 * a + a ^ 2) = rxt ^ (a ^ 2 + a) * rxt ^ (2 * a + 1) by
+            rw [← Real.rpow_add hrxt_pos]; congr 1; ring]
+      have hE_id : E ^ a * E * E ^ 2 = E ^ (a + 3) := by
+        rw [show a + 3 = a + (1 + 2) by ring, Real.rpow_add hE_pos, Real.rpow_add hE_pos,
+          Real.rpow_one, show (E ^ (2 : ℝ)) = E ^ (2 : ℕ) by norm_cast]; ring
+      calc ((E ^ a / rx₀ ^ (a + a ^ 2)) * rxt ^ (a ^ 2 + a) * E) *
+            ((E ^ 2 / rx₀ ^ (2 * a)) * rxt ^ (2 * a + 1))
+          = ((E ^ a * E * E ^ 2) / (rx₀ ^ (a + a ^ 2) * rx₀ ^ (2 * a))) *
+              (rxt ^ (a ^ 2 + a) * rxt ^ (2 * a + 1)) := by ring
+        _ = (E ^ (a + 3) / (rx₀ ^ (a + a ^ 2) * rx₀ ^ (2 * a))) *
+              (rxt ^ (a ^ 2 + a) * rxt ^ (2 * a + 1)) := by rw [hE_id]
+        _ ≤ _ := mul_le_mul_of_nonneg_right
+            (div_le_div_of_nonneg_right hE_exp (by positivity)) (by positivity)
+  exact ⟨fun _ ↦ ⟨hC₁_bds.1, hC₁_bds.2.2⟩, hFinite, hStepY, hStepZ, hStepX, hFactor, hContract⟩
 
 /-! ### Repaired Monotone $\kappa$-Average Fifth-Order Convergence -/
 
@@ -1305,112 +1335,113 @@ theorem theorem_5_1_order_repaired [CompleteSpace X] [CompleteSpace Y]
 $\kappa_0$-average and monotone single-ray / cross-ray $\kappa$-average conditions on
 $B(x^*, \delta)$ with
 $\mathrm{crossRayIntegral}(\kappa, \delta, \delta) + \int_0^{2\delta} \kappa_0(u)\,du \le 1$:
-when $x_0 \in B(x^*, \delta)$ satisfies $y_0 \ne x^*$ and $z_0 \ne x^*$, the iteration converges
-to $x^*$ with fifth-order substep bounds and both the squared-$C_1$ order bound
-(`crossRayOrderFactor`) and the unsquared-$C_1$ order bound (`theorem3OrderFactor`). -/
+for every $x_0 \in B(x^*, \delta)$, $x_t$ remains in $B(x^*, \delta)$ and converges to $x^*$,
+$y_0 = x^* \lor z_0 = x^*$ gives exact one-step convergence, guarded fifth-order substep and
+explicit order-factor bounds (`crossRayOrderFactor` and `theorem3OrderFactor`, both $\ge 1$ when
+$y_0, z_0 \ne x^*$) hold, and a genuine contracting bound $\rho(x_t) \le E^{5^t - 1} \rho(x_0)$
+holds with $0 \le E < 1$. -/
 theorem theorem_3_1_repaired [CompleteSpace X] [CompleteSpace Y]
     {G : X → Y} {xStar x₀ : X} {δ : ℝ} {κ κ₀ : ℝ → ℝ}
-    (hδ : 0 < δ)
-    (hRoot : G xStar = 0)
+    (hδ : 0 < δ) (hRoot : G xStar = 0)
     (hDiff : ∀ x ∈ Metric.ball xStar δ, DifferentiableAt ℝ G x)
     (hCont : ContinuousOn (fderiv ℝ G) (Metric.ball xStar δ))
-    (hInv : (fderiv ℝ G xStar).IsInvertible)
-    (hLip₀ : IsAverageCenterLipschitz G xStar δ κ₀)
+    (hInv : (fderiv ℝ G xStar).IsInvertible) (hLip₀ : IsAverageCenterLipschitz G xStar δ κ₀)
     (hLipRay : IsRayAverageLipschitz G xStar δ κ)
     (hLipCross : IsCrossRayAverageLipschitz G xStar δ κ)
-    (hNonneg₀ : ∀ u ∈ Icc 0 (2 * δ), 0 ≤ κ₀ u)
-    (hMono₀ : MonotoneOn κ₀ (Ioc 0 (2 * δ)))
-    (hNonneg : ∀ u ∈ Icc 0 (4 * δ), 0 ≤ κ u)
-    (hPos : ∀ u ∈ Ioo 0 (4 * δ), 0 < κ u)
+    (hNonneg₀ : ∀ u ∈ Icc 0 (2 * δ), 0 ≤ κ₀ u) (hMono₀ : MonotoneOn κ₀ (Ioc 0 (2 * δ)))
+    (hNonneg : ∀ u ∈ Icc 0 (4 * δ), 0 ≤ κ u) (hPos : ∀ u ∈ Ioo 0 (4 * δ), 0 < κ u)
     (hMono : MonotoneOn κ (Ioc 0 (4 * δ)))
     (hRadius : crossRayIntegral κ δ δ + (∫ u in (0 : ℝ)..(2 * δ), κ₀ u) ≤ 1)
-    (hx₀ : x₀ ∈ Metric.ball xStar δ)
-    (hy₀_ne : newtonTraubY G x₀ ≠ xStar)
-    (hz₀_ne : newtonTraubZ G x₀ ≠ xStar) :
-    (0 ≤ rayRateC1 xStar κ κ₀ x₀ ∧ rayRateC1 xStar κ κ₀ x₀ < 1) ∧
+    (hx₀ : x₀ ∈ Metric.ball xStar δ) :
+    (x₀ ≠ xStar → 0 ≤ rayRateC1 xStar κ κ₀ x₀ ∧ rayRateC1 xStar κ κ₀ x₀ < 1) ∧
       (0 ≤ crossRayRateC2 G xStar κ κ₀ x₀ ∧ crossRayRateC2 G xStar κ κ₀ x₀ < 1) ∧
       (0 ≤ crossRayRateC3 G xStar κ κ₀ x₀ ∧ crossRayRateC3 G xStar κ κ₀ x₀ < 1) ∧
       (∀ t : ℕ, newtonTraubIter G x₀ t ∈ Metric.ball xStar δ) ∧
-      (∀ t : ℕ,
-        let xt := newtonTraubIter G x₀ t
-        let yt := newtonTraubY G xt
-        let zt := newtonTraubZ G xt
-        radialDist xStar yt ≤
-          (rayRateC1 xStar κ κ₀ x₀ / radialDist xStar x₀) * (radialDist xStar xt) ^ 2 ∧
-          radialDist xStar zt ≤
-            (rayRateC1 xStar κ κ₀ x₀ * crossRayRateC2 G xStar κ κ₀ x₀ /
-              (radialDist xStar x₀ * radialDist xStar (newtonTraubY G x₀))) *
-              (radialDist xStar xt) ^ 3 ∧
-          radialDist xStar (newtonTraubIter G x₀ (t + 1)) ≤
-            ((rayRateC1 xStar κ κ₀ x₀) ^ 2 * crossRayRateC2 G xStar κ κ₀ x₀ *
-                crossRayRateC3 G xStar κ κ₀ x₀ /
-              ((radialDist xStar x₀) ^ 2 * radialDist xStar (newtonTraubY G x₀) *
-                radialDist xStar (newtonTraubZ G x₀))) *
-              (radialDist xStar xt) ^ 5) ∧
-      (∀ t : ℕ,
+      (newtonTraubY G x₀ = xStar ∨ newtonTraubZ G x₀ = xStar →
+        ∀ t : ℕ, 1 ≤ t → newtonTraubIter G x₀ t = xStar) ∧
+      (x₀ ≠ xStar → ∀ t : ℕ,
+        radialDist xStar (newtonTraubY G (newtonTraubIter G x₀ t)) ≤
+          (rayRateC1 xStar κ κ₀ x₀ / radialDist xStar x₀) *
+            (radialDist xStar (newtonTraubIter G x₀ t)) ^ 2) ∧
+      (x₀ ≠ xStar → newtonTraubY G x₀ ≠ xStar → ∀ t : ℕ,
+        radialDist xStar (newtonTraubZ G (newtonTraubIter G x₀ t)) ≤
+          (rayRateC1 xStar κ κ₀ x₀ * crossRayRateC2 G xStar κ κ₀ x₀ /
+            (radialDist xStar x₀ * radialDist xStar (newtonTraubY G x₀))) *
+            (radialDist xStar (newtonTraubIter G x₀ t)) ^ 3) ∧
+      (x₀ ≠ xStar → newtonTraubY G x₀ ≠ xStar → newtonTraubZ G x₀ ≠ xStar → ∀ t : ℕ,
+        radialDist xStar (newtonTraubIter G x₀ (t + 1)) ≤
+          ((rayRateC1 xStar κ κ₀ x₀) ^ 2 * crossRayRateC2 G xStar κ κ₀ x₀ *
+              crossRayRateC3 G xStar κ κ₀ x₀ /
+            ((radialDist xStar x₀) ^ 2 * radialDist xStar (newtonTraubY G x₀) *
+              radialDist xStar (newtonTraubZ G x₀))) *
+            (radialDist xStar (newtonTraubIter G x₀ t)) ^ 5) ∧
+      (x₀ ≠ xStar → newtonTraubY G x₀ ≠ xStar → newtonTraubZ G x₀ ≠ xStar → ∀ t : ℕ,
         radialDist xStar (newtonTraubIter G x₀ t) ≤
           (crossRayOrderFactor G xStar κ κ₀ x₀) ^ ((5 : ℝ) ^ t - 1) *
             radialDist xStar x₀) ∧
-      (∀ t : ℕ,
+      (x₀ ≠ xStar → newtonTraubY G x₀ ≠ xStar → newtonTraubZ G x₀ ≠ xStar → ∀ t : ℕ,
         radialDist xStar (newtonTraubIter G x₀ t) ≤
           (theorem3OrderFactor G xStar κ κ₀ x₀) ^ ((5 : ℝ) ^ t - 1) *
             radialDist xStar x₀) ∧
+      (∃ E : ℝ, 0 ≤ E ∧ E < 1 ∧
+        ∀ t : ℕ,
+          radialDist xStar (newtonTraubIter G x₀ t) ≤
+            E ^ ((5 : ℝ) ^ t - 1) * radialDist xStar x₀) ∧
       Tendsto (newtonTraubIter G x₀) atTop (nhds xStar) := by
-  have hInt₀ : IntervalIntegrable κ₀ volume 0 (2 * δ) :=
-    intervalIntegrable_of_monotoneOn_Ioc (by positivity) hNonneg₀ hMono₀
-  have hInt : IntervalIntegrable κ volume 0 (4 * δ) :=
-    intervalIntegrable_of_monotoneOn_Ioc (by positivity) hNonneg hMono
-  have hMonoWeak : MonotoneOn (weakAverageFn 1 κ) (Ioc 0 (4 * δ)) := by
-    intro u hu v hv huv
-    rw [weakAverageFn_def, weakAverageFn_def]
-    simpa using hMono hu hv huv
+  have hInt₀ := intervalIntegrable_of_monotoneOn_Ioc (by positivity : 0 ≤ 2 * δ) hNonneg₀ hMono₀
+  have hInt := intervalIntegrable_of_monotoneOn_Ioc (by positivity : 0 ≤ 4 * δ) hNonneg hMono
+  have hMonoWeak : MonotoneOn (weakAverageFn 1 κ) (Ioc 0 (4 * δ)) := fun u hu v hv huv ↦ by
+    rw [weakAverageFn_def, weakAverageFn_def]; simpa using hMono hu hv huv
   obtain ⟨_, hC₂_bds, hC₃_bds, hMem, _, _, hTendsto⟩ :=
     theorem_5_1_linear_repaired hδ hRoot hDiff hCont hInv hLip₀ hLipRay hLipCross
       hInt₀ hNonneg₀ hInt hNonneg hPos hRadius hx₀
-  obtain ⟨hC₁_bds, hSteps1, hOrd1⟩ :=
+  obtain ⟨hC₁_bds, hFinite, hStepY, hStepZ, hStepX, hOrd1, hContract1⟩ :=
     theorem_5_1_order_repaired hδ zero_le_one le_rfl hRoot hDiff hCont hInv hLip₀ hLipRay
-      hLipCross hInt₀ hNonneg₀ hInt hNonneg hPos hMonoWeak hRadius hx₀ hy₀_ne hz₀_ne
-  have hOrdCross : ∀ t : ℕ,
+      hLipCross hInt₀ hNonneg₀ hInt hNonneg hPos hMonoWeak hRadius hx₀
+  have h5 : (1 : ℝ) + 3 * 1 + 1 ^ 2 = 5 := by norm_num
+  have hOrdCross : x₀ ≠ xStar → newtonTraubY G x₀ ≠ xStar → newtonTraubZ G x₀ ≠ xStar → ∀ t : ℕ,
       radialDist xStar (newtonTraubIter G x₀ t) ≤
-        (crossRayOrderFactor G xStar κ κ₀ x₀) ^ ((5 : ℝ) ^ t - 1) * radialDist xStar x₀ := by
-    intro t
-    have h5 : (1 : ℝ) + 3 * 1 + 1 ^ 2 = 5 := by norm_num
-    simpa only [h5] using hOrd1 t
-  have hOrdUnsq : ∀ t : ℕ,
+        (crossRayOrderFactor G xStar κ κ₀ x₀) ^ ((5 : ℝ) ^ t - 1) * radialDist xStar x₀ :=
+    fun hx hy hz t ↦ by simpa only [h5] using hOrd1 hx hy hz t
+  have hOrdUnsq : x₀ ≠ xStar → newtonTraubY G x₀ ≠ xStar → newtonTraubZ G x₀ ≠ xStar → ∀ t : ℕ,
       radialDist xStar (newtonTraubIter G x₀ t) ≤
-        (theorem3OrderFactor G xStar κ κ₀ x₀) ^ ((5 : ℝ) ^ t - 1) * radialDist xStar x₀ := by
-    intro t
-    have hry₀_nn := radialDist_nonneg xStar (newtonTraubY G x₀)
-    have hrz₀_nn := radialDist_nonneg xStar (newtonTraubZ G x₀)
-    have hrx₀_nn := radialDist_nonneg xStar x₀
+        (theorem3OrderFactor G xStar κ κ₀ x₀) ^ ((5 : ℝ) ^ t - 1) * radialDist xStar x₀ :=
+    fun hx hy hz t ↦ by
+    have h1 := (hC₁_bds hx).1; have h2 := hC₂_bds.1
+    have hrx₀ := radialDist_nonneg xStar x₀
+    have hry₀ := radialDist_nonneg xStar (newtonTraubY G x₀)
+    have hrz₀ := radialDist_nonneg xStar (newtonTraubZ G x₀)
     have hTh3_nn : 0 ≤ theorem3OrderFactor G xStar κ κ₀ x₀ := by
-      rw [theorem3OrderFactor_def]
-      exact div_nonneg (mul_nonneg (mul_nonneg hC₁_bds.1 hC₂_bds.1) (sq_nonneg _))
-        (mul_nonneg hry₀_nn hrz₀_nn)
+      rw [theorem3OrderFactor_def]; positivity
     have hCross_nn : 0 ≤ crossRayOrderFactor G xStar κ κ₀ x₀ := by
-      rw [crossRayOrderFactor_def]
-      exact div_nonneg (mul_nonneg (mul_nonneg (sq_nonneg _) hC₂_bds.1) (sq_nonneg _))
-        (mul_nonneg hry₀_nn hrz₀_nn)
-    have hCross_le_Th3 :
-        crossRayOrderFactor G xStar κ κ₀ x₀ ≤ theorem3OrderFactor G xStar κ κ₀ x₀ := by
-      have hRel : crossRayOrderFactor G xStar κ κ₀ x₀ =
-          rayRateC1 xStar κ κ₀ x₀ * theorem3OrderFactor G xStar κ κ₀ x₀ := by
-        rw [crossRayOrderFactor_def, theorem3OrderFactor_def]; ring
-      rw [hRel]
-      exact mul_le_of_le_one_left hTh3_nn hC₁_bds.2.le
-    have hexp_nn : 0 ≤ (5 : ℝ) ^ t - 1 :=
-      sub_nonneg.mpr (one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 5))
-    exact (hOrdCross t).trans (mul_le_mul_of_nonneg_right
-      (Real.rpow_le_rpow hCross_nn hCross_le_Th3 hexp_nn) hrx₀_nn)
-  refine ⟨hC₁_bds, hC₂_bds, hC₃_bds, hMem, fun t ↦ ?_, hOrdCross, hOrdUnsq, hTendsto⟩
-  have hst := hSteps1 t
-  dsimp only at hst ⊢
-  have he1 : (1 : ℝ) + 1 = (2 : ℕ) := by norm_num
-  have he2 : 2 * (1 : ℝ) + 1 = (3 : ℕ) := by norm_num
-  have he3 : ((1 : ℝ) + 1) ^ 2 + 1 = (5 : ℕ) := by norm_num
-  have he4 : (1 : ℝ) + 1 ^ 2 = (2 : ℕ) := by norm_num
-  rw [he3, he1, he2, he4, Real.rpow_one, Real.rpow_one, Real.rpow_one] at hst
-  simpa only [Real.rpow_natCast] using hst
+      rw [crossRayOrderFactor_def]; positivity
+    have hCross_le_Th3 : crossRayOrderFactor G xStar κ κ₀ x₀ ≤
+        theorem3OrderFactor G xStar κ κ₀ x₀ := by
+      rw [show crossRayOrderFactor G xStar κ κ₀ x₀ =
+        rayRateC1 xStar κ κ₀ x₀ * theorem3OrderFactor G xStar κ κ₀ x₀ by
+        rw [crossRayOrderFactor_def, theorem3OrderFactor_def]; ring]
+      exact mul_le_of_le_one_left hTh3_nn (hC₁_bds hx).2.le
+    exact (hOrdCross hx hy hz t).trans (mul_le_mul_of_nonneg_right (Real.rpow_le_rpow hCross_nn
+      hCross_le_Th3 (sub_nonneg.mpr (one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 5))))
+      (radialDist_nonneg _ _))
+  have hContract : ∃ E : ℝ, 0 ≤ E ∧ E < 1 ∧ ∀ t : ℕ,
+      radialDist xStar (newtonTraubIter G x₀ t) ≤ E ^ ((5 : ℝ) ^ t - 1) * radialDist xStar x₀ := by
+    rcases hContract1 with ⟨E, hE₀, hE₁, hEt⟩
+    exact ⟨E, hE₀, hE₁, fun t ↦ by simpa only [h5] using hEt t⟩
+  refine ⟨hC₁_bds, hC₂_bds, hC₃_bds, hMem, hFinite,
+    fun hx t ↦ by
+      simpa only [show (1 : ℝ) + 1 = (2 : ℕ) by norm_num, Real.rpow_natCast, Real.rpow_one,
+        pow_one] using hStepY hx t,
+    fun hx hy t ↦ by
+      simpa only [show 2 * (1 : ℝ) + 1 = (3 : ℕ) by norm_num, Real.rpow_natCast, Real.rpow_one,
+        pow_one] using hStepZ hx hy t,
+    fun hx hy hz t ↦ by
+      have hst := hStepX hx hy hz t
+      rw [show ((1 : ℝ) + 1) ^ 2 + 1 = (5 : ℕ) by norm_num] at hst
+      simpa only [show (1 : ℝ) + 1 = (2 : ℕ) by norm_num,
+        show (1 : ℝ) + 1 ^ 2 = (2 : ℕ) by norm_num, Real.rpow_natCast, Real.rpow_one,
+        pow_one] using hst,
+    hOrdCross, hOrdUnsq, hContract, hTendsto⟩
 
 /-! ### Exact One-Step Consequence of the Literal Cross-Point Hypothesis -/
 
@@ -1432,8 +1463,7 @@ theorem literal_eq_2_3_exact_one_step [CompleteSpace X] [CompleteSpace Y]
   have hδ : 0 < δ := (radialDist_nonneg xStar x₀).trans_lt (mem_ball_iff_radialDist_lt.mp hx₀)
   have hxStar_mem : xStar ∈ Metric.ball xStar δ := Metric.mem_ball_self hδ
   have hZero : ∀ u ∈ Metric.ball xStar δ, ∀ v ∈ Metric.ball xStar δ,
-      ‖(fderiv ℝ G xStar).inverse.comp (fderiv ℝ G u - fderiv ℝ G v)‖ = 0 := by
-    intro u hu v hv
+      ‖(fderiv ℝ G xStar).inverse.comp (fderiv ℝ G u - fderiv ℝ G v)‖ = 0 := fun u hu v hv ↦ by
     have h1 := (isLiteralAverageRadiusLipschitz_iff.mp hLipLit) u hu v hv 1 ⟨zero_le_one, le_rfl⟩
     rw [rayPoint_one, one_mul, intervalIntegral.integral_same] at h1
     exact le_antisymm h1 (norm_nonneg _)
@@ -1441,37 +1471,21 @@ theorem literal_eq_2_3_exact_one_step [CompleteSpace X] [CompleteSpace Y]
     (hZero x₀ hx₀ xStar hxStar_mem).le zero_lt_one
   have hMaster := norm_sub_inverse_apply_sub_root_le hRoot hDiff hCont hInv hx₀ hBanach.1
   rw [← newtonTraubY_eq_sub] at hMaster
-  have hIntZero : (∫ τ in (0 : ℝ)..1,
-      ‖(fderiv ℝ G xStar).inverse.comp
-        (fderiv ℝ G x₀ - fderiv ℝ G (rayPoint xStar x₀ τ))‖ * radialDist xStar x₀) = 0 := by
-    have hEq : EqOn
-        (fun τ : ℝ ↦
-          ‖(fderiv ℝ G xStar).inverse.comp
-            (fderiv ℝ G x₀ - fderiv ℝ G (rayPoint xStar x₀ τ))‖ * radialDist xStar x₀)
-        (fun _ ↦ 0) (uIcc 0 1) := by
-      rw [uIcc_of_le zero_le_one]
-      intro τ hτ
-      dsimp only
-      rw [hZero x₀ hx₀ (rayPoint xStar x₀ τ) (rayPoint_mem_ball hx₀ hτ.1 hτ.2), zero_mul]
-    rw [intervalIntegral.integral_congr hEq, intervalIntegral.integral_zero]
+  have hIntZero : (∫ τ in (0 : ℝ)..1, ‖(fderiv ℝ G xStar).inverse.comp
+      (fderiv ℝ G x₀ - fderiv ℝ G (rayPoint xStar x₀ τ))‖ * radialDist xStar x₀) = 0 := by
+    refine (intervalIntegral.integral_congr (g := fun _ ↦ (0 : ℝ)) fun τ hτ ↦ ?_).trans
+      intervalIntegral.integral_zero
+    rw [uIcc_of_le zero_le_one] at hτ
+    exact mul_eq_zero_of_left
+      (hZero x₀ hx₀ (rayPoint xStar x₀ τ) (rayPoint_mem_ball hx₀ hτ.1 hτ.2)) _
   rw [hIntZero, mul_zero] at hMaster
   have hy₀ : newtonTraubY G x₀ = xStar :=
     radialDist_eq_zero_iff.mp (le_antisymm hMaster (radialDist_nonneg _ _))
-  have hz₀ : newtonTraubZ G x₀ = xStar := by
-    rw [newtonTraubZ_def, hy₀, hRoot, map_zero, sub_zero]
-  have hStep_x₀ : newtonTraubStep G x₀ = xStar := by
-    rw [newtonTraubStep_def, hy₀, hz₀, hRoot, map_zero, sub_zero]
-  have hStep_root : newtonTraubStep G xStar = xStar := by
-    have hyS : newtonTraubY G xStar = xStar := by
-      rw [newtonTraubY_eq_sub, hRoot, map_zero, sub_zero]
-    have hzS : newtonTraubZ G xStar = xStar := by
-      rw [newtonTraubZ_def, hyS, hRoot, map_zero, sub_zero]
-    rw [newtonTraubStep_def, hyS, hzS, hRoot, map_zero, sub_zero]
-  have hIter : ∀ t : ℕ, newtonTraubIter G x₀ (t + 1) = xStar := by
-    intro t
-    induction t with
-    | zero => simpa only [newtonTraubIter_succ, newtonTraubIter_zero] using hStep_x₀
-    | succ t ih => rw [newtonTraubIter_succ, ih, hStep_root]
+  have hz₀ := newtonTraubZ_eq_of_newtonTraubY_eq_root hRoot hy₀
+  have hIter : ∀ t : ℕ, newtonTraubIter G x₀ (t + 1) = xStar := fun t ↦
+    newtonTraubIter_eq_root_of_ge hRoot (by
+      rw [newtonTraubIter_succ, newtonTraubIter_zero]
+      exact newtonTraubStep_eq_of_newtonTraubZ_eq_root hRoot hz₀) (Nat.succ_pos t)
   refine ⟨hy₀, hz₀, hIter, ?_⟩
   rw [← tendsto_add_atTop_iff_nat 1]
   simpa only [hIter] using tendsto_const_nhds

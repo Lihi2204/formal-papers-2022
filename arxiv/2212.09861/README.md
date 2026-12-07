@@ -1,5 +1,7 @@
 # Extending Grundy Domination to $k$-Grundy Domination (`arXiv:2212.09861`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Extending Grundy domination to $k$-Grundy domination* by Rebekah Herrman
 and Stephen G. Z. Smith (`arXiv:2212.09861v1`). All declarations in `Papers/arxiv_2212_09861/` are
 isolated inside `namespace Papers.arxiv_2212_09861`, exported via `Papers/arxiv_2212_09861.lean`,

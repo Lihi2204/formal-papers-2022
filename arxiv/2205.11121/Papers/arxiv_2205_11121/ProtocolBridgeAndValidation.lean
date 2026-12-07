@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Carette, "A normal approximation for
-   joint frequency estimatation under Local Differential Privacy", arXiv:2205.11121 (v1),
+   joint frequency estimatation under Local Differential Privacy", arXiv:2205.11121 (v2),
    https://arxiv.org/abs/2205.11121. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ This module formalizes the end-to-end bridge from multi-feature product Unary En
 to the Perturbed Multi-Dimensional Histogram (PMDH) model, the hypergeometric and Gaussian Schur
 complement validations of conditional co-occurrence distributions, the four-variable binary
 validation benchmark, and Lean counterexamples for compiled-source discrepancies in
-`arXiv:2205.11121v1`,
+`arXiv:2205.11121v2`,
 under standard Lean axioms.
 
 ## Main declarations
@@ -65,11 +65,11 @@ under standard Lean axioms.
   `Papers.arxiv_2205_11121.appendix_t_var_inner_sum_eq`,
   `Papers.arxiv_2205_11121.erratum_appendix_t_var_sign_witness`, and
   `Papers.arxiv_2205_11121.erratum_appendix_t_var_sign_ne_witness`: formal counterexamples and
-  repaired identities for the compiled-source discrepancies in `arXiv:2205.11121v1`.
+  repaired identities for the compiled-source discrepancies in `arXiv:2205.11121v2`.
 
 ## Source correspondence
 
-From `XTable_mathModel.tex` (`arXiv:2205.11121v1`):
+From `XTable_mathModel.tex` (`arXiv:2205.11121v2`):
 
 * Sections 2.3–2.4: `productUnaryEncoding`, `recordFeatureSet`, `evidenceMatrix`,
   `map_evidenceMatrix_productUnaryEncoding_eq_pmdhMeasure`, and

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Craig Miller,
-   "The $\mathcal{R}$-height of semigroups and their bi-ideals", arXiv:2204.03377 (v1),
-   https://arxiv.org/abs/2204.03377v1. Original paper copyright (c) 2022 Craig Miller, licensed
+   "The $\mathcal{R}$-height of semigroups and their bi-ideals", arXiv:2204.03377 (v2),
+   https://arxiv.org/abs/2204.03377v2. Original paper copyright (c) 2022 Craig Miller, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import Mathlib.Data.Fintype.Card
 
 This module defines the finite semigroup presentation `LeftCSSemigroup n` ($n \ge 2$) and its
 left ideal `leftCSIdeal n` from Theorem `\label{thm:leftideal,CS}` of Craig Miller,
-*"The $\mathcal{R}$-height of semigroups and their bi-ideals"* (`arXiv:2204.03377v1`,
+*"The $\mathcal{R}$-height of semigroups and their bi-ideals"* (`arXiv:2204.03377v2`,
 `main.tex:660-671`), establishes the normal-form bijection onto
 `Option (Fin 3 × Fin (n - 1) × Fin 2)` (showing $|S| = 6(n - 1) + 1$) via a van der Waerden
 right-action representation on $6(n - 1) + 2$ states, and exports the right- and
@@ -34,7 +34,7 @@ left-multiplication tables used in `LeftCSAndHeightComparisons`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2204.03377v1`, Section 4, lines 660–671):
+- `main.tex` (`arXiv:2204.03377v2`, Section 4, lines 660–671):
   presentation semigroup $S$ with $|S| = 6(n - 1) + 1$ and left ideal $A = S^1 \{x, y\}$.
 
 ## Formalization Notes

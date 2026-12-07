@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
 Authors: Minh Hoang Trinh, Dung Van Vu, Quoc Van Tran, Hyo-Sung Ahn.
-Title: Matrix-Scaled Consensus (arXiv:2204.10723v1, 2022-04-22).
+Title: Matrix-Scaled Consensus (arXiv:2204.10723v3, 2022-04-22).
 Source: https://arxiv.org/abs/2204.10723.
 Copyright © 2022 Minh Hoang Trinh, Dung Van Vu, Quoc Van Tran, Hyo-Sung Ahn.
 License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/ and
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Matrix-Scaled Consensus of Single-Integrator Agents
 
 This module formalizes Section 3 of *Matrix-Scaled Consensus*
-(`arXiv:2204.10723v1`) on canonical `Mathlib` and `PaperLib` carriers inside
+(`arXiv:2204.10723v3`) on canonical `Mathlib` and `PaperLib` carriers inside
 `namespace Papers.arxiv_2204_10723`:
 
 1. **Single-integrator consensus dynamics (`eqs. (4)–(6)`)**: defines `mscSingleRHS`
@@ -72,7 +72,7 @@ This module formalizes Section 3 of *Matrix-Scaled Consensus*
 ## Source correspondence
 
 * Section 3 of `generic-color.tex`
-  (`arXiv:2204.10723v1`):
+  (`arXiv:2204.10723v3`):
   * Equations `(4)`–`(6)`:
     `mscSingleRHS`, `mscSingleRHS_eq_absMatrix`,
     `mscSingleStateMatrix`, `mscTheta`,
@@ -129,7 +129,7 @@ theorem mscSingleRHS_apply (G : SimpleGraph V) [DecidableRel G.Adj]
       signDefinite (S i) • ∑ j ∈ G.neighborFinset i, (S j *ᵥ x j - S i *ᵥ x i) := by
   rfl
 
-/-- Equivalent inverse-scaled formula `eq. (4)` of `arXiv:2204.10723v1`:
+/-- Equivalent inverse-scaled formula `eq. (4)` of `arXiv:2204.10723v3`:
 `u_i = |S_i| *ᵥ ∑ j ∈ N_i, (S_i⁻¹ *ᵥ (S_j *ᵥ x_j) - x_i)`. -/
 theorem mscSingleRHS_eq_absMatrix (G : SimpleGraph V) [DecidableRel G.Adj]
     {S : V → Matrix (Fin d) (Fin d) ℝ}
@@ -678,7 +678,7 @@ theorem isHurwitzStable_neg_mscTheta_sub_mscProj {G : SimpleGraph V} [DecidableR
   have hpos := re_pos_of_ne_zero_of_isRoot_mscTheta hS hchar (neg_ne_zero.mpr hz0)
   simpa using hpos
 
-/-- **Lemma 2 ( of `arXiv:2204.10723v1`)**:
+/-- **Lemma 2 ( of `arXiv:2204.10723v3`)**:
 On a connected undirected graph with positive or negative definite scaling matrices `S i`,
 `mscTheta G S` has `d` zero eigenvalues (counted with algebraic multiplicity) and
 `Fintype.card V * d - d` eigenvalues with strictly positive real parts. -/
@@ -711,7 +711,7 @@ theorem mscTheta_spectral_multiplicity {G : SimpleGraph V} [DecidableRel G.Adj]
   simp only [Fintype.card_prod, Fintype.card_fin] at hposcard
   exact ⟨hcount0, hposcard, hspec⟩
 
-/-- **Exponential flow limit (`eq. (10)` of `arXiv:2204.10723v1`)**:
+/-- **Exponential flow limit (`eq. (10)` of `arXiv:2204.10723v3`)**:
 on a connected undirected graph with definite scaling matrices `S i`,
 `lim_{t → +∞} exp(-t • \Theta) = mscProj S`. -/
 theorem tendsto_exp_neg_mscTheta {G : SimpleGraph V} [DecidableRel G.Adj]

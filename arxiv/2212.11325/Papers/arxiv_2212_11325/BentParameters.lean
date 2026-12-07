@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Valentino Smaldore, "Bent functions and
-   strongly regular graphs", arXiv:2212.11325 (v1), https://arxiv.org/abs/2212.11325v1. Original
+   strongly regular graphs", arXiv:2212.11325 (v2), https://arxiv.org/abs/2212.11325v2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ the hyperbolic and elliptic quadric bent families on $\mathbb{Z}_2^{2m}$ and the
 Mathlib `QuadraticForm` realizations, their identification with complements of affine polar graphs
 $VO^{\pm}(2m, 2)$, the low-dimensional parameter table for $n \in \{2, 4, 6, 8, 10\}$, and
 genuine-carrier counterexamples for the two typographical parameter entries in Valentino Smaldore,
-*Bent functions and strongly regular graphs* (`arXiv:2212.11325v1`), under standard Lean axioms.
+*Bent functions and strongly regular graphs* (`arXiv:2212.11325v2`), under standard Lean axioms.
 
 ## Main declarations
 

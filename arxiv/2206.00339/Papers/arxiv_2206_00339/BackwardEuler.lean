@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Per Lötstedt, Sonja Mathias, "Adaptive time integration of mechanical forces in center-based models
-for biological cell populations", arXiv:2206.00339 (v1), https://arxiv.org/abs/2206.00339. Original
+for biological cell populations", arXiv:2206.00339 (v3), https://arxiv.org/abs/2206.00339. Original
 paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -62,7 +62,7 @@ criterion, and GMRES accuracy bounds.
 
 ## Source correspondence
 
-- Per Lötstedt and Sonja Mathias, arXiv:2206.00339v1, Section 3.3:
+- Per Lötstedt and Sonja Mathias, arXiv:2206.00339v3, Section 3.3:
   ,  (`isOneSidedLipschitzOn_of_symmPart_eigenvalue_le`),
   Theorem 3, Corollary 1, , the GMRES stopping
   criterion (`gmres_inexact_newton_step_bound`), and Algorithm IV (,
@@ -72,10 +72,10 @@ criterion, and GMRES accuracy bounds.
 
 ## Formalization Notes
 
-- In arXiv:2206.00339v1, Theorem 3 writes `c` rather
+- In arXiv:2206.00339v3, Theorem 3 writes `c` rather
   than `c / 2`; `c` holds when `c ≥ 0` (`theorem3_backwardEuler_dissipation_of_nonneg`) and fails
   when `c < 0` (`counterexample_eq_Vstab_quadratic`, `counterexample_eq_Vstab_cubicCBM`).
-- In arXiv:2206.00339v1, Corollary 1 concludes `x^n → x^∞` without trajectory boundedness;
+- In arXiv:2206.00339v3, Corollary 1 concludes `x^n → x^∞` without trajectory boundedness;
   `counterexample_corollary1_unbounded` disproves bare convergence, and
   `corollary1_tendsto_of_neg_oneSidedLip`, `corollary1_cluster_points_and_infDist`, and
   `corollary1_tendsto_of_isolated_cluster_point` establish repaired convergence.

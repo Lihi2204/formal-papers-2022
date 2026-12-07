@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Fernando H. C. Dias, Lucia Williams, Brendan Mumey, and Alexandru I. Tomescu, "Minimum Flow
-Decomposition in Graphs with Cycles using Integer Linear Programming", arXiv:2209.00042 (v1),
+Decomposition in Graphs with Cycles using Integer Linear Programming", arXiv:2209.00042 (v4),
 https://arxiv.org/abs/2209.00042. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -17,7 +17,7 @@ import Papers.arxiv_2209_00042.WalkDecomposition
 # Repaired Walk-Reachability ILP Models 3 and 4
 
 Formalizes the repaired ILP formulations of Appendices C and D of Dias, Williams, Mumey, and
-Tomescu (`arXiv:2209.00042v1`):
+Tomescu (`arXiv:2209.00042v4`):
 
 1. **Repaired Model 3**: `SatisfiesRepairedModPW` and
    `hasFDT_iff_exists_repairedModPW`, characterizing `k`-FDT (including the empty-edge case).
@@ -28,7 +28,7 @@ Tomescu (`arXiv:2209.00042v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2209.00042v1`): Appendices C–D
+- `main.tex` (`arXiv:2209.00042v4`): Appendices C–D
   (lines 849–913).
 -/
 

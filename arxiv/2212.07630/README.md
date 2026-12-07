@@ -1,10 +1,12 @@
-# Dynamics of Performances in a Competitive Model (`arXiv:2212.07630v2`)
+# Dynamics of Performances in a Competitive Model (`arXiv:2212.07630v4`)
 
-Lean 4 formalization of Mahmoud Soufbaf, Gholam Reza Rokni Lamouki, and Khosro Tajbakhsh, *Dynamics of Performances in a Competitive Model* (`arXiv:2212.07630v2`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Mahmoud Soufbaf, Gholam Reza Rokni Lamouki, and Khosro Tajbakhsh, *Dynamics of Performances in a Competitive Model* (`arXiv:2212.07630v4`).
 
 ## Formalization Notes
 
-Mathematical notes and refinements identified in `RO_LV-RM.tex` (*Dynamics of Performances in a Competitive Model*, `arXiv:2212.07630v2`) during formalization, together with their amended formulations and compiling witnesses/counterexamples in [`Realizations.lean`](Papers/arxiv_2212_07630/Realizations.lean):
+Mathematical notes and refinements identified in `RO_LV-RM.tex` (*Dynamics of Performances in a Competitive Model*, `arXiv:2212.07630v4`) during formalization, together with their amended formulations and compiling witnesses/counterexamples in [`Realizations.lean`](Papers/arxiv_2212_07630/Realizations.lean):
 
 1. **Sign of the real eigenvalue $\lambda_3$ in Lemma 2 (`lem1`; `RO_LV-RM.tex`, Section 2, L313 and L326)**:
    - *Source claim*: For $\delta_0 \in \Omega_0 = \{\delta : \mathrm{a}(\delta) \neq 0,\, \mathrm{b}(\delta) > 0,\, \mathrm{c}(\delta) - \mathrm{a}(\delta)\mathrm{b}(\delta) = 0\}$, Lemma 2 (`lem1`) states that $J_1(\delta_0)$ has eigenvalues $\lambda_{1,2} = \pm i\omega_0$ and $\lambda_3 = \mathrm{a}_0$ where $\mathrm{a}_0 = \mathrm{a}(\delta_0)$.
@@ -45,7 +47,7 @@ Mathematical notes and refinements identified in `RO_LV-RM.tex` (*Dynamics of Pe
 - **Title**: *Dynamics of Performances in a Competitive Model*
 - **Author(s)**: Mahmoud Soufbaf, Gholam Reza Rokni Lamouki, Khosro Tajbakhsh
 - **Copyright**: Copyright © 2022 Mahmoud Soufbaf, Gholam Reza Rokni Lamouki, Khosro Tajbakhsh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.07630 (`arXiv:2212.07630v2`); arXiv math.DS (2022)
+- **Source**: https://arxiv.org/abs/2212.07630 (`arXiv:2212.07630v4`); arXiv math.DS (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

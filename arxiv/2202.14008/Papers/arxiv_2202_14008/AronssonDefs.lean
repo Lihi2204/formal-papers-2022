@@ -63,7 +63,7 @@ Sections 1 and 2.4 of Pinamonti, Verzellesi, and Wang (`arXiv:2202.14008`).
   `MemWX1p X V ⊤ v`, and `Set.EqOn v u (frontier V)`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal InnerProductSpace Matrix Topology
 open MeasureTheory Set Filter
@@ -80,7 +80,7 @@ variable {U V : Set (EuclideanSpace ℝ (Fin n))}
 variable {f : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m) → ℝ}
 
 /-- Condition `(f1)`: `f` is `C²` on `U × ℝ × ℝᵐ` and everywhere nonnegative there. -/
-def ConditionF1 (U : Set (EuclideanSpace ℝ (Fin n)))
+@[expose] def ConditionF1 (U : Set (EuclideanSpace ℝ (Fin n)))
     (f : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m) → ℝ) : Prop :=
   ContDiffOn ℝ 2 f (U ×ˢ (Set.univ ×ˢ Set.univ)) ∧
     ∀ x ∈ U, ∀ s : ℝ, ∀ p : EuclideanSpace ℝ (Fin m), 0 ≤ f (x, s, p)
@@ -118,7 +118,7 @@ lemma ConditionF1.mono_domain (hf : ConditionF1 U f) (hVU : V ⊆ U) : Condition
   ⟨hf.1.mono (prod_mono hVU Subset.rfl), fun x hx ↦ hf.2 x (hVU hx)⟩
 
 /-- Condition `(f2)`: `p ↦ f (x, s, p)` is quasiconvex on `ℝᵐ` for all `x ∈ U` and `s : ℝ`. -/
-def ConditionF2 (U : Set (EuclideanSpace ℝ (Fin n)))
+@[expose] def ConditionF2 (U : Set (EuclideanSpace ℝ (Fin n)))
     (f : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m) → ℝ) : Prop :=
   ∀ x ∈ U, ∀ s : ℝ, IsQuasiconvex (fun p ↦ f (x, s, p))
 
@@ -136,7 +136,7 @@ lemma ConditionF2.mono_domain (hf : ConditionF2 U f) (hVU : V ⊆ U) : Condition
   fun x hx ↦ hf x (hVU hx)
 
 /-- Reflected Hamiltonian `(x, s, p) ↦ f (x, -s, -p)` used for the supersolution symmetry. -/
-def reflectHamiltonian (f : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m) → ℝ)
+@[expose] def reflectHamiltonian (f : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m) → ℝ)
     (q : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m)) : ℝ :=
   f (q.1, -q.2.1, -q.2.2)
 
@@ -180,7 +180,7 @@ variable {U V : Set (EuclideanSpace ℝ (Fin n))}
 
 /-- The `L^∞(V)` supremal functional evaluated using an explicit candidate weak `X`-gradient
 `g` of `u`: `‖x ↦ f (x, u x, g x)‖_{L^∞(V)}`. -/
-noncomputable def supremalFunctionalWith
+@[expose] noncomputable def supremalFunctionalWith
     (f : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m) → ℝ)
     (u : EuclideanSpace ℝ (Fin n) → ℝ) (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (V : Set (EuclideanSpace ℝ (Fin n))) : ℝ≥0∞ :=
@@ -224,7 +224,7 @@ lemma ae_le_supremalFunctionalWith_toReal
 
 /-- The supremal functional `F(u, V) = ‖f(x, u(x), Xu(x))‖_{L^∞(V)}`, defined as the infimum of
 `supremalFunctionalWith f u g V` over all weak horizontal gradients `g` of `u` on `V`. -/
-noncomputable def supremalFunctional
+@[expose] noncomputable def supremalFunctional
     (X : Fin m → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (f : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m) → ℝ)
     (u : EuclideanSpace ℝ (Fin n) → ℝ) (V : Set (EuclideanSpace ℝ (Fin n))) : ℝ≥0∞ :=
@@ -275,7 +275,7 @@ lemma supremalFunctional_reflect_neg :
 /-- `u` is an absolute minimizer of the supremal functional associated with `(X, f)` on `U` if
 `u ∈ C(U) ∩ W^{1,∞}_X(U)` and `F(u, V) ≤ F(v, V)` for every `V ⋐ U` and every competitor
 `v ∈ C(closure V) ∩ W^{1,∞}_X(V)` agreeing with `u` on `frontier V`. -/
-def IsAbsoluteMinimizer
+@[expose] def IsAbsoluteMinimizer
     (X : Fin m → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (U : Set (EuclideanSpace ℝ (Fin n)))
     (f : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m) → ℝ)
@@ -342,7 +342,7 @@ variable {f : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m) �
 variable {U : Set (EuclideanSpace ℝ (Fin n))}
 
 /-- Spatial partial gradient `D_x f(x, s, p)` in `ℝⁿ`. -/
-noncomputable def partialX
+@[expose] noncomputable def partialX
     (f : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m) → ℝ)
     (q : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m)) :
     EuclideanSpace ℝ (Fin n) :=
@@ -358,7 +358,7 @@ lemma partialX_apply (f : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace �
     partialX f (x, s, p) = gradient (fun y ↦ f (y, s, p)) x := rfl
 
 /-- Scalar partial derivative `D_s f(x, s, p)` in `ℝ`. -/
-noncomputable def partialS
+@[expose] noncomputable def partialS
     (f : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m) → ℝ)
     (q : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m)) : ℝ :=
   deriv (fun t ↦ f (q.1, t, q.2.2)) q.2.1
@@ -373,7 +373,7 @@ lemma partialS_apply (f : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace �
     partialS f (x, s, p) = deriv (fun t ↦ f (x, t, p)) s := rfl
 
 /-- Momentum partial gradient `D_p f(x, s, p)` in `ℝᵐ`. -/
-noncomputable def partialP
+@[expose] noncomputable def partialP
     (f : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m) → ℝ)
     (q : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m)) :
     EuclideanSpace ℝ (Fin m) :=
@@ -389,7 +389,7 @@ lemma partialP_apply (f : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace �
     partialP f (x, s, p) = gradient (fun r ↦ f (x, s, r)) p := rfl
 
 /-- Horizontal spatial gradient `X f(x, s, p) = (X₁ f(·, s, p)(x), ..., Xₘ f(·, s, p)(x))`. -/
-noncomputable def horizGradX
+@[expose] noncomputable def horizGradX
     (f : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m) → ℝ)
     (X : Fin m → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (q : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m)) :
@@ -653,7 +653,7 @@ lemma classicalXGrad_comp_hamiltonian (hU : IsOpen U) (hX : ∀ j, ContDiffOn �
 
 /-- An operator `A(x, s, p, Z)` is horizontally elliptic on `U` if `A(x, s, p, Z) ≤ A(x, s, p, Y)`
 whenever `Y, Z` are symmetric `m × m` matrices with `Z - Y` positive semidefinite. -/
-def IsHorizontallyElliptic (U : Set (EuclideanSpace ℝ (Fin n)))
+@[expose] def IsHorizontallyElliptic (U : Set (EuclideanSpace ℝ (Fin n)))
     (A : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m) ×
       Matrix (Fin m) (Fin m) ℝ → ℝ) : Prop :=
   ∀ x ∈ U, ∀ s p, ∀ Y Z : Matrix (Fin m) (Fin m) ℝ,
@@ -678,7 +678,7 @@ lemma isHorizontallyElliptic_iff (U : Set (EuclideanSpace ℝ (Fin n)))
 
 /-- The Carnot–Carathéodory Aronsson operator
 `A_f(x, s, p, Z) = -(⟪Xf(x, s, p), D_p f⟫ + D_s f · ⟪p, D_p f⟫ + D_p f · Z · D_p fᵀ)`. -/
-noncomputable def aronssonOp
+@[expose] noncomputable def aronssonOp
     (X : Fin m → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (f : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m) → ℝ)
     (q : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m) ×
@@ -715,7 +715,7 @@ lemma aronssonOp_apply
 
 /-- The Aronsson operator evaluated on a test function `φ` at `x`:
 `A_f[φ](x) = A_f(x, φ(x), Xφ(x), X²φ(x))`. -/
-noncomputable def aronssonEval
+@[expose] noncomputable def aronssonEval
     (X : Fin m → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (f : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m) → ℝ)
     (φ : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -898,7 +898,7 @@ variable {u φ : EuclideanSpace ℝ (Fin n) → ℝ} {x₀ : EuclideanSpace ℝ 
 
 /-- `φ` touches `u` from above at `x₀` if `φ x₀ = u x₀` and `u x ≤ φ x` on a neighborhood
 of `x₀`. -/
-def TouchesFromAboveAt (_U : Set (EuclideanSpace ℝ (Fin n)))
+@[expose] def TouchesFromAboveAt (_U : Set (EuclideanSpace ℝ (Fin n)))
     (u φ : EuclideanSpace ℝ (Fin n) → ℝ) (x₀ : EuclideanSpace ℝ (Fin n)) : Prop :=
   φ x₀ = u x₀ ∧ ∀ᶠ x in 𝓝 x₀, u x ≤ φ x
 
@@ -913,7 +913,7 @@ lemma touchesFromAboveAt_iff (U : Set (EuclideanSpace ℝ (Fin n)))
 
 /-- `φ` touches `u` from below at `x₀` if `φ x₀ = u x₀` and `φ x ≤ u x` on a neighborhood
 of `x₀`. -/
-def TouchesFromBelowAt (_U : Set (EuclideanSpace ℝ (Fin n)))
+@[expose] def TouchesFromBelowAt (_U : Set (EuclideanSpace ℝ (Fin n)))
     (u φ : EuclideanSpace ℝ (Fin n) → ℝ) (x₀ : EuclideanSpace ℝ (Fin n)) : Prop :=
   φ x₀ = u x₀ ∧ ∀ᶠ x in 𝓝 x₀, φ x ≤ u x
 
@@ -935,7 +935,7 @@ lemma touchesFromBelowAt_iff_neg :
 /-- `u` is a viscosity subsolution to the Aronsson equation `A_f[u] = 0` on `U` if `u` is
 continuous on `U` and `A_f[φ](x₀) ≤ 0` whenever `φ ∈ C²(U)` touches `u` from above at
 `x₀ ∈ U`. -/
-def IsViscositySubsolution
+@[expose] def IsViscositySubsolution
     (X : Fin m → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (U : Set (EuclideanSpace ℝ (Fin n)))
     (f : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m) → ℝ)
@@ -965,7 +965,7 @@ lemma isViscositySubsolution_iff
 /-- `u` is a viscosity supersolution to the Aronsson equation `A_f[u] = 0` on `U` if `u` is
 continuous on `U` and `0 ≤ A_f[φ](x₀)` whenever `φ ∈ C²(U)` touches `u` from below at
 `x₀ ∈ U`. -/
-def IsViscositySupersolution
+@[expose] def IsViscositySupersolution
     (X : Fin m → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (U : Set (EuclideanSpace ℝ (Fin n)))
     (f : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m) → ℝ)
@@ -994,7 +994,7 @@ lemma isViscositySupersolution_iff
 
 /-- `u` is a viscosity solution to the Aronsson equation `A_f[u] = 0` on `U` if it is both a
 viscosity subsolution and a viscosity supersolution. -/
-def IsViscositySolution
+@[expose] def IsViscositySolution
     (X : Fin m → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (U : Set (EuclideanSpace ℝ (Fin n)))
     (f : EuclideanSpace ℝ (Fin n) × ℝ × EuclideanSpace ℝ (Fin m) → ℝ)

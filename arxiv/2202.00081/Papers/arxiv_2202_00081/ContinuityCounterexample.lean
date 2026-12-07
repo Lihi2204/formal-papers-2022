@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julian Gerstenberg, Ralph Neininger, Denis
-   Spiegel, "On solutions of the distributional Bellman equation", arXiv:2202.00081 (v1),
+   Spiegel, "On solutions of the distributional Bellman equation", arXiv:2202.00081 (v3),
    https://arxiv.org/abs/2202.00081. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Papers.arxiv_2202_00081.UnivariateRV
 
 Explicit two-dimensional Pareto counterexample showing that the multivariate tail series limit
 formula in Section 3.3 of Julian Gerstenberg, Ralph Neininger, and Denis Spiegel (2022), *On
-solutions of the distributional Bellman equation* (`arXiv:2202.00081v1`), can fail on a compact
+solutions of the distributional Bellman equation* (`arXiv:2202.00081v3`), can fail on a compact
 $\\mu_{\\mathbf{R}}$-continuity set bounded away from the origin when the Bellman transition
 matrices $\\mathbf{J}^{(s)}$ are singular.
 
@@ -42,11 +42,11 @@ matrices $\\mathbf{J}^{(s)}$ are singular.
 
 - `on_solutions_to_distributional_bellmann_equations_arxiv.tex`
   (Section 3.3, `\\label{thm:regulary_varying_tails_multivariate_general}`,
-  `\\label{eq:formula}`, `arXiv:2202.00081v1`).
+  `\\label{eq:formula}`, `arXiv:2202.00081v3`).
 
 ## Formalization notes
 
-- In Section 3.3 of `arXiv:2202.00081v1`, the multivariate tail transfer theorem states the series
+- In Section 3.3 of `arXiv:2202.00081v3`, the multivariate tail transfer theorem states the series
   limit formula for every $\\mu_{\\mathbf{R}}$-continuity set $C$. When the transition matrices
   $\\mathbf{J}^{(s)}$ are singular, preimages of $\\partial C$ can carry positive
   $\\mu_{\\mathbf{R}}$-measure even when $\\mu_{\\mathbf{R}}(\\partial C) = 0$, as proved by

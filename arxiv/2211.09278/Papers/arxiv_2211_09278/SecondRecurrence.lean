@@ -19,7 +19,7 @@ import Mathlib.Algebra.Polynomial.Taylor
 # Second Generalized Recurrence and Index-Shift Identities
 
 This module formalizes the second part of Section 4 of Claudio Pita-Ruiz, *On bi-variate
-poly-Bernoulli polynomials* (`arXiv:2211.09278v1`), over arbitrary commutative $\mathbb{Q}$-algebras
+poly-Bernoulli polynomials* (`arXiv:2211.09278v2`), over arbitrary commutative $\mathbb{Q}$-algebras
 $R$: the second generalized recurrence via iterated derivatives of $\prod_{i=0}^{q-1}(x + i)$, its
 specializations at $(0, 1)$ and $(1, 0)$ via unsigned Stirling numbers of the first kind and
 Carlitz's identity, the adjacent index-difference relation, and the binomial index-shift identities
@@ -47,7 +47,7 @@ with their univariate and constant-power corollaries, proved under standard Lean
 
 ## Source correspondence
 
-Source file: `CiM_760_Pita_Ruiz.tex` (`arXiv:2211.09278v1`):
+Source file: `CiM_760_Pita_Ruiz.tex` (`arXiv:2211.09278v2`):
 - Section 4, `Proposition \ref{Prop4.1}` (`\eqref{4.1}`–`\eqref{4.2}`, L765–814): `prop4_1_fst`,
   `prop4_1_snd`, `prop4_1`, `prop4_1_hasseDeriv`.
 - Section 4, `\eqref{4.21}`–`\eqref{4.24}` (L816–848): `prop4_1_zero_one`,

@@ -26,7 +26,7 @@ import Mathlib.Topology.MetricSpace.Bounded
 
 This module formalizes the foundational definitions and Section 1 characterizations of
 Syamantak Das and Tanmoy Paul, *On property-$(R_1)$ and relative Chebyshev centers in Banach
-spaces-II* (`arXiv:2207.09623v1`), including relative Chebyshev radii and centers,
+spaces-II* (`arXiv:2207.09623v2`), including relative Chebyshev radii and centers,
 $\delta$-approximate centers, ball intersection sets, the restricted center property (`rcp`),
 property-$(R_1)$, strong property-$(R_1)$, property-$(P_1)$, and locally constrained subspaces.
 
@@ -73,7 +73,7 @@ property-$(R_1)$, strong property-$(R_1)$, property-$(P_1)$, and locally constra
 
 ## Formalization notes
 
-* Theorem 1.4 (`\label{t01}`, `main.tex:154-161`, `arXiv:2207.09623v1`) omits invariance
+* Theorem 1.4 (`\label{t01}`, `main.tex:154-161`, `arXiv:2207.09623v2`) omits invariance
   assumptions on `ℱ`: `(b) → (a)` fails in general when `ℱ` is not closed under translation by `V`
   and positive scalar multiplication (refuted in `ErrataCounterexamples.lean`,
   `theorem_1_4_counterexample`). `hasStrongPropertyR1_tfae` formalizes the repaired equivalence

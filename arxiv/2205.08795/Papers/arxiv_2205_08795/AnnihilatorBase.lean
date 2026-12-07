@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rameez Raja, "Degenerations and order of
-   graphs realized by finite abelian groups", arXiv:2205.08795 (v1),
+   graphs realized by finite abelian groups", arXiv:2205.08795 (v2),
    https://arxiv.org/abs/2205.08795. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Data.Nat.Factorization.Basic
 # Group-Annihilator Ideals, Group-Annihilator Graphs, and Graph Degenerations
 
 This module develops the algebraic and graph-theoretic foundations for Rameez Raja's study of
-degenerations and partial orders on graphs realized by finite abelian groups (`arXiv:2205.08795v1`),
+degenerations and partial orders on graphs realized by finite abelian groups (`arXiv:2205.08795v2`),
 inside `namespace Papers.arxiv_2205_08795`:
 
 1. **Element-annihilator ideals and ideal-annihilators** (`elemAnnihilator`, `IsIdealAnnihilator`):

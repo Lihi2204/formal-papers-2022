@@ -1,12 +1,14 @@
 # Counterexamples to a Conjecture of Dombi in Additive Number Theory (`arXiv:2212.12473`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of Jason P. Bell and Jeffrey Shallit, *Counterexamples to a Conjecture of Dombi in Additive Number Theory* (`arXiv:2212.12473`, submitted 2022-12-23, v2 2022-12-28; `main.tex`).
 
 ## Source & Attribution
 
 - **Title**: Counterexamples to a Conjecture of Dombi in Additive Number Theory
 - **Authors**: Jason P. Bell, Jeffrey Shallit
-- **Source**: [https://arxiv.org/abs/2212.12473](https://arxiv.org/abs/2212.12473) (`arXiv:2212.12473`, submitted 2022-12-23, v2 2022-12-28)
+- **Source**: [https://arxiv.org/abs/2212.12473](https://arxiv.org/abs/2212.12473) (`arXiv:2212.12473v3`, submitted 2022-12-23, v2 2022-12-28)
 - **Copyright**: Copyright © 2022 Jason P. Bell and Jeffrey Shallit (original preprint).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) ([legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties**: The original work and this adapted formalization are provided as-is and without warranties of any kind, to the extent permitted under Section 5 of CC BY 4.0.

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Timothy McLennan-Smith, Alexander
    Kalloniatis, Simon Watt, Zlatko Jovanoski, Harvinder Sidhu, Dale Roberts, Isaac Towers,
    "Mathematical modelling of decision cycles in a competitive environment with neutral
-   parties", arXiv:2212.07029 (v1), https://arxiv.org/abs/2212.07029. Original paper copyright
+   parties", arXiv:2212.07029 (v2), https://arxiv.org/abs/2212.07029. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Three-Population Centroid Approximation, Fréchet Linearisation, and `FP₁` Instability
 
-This module formalizes Section 5.3 of `arXiv:2212.07029v1` and Section 1.3 of its
+This module formalizes Section 5.3 of `arXiv:2212.07029v2` and Section 1.3 of its
 supplementary material under standard Lean axioms: the repaired three-cluster centroid reduction
 (`Proposition 5.1`), the exact first-order Fréchet Taylor linearisation around a three-cluster
 state, concrete counterexamples to the printed signs/stress factors in Proposition 5.1 and block
@@ -62,21 +62,21 @@ Blue-victory fixed point `FP₁`, and its concrete Section 5 benchmark witness.
 
 ## Source correspondence
 
-* `main.tex` (arXiv:2212.07029v1):
+* `main.tex` (arXiv:2212.07029v2):
   * Section 5.3, Proposition 5.1 (`\label{theorem:threecluster}`), `\eqref{eq:fullmodelapprox}`,
     lines 370–412: `threeClusterCentroidDiff₁RHS`, `threeClusterCentroidDiff₂RHS`,
     `hasDerivAt_threeCluster_centroidDiff`, `threePopReducedVecField`, `threePopFP₁`,
     `threePopFP₁Jacobian`, `hasFDerivAt_threePopReducedVecField_fp₁`,
     `not_isHurwitzStable_threePopFP₁Jacobian`, `functionalExtinctionThreshold`,
     `section5_benchmark_fp₁_witness`.
-* `supplement.tex` (arXiv:2212.07029v1):
+* `supplement.tex` (arXiv:2212.07029v2):
   * Section 1.3 (lines 166–250): `threeClusterOmega`, `threeClusterLinMatrix`,
     `hasFDerivAt_threePopPhaseRHS_threeCluster`, `printed_prop_threecluster_discrepancy`,
     `printed_threeClusterLinMatrix_block13_discrepancy`.
 
 ## Formalization notes
 
-* In `arXiv:2212.07029v1`, `main.tex` Section 5.3, Proposition 5.1 (lines 377–380, repeated in
+* In `arXiv:2212.07029v2`, `main.tex` Section 5.3, Proposition 5.1 (lines 377–380, repeated in
   `supplement.tex` Section 1.3, lines 175–178), the printed centroid-difference equations contain
   sign and stress-factor discrepancies relative to the derivation in `supplement.tex` lines 246–249
   and `main.tex` `\eqref{eq:fullmodelapprox}` (lines 397–400): `dΔ₁/dt` prints

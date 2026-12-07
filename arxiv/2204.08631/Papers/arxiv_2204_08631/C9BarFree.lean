@@ -15,9 +15,9 @@ public import Papers.arxiv_2204_08631.Defs
 import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 
 /-!
-# $\overline{C_9}$-Containing Case (Lemma `thm:c9bar`)
+# $\overline{C_9}$-Containing Case (Lemma 5)
 
-Formalizes Lemma `\label{thm:c9bar}` of `arXiv:2204.08631v1` (*Coloring ($P_5$, kite)-free
+Formalizes Lemma 5 of `arXiv:2204.08631v1` (*Coloring ($P_5$, kite)-free
 graphs*, Huang–Ju–Karthick): every `(2K_2, K_3 + K_1, C_5, K_5)`-free graph containing an induced
 `\overline{C_9}` is `5`-colorable, plus shared antihole properties `(1)(i)`–`(iv)`.
 
@@ -32,7 +32,7 @@ graphs*, Huang–Ju–Karthick): every `(2K_2, K_3 + K_1, C_5, K_5)`-free graph 
 
 ## Source correspondence
 
-- `main.tex`, Subsection 2.1 (`\label{thm:c9bar}`, ll. 288–411).
+- `main.tex`, Subsection 2.1 (Lemma 5, ll. 288–411).
 
 ## Formalization Notes
 

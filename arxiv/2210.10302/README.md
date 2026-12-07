@@ -1,5 +1,7 @@
 # CFAR based NOMP for Line Spectral Estimation and Detection (`arXiv:2210.10302v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical model, detector design, false alarm and detection probability analysis, Newtonized Orthogonal Matching Pursuit with CFAR (NOMP-CFAR) algorithm, multiple-measurement-vector (MMV) and compressive sensing extensions, performance metrics, and 3D FMCW MIMO radar parameter-inversion equations from:
 
 > Menghuai Xu, Jiang Zhu, Jun Fang, Ning Zhang, and Zhiwei Xu, *CFAR based NOMP for Line Spectral Estimation and Detection*, `arXiv:2210.10302v1` (2022).

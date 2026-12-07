@@ -29,7 +29,7 @@ interaction* (`arXiv:2206.07374`).
 ## Main declarations
 
 * `exists_stage1_diagonalization`, `stage1ExactScattering_leadingResidual_eq_zero`,
-  `stage1ShiftedScattering_leadingResidual_isBigO`,
+  `stage1ExactScattering_matrixResidual_isBigO`, `stage1ShiftedScattering_leadingResidual_isBigO`,
   `stage1ShiftedScattering_matrixResidual_isBigO`.
 
 ## Source correspondence
@@ -37,7 +37,7 @@ interaction* (`arXiv:2206.07374`).
 * `3B-Coulomb-en.tex` (Section 3, lines 279–357):
   - Stage-1 diagonalization and leading waves (`Eqs. CCE-Matr-0`, `D_0`, `CCE-Matr-00`, `E0`,
     `F-as-0`, `F-as-F-0`): `exists_stage1_diagonalization`,
-    `stage1ExactScattering_leadingResidual_eq_zero`,
+    `stage1ExactScattering_leadingResidual_eq_zero`, `stage1ExactScattering_matrixResidual_isBigO`,
     `stage1ShiftedScattering_leadingResidual_isBigO`,
     `stage1ShiftedScattering_matrixResidual_isBigO`.
 
@@ -530,6 +530,59 @@ theorem stage1ShiftedScattering_matrixResidual_isBigO {ι : Type*} [Fintype ι] 
         mul_diag_mul_entry V Vᴴ _ a b, mul_diag_mul_entry V (Vᴴ * (V * S_hat * Vᴴ)) _ a b]
     have hsum := isBigO_finset_sum_complex Finset.univ
       (fun l R ↦ L i l * ((((R : ℂ) ^ 2)⁻¹) * stage1ShiftedScattering deg V d S_hat P R l j))
+      _ _ fun l _ ↦ (isBigO_rpow_neg_one_sq_of_inv (hsc_O l j)).const_mul_left (L i l)
+    refine hsum.congr' (Eventually.of_forall fun R ↦ ?_) (EventuallyEq.refl _ _)
+    simp only [Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul]
+    exact Finset.sum_congr rfl fun l _ ↦ by ring
+  refine (hlead.add hcent).congr' (Eventually.of_forall fun R ↦ ?_) (EventuallyEq.refl _ _)
+  dsimp only; rw [coulombMatrixResidual_def, coulombLeadingResidual_def, Matrix.add_mul]; abel
+
+/-- Full coupled-channel matrix Schrödinger residual of the exact Stage-1 asymptotic scattering
+matrix `stage1ExactScattering` is $O(R^{-2})$ as $R \to +\infty$ (`Eq. F-as-F-0`). -/
+theorem stage1ExactScattering_matrixResidual_isBigO {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {C : Matrix ι ι ℂ} (deg : ι → ℕ) (L V : Matrix ι ι ℂ) (d : ι → ℝ) (S_hat : Matrix ι ι ℂ)
+    {P : ℝ} (hP : 0 < P) (hV : V ∈ Matrix.unitaryGroup ι ℂ)
+    (hdiag : Vᴴ * C * V = Matrix.diagonal fun K ↦ (d K : ℂ)) :
+    coulombMatrixResidual C L P (stage1ExactScattering deg V d S_hat P)
+      =O[atTop] (fun R : ℝ ↦ R ^ (-2 : ℝ)) := by
+  have hlead : coulombLeadingResidual C P (stage1ExactScattering deg V d S_hat P)
+      =O[atTop] (fun R : ℝ ↦ R ^ (-2 : ℝ)) :=
+    (isBigO_zero _ atTop).congr'
+      (Eventually.mono (eventually_gt_atTop (0 : ℝ)) fun R hR ↦
+        (stage1ExactScattering_leadingResidual_eq_zero deg V d S_hat hP hR hV hdiag).symm)
+      (EventuallyEq.refl _ _)
+  have hcent : (fun R : ℝ ↦ (((R : ℂ) ^ 2)⁻¹ • L) * stage1ExactScattering deg V d S_hat P R)
+      =O[atTop] (fun R : ℝ ↦ R ^ (-2 : ℝ)) := by
+    rw [matrix_isBigO_iff_entry]; intro i j
+    have hsc_O : ∀ a b : ι, (fun R : ℝ ↦ stage1ExactScattering deg V d S_hat P R a b)
+        =O[atTop] (fun _ : ℝ ↦ (1 : ℝ)) := fun a b ↦ by
+      have hs1 := isBigO_finset_sum_complex Finset.univ
+        (fun K R ↦ V a K * Vᴴ K b * (partialWavePrefactor (deg K) *
+          Complex.exp (Complex.I * (hyperEll (deg K) : ℂ) * Real.pi / 2) *
+          Complex.coulombWaveMinus 0 (sommerfeldParam (d K) P) (P * R)))
+        _ _ fun K _ ↦ by
+          have hw := (shifted_coulombWave_isBigO_one 0 (sommerfeldParam (d K) P) P 0 le_rfl hP).2
+          simp only [sub_zero] at hw
+          simpa only [mul_assoc] using hw.const_mul_left (V a K * Vᴴ K b *
+            (partialWavePrefactor (deg K) *
+              Complex.exp (Complex.I * (hyperEll (deg K) : ℂ) * Real.pi / 2)))
+      have hs2 := isBigO_finset_sum_complex Finset.univ
+        (fun K R ↦ V a K * (Vᴴ * (V * S_hat * Vᴴ)) K b * (partialWavePrefactor (deg K) *
+          Complex.exp (-Complex.I * (hyperEll (deg K) : ℂ) * Real.pi / 2) *
+          Complex.coulombWavePlus 0 (sommerfeldParam (d K) P) (P * R)))
+        _ _ fun K _ ↦ by
+          have hw := (shifted_coulombWave_isBigO_one 0 (sommerfeldParam (d K) P) P 0 le_rfl hP).1
+          simp only [sub_zero] at hw
+          simpa only [mul_assoc] using hw.const_mul_left (V a K * (Vᴴ * (V * S_hat * Vᴴ)) K b *
+            (partialWavePrefactor (deg K) *
+              Complex.exp (-Complex.I * (hyperEll (deg K) : ℂ) * Real.pi / 2)))
+      refine (hs1.sub hs2).congr' (Eventually.of_forall fun R ↦ ?_) (EventuallyEq.refl _ _)
+      dsimp only
+      rw [stage1ExactScattering_def, stage1ExactWaveMinus_def, stage1ExactWavePlus_def,
+        Matrix.sub_apply, Matrix.mul_assoc _ Vᴴ (V * S_hat * Vᴴ),
+        mul_diag_mul_entry V Vᴴ _ a b, mul_diag_mul_entry V (Vᴴ * (V * S_hat * Vᴴ)) _ a b]
+    have hsum := isBigO_finset_sum_complex Finset.univ
+      (fun l R ↦ L i l * ((((R : ℂ) ^ 2)⁻¹) * stage1ExactScattering deg V d S_hat P R l j))
       _ _ fun l _ ↦ (isBigO_rpow_neg_one_sq_of_inv (hsc_O l j)).const_mul_left (L i l)
     refine hsum.congr' (Eventually.of_forall fun R ↦ ?_) (EventuallyEq.refl _ _)
     simp only [Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul]

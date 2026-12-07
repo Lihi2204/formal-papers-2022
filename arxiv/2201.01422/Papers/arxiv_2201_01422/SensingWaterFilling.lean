@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chongjun Ouyang, Yuanwei Liu, Hongwen Yang,
-   "On the Performance of Uplink ISAC Systems", arXiv:2201.01422 (v1),
+   "On the Performance of Uplink ISAC Systems", arXiv:2201.01422 (v2),
    https://arxiv.org/abs/2201.01422. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -43,7 +43,7 @@ Formalization in Lean 4 under standard Lean axioms of the radar sensing signal m
 sensing mutual information, complex Hadamard determinant inequality, maximal achievable sensing
 rate, water-filling power allocation, optimal waveform characterization, and transmit-power
 monotonicity for Ouyang, Liu, and Yang, "On the Performance of Uplink ISAC Systems"
-(`arXiv:2201.01422v1`).
+(`arXiv:2201.01422v2`).
 
 ## Main declarations
 - **Sensing signal, target response & mutual information**: `targetResponseMatrix`,

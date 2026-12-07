@@ -49,8 +49,8 @@ and one-sided Petrov–Galerkin projection variants with conjugate-pair Hermite 
 
 ## Source correspondence
 
-Formalizes Section 4.1 (, lines 42–203) and analytical claims in Sections
-4.2–4.5 (including lines 451–467 and `sections/vibro.tex` line 69) of Q. Aumann and S. W. R.
+Formalizes Section 4.1 (`sections/numerics.tex`, lines 42–203) and analytical claims in Sections
+4.2–4.5 (including lines 451–467 and `sections/vibro.tex`, line 69) of Q. Aumann and S. W. R.
 Werner, *Structured model order reduction for vibro-acoustic problems using interpolation and
 balancing methods* (`arXiv:2201.06518v1`).
 

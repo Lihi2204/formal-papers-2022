@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2208.03761"
     source_category: "arxiv"
     arxiv: "2208.03761"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     venue: "California State University's ScholarWorks, Summer (2022)"
     note: "source_tarball_sha256=11f469cd5ea5ce0262109e123e15214326d52732a175c27f5dc0e7be9b412b17"
 

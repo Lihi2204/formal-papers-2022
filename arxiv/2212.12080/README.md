@@ -1,5 +1,7 @@
 # Limit Case of Hardy–Littlewood–Sobolev Inequality for Martingales
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Dmitry Yarcev, *Limit case of Hardy-Littlewood-Sobolev inequality for martingales* (`arXiv:2212.12080v1`).
 
 ## Source & Attribution

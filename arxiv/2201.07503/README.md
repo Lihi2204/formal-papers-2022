@@ -1,15 +1,17 @@
 # Dual-Code Bounds on Multiple Concurrent (Local) Data Recovery
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 - **Title:** Dual-Code Bounds on Multiple Concurrent (Local) Data Recovery
 - **Authors:** Gianira N. Alfarano, Alberto Ravagnani, Emina Soljanin
-- **Source:** [`arXiv:2201.07503v1`](https://arxiv.org/abs/2201.07503) (`forarxiv.tex`, figure `MDSregionBounds.pdf`)
-- **License:** Adapted from `arXiv:2201.07503v1` (CC BY 4.0); see `SOURCE_LICENSE.txt`.
+- **Source:** [`arXiv:2201.07503v2`](https://arxiv.org/abs/2201.07503) (`forarxiv.tex`, figure `MDSregionBounds.pdf`)
+- **License:** Adapted from `arXiv:2201.07503v2` (CC BY 4.0); see `SOURCE_LICENSE.txt`.
 
 ## Scope
 
-This formalization covers all definitions, propositions, lemmas, theorems, corollaries, remarks, and worked examples (including Figure 1) from the compiled source of `arXiv:2201.07503v1`. Every declaration is isolated inside `namespace Papers.arxiv_2201_07503` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This formalization covers all definitions, propositions, lemmas, theorems, corollaries, remarks, and worked examples (including Figure 1) from the compiled source of `arXiv:2201.07503v2`. Every declaration is isolated inside `namespace Papers.arxiv_2201_07503` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Module Map
 
@@ -25,11 +27,11 @@ This formalization covers all definitions, propositions, lemmas, theorems, corol
 
 ## Formalization Notes
 
-The following discrepancies occur in the compiled source of Gianira N. Alfarano, Alberto Ravagnani, and Emina Soljanin, *Dual-Code Bounds on Multiple Concurrent (Local) Data Recovery*, [`arXiv:2201.07503v1`](https://arxiv.org/abs/2201.07503) (`forarxiv.tex`). Neither affects the main bounds (Theorem 4.6, Corollary 4.7, Theorem 4.11), which hold as stated.
+The following discrepancies occur in the compiled source of Gianira N. Alfarano, Alberto Ravagnani, and Emina Soljanin, *Dual-Code Bounds on Multiple Concurrent (Local) Data Recovery*, [`arXiv:2201.07503v2`](https://arxiv.org/abs/2201.07503) (`forarxiv.tex`). Neither affects the main bounds (Theorem 4.6, Corollary 4.7, Theorem 4.11), which hold as stated.
 
 ### 1. Non-minimal supersets $R \supsetneq \{i\}$ in Proposition 4.4 and Corollary 4.5
 
-- **Source location:** `arXiv:2201.07503v1`, Subsection 4.1, Proposition 4.4 and Corollary 4.5 (`forarxiv.tex`, lines 503–528).
+- **Source location:** `arXiv:2201.07503v2`, Subsection 4.1, Proposition 4.4 and Corollary 4.5 (`forarxiv.tex`, lines 503–528).
 - **Discrepancy:**
   - Proposition 4.4 states that for systematic $G$, $R \subseteq \{1,\dots,n\}$, and $i \in \{1,\dots,k\}$, $R \in \mathcal{R}_i^{\mathrm{all}}$ if and only if $R = \{i\}$ or there exists $x \in \mathcal{C}^\perp$ with $\sigma(x) \subseteq R \cup \{i\}$ and $i \in \sigma(x)$.
   - Corollary 4.5 deduces that if $R \in \mathcal{R}_i^{\mathrm{all}}$, then $R = \{i\}$ or $|R| \ge d^\perp - 1$.
@@ -43,7 +45,7 @@ The following discrepancies occur in the compiled source of Gianira N. Alfarano,
 
 ### 2. Omitted supersets in Example 2.3
 
-- **Source location:** `arXiv:2201.07503v1`, Section 2, Example 2.3 (`forarxiv.tex`, lines 302–305).
+- **Source location:** `arXiv:2201.07503v2`, Section 2, Example 2.3 (`forarxiv.tex`, lines 302–305).
 - **Discrepancy:** For $G = \begin{pmatrix} 1 & 0 & 1 & 1 \\ 0 & 1 & 2 & 1 \end{pmatrix} \in \mathbb{F}_3^{2 \times 4}$, the paper writes
   $$\mathcal{R}_1^{\mathrm{all}} = \{\{1\}, \{2,3\}, \{2,4\}, \{3,4\}, \{2,3,4\}\}, \qquad \mathcal{R}_2^{\mathrm{all}} = \{\{2\}, \{1,3\}, \{1,4\}, \{3,4\}, \{1,3,4\}\},$$
   omitting the non-singleton supersets containing $\{1\}$ (such as $\{1, 2\}$) from $\mathcal{R}_1^{\mathrm{all}}$ and the non-singleton supersets containing $\{2\}$ (such as $\{1, 2\}$) from $\mathcal{R}_2^{\mathrm{all}}$.
@@ -51,6 +53,6 @@ The following discrepancies occur in the compiled source of Gianira N. Alfarano,
 
 ## Source & Attribution
 
-- **Source paper:** Gianira N. Alfarano, Alberto Ravagnani, Emina Soljanin, *Dual-Code Bounds on Multiple Concurrent (Local) Data Recovery*, [`arXiv:2201.07503v1`](https://arxiv.org/abs/2201.07503) (`forarxiv.tex`).
+- **Source paper:** Gianira N. Alfarano, Alberto Ravagnani, Emina Soljanin, *Dual-Code Bounds on Multiple Concurrent (Local) Data Recovery*, [`arXiv:2201.07503v2`](https://arxiv.org/abs/2201.07503) (`forarxiv.tex`).
 - **Original copyright & license:** Copyright © 2022 the author(s), licensed under Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). See `SOURCE_LICENSE.txt`.
-- **Adaptation & disclaimer:** This Lean 4 formalization is an adapted work translating the mathematical definitions, theorems, and proofs of `arXiv:2201.07503v1` into Lean 4. It is provided without warranties of any kind (see [CC BY 4.0 Legal Code](https://creativecommons.org/licenses/by/4.0/legalcode)), and no endorsement by the original authors is implied.
+- **Adaptation & disclaimer:** This Lean 4 formalization is an adapted work translating the mathematical definitions, theorems, and proofs of `arXiv:2201.07503v2` into Lean 4. It is provided without warranties of any kind (see [CC BY 4.0 Legal Code](https://creativecommons.org/licenses/by/4.0/legalcode)), and no endorsement by the original authors is implied.

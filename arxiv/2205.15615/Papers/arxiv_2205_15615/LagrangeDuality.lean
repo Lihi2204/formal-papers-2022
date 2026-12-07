@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zixiang Ren, Xianxin Song, Yuan Fang, Ling
    Qiu, Jie Xu, "Fundamental CRB-Rate Tradeoff in Multi-antenna Multicast Channel with ISAC",
-   arXiv:2205.15615 (v1), https://arxiv.org/abs/2205.15615. Original paper copyright (c) 2022
+   arXiv:2205.15615 (v2), https://arxiv.org/abs/2205.15615. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -41,7 +41,7 @@ problem under standard Lean axioms.
 
 Corresponds to Section III-B up to `(D1.1)` and strong duality in Zixiang Ren, Xianxin Song, Yuan
 Fang, Ling Qiu, and Jie Xu, *Fundamental CRB-Rate Tradeoff in Multi-antenna Multicast Channel with
-ISAC* (`arXiv:2205.15615v1`):
+ISAC* (`arXiv:2205.15615v2`):
 * Lagrangian `(16)`, dual problem `(D1.1)`, and boundedness
   conditions: `MulticastISACChannel.lagrangian`, `MulticastISACChannel.IsDualFeasible`,
   `MulticastISACChannel.bddBelow_lagrangian_iff`, `MulticastISACChannel.dualFun`.

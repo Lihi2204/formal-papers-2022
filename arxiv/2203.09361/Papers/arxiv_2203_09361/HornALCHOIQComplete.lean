@@ -220,7 +220,8 @@ private theorem satFact_role_sub_inv {T : HornALCHOIQTBox}
   u = v ∨ SatFact T s O' (.eq u v)
 
 theorem nodeEq_refl (T : HornALCHOIQTBox) (s : State) (O' : Finset ℕ) (u) :
-    NodeEq T s O' u u := Or.inl rfl
+    NodeEq T s O' u u :=
+  (Or.inl rfl : u = u ∨ SatFact T s O' (.eq u u))
 
 theorem nodeEq_symm {T : HornALCHOIQTBox} {s : State} {O' : Finset ℕ} {u v}
     (h : NodeEq T s O' u v) : NodeEq T s O' v u := by

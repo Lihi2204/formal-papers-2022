@@ -1,5 +1,7 @@
 # Formalization of Bourgeois–Tremblin–Kokh–Padioleau (`arXiv:2203.14596`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below refer to the staged revised e-print source `main.tex` (`arXiv:2203.14596`, initial arXiv submission dated 2022-03-28 in `SOURCE_LICENSE.txt`). Each entry pairs the compiled source statement with a compiling Lean counterexample on genuine canonical carriers satisfying the paper's standing assumptions and records the sharp amended Lean theorem.
@@ -94,7 +96,7 @@ All references below refer to the staged revised e-print source `main.tex` (`arX
 - **Title**: *Recasting an operator splitting solver into a standard finite volume flux-based algorithm. The case of a Lagrange-Projection-type method for gas dynamics*
 - **Author(s)**: Rémi Bourgeois, Pascal Tremblin, Samuel Kokh, Thomas Padioleau
 - **Copyright**: Copyright © 2022 Rémi Bourgeois, Pascal Tremblin, Samuel Kokh, Thomas Padioleau (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.14596v2 (`arXiv:2203.14596v2`); arXiv math.NA (initial submission 2022-03-28 in `SOURCE_LICENSE.txt`; formalized from the staged revised e-print `main.tex`, updated 2023-10-27)
+- **Source**: https://arxiv.org/abs/2203.14596v3 (`arXiv:2203.14596v3`); arXiv math.NA (initial submission 2022-03-28 in `SOURCE_LICENSE.txt`; formalized from the staged revised e-print `main.tex`, updated 2023-10-27)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 /-!
 # Convergence Rate of Piecewise Linear SURE Estimator (`thrm-pwl-rate`)
 
-Formalizes Theorem `\ref{thrm-pwl-rate}` of Barbehenn and Zhao (`arXiv:2205.00336`, Section 3
+Formalizes Theorem 2 of Barbehenn and Zhao (`arXiv:2205.00336`, Section 3
 and Appendix B of `supplement.tex`) under standard Lean axioms, covering:
 - pointwise oracle-vs-SURE risk decomposition over `classD1`,
 - finite-$n$ estimation-error and combined excess-risk upper bounds for `ε`-SURE minimizers
@@ -41,11 +41,11 @@ and Appendix B of `supplement.tex`) under standard Lean axioms, covering:
   `Papers.arxiv_2205_00336.pwl_sure_excess_risk_exact_le`,
   `Papers.arxiv_2205_00336.pwl_sure_abs_excess_risk_le`,
   `Papers.arxiv_2205_00336.pwl_sure_excess_risk_isBigO`: finite-$n$, exact, two-sided, and
-  asymptotic forms of Theorem `\ref{thrm-pwl-rate}` with $b_n = \sqrt{3 \sigma^2 \log n}$.
+  asymptotic forms of Theorem 2 with $b_n = \sqrt{3 \sigma^2 \log n}$.
 
 ## Source correspondence
 
-Corresponds to Theorem `\ref{thrm-pwl-rate}` in `paper.tex`
+Corresponds to Theorem 2 in `paper.tex`
 (lines 203–209) and its proof in `supplement.tex` (lines 506–625).
 
 ## Formalization Notes
@@ -55,7 +55,7 @@ whereas the proof in `supplement.tex` only needs the non-strict bound $\max_i |\
 which our hypotheses take directly.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -791,7 +791,7 @@ private lemma pwl_scale_L_sq_le {σ C_n : ℝ} (hσ : 0 < σ) (hCn : 0 ≤ C_n) 
     _ = 16 * max 1 (σ ^ 2) * (C_n + √(Real.log (n : ℝ))) ^ 2 := by
         rw [Real.sq_sqrt (by positivity)]
 
-/-- **Theorem `\ref{thrm-pwl-rate}` (finite-$n$ form with `ε ≥ 0`)**:
+/-- **Theorem 2 (finite-$n$ form with `ε ≥ 0`)**:
 with $b_n = \sqrt{3\sigma^2 \log n}$ and any `ε`-SURE minimizer $\hat{d} \in \mathcal{D}_{1,n}$
 ($\varepsilon \ge 0$, $n \ge 3$),
 $$R(\hat{d}; \theta) - R(d^*; \theta) \le
@@ -843,7 +843,7 @@ theorem pwl_sure_excess_risk_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
           nlinarith [sq_nonneg (C_n + √(Real.log (n : ℝ))), le_max_left (1 : ℝ) (σ ^ 2)]
   linarith
 
-/-- **Theorem `\ref{thrm-pwl-rate}` (exact SURE minimizer `ε = 0`)**. -/
+/-- **Theorem 2 (exact SURE minimizer `ε = 0`)**. -/
 theorem pwl_sure_excess_risk_exact_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {σ : ℝ} (hσ : 0 < σ) {n : ℕ} (hn : 3 ≤ n) {C_n : ℝ}
     (θ : Fin n → ℝ) (hθ : ∀ i, |θ i| ≤ C_n) {X : Fin n → Ω → ℝ}
@@ -857,8 +857,7 @@ theorem pwl_sure_excess_risk_exact_le {Ω : Type*} [MeasurableSpace Ω] {P : Mea
         (C_n + √(Real.log (n : ℝ))) ^ 2 := by
   simpa using pwl_sure_excess_risk_le hσ hn θ hθ hindep hlaw hdhat hdhat_meas
 
-/-- Two-sided excess-risk bound $|R(\hat{d}; \theta) - R(d^*; \theta)|$ for Theorem
-`\ref{thrm-pwl-rate}`. -/
+/-- Two-sided excess-risk bound $|R(\hat{d}; \theta) - R(d^*; \theta)|$ for Theorem 2. -/
 theorem pwl_sure_abs_excess_risk_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {σ : ℝ} (hσ : 0 < σ) {n : ℕ} (hn : 3 ≤ n) {C_n ε : ℝ} (hε : 0 ≤ ε)
     (θ : Fin n → ℝ) (hθ : ∀ i, |θ i| ≤ C_n) {X : Fin n → Ω → ℝ}
@@ -894,7 +893,7 @@ theorem pwl_sure_abs_excess_risk_le {Ω : Type*} [MeasurableSpace Ω] {P : Measu
           nlinarith [sq_nonneg (C_n + √(Real.log (n : ℝ))), le_max_left (1 : ℝ) (σ ^ 2)]
   exact abs_le.mpr ⟨by linarith, by linarith⟩
 
-/-- **Theorem `\ref{thrm-pwl-rate}` (`Asymptotics.IsBigO` form)**:
+/-- **Theorem 2 (`Asymptotics.IsBigO` form)**:
 $$R(\hat{d}; \theta) - R(d^*; \theta) =
   \mathcal{O}\left\{ n^{-1/2} \left(C_n + \log^{1/2} n \right)^2 \right\}$$
 as $n \to \infty$ (`paper.tex:207`). -/

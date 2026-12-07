@@ -1,15 +1,17 @@
-# Continuity and Additivity Properties of Information Decompositions (`arXiv:2204.10982v1`)
+# Continuity and Additivity Properties of Information Decompositions (`arXiv:2204.10982v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *Continuity and Additivity Properties of Information Decompositions* by
 Johannes Rauh, Pradeep Kr. Banerjee, Eckehard Olbrich, Guido Montúfar, and Jürgen Jost
-(`arXiv:2204.10982v1`, published in *International Journal of Approximate Reasoning*, 2023).
+(`arXiv:2204.10982v2`, published in *International Journal of Approximate Reasoning*, 2023).
 All declarations reside in `namespace Papers.arxiv_2204_10982` and are proved under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 This document records statement discrepancies and proof notes encountered while formalizing
-`CAD-PID.tex` (`arXiv:2204.10982v1`, Johannes Rauh, Pradeep Kr.
+`CAD-PID.tex` (`arXiv:2204.10982v2`, Johannes Rauh, Pradeep Kr.
 Banerjee, Eckehard Olbrich, Guido Montúfar, and Jürgen Jost, *"Continuity and Additivity
 Properties of Information Decompositions"*). All amended statements and finite-alphabet
 counterexamples are verified under standard Lean axioms in `namespace Papers.arxiv_2204_10982`.
@@ -138,7 +140,7 @@ counterexamples are verified under standard Lean axioms in `namespace Papers.arx
 - **Title**: *Continuity and Additivity Properties of Information Decompositions*
 - **Author(s)**: Johannes Rauh, Pradeep Kr. Banerjee, Eckehard Olbrich, Guido Montúfar, Jürgen Jost
 - **Copyright**: Copyright © 2022 Johannes Rauh, Pradeep Kr. Banerjee, Eckehard Olbrich, Guido Montúfar, Jürgen Jost (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.10982 (`arXiv:2204.10982v1`); International Journal of Approximate Reasoning, 2023
+- **Source**: https://arxiv.org/abs/2204.10982 (`arXiv:2204.10982v2`); International Journal of Approximate Reasoning, 2023
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -146,7 +148,7 @@ counterexamples are verified under standard Lean axioms in `namespace Papers.arx
 ## Mathematical Scope
 
 This formalization covers all formal definitions, lemmas, examples, and theorems of
-`arXiv:2204.10982v1` (Sections 1–4) on finite-alphabet probability mass functions
+`arXiv:2204.10982v2` (Sections 1–4) on finite-alphabet probability mass functions
 `PMF (S × Y × Z)` under standard Lean axioms, with zero additional axioms or conditional
 hypotheses:
 

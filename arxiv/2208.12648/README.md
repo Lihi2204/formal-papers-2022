@@ -1,5 +1,7 @@
 # On the Dependence of Conditions in the Linear Mapping Definition
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Aslanbek Naziev's paper *On the dependence of conditions in the linear
 mapping definition* (`arXiv` metadata title: *On the independence of conditions in the linear
 mapping definition (revised)*, `arXiv:2208.12648v3`).

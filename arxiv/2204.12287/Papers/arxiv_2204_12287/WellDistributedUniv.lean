@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yong-Gao Chen, Yuchen Ding, "Quantitative
-   results of the Romanov type representation functions", arXiv:2204.12287 (v1),
+   results of the Romanov type representation functions", arXiv:2204.12287 (v4),
    https://arxiv.org/abs/2204.12287, DOI: https://doi.org/10.1093/qmath/haad022. Original paper
-   copyright (c) 2023 the author(s), licensed under CC BY 4.0
+   copyright (c) 2022-2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,8 +25,8 @@ import TauCeti.Analysis.SpecialFunctions.LogIntegral
 This module proves the uniform prime-count lower bound along coprime linear forms
 $L(n) = u n + v$ and verifies Maynard's well-distribution hypothesis
 (`Int.IsMaynardWellDistributed 2 Set.univ {p : ℕ | p.Prime} k u v B x (1 / 3)`) for
-Proposition `\ref{Pro}` of Yong-Gao Chen and Yuchen Ding, *Quantitative results of the Romanov
-type representation functions* (`arXiv:2204.12287`), inside
+Proposition 2.1 of Yong-Gao Chen and Yuchen Ding, *Quantitative results of the Romanov
+type representation functions* (`arXiv:2204.12287v4`), inside
 `Papers.arxiv_2204_12287.LinearClusters`.
 
 All results in this module are proved under standard Lean axioms (`propext`, `Classical.choice`,
@@ -37,16 +37,16 @@ All results in this module are proved under standard Lean axioms (`propext`, `Cl
 - `Papers.arxiv_2204_12287.LinearClusters.linearFormPrimeCount_lower_bound`: uniform lower
   bound $\mathcal{P}_{L, \mathbb{Z}}[x] \ge \frac{2 u}{3 \varphi(u)} \frac{x}{\log x}$ for
   coprime $L(n) = u n + v$ with $1 \le u \le (\log x)^\beta$ and $0 \le v \le x^\alpha$.
-- `Papers.arxiv_2204_12287.LinearClusters.proposition_pro`: Proposition `\ref{Pro}` verifying
+- `Papers.arxiv_2204_12287.LinearClusters.proposition_pro`: Proposition 2.1 verifying
   `Int.IsMaynardWellDistributed 2 Set.univ {p : ℕ | p.Prime} k u v B x (1 / 3)` with
   $|\varphi(B) / B - 1| \le C_B / \log\log x$ and $P(u_i) < 0.9 \log\log x$.
 
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2, Proposition `\ref{Pro}` (lines 531–542, proof lines 544–792):
+  - Section 2, Proposition 2.1 (lines 531–542, proof lines 544–792):
     `Papers.arxiv_2204_12287.LinearClusters.proposition_pro`.
-  - Section 3, prime-count lower bound in proof of Theorem `\ref{M}` (lines 810–815):
+  - Section 3, prime-count lower bound in proof of Theorem 1.5 (lines 810–815):
     `Papers.arxiv_2204_12287.LinearClusters.linearFormPrimeCount_lower_bound`.
 
 ## Formalization Notes
@@ -1076,7 +1076,7 @@ private lemma prop_cond2_compare_rhs {x α c_eff K_tot : ℝ} {k u : ℕ} {v : �
       _ = (4 / 3 : ℝ) * x / (Real.log x) ^ (100 * k ^ 2 + 1) := by ring
   exact hmid.trans h_rhs_lb
 
-/-- **Proposition `\ref{Pro}`** (`main.tex` lines 531–542): for $0 < \alpha < 1 / 4$ and
+/-- **Proposition 2.1** (`main.tex` lines 531–542): for $0 < \alpha < 1 / 4$ and
 $\beta > 0$, there exist $c_1, C_B > 0$ and $x_0 \ge e^{e^2}$ such that for every $x \ge x_0$,
 there exists $B \ge 1$ with $B \le \exp(c_1 \sqrt{\log x})$ and
 $|\varphi(B) / B - 1| \le C_B / \log\log x$ such that Maynard's Hypothesis 1

@@ -13,6 +13,8 @@ module
 
 public import Papers.arxiv_2203_17150.Equilibrium
 
+import Mathlib.Tactic.Linarith
+
 /-!
 # Linear Programming Relaxation and Toll-Only Concave Dual Reformulation
 
@@ -44,21 +46,18 @@ Preferences* (`arXiv:2203.17150v1`).
 Formalizes Section 4.1 of `Arxiv_March_2022.tex`
 (`arXiv:2203.17150v1`):
 
-* Section 4.1 (, Problem `\eqref{eq:capacityObj1}`–`\eqref{eq:capacityCon3}`):
-  `IsLPOptimal`.
-* Section 4.1 (, Problem
-  `\eqref{eq:DualOPT-Obj-Roughgarden2}`–`\eqref{eq:DualOPTcon2-Roughgarden3}`): `IsDualLPFeasible`,
-  `dualLPObj`, `IsDualLPOptimal`, `isDualLPFeasible_iff_minUserCost`, `dualLP_weak_duality`.
-* Section 4.1 (, Problem `\eqref{eq:DualOPT-Obj-Roughgarden3}`): `tollDualObj`,
-  `IsTollDualOptimal`, `dualLPObj_le_tollDualObj`, `tollDualObj_le_systemCost`,
-  `isDualLPOptimal_iff_isTollDualOptimal`.
+* Section 4.1 (LP relaxation, Problem (2a)–(2d)): `IsLPOptimal`.
+* Section 4.1 (Dual LP, Problem (3a)–(3d)): `IsDualLPFeasible`, `dualLPObj`,
+  `IsDualLPOptimal`, `isDualLPFeasible_iff_minUserCost`, `dualLP_weak_duality`.
+* Section 4.1 (Toll-only dual, Problem (4)): `tollDualObj`, `IsTollDualOptimal`,
+  `dualLPObj_le_tollDualObj`, `tollDualObj_le_systemCost`, `isDualLPOptimal_iff_isTollDualOptimal`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_17150
 
@@ -73,6 +72,7 @@ variable {V : Type*} {Q : V → V → Type*} [Finite V] [∀ a b, Finite (Q a b)
 
 /-- Optimality for the linear programming relaxation of the system-optimum problem: `(f, f₀)` is
 LP-feasible and minimizes `systemCost N.latency v lam` among all LP-feasible flows. -/
+@[expose]
 def IsLPOptimal (N : RoadNetwork V Q) (od : U → V × V) (v lam : U → ℝ)
     (f : PathFlow V Q U od) (f₀ : U → ℝ) : Prop :=
   IsLPFeasible N od f f₀ ∧
@@ -118,6 +118,7 @@ variable {V : Type*} {Q : V → V → Type*} {U : Type*}
 /-- Dual LP feasibility for edge tolls `τ` and user cost potentials `μ`: tolls are nonnegative,
 and each user's potential `μ u` is bounded above by the travel cost `pathCost N.latency τ (v u) P`
 on every simple path `P` connecting `od u` and by the outside-option cost `lam u`. -/
+@[expose]
 def IsDualLPFeasible (N : RoadNetwork V Q) (od : U → V × V) (v lam : U → ℝ)
     (τ : TauCeti.Assignment Q ℝ) (μ : U → ℝ) : Prop :=
   (∀ ⦃a b : V⦄ (e : Q a b), 0 ≤ τ e) ∧
@@ -191,6 +192,7 @@ variable {U : Type*} [Fintype U]
 
 /-- Dual LP objective value `∑ u, μ u - ∑ e, τ e * c e` for edge tolls `τ` and user cost
 potentials `μ` on road network `N`. -/
+@[expose]
 def dualLPObj (N : RoadNetwork V Q) (τ : TauCeti.Assignment Q ℝ) (μ : U → ℝ) : ℝ :=
   (∑ u : U, μ u) - TauCeti.assignmentCost τ N.capacity
 
@@ -200,6 +202,7 @@ theorem dualLPObj_def (N : RoadNetwork V Q) (τ : TauCeti.Assignment Q ℝ) (μ 
 
 /-- Dual LP optimality: `(τ, μ)` is dual LP-feasible and maximizes `dualLPObj N` among all dual
 LP-feasible pairs. -/
+@[expose]
 def IsDualLPOptimal (N : RoadNetwork V Q) (od : U → V × V) (v lam : U → ℝ)
     (τ : TauCeti.Assignment Q ℝ) (μ : U → ℝ) : Prop :=
   IsDualLPFeasible N od v lam τ μ ∧
@@ -259,6 +262,7 @@ variable {V : Type*} {Q : V → V → Type*} [Fintype V] [∀ a b, Fintype (Q a 
 
 /-- Toll-only concave dual objective `∑ u, minUserCost N.latency τ (v u) (lam u) (od u) - ∑ e,
 τ e * c e` obtained by eliminating the user cost potential variables `μ`. -/
+@[expose]
 noncomputable def tollDualObj (N : RoadNetwork V Q) (od : U → V × V) (v lam : U → ℝ)
     (τ : TauCeti.Assignment Q ℝ) : ℝ :=
   (∑ u : U, minUserCost N.latency τ (v u) (lam u) (od u)) - TauCeti.assignmentCost τ N.capacity
@@ -272,6 +276,7 @@ theorem tollDualObj_def (N : RoadNetwork V Q) (od : U → V × V) (v lam : U →
 
 /-- Optimality for the toll-only concave dual problem: `τ` is nonnegative on every edge and
 maximizes `tollDualObj N od v lam` among all nonnegative edge toll assignments. -/
+@[expose]
 def IsTollDualOptimal (N : RoadNetwork V Q) (od : U → V × V) (v lam : U → ℝ)
     (τ : TauCeti.Assignment Q ℝ) : Prop :=
   (∀ ⦃a b : V⦄ (e : Q a b), 0 ≤ τ e) ∧

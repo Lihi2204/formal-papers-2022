@@ -27,7 +27,7 @@ import TauCeti.LinearAlgebra.RootSystem.Positive
 
 This module constructs the compiling counterexample to the unit-weight-multiplicity claim in
 Case 2 of Lemma 2.3 of Ivan Kaygorodov, Karimbergen Kudaybergenov, and Inomjon
-Yuldashev, *Local derivations of semisimple Leibniz algebras* (`arXiv:2202.00305v1`, lines
+Yuldashev, *Local derivations of semisimple Leibniz algebras* (`arXiv:2202.00305v2`, lines
 445–448), which asserts that if `β₁` is the highest weight of a nontrivial non-adjoint
 irreducible `S`-module `V` and `β₁ - βᵢ` is a root, then `dim V_{βᵢ} = dim V_{β₁} = 1`.
 
@@ -1253,7 +1253,7 @@ theorem Sl3V21.not_isTrivial :
     Pi.zero_apply] at hval
   norm_num at hval
 
-/-- Erratum 4 counterexample (`arXiv:2202.00305v1`, Section 2, Lemma 2.3 Case 2, lines 445–448):
+/-- Erratum 4 counterexample (`arXiv:2202.00305v2`, Section 2, Lemma 2.3 Case 2, lines 445–448):
 on the semisimple algebra `SemiDirect ℂ (sl (Fin 3) ℂ) Sl3V21`, `Sl3V21` is an irreducible
 non-adjoint `sl₃(ℂ)`-module (`V(2ω₁ + ω₂)`), `β₁ = 2ε₀ - ε₂` is its highest weight and
 `βᵢ = ε₀` is a weight such that `β₁ - βᵢ = ε₀ - ε₂` is a root, yet

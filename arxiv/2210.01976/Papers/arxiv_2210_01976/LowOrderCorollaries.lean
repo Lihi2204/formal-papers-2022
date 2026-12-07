@@ -28,7 +28,7 @@ import TauCeti.LinearAlgebra.Matrix.Charpoly.Newton
 
 This module formalizes the two-dimensional and three-dimensional structured-forcing corollaries of
 the extended Cayley–Hamilton–Ziebur theorem from Flank D. M. Bezerra and Lucas A. Santos,
-*"An extended version of the Cayley-Hamilton-Ziebur Theorem"* (`arXiv:2210.01976v1`), proved under
+*"An extended version of the Cayley-Hamilton-Ziebur Theorem"* (`arXiv:2210.01976v2`), proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -52,22 +52,22 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex`, Corollary 2.5 (`\label{Corol1}`, lines 256–296):
+* `main.tex`, Corollary 2.5 (lines 258–297):
   `secondRowForcing2`, `secondRowForcing2Real`, `corol1_vector_fin_two`,
   `IsScalarSecondOrderCauchySol`, `corol1_scalar_first_component`,
   `eqOn_Ici_of_isScalarSecondOrderCauchySol`, `corol1_real_vector_and_scalar`.
-* `main.tex`, Corollary 2.6 (`\label{Co3}`, lines 300–345):
+* `main.tex`, Corollary 2.6 (lines 301–348):
   `thirdRowForcing3`, `thirdRowForcing3Real`, `corol2_vector_fin_three`, `corol2InitSecondDeriv`,
   `IsScalarThirdOrderCauchySol`, `corol2_scalar_first_component`,
   `eqOn_Ici_of_isScalarThirdOrderCauchySol`, `corol2_real_vector_and_scalar`.
 
 ## Formalization Notes
 
-* Corollary 2.6 (`\label{Co3}`, line 301) assumes $F \in C^1$, whereas $t \mapsto F(t, X(t))$ is
+* Corollary 2.6 (line 301) assumes $F \in C^1$, whereas $t \mapsto F(t, X(t))$ is
   differentiated twice and $X$ three times; `corol2_vector_fin_three` and
   `corol2_scalar_first_component` use sharp `ContDiff ℝ 2 f` (while uniqueness
   `eqOn_Ici_of_isScalarThirdOrderCauchySol_of_contDiff_one` holds under `ContDiff ℝ 1 f`).
-* Corollary 2.6 (lines 313, 335, 341) prints $p_{1, A}(A)$ as
+* Corollary 2.6 (lines 314, 334, 344) prints $p_{1, A}(A)$ as
   $A + \frac{1}{2}[\mathrm{tr}(A)^2 - \mathrm{tr}(A^2)] I$ instead of $A - \mathrm{tr}(A) I$;
   refuted by `corol2_printed_p1_vector_counterexample` and repaired in `corol2_vector_fin_three`.
 * Corollary 2.6 (line 325) prints $\alpha_{11}\alpha_{22}$ instead of $\alpha_{11}\alpha_{12}$ in
@@ -437,7 +437,7 @@ theorem isScalarSecondOrderCauchySol_def (A : Matrix (Fin 2) (Fin 2) ℂ) (f : �
         x τ = X₀ 0 ∧ derivWithin x (Set.Ici τ) τ = A 0 0 * X₀ 0 + A 0 1 * X₀ 1) := by rfl
 
 /-- Pointwise characterization of `IsScalarSecondOrderCauchySol`. -/
-@[simp, grind =] theorem isScalarSecondOrderCauchySol_iff {A : Matrix (Fin 2) (Fin 2) ℂ}
+@[grind =] theorem isScalarSecondOrderCauchySol_iff {A : Matrix (Fin 2) (Fin 2) ℂ}
     {f : ℝ × ℂ → ℂ} {τ : ℝ} {X₀ : Fin 2 → ℂ} {x : ℝ → ℂ} :
     IsScalarSecondOrderCauchySol A f τ X₀ x ↔
       ContinuousOn x (Set.Ici τ) ∧ ContinuousOn (derivWithin x (Set.Ici τ)) (Set.Ici τ) ∧
@@ -549,7 +549,7 @@ theorem isRealScalarSecondOrderCauchySol_def (A : Matrix (Fin 2) (Fin 2) ℝ) (f
         x τ = X₀ 0 ∧ derivWithin x (Set.Ici τ) τ = A 0 0 * X₀ 0 + A 0 1 * X₀ 1) := by rfl
 
 /-- Pointwise characterization of `IsRealScalarSecondOrderCauchySol`. -/
-@[simp, grind =] theorem isRealScalarSecondOrderCauchySol_iff {A : Matrix (Fin 2) (Fin 2) ℝ}
+@[grind =] theorem isRealScalarSecondOrderCauchySol_iff {A : Matrix (Fin 2) (Fin 2) ℝ}
     {f : ℝ × ℝ → ℝ} {τ : ℝ} {X₀ : Fin 2 → ℝ} {x : ℝ → ℝ} :
     IsRealScalarSecondOrderCauchySol A f τ X₀ x ↔
       ContinuousOn x (Set.Ici τ) ∧ ContinuousOn (derivWithin x (Set.Ici τ)) (Set.Ici τ) ∧
@@ -793,7 +793,7 @@ theorem isScalarThirdOrderCauchySol_def (A : Matrix (Fin 3) (Fin 3) ℂ) (f : �
           corol2InitSecondDeriv A f τ X₀) := by rfl
 
 /-- Pointwise characterization of `IsScalarThirdOrderCauchySol`. -/
-@[simp, grind =] theorem isScalarThirdOrderCauchySol_iff {A : Matrix (Fin 3) (Fin 3) ℂ}
+@[grind =] theorem isScalarThirdOrderCauchySol_iff {A : Matrix (Fin 3) (Fin 3) ℂ}
     {f : ℝ × ℂ → ℂ} {τ : ℝ} {X₀ : Fin 3 → ℂ} {x : ℝ → ℂ} :
     IsScalarThirdOrderCauchySol A f τ X₀ x ↔
       ContinuousOn x (Set.Ici τ) ∧ ContinuousOn (derivWithin x (Set.Ici τ)) (Set.Ici τ) ∧
@@ -1021,7 +1021,7 @@ theorem isRealScalarThirdOrderCauchySol_def (A : Matrix (Fin 3) (Fin 3) ℝ) (f 
           corol2InitSecondDerivReal A f τ X₀) := by rfl
 
 /-- Pointwise characterization of `IsRealScalarThirdOrderCauchySol`. -/
-@[simp, grind =]
+@[grind =]
 theorem isRealScalarThirdOrderCauchySol_iff {A : Matrix (Fin 3) (Fin 3) ℝ} {f : ℝ × ℝ → ℝ}
     {τ : ℝ} {X₀ : Fin 3 → ℝ} {x : ℝ → ℝ} :
     IsRealScalarThirdOrderCauchySol A f τ X₀ x ↔

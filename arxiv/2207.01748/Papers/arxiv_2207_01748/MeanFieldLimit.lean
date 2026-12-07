@@ -17,7 +17,7 @@ public import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Empirical
 /-!
 # Mean-Field Convergence (Theorem 2)
 
-Formalization of Section 3.3, Theorem 2 (`schneider_article.tex`, lines 845–1030): almost-sure
+Formalization of Section 3.3, Theorem 2 (`schneider_article.tex`, lines 844–1030): almost-sure
 convergence in the `1`-Wasserstein distance of the empirical population measure `μ̂_N(t)` of an
 i.i.d. sample `(s_n^0, x_n, S_n, γ_n)_{n ∈ ℕ} ~ μ₀^{⊗ ℕ}` to the macroscopic mean-field
 distribution `μ_∞(t)` for every `t ≥ 0`.
@@ -27,15 +27,15 @@ distribution `μ_∞(t)` for every `t ≥ 0`.
 * `Papers.arxiv_2207_01748.tendsto_dobrushinFunctionalA_empiricalMeasure_ae` and
   `Papers.arxiv_2207_01748.tendsto_dobrushinFunctionalB_empiricalMeasure_ae` — almost-sure
   convergence of the empirical stability functionals `A(μ̂_N(0))` and `B(μ̂_Nˣ(0), μ₀ˣ)` via
-  the strong law of large numbers (`schneider_article.tex`, Eqs. (1003)–(1008)).
+  the strong law of large numbers (`schneider_article.tex`, Eq. (54), lines 1003–1008).
 * `Papers.arxiv_2207_01748.tendsto_marginal_wassersteinEDist_ae` — almost-sure `W₁`/`W₂`
   convergence of the four initial empirical marginals via Varadarajan's theorem
-  (`schneider_article.tex`, Eqs. (1014)–(1025)).
+  (`schneider_article.tex`, Eq. (55), lines 1014–1025).
 * `Papers.arxiv_2207_01748.tendsto_meanFieldLimit_ae` — **Theorem 2** (`schneider_article.tex`,
-  line 861): almost-sure convergence `lim_{N → ∞} W₁(μ̂_N(t), μ_∞(t)) = 0` for all `t ≥ 0`.
+  lines 844–864): almost-sure convergence `lim_{N → ∞} W₁(μ̂_N(t), μ_∞(t)) = 0` for all `t ≥ 0`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal Topology
@@ -194,13 +194,13 @@ theorem tendsto_dobrushinStabilityRhs_zero
   simp_rw [Real.exp_add] at hsum
   simpa [dobrushinStabilityRhs_def, mul_assoc, mul_left_comm, mul_comm] using hsum
 
-/-! ### Strong law of large numbers for `A(μ̂_N)` and `B(μ̂_Nˣ, μ₀ˣ)` (Eqs. (1003)–(1008)) -/
+/-! ### Strong law of large numbers for `A(μ̂_N)` and `B(μ̂_Nˣ, μ₀ˣ)` (Eq. (54), lines 1003–1008) -/
 
 /-- Almost-sure convergence of `A(μ̂_{n+1}(0))` to `A(μ₀)` (`schneider_article.tex`,
-Eq. (1003)). -/
+Eq. (54), line 1003). -/
 theorem tendsto_dobrushinFunctionalA_empiricalMeasure_ae
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    {sₘ Rₘ s₀Max γM : ℝ} {μ₀ : ProbabilityMeasure PhasePt}
+    {sₘ Rₘ s₀Max : ℝ} {μ₀ : ProbabilityMeasure PhasePt}
     {Z : ℕ → Ω → PhasePt}
     (hindep : iIndepFun Z P) (hZ : ∀ i, HasLaw (Z i) (μ₀ : Measure PhasePt) P)
     (hintA : Integrable (fun z : PhasePt ↦
@@ -209,9 +209,9 @@ theorem tendsto_dobrushinFunctionalA_empiricalMeasure_ae
       s₀Max * Real.exp (2 * Rₘ) * Rₘ * z.2.2.2 * Real.log (z.2.2.1 / sₘ))
       (μ₀ : Measure PhasePt)) :
     ∀ᵐ ω ∂P, Tendsto
-      (fun n : ℕ ↦ dobrushinFunctionalA sₘ Rₘ s₀Max γM
+      (fun n : ℕ ↦ dobrushinFunctionalA sₘ Rₘ s₀Max
         (TauCeti.Probability.empiricalMeasure (fun i ↦ Z i ω) n : Measure PhasePt))
-      atTop (𝓝 (dobrushinFunctionalA sₘ Rₘ s₀Max γM (μ₀ : Measure PhasePt))) := by
+      atTop (𝓝 (dobrushinFunctionalA sₘ Rₘ s₀Max (μ₀ : Measure PhasePt))) := by
   let f : PhasePt → ℝ := fun z ↦
     z.2.2.2 * (s₀Max * Real.exp (2 * Rₘ)) * Real.log (z.1 / sₘ) *
       Real.log (z.2.2.1 / sₘ) +
@@ -225,24 +225,22 @@ theorem tendsto_dobrushinFunctionalA_empiricalMeasure_ae
     (fun i ↦ (hident i).comp hf_meas)
   filter_upwards [hslln] with ω hω
   have h_int_eq : ∀ n : ℕ,
-      dobrushinFunctionalA sₘ Rₘ s₀Max γM
+      dobrushinFunctionalA sₘ Rₘ s₀Max
         (TauCeti.Probability.empiricalMeasure (fun i ↦ Z i ω) n : Measure PhasePt) =
-      s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM +
-        (1 / (2 * Rₘ)) * (((n + 1 : ℕ) : ℝ)⁻¹ * ∑ i ∈ Finset.range (n + 1), (f ∘ Z i) ω) := by
+      (1 / (2 * Rₘ)) * (((n + 1 : ℕ) : ℝ)⁻¹ * ∑ i ∈ Finset.range (n + 1), (f ∘ Z i) ω) := by
     intro n
     rw [dobrushinFunctionalA_def]
     rw [TauCeti.Probability.integral_empiricalMeasure hf_meas.stronglyMeasurable]
     simp [f, smul_eq_mul]
-  have h_lim_eq : dobrushinFunctionalA sₘ Rₘ s₀Max γM (μ₀ : Measure PhasePt) =
-      s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM + (1 / (2 * Rₘ)) * P[f ∘ Z 0] := by
+  have h_lim_eq : dobrushinFunctionalA sₘ Rₘ s₀Max (μ₀ : Measure PhasePt) =
+      (1 / (2 * Rₘ)) * P[f ∘ Z 0] := by
     rw [dobrushinFunctionalA_def, ← (hZ 0).integral_comp hf_meas.aestronglyMeasurable]
   rw [h_lim_eq]
-  refine (tendsto_const_nhds.add
-    ((hω.comp (tendsto_add_atTop_nat 1)).const_mul (1 / (2 * Rₘ)))).congr fun n ↦ ?_
+  refine ((hω.comp (tendsto_add_atTop_nat 1)).const_mul (1 / (2 * Rₘ))).congr fun n ↦ ?_
   exact (h_int_eq n).symm
 
 /-- Almost-sure convergence of `B(μ̂_{n+1}ˣ(0), μ₀ˣ)` to `B(μ₀ˣ, μ₀ˣ)` (`schneider_article.tex`,
-Eq. (1006)). -/
+Eq. (54), line 1006). -/
 theorem tendsto_dobrushinFunctionalB_empiricalMeasure_ae
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {Rₘ σₓ s₀Max γM : ℝ}
@@ -529,16 +527,16 @@ theorem tendsto_dobrushinFunctionalB_empiricalMeasure_ae
       (𝓝 (Real.sqrt (2 * ∫ x, ‖x‖ ^ 2 ∂μ + 2 * ∫ x, ‖x‖ ^ 2 ∂μ))) :=
     (Real.continuous_sqrt.tendsto _).comp
       ((h_tendsto_sq.const_mul 2).const_add (2 * ∫ x, ‖x‖ ^ 2 ∂μ))
-  have h_tot := (((tendsto_const_nhds (x := 4 * ∫ x, ‖x‖ ∂μ)).add h_sqrt_tendsto).add
+  have h_tot := (((tendsto_const_nhds (x := 2 * ∫ x, ‖x‖ ∂μ)).add h_sqrt_tendsto).add
     h_ker_tendsto).const_mul (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM / σₓ ^ 2)
   simp_rw [dobrushinFunctionalB_def]
   exact h_tot
 
-/-! ### Varadarajan convergence of the four initial marginals (Eqs. (1014)–(1025)) -/
+/-! ### Varadarajan convergence of the four initial marginals (Eq. (55), lines 1014–1025) -/
 
 /-- Almost-sure convergence in `W₁`/`W₂` of the four initial empirical marginals
 `μ̂_{n+1}ˢ(0), μ̂_{n+1}ˣ(0), μ̂_{n+1}ˢ(0), μ̂_{n+1}ᵞ(0)` (`schneider_article.tex`,
-Eqs. (1014)–(1025)). -/
+Eq. (55), lines 1014–1025). -/
 theorem tendsto_marginal_wassersteinEDist_ae
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {μ₀ : ProbabilityMeasure PhasePt}
@@ -614,9 +612,153 @@ theorem tendsto_marginal_wassersteinEDist_ae
   filter_upwards [h1, h2, h3, h4] with ω hω1 hω2 hω3 hω4
   exact ⟨hω1, hω2, hω3, hω4⟩
 
-/-! ### Theorem 2 (`schneider_article.tex`, Section 3.3, line 861) -/
+lemma integrable_log_sq_of_supp {sₘ Rₘ s₀Max γM : ℝ}
+    (hsₘ : 0 < sₘ) {μ₀ : ProbabilityMeasure PhasePt}
+    (hsupp : ∀ᵐ z ∂(μ₀ : Measure PhasePt),
+      sₘ < z.1 ∧ z.1 ≤ s₀Max ∧ z.1 < z.2.2.1 ∧ z.2.2.1 < sₘ * Real.exp Rₘ ∧
+        0 < z.2.2.2 ∧ z.2 ∈ ThetaSet sₘ Rₘ γM) :
+    Integrable (fun z : PhasePt ↦ (Real.log (z.1 / sₘ)) ^ 2) (μ₀ : Measure PhasePt) := by
+  have hm_log : Measurable (fun z : PhasePt ↦ (Real.log (z.1 / sₘ)) ^ 2) :=
+    (Real.measurable_log.comp (measurable_fst.div_const sₘ)).pow_const 2
+  refine (integrable_const (Rₘ ^ 2)).mono' hm_log.aestronglyMeasurable ?_
+  filter_upwards [hsupp] with z hz
+  have hdiv_gt1 : 1 < z.1 / sₘ := (one_lt_div hsₘ).mpr hz.1
+  have hdiv_lt : z.1 / sₘ < Real.exp Rₘ := (div_lt_iff₀ hsₘ).mpr (by
+    rw [mul_comm]
+    exact hz.2.2.1.trans hz.2.2.2.1)
+  have hlog_nn : 0 ≤ Real.log (z.1 / sₘ) := (Real.log_pos hdiv_gt1).le
+  have hlog_le : Real.log (z.1 / sₘ) ≤ Rₘ :=
+    (Real.log_le_log (by positivity) hdiv_lt.le).trans_eq (Real.log_exp Rₘ)
+  rw [Real.norm_of_nonneg (sq_nonneg _)]
+  exact pow_le_pow_left₀ hlog_nn hlog_le 2
 
-/-- **Theorem 2 (`schneider_article.tex`, Section 3.3, lines 845–864)**: Almost-sure convergence
+private lemma integrable_dobrushinA_of_supp {sₘ Rₘ s₀Max γM : ℝ}
+    (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hs₀Max : 0 < s₀Max) (hγM : 0 < γM)
+    {μ₀ : ProbabilityMeasure PhasePt}
+    (hsupp : ∀ᵐ z ∂(μ₀ : Measure PhasePt),
+      sₘ < z.1 ∧ z.1 ≤ s₀Max ∧ z.1 < z.2.2.1 ∧ z.2.2.1 < sₘ * Real.exp Rₘ ∧
+        0 < z.2.2.2 ∧ z.2 ∈ ThetaSet sₘ Rₘ γM) :
+    Integrable (fun z : PhasePt ↦
+      z.2.2.2 * (s₀Max * Real.exp (2 * Rₘ)) * Real.log (z.1 / sₘ) *
+        Real.log (z.2.2.1 / sₘ) +
+      s₀Max * Real.exp (2 * Rₘ) * Rₘ * z.2.2.2 * Real.log (z.2.2.1 / sₘ))
+      (μ₀ : Measure PhasePt) := by
+  let C : ℝ := γM * (s₀Max * Real.exp (2 * Rₘ)) * Rₘ * Rₘ +
+    s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM * Rₘ
+  have hm_A : Measurable (fun z : PhasePt ↦
+      z.2.2.2 * (s₀Max * Real.exp (2 * Rₘ)) * Real.log (z.1 / sₘ) *
+        Real.log (z.2.2.1 / sₘ) +
+      s₀Max * Real.exp (2 * Rₘ) * Rₘ * z.2.2.2 * Real.log (z.2.2.1 / sₘ)) := by
+    have hm1 : Measurable (fun z : PhasePt ↦ z.2.2.2) :=
+      measurable_snd.comp (measurable_snd.comp measurable_snd)
+    have hm2 : Measurable (fun z : PhasePt ↦ Real.log (z.1 / sₘ)) :=
+      Real.measurable_log.comp (measurable_fst.div_const sₘ)
+    have hm3 : Measurable (fun z : PhasePt ↦ Real.log (z.2.2.1 / sₘ)) :=
+      Real.measurable_log.comp
+        ((measurable_fst.comp (measurable_snd.comp measurable_snd)).div_const sₘ)
+    exact (((hm1.mul_const _).mul hm2).mul hm3).add ((hm1.const_mul _).mul hm3)
+  refine (integrable_const C).mono' hm_A.aestronglyMeasurable ?_
+  filter_upwards [hsupp] with z hz
+  have hθ := hz.2.2.2.2.2
+  simp only [mem_thetaSet_iff] at hθ
+  have hγ_nn : 0 ≤ z.2.2.2 := hz.2.2.2.2.1.le
+  have hs_nn : 0 ≤ Real.log (z.1 / sₘ) :=
+    (Real.log_pos ((one_lt_div hsₘ).mpr hz.1)).le
+  have hs_le : Real.log (z.1 / sₘ) ≤ Rₘ :=
+    (Real.log_le_log (div_pos (hsₘ.trans hz.1) hsₘ)
+      ((div_lt_iff₀ hsₘ).mpr (by rw [mul_comm]; exact hz.2.2.1.trans hz.2.2.2.1)).le).trans_eq
+      (Real.log_exp Rₘ)
+  have hS_nn : 0 ≤ Real.log (z.2.2.1 / sₘ) :=
+    (Real.log_pos ((one_lt_div hsₘ).mpr (hz.1.trans hz.2.2.1))).le
+  have hS_le : Real.log (z.2.2.1 / sₘ) ≤ Rₘ :=
+    (Real.log_le_log (div_pos (hsₘ.trans (hz.1.trans hz.2.2.1)) hsₘ)
+      ((div_lt_iff₀ hsₘ).mpr (by rw [mul_comm]; exact hz.2.2.2.1)).le).trans_eq
+      (Real.log_exp Rₘ)
+  have h_nn : 0 ≤ z.2.2.2 * (s₀Max * Real.exp (2 * Rₘ)) * Real.log (z.1 / sₘ) *
+      Real.log (z.2.2.1 / sₘ) +
+    s₀Max * Real.exp (2 * Rₘ) * Rₘ * z.2.2.2 * Real.log (z.2.2.1 / sₘ) := by
+    positivity
+  rw [Real.norm_of_nonneg h_nn]
+  have ht1 : z.2.2.2 * (s₀Max * Real.exp (2 * Rₘ)) * Real.log (z.1 / sₘ) *
+      Real.log (z.2.2.1 / sₘ) ≤ γM * (s₀Max * Real.exp (2 * Rₘ)) * Rₘ * Rₘ := by
+    gcongr
+    exact hθ.2.2
+  have ht2 : s₀Max * Real.exp (2 * Rₘ) * Rₘ * z.2.2.2 * Real.log (z.2.2.1 / sₘ) ≤
+      s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM * Rₘ := by
+    gcongr
+    exact hθ.2.2
+  dsimp [C]
+  linarith
+
+private lemma hasFiniteMoment_two_of_supp {sₘ Rₘ s₀Max γM : ℝ}
+    (hsₘ : 0 < sₘ) {μ₀ : ProbabilityMeasure PhasePt}
+    (hsupp : ∀ᵐ z ∂(μ₀ : Measure PhasePt),
+      sₘ < z.1 ∧ z.1 ≤ s₀Max ∧ z.1 < z.2.2.1 ∧ z.2.2.1 < sₘ * Real.exp Rₘ ∧
+        0 < z.2.2.2 ∧ z.2 ∈ ThetaSet sₘ Rₘ γM)
+    (hμ₀x_sq : Integrable (fun z : PhasePt ↦ ‖z.2.1‖ ^ 2) (μ₀ : Measure PhasePt)) :
+    TauCeti.HasFiniteMoment 2 (μ₀ : Measure PhasePt) := by
+  have h_dist_sq_int : Integrable (fun z : PhasePt ↦ dist z 0 ^ 2) (μ₀ : Measure PhasePt) := by
+    let C0 : ℝ := (sₘ * Real.exp Rₘ) ^ 2 + γM ^ 2
+    refine ((integrable_const C0).add hμ₀x_sq).mono' (by fun_prop) ?_
+    filter_upwards [hsupp] with z hz
+    have hθ := hz.2.2.2.2.2
+    simp only [mem_thetaSet_iff] at hθ
+    rw [Real.norm_of_nonneg (sq_nonneg _)]
+    have hd0 : dist z 0 = max |z.1| (max ‖z.2.1‖ (max |z.2.2.1| |z.2.2.2|)) := by
+      rw [dist_zero_right, Prod.norm_def, Prod.norm_def, Prod.norm_def]
+      simp only [Real.norm_eq_abs]
+    rw [hd0]
+    have ha : |z.1| ≤ sₘ * Real.exp Rₘ := by
+      rw [abs_of_pos (hsₘ.trans hz.1)]
+      exact (hz.2.2.1.trans hz.2.2.2.1).le
+    have hb : |z.2.2.1| ≤ sₘ * Real.exp Rₘ := by
+      rw [abs_of_pos (hsₘ.trans (hz.1.trans hz.2.2.1))]
+      exact hz.2.2.2.1.le
+    have hc : |z.2.2.2| ≤ γM := by
+      rw [abs_of_nonneg hθ.2.1]
+      exact hθ.2.2
+    have ha2 : |z.1| ^ 2 ≤ (sₘ * Real.exp Rₘ) ^ 2 := by gcongr
+    have hb2 : |z.2.2.1| ^ 2 ≤ (sₘ * Real.exp Rₘ) ^ 2 := by gcongr
+    have hc2 : |z.2.2.2| ^ 2 ≤ γM ^ 2 := by gcongr
+    have hm1 : max |z.1| (max ‖z.2.1‖ (max |z.2.2.1| |z.2.2.2|)) ^ 2 ≤
+        (sₘ * Real.exp Rₘ) ^ 2 + ‖z.2.1‖ ^ 2 + γM ^ 2 := by
+      rcases le_total |z.1| (max ‖z.2.1‖ (max |z.2.2.1| |z.2.2.2|)) with h12 | h12
+      · rw [max_eq_right h12]
+        rcases le_total ‖z.2.1‖ (max |z.2.2.1| |z.2.2.2|) with h23 | h23
+        · rw [max_eq_right h23]
+          rcases le_total |z.2.2.1| |z.2.2.2| with h34 | h34
+          · rw [max_eq_right h34]
+            nlinarith [sq_nonneg (sₘ * Real.exp Rₘ), sq_nonneg ‖z.2.1‖]
+          · rw [max_eq_left h34]
+            nlinarith [sq_nonneg γM, sq_nonneg ‖z.2.1‖]
+        · rw [max_eq_left h23]
+          nlinarith [sq_nonneg (sₘ * Real.exp Rₘ), sq_nonneg γM]
+      · rw [max_eq_left h12]
+        nlinarith [sq_nonneg ‖z.2.1‖, sq_nonneg γM]
+    dsimp [C0, Pi.add_apply]
+    linarith
+  have hmem : MemLp (fun z : PhasePt ↦ dist z 0) 2 (μ₀ : Measure PhasePt) :=
+    (memLp_two_iff_integrable_sq (by fun_prop)).mpr h_dist_sq_int
+  have hmeas_ed : AEStronglyMeasurable (fun z : PhasePt ↦ edist (0 : PhasePt) z)
+      (μ₀ : Measure PhasePt) :=
+    (continuous_edist.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
+  have heq : (fun z : PhasePt ↦ edist (0 : PhasePt) z) =
+      fun z : PhasePt ↦ ENNReal.ofReal (dist z 0) := by
+    ext z
+    rw [edist_comm, edist_dist]
+  have hel : eLpNorm (fun z : PhasePt ↦ edist (0 : PhasePt) z) 2 (μ₀ : Measure PhasePt) < ⊤ := by
+    have hlt := hmem.eLpNorm_lt_top
+    rw [eLpNorm_eq_eLpNorm' (by norm_num) (by norm_num), eLpNorm'] at hlt ⊢
+    · simp_rw [heq, eNorm_eq_self, Real.eNorm_eq_ofReal_abs, abs_of_nonneg dist_nonneg] at hlt ⊢
+      exact hlt
+    · exact hmeas_ed
+    · exact (by fun_prop : Continuous fun z : PhasePt ↦ dist z 0).aestronglyMeasurable
+  rw [TauCeti.hasFiniteMoment_def]
+  exact ⟨0, hel⟩
+
+/-! ### Theorem 2 (`schneider_article.tex`, Section 3.3, lines 844–864) -/
+
+/-- **Theorem 2 (`schneider_article.tex`, Section 3.3, lines 844–864)**: Almost-sure convergence
 of the empirical population measure `μ̂_N(t)` of an i.i.d. sequence `(s_n^0, x_n, S_n, γ_n) ~ μ₀`
 to the macroscopic mean-field measure `μ_∞(t)` in the `1`-Wasserstein metric `W₁` on `ℝ₊* × Θ`,
 for every `t ≥ 0`. -/
@@ -629,22 +771,17 @@ theorem tendsto_meanFieldLimit_ae
     (hsupp : ∀ᵐ z ∂(μ₀ : Measure PhasePt),
       sₘ < z.1 ∧ z.1 ≤ s₀Max ∧ z.1 < z.2.2.1 ∧ z.2.2.1 < sₘ * Real.exp Rₘ ∧
         0 < z.2.2.2 ∧ z.2 ∈ ThetaSet sₘ Rₘ γM)
-    (hμ₀_int : Integrable (fun z : PhasePt ↦ (Real.log (z.1 / sₘ)) ^ 2)
-      (μ₀ : Measure PhasePt))
     (hμ₀x_sq : Integrable (fun z : PhasePt ↦ ‖z.2.1‖ ^ 2)
       (μ₀ : Measure PhasePt))
-    (hintA : Integrable (fun z : PhasePt ↦
-      z.2.2.2 * (s₀Max * Real.exp (2 * Rₘ)) * Real.log (z.1 / sₘ) *
-        Real.log (z.2.2.1 / sₘ) +
-      s₀Max * Real.exp (2 * Rₘ) * Rₘ * z.2.2.2 * Real.log (z.2.2.1 / sₘ))
-      (μ₀ : Measure PhasePt))
-    (hZ_mom : TauCeti.HasFiniteMoment 2 (μ₀ : Measure PhasePt))
     {Z : ℕ → Ω → PhasePt}
     (hindep : iIndepFun Z P) (hZ : ∀ i, HasLaw (Z i) (μ₀ : Measure PhasePt) P) :
     let hsupp' : ∀ᵐ z ∂(μ₀ : Measure PhasePt), 0 < z.1 ∧ z.2 ∈ ThetaSet sₘ Rₘ γM :=
       hsupp.mono fun _ h ↦ ⟨hsₘ.trans h.1, h.2.2.2.2.2⟩
+    let hμ₀_int : Integrable (fun z : PhasePt ↦ (Real.log (z.1 / sₘ)) ^ 2)
+        (μ₀ : Measure PhasePt) :=
+      integrable_log_sq_of_supp hsₘ hsupp
     ∀ᵐ ω ∂P,
-      ∀ (hω_supp : ∀ i : ℕ,
+      ∃ (hω_supp : ∀ i : ℕ,
         sₘ < (Z i ω).1 ∧ (Z i ω).1 ≤ s₀Max ∧ (Z i ω).1 < (Z i ω).2.2.1 ∧
           (Z i ω).2.2.1 < sₘ * Real.exp Rₘ ∧ 0 < (Z i ω).2.2.2),
       ∀ t : ℝ, ∀ (ht : 0 ≤ t),
@@ -686,21 +823,28 @@ theorem tendsto_meanFieldLimit_ae
             simp⟩
         Tendsto
           (fun n : ℕ ↦
-            if hn : 1 ≤ n then
-              wassersteinPhaseCost sₘ ℓ τᵣ
-                (populationEmpiricalMeasure (by omega : 2 ≤ n + 1) sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ
-                  (fun i : Fin (n + 1) ↦ (Z i.1 ω).2.1)
-                  (fun i : Fin (n + 1) ↦ (Z i.1 ω).1)
-                  (fun i : Fin (n + 1) ↦ (Z i.1 ω).2.2.1)
-                  (fun i : Fin (n + 1) ↦ (Z i.1 ω).2.2.2)
-                  (fun i ↦ (hω_supp i.1).1)
-                  (fun i ↦ (hω_supp i.1).2.2.1)
-                  (fun i ↦ (hω_supp i.1).2.2.2.1)
-                  (fun i ↦ (hω_supp i.1).2.2.2.2) t)
-                μ_inf_t
-            else 0)
+            wassersteinPhaseCost sₘ ℓ τᵣ
+              (populationEmpiricalMeasure (by omega : 2 ≤ n + 2) sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ
+                (fun i : Fin (n + 2) ↦ (Z i.1 ω).2.1)
+                (fun i : Fin (n + 2) ↦ (Z i.1 ω).1)
+                (fun i : Fin (n + 2) ↦ (Z i.1 ω).2.2.1)
+                (fun i : Fin (n + 2) ↦ (Z i.1 ω).2.2.2)
+                (fun i ↦ (hω_supp i.1).1)
+                (fun i ↦ (hω_supp i.1).2.2.1)
+                (fun i ↦ (hω_supp i.1).2.2.2.1)
+                (fun i ↦ (hω_supp i.1).2.2.2.2) t)
+              μ_inf_t)
           atTop (𝓝 0) := by
-  intro hsupp'
+  intro hsupp' hμ₀_int
+  have hs₀Max_pos : 0 < s₀Max := hsₘ.trans hs₀Max_gt
+  have hintA : Integrable (fun z : PhasePt ↦
+      z.2.2.2 * (s₀Max * Real.exp (2 * Rₘ)) * Real.log (z.1 / sₘ) *
+        Real.log (z.2.2.1 / sₘ) +
+      s₀Max * Real.exp (2 * Rₘ) * Rₘ * z.2.2.2 * Real.log (z.2.2.1 / sₘ))
+      (μ₀ : Measure PhasePt) :=
+    integrable_dobrushinA_of_supp hsₘ hRₘ hs₀Max_pos hγM hsupp
+  have hZ_mom : TauCeti.HasFiniteMoment 2 (μ₀ : Measure PhasePt) :=
+    hasFiniteMoment_two_of_supp hsₘ hsupp hμ₀x_sq
   have hm_x : Measurable (fun z : PhasePt ↦ z.2.1) := by fun_prop
   let μ₀x : ProbabilityMeasure (EuclideanSpace ℝ (Fin 2)) :=
     ⟨(μ₀ : Measure PhasePt).map (fun z ↦ z.2.1),
@@ -709,7 +853,7 @@ theorem tendsto_meanFieldLimit_ae
       (μ₀x : Measure (EuclideanSpace ℝ (Fin 2))) :=
     (integrable_map_measure (by fun_prop) hm_x.aemeasurable).mpr hμ₀x_sq
   have hA_ae := tendsto_dobrushinFunctionalA_empiricalMeasure_ae
-    (sₘ := sₘ) (Rₘ := Rₘ) (s₀Max := s₀Max) (γM := γM) hindep hZ hintA
+    (sₘ := sₘ) (Rₘ := Rₘ) (s₀Max := s₀Max) hindep hZ hintA
   have hB_ae := tendsto_dobrushinFunctionalB_empiricalMeasure_ae
     (Rₘ := Rₘ) (σₓ := σₓ) (s₀Max := s₀Max) (γM := γM) (μ₀x := μ₀x)
     (hindep.comp (fun _ (z : PhasePt) ↦ z.2.1) fun _ ↦ hm_x)
@@ -720,8 +864,46 @@ theorem tendsto_meanFieldLimit_ae
     hμ₀x_sq'
   have hW2_ae := TauCeti.tendsto_wassersteinEDist_empiricalMeasure_ae (P := P)
     (Y := Z) (μ := μ₀) (p := 2) two_ne_zero (by norm_num) hZ_mom hindep hZ
-  filter_upwards [hA_ae, hB_ae, hW2_ae] with ω hA hB hW2 hω_supp t ht μ_inf_t
-  have hs₀Max_pos : 0 < s₀Max := hsₘ.trans hs₀Max_gt
+  have hsupp_ae : ∀ᵐ ω ∂P, ∀ i : ℕ,
+      sₘ < (Z i ω).1 ∧ (Z i ω).1 ≤ s₀Max ∧ (Z i ω).1 < (Z i ω).2.2.1 ∧
+        (Z i ω).2.2.1 < sₘ * Real.exp Rₘ ∧ 0 < (Z i ω).2.2.2 := by
+    let S_supp : Set PhasePt := {z | sₘ < z.1 ∧ z.1 ≤ s₀Max ∧ z.1 < z.2.2.1 ∧
+      z.2.2.1 < sₘ * Real.exp Rₘ ∧ 0 < z.2.2.2 ∧ z.2 ∈ ThetaSet sₘ Rₘ γM}
+    have hS_meas : MeasurableSet S_supp := by
+      have h1 : MeasurableSet {z : PhasePt | sₘ < z.1} :=
+        (isOpen_lt continuous_const continuous_fst).measurableSet
+      have h2 : MeasurableSet {z : PhasePt | z.1 ≤ s₀Max} :=
+        (isClosed_Iic.preimage continuous_fst).measurableSet
+      have h3 : MeasurableSet {z : PhasePt | z.1 < z.2.2.1} :=
+        (isOpen_lt continuous_fst
+          (continuous_fst.comp (continuous_snd.comp continuous_snd))).measurableSet
+      have h4 : MeasurableSet {z : PhasePt | z.2.2.1 < sₘ * Real.exp Rₘ} :=
+        (isOpen_lt (continuous_fst.comp (continuous_snd.comp continuous_snd))
+          continuous_const).measurableSet
+      have h5 : MeasurableSet {z : PhasePt | 0 < z.2.2.2} :=
+        (isOpen_lt continuous_const
+          (continuous_snd.comp (continuous_snd.comp continuous_snd))).measurableSet
+      have h6 : MeasurableSet {z : PhasePt | z.2 ∈ ThetaSet sₘ Rₘ γM} := by
+        rw [show {z : PhasePt | z.2 ∈ ThetaSet sₘ Rₘ γM} =
+          (fun z : PhasePt ↦ z.2) ⁻¹' (univ ×ˢ (Icc sₘ (sₘ * Real.exp Rₘ) ×ˢ Icc 0 γM)) by
+          ext z; simp [ThetaSet_def]]
+        exact (isClosed_univ.prod (isClosed_Icc.prod isClosed_Icc)).measurableSet.preimage
+          measurable_snd
+      have hS_eq : S_supp =
+          {z : PhasePt | sₘ < z.1} ∩ {z : PhasePt | z.1 ≤ s₀Max} ∩
+          {z : PhasePt | z.1 < z.2.2.1} ∩ {z : PhasePt | z.2.2.1 < sₘ * Real.exp Rₘ} ∩
+          {z : PhasePt | 0 < z.2.2.2} ∩ {z : PhasePt | z.2 ∈ ThetaSet sₘ Rₘ γM} := by
+        ext z; simp [S_supp, and_assoc]
+      rw [hS_eq]
+      exact ((((h1.inter h2).inter h3).inter h4).inter h5).inter h6
+    refine ae_all_iff.mpr fun i ↦ ?_
+    have hP0 : P (Z i ⁻¹' S_suppᶜ) = 0 := by
+      rw [← Measure.map_apply_of_aemeasurable (hZ i).aemeasurable hS_meas.compl, (hZ i).map_eq]
+      exact ae_iff.mp hsupp
+    exact (ae_iff.mpr hP0).mono fun _ hω ↦ ⟨hω.1, hω.2.1, hω.2.2.1, hω.2.2.2.1, hω.2.2.2.2.1⟩
+  filter_upwards [hA_ae, hB_ae, hW2_ae, hsupp_ae] with ω hA hB hW2 hω_supp
+  refine ⟨hω_supp, fun t ht ↦ ?_⟩
+  dsimp only
   have hW2_r : Tendsto (fun n ↦ (TauCeti.wassersteinEDist 2
       (TauCeti.Probability.empiricalMeasure (fun i ↦ Z i ω) n : Measure PhasePt)
       (μ₀ : Measure PhasePt)).toReal) atTop (𝓝 0) := by
@@ -731,21 +913,13 @@ theorem tendsto_meanFieldLimit_ae
       (TauCeti.Probability.empiricalMeasure (fun i ↦ Z i ω) n : Measure PhasePt)
       (μ₀ : Measure PhasePt)).toReal ^ 2) atTop (𝓝 0) := by
     simpa using hW2_r.pow 2
-  have h3B : Tendsto (fun n ↦ 3 * dobrushinFunctionalB Rₘ σₓ s₀Max γM
-      (TauCeti.Probability.empiricalMeasure (fun i ↦ (Z i ω).2.1) n :
-        Measure (EuclideanSpace ℝ (Fin 2)))
-      ((μ₀ : Measure PhasePt).map (fun z : PhasePt ↦ z.2.1))) atTop
-      (𝓝 (3 * dobrushinFunctionalB Rₘ σₓ s₀Max γM
-        ((μ₀ : Measure PhasePt).map (fun z : PhasePt ↦ z.2.1))
-        ((μ₀ : Measure PhasePt).map (fun z : PhasePt ↦ z.2.1)))) :=
-    hB.const_mul 3
   have hrhs := tendsto_dobrushinStabilityRhs_zero
-    (ℓ := ℓ) (τᵣ := τᵣ) hsₘ hRₘ hσᵣ hs₀Max_pos hγM hA h3B hW2_r hW2_sq hW2_r hW2_r t
+    (ℓ := ℓ) (τᵣ := τᵣ) hsₘ hRₘ hσᵣ hs₀Max_pos hγM hA hB hW2_r hW2_sq hW2_r hW2_r t
   let rhs_enn : ℕ → ℝ≥0∞ := fun n ↦ ENNReal.ofReal
     (dobrushinStabilityRhs (n + 1) sₘ Rₘ σᵣ ℓ τᵣ s₀Max γM t
-      (dobrushinFunctionalA sₘ Rₘ s₀Max γM
+      (dobrushinFunctionalA sₘ Rₘ s₀Max
         (TauCeti.Probability.empiricalMeasure (fun i ↦ Z i ω) n : Measure PhasePt))
-      (3 * dobrushinFunctionalB Rₘ σₓ s₀Max γM
+      (dobrushinFunctionalB Rₘ σₓ s₀Max γM
         (TauCeti.Probability.empiricalMeasure (fun i ↦ (Z i ω).2.1) n :
           Measure (EuclideanSpace ℝ (Fin 2)))
         ((μ₀ : Measure PhasePt).map (fun z : PhasePt ↦ z.2.1)))
@@ -761,73 +935,71 @@ theorem tendsto_meanFieldLimit_ae
       (TauCeti.wassersteinEDist 2
         (TauCeti.Probability.empiricalMeasure (fun i ↦ Z i ω) n : Measure PhasePt)
         (μ₀ : Measure PhasePt)).toReal)
-  have hrhs_enn : Tendsto rhs_enn atTop (𝓝 0) := by
+  have hrhs_enn : Tendsto (fun n ↦ rhs_enn (n + 1)) atTop (𝓝 0) := by
     rw [← ENNReal.ofReal_zero]
-    exact (ENNReal.continuous_ofReal.tendsto 0).comp hrhs
+    exact ((ENNReal.continuous_ofReal.tendsto 0).comp hrhs).comp (tendsto_add_atTop_nat 1)
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hrhs_enn
-    (Eventually.of_forall fun _ ↦ zero_le)
-    ((eventually_ge_atTop 1).mono fun n hn ↦ ?_)
-  simp only [hn, ↓reduceDIte]
-  have hN : 2 ≤ n + 1 := by omega
+    (Eventually.of_forall fun _ ↦ zero_le) (Eventually.of_forall fun n ↦ ?_)
+  have hN : 2 ≤ n + 2 := by omega
   have hemp0_eq : (populationEmpiricalMeasure hN sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ
-      (fun i : Fin (n + 1) ↦ (Z i.1 ω).2.1)
-      (fun i : Fin (n + 1) ↦ (Z i.1 ω).1)
-      (fun i : Fin (n + 1) ↦ (Z i.1 ω).2.2.1)
-      (fun i : Fin (n + 1) ↦ (Z i.1 ω).2.2.2)
+      (fun i : Fin (n + 2) ↦ (Z i.1 ω).2.1)
+      (fun i : Fin (n + 2) ↦ (Z i.1 ω).1)
+      (fun i : Fin (n + 2) ↦ (Z i.1 ω).2.2.1)
+      (fun i : Fin (n + 2) ↦ (Z i.1 ω).2.2.2)
       (fun i ↦ (hω_supp i.1).1)
       (fun i ↦ (hω_supp i.1).2.2.1)
       (fun i ↦ (hω_supp i.1).2.2.2.1)
       (fun i ↦ (hω_supp i.1).2.2.2.2) 0 : Measure PhasePt) =
-      (TauCeti.Probability.empiricalMeasure (fun i ↦ Z i ω) n : Measure PhasePt) := by
-    have hpt : (fun i : Fin (n + 1) ↦
+      (TauCeti.Probability.empiricalMeasure (fun i ↦ Z i ω) (n + 1) : Measure PhasePt) := by
+    have hpt : (fun i : Fin (n + 2) ↦
         (finitePlantSol hN sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ
-          (fun j : Fin (n + 1) ↦ (Z j.1 ω).2.1)
-          (fun j : Fin (n + 1) ↦ (Z j.1 ω).1)
-          (fun j : Fin (n + 1) ↦ (Z j.1 ω).2.2.1)
-          (fun j : Fin (n + 1) ↦ (Z j.1 ω).2.2.2)
+          (fun j : Fin (n + 2) ↦ (Z j.1 ω).2.1)
+          (fun j : Fin (n + 2) ↦ (Z j.1 ω).1)
+          (fun j : Fin (n + 2) ↦ (Z j.1 ω).2.2.1)
+          (fun j : Fin (n + 2) ↦ (Z j.1 ω).2.2.2)
           (fun j ↦ (hω_supp j.1).1)
           (fun j ↦ (hω_supp j.1).2.2.1)
           (fun j ↦ (hω_supp j.1).2.2.2.1)
           (fun j ↦ (hω_supp j.1).2.2.2.2) 0 i,
           ((Z i.1 ω).2.1, (Z i.1 ω).2.2.1, (Z i.1 ω).2.2.2))) =
-        fun i : Fin (n + 1) ↦ Z i.1 ω := by
+        fun i : Fin (n + 2) ↦ Z i.1 ω := by
       funext i
       rw [congrFun (finitePlantSol_zero hN sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ
-        (fun j : Fin (n + 1) ↦ (Z j.1 ω).2.1)
-        (fun j : Fin (n + 1) ↦ (Z j.1 ω).1)
-        (fun j : Fin (n + 1) ↦ (Z j.1 ω).2.2.1)
-        (fun j : Fin (n + 1) ↦ (Z j.1 ω).2.2.2)
+        (fun j : Fin (n + 2) ↦ (Z j.1 ω).2.1)
+        (fun j : Fin (n + 2) ↦ (Z j.1 ω).1)
+        (fun j : Fin (n + 2) ↦ (Z j.1 ω).2.2.1)
+        (fun j : Fin (n + 2) ↦ (Z j.1 ω).2.2.2)
         (fun j ↦ (hω_supp j.1).1)
         (fun j ↦ (hω_supp j.1).2.2.1)
         (fun j ↦ (hω_supp j.1).2.2.2.1)
         (fun j ↦ (hω_supp j.1).2.2.2.2)) i]
     have heq_fintype : populationEmpiricalMeasure hN sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ
-        (fun i : Fin (n + 1) ↦ (Z i.1 ω).2.1)
-        (fun i : Fin (n + 1) ↦ (Z i.1 ω).1)
-        (fun i : Fin (n + 1) ↦ (Z i.1 ω).2.2.1)
-        (fun i : Fin (n + 1) ↦ (Z i.1 ω).2.2.2)
+        (fun i : Fin (n + 2) ↦ (Z i.1 ω).2.1)
+        (fun i : Fin (n + 2) ↦ (Z i.1 ω).1)
+        (fun i : Fin (n + 2) ↦ (Z i.1 ω).2.2.1)
+        (fun i : Fin (n + 2) ↦ (Z i.1 ω).2.2.2)
         (fun i ↦ (hω_supp i.1).1)
         (fun i ↦ (hω_supp i.1).2.2.1)
         (fun i ↦ (hω_supp i.1).2.2.2.1)
         (fun i ↦ (hω_supp i.1).2.2.2.2) 0 =
-        TauCeti.Probability.empiricalMeasureOfFintype (fun i : Fin (n + 1) ↦ Z i.1 ω) := by
+        TauCeti.Probability.empiricalMeasureOfFintype (fun i : Fin (n + 2) ↦ Z i.1 ω) := by
       rw [populationEmpiricalMeasure_def]
       exact congrArg TauCeti.Probability.empiricalMeasureOfFintype hpt
     rw [heq_fintype, TauCeti.Probability.empiricalMeasureOfFintype_toMeasure,
       TauCeti.Probability.empiricalMeasure_toMeasure, Fintype.card_fin,
-      Fin.sum_univ_eq_sum_range (fun k : ℕ ↦ (↑(n + 1) : ℝ≥0∞)⁻¹ • Measure.dirac (Z k ω)) (n + 1)]
-  have hemp_x_eq : (TauCeti.Probability.empiricalMeasure (fun i ↦ Z i ω) n :
+      Fin.sum_univ_eq_sum_range (fun k : ℕ ↦ (↑(n + 2) : ℝ≥0∞)⁻¹ • Measure.dirac (Z k ω)) (n + 2)]
+  have hemp_x_eq : (TauCeti.Probability.empiricalMeasure (fun i ↦ Z i ω) (n + 1) :
       Measure PhasePt).map (fun z : PhasePt ↦ z.2.1) =
-      (TauCeti.Probability.empiricalMeasure (fun i ↦ (Z i ω).2.1) n :
+      (TauCeti.Probability.empiricalMeasure (fun i ↦ (Z i ω).2.1) (n + 1) :
         Measure (EuclideanSpace ℝ (Fin 2))) := by
     rw [TauCeti.Probability.empiricalMeasure_toMeasure,
       TauCeti.Probability.empiricalMeasure_toMeasure]
-    refine Finset.induction_on (Finset.range (n + 1)) (by simp) fun a s ha ih ↦ ?_
+    refine Finset.induction_on (Finset.range (n + 2)) (by simp) fun a s ha ih ↦ ?_
     rw [Finset.sum_insert ha, Finset.sum_insert ha, Measure.map_add _ _ hm_x,
       Measure.map_smul, Measure.map_dirac, ih]
     exact hm_x.aemeasurable
   have hbound := dobrushin_wasserstein_bound hN hsₘ hRₘ hσᵣ hσₓ hℓ hτᵣ hs₀Max_gt hγM
-    (x := fun i : Fin (n + 1) ↦ (Z i.1 ω).2.1)
+    (x := fun i : Fin (n + 2) ↦ (Z i.1 ω).2.1)
     (fun i ↦ (hω_supp i.1).1) (fun i ↦ (hω_supp i.1).2.1)
     (fun i ↦ (hω_supp i.1).2.2.1) (fun i ↦ (hω_supp i.1).2.2.2.1)
     (fun i ↦ (hω_supp i.1).2.2.2.2) hsupp hμ₀_int hμ₀x_sq ht

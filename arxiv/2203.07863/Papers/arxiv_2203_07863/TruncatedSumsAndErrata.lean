@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: R B Paris, "An asymptotic approximation for
-   the Riemann zeta function revisited", arXiv:2203.07863 (v1), https://arxiv.org/abs/2203.07863.
+   the Riemann zeta function revisited", arXiv:2203.07863 (v2), https://arxiv.org/abs/2203.07863.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.SpecialFunctions.Pow.Complex
 # Truncated Main Sums, Transition-Point Decay, Tables 1--2 Cutoffs, and Source Discrepancies
 
 This module formalizes Section 4 of R. B. Paris, "An asymptotic approximation for the Riemann zeta
-function revisited" (`arXiv:2203.07863v1`) under standard Lean axioms, together with genuine
+function revisited" (`arXiv:2203.07863v2`) under standard Lean axioms, together with genuine
 critical-line counterexamples and sharp repairs for the source discrepancies across Sections 2--4.
 
 1. **Truncated main sum, correction approximation, and Footnote 3**: defines `truncatedMainSum`,

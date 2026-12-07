@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jia-Bao Liu, Lu-Lu Fang, Qian Zheng,
    Xin-Bei Peng, "The Laplacians, Kirchhoff index and complexity of linear M\"obius and cylinder
-   octagonal-quadrilateral networks", arXiv:2205.00866 (v1), https://arxiv.org/abs/2205.00866.
+   octagonal-quadrilateral networks", arXiv:2205.00866 (v2), https://arxiv.org/abs/2205.00866.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -64,7 +64,7 @@ octagonal-quadrilateral networks.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2205.00866v1`, Section 3:
+Corresponds to `arXiv:2205.00866v2`, Section 3:
 - Characteristic roots `μ, ν`: `muVal`, `nuVal`, `muVal_add_nuVal`, `muVal_mul_nuVal`.
 - Claim 1 and Equation (3.9): `qDet`, `qDet_four_periodic_system`, `qDet_mod_zero`,
   `qDet_mod_one`, `qDet_mod_two`, `qDet_mod_three`, `qDet_eq_closedForm`.
@@ -80,7 +80,7 @@ Corresponds to `arXiv:2205.00866v1`, Section 3:
 
 ## Formalization Notes
 
-In `arXiv:2205.00866v1`, Section 3, Equation (3.11) on line 618 writes `μ^n + ν^n - 2` in the
+In `arXiv:2205.00866v2`, Section 3, Equation (3.11) on line 618 writes `μ^n + ν^n - 2` in the
 denominator of `∑_{j=1}^{4n} 1 / β_j` for `L_S`, whereas Claim 3 (line 473) proved
 `det L_S = μ^n + ν^n + 2` (and Theorem 3.2 immediately uses `+ 2` on lines 624 and 631–632). For
 `n = 1`, the true reciprocal-eigenvalue sum of `L_S` is `9 / 4`, whereas the `- 2` formula gives

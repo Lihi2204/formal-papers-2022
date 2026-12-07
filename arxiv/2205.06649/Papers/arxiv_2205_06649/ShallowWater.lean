@@ -27,76 +27,82 @@ nonlinear regularized inverse ill-posed problems in 4D variational data assimila
 
 ## Main declarations
 
-- **Continuous spherical SWEs (`\label{EquU}`, `\label{EquV}`, `\label{EquH}`,
-  `\label{ShallowWaterEqu}`)**: `SphericalParams`, `coriolisParam`, `coriolisMetricU`,
-  `coriolisMetricV`, `coriolisMetricVPrinted`, `coriolisMetric_energy_orthogonal`,
+- **Continuous spherical SWEs (Eqs. (60)–(63), `DD4DVARrevisedversion2021.tex:1318-1368`)**:
+  `SphericalParams`, `coriolisParam`, `coriolisMetricU`, `coriolisMetricV`,
+  `coriolisMetricVPrinted`, `coriolisMetric_energy_orthogonal`,
   `erratum_equV_printed_energy_ne_zero`, `sweTendencyU`, `sweTendencyV`, `sweTendencyH`,
   `sweTendencyHPrinted`, `sweOperator`, `sweTendencyH_hasDerivAt_expand`,
   `sweOperator_hasDerivAt_eq`, `erratum_equH_printed_zonal_flow_counterexample` (all in
-  `Papers.«arxiv-2205.06649».ShallowWater`).
-- **Turkel--Zwas semi-discretization (`\label{ShallowWaterSemiDiscrete}`)**: `TurkelZwasGrid`,
-  `TurkelZwasGrid.toSphericalParams`, `turkelZwasU`, `turkelZwasV`, `turkelZwasH`, `turkelZwasRHS`,
-  `turkelZwasVPrinted`, `turkelZwasHPrinted`, `turkelZwasU_alpha_zero`, `turkelZwasV_alpha_zero`,
-  `turkelZwasH_alpha_zero`, `turkelZwasRHS_alpha_zero`,
-  `erratum_turkelZwasV_printed_misses_meridional_advection`,
-  `erratum_turkelZwasH_printed_alpha_zero_vanishes`.
-- **2D spatial domain sizing (`\label{Eq-r}`, `\label{nlocx}`)**: `globalSweGridSize`,
+  `Papers.arxiv_2205_06649.ShallowWater`).
+- **Turkel--Zwas semi-discretization (Eq. (70) & unnumbered display, `L1372-1418`)**:
+  `TurkelZwasGrid`, `TurkelZwasGrid.toSphericalParams`, `turkelZwasU`, `turkelZwasV`,
+  `turkelZwasH`, `turkelZwasRHS`, `turkelZwasVPrinted`, `turkelZwasHPrinted`,
+  `turkelZwasU_alpha_zero`, `turkelZwasV_alpha_zero`, `turkelZwasH_alpha_zero`,
+  `turkelZwasRHS_alpha_zero`, `erratum_turkelZwasV_printed_misses_meridional_advection`,
+  `erratum_turkelZwasH_printed_alpha_zero_vanishes`,
+  `erratum_turkelZwasH_printed_misses_sigma_and_h`.
+- **2D spatial domain sizing (Eqs. (73)–(74), `L1448-1459`)**: `globalSweGridSize`,
   `nlocExtent`, `localSweGridSize`, `localSweGridSize_sub_div`, `localSweGridSize_eq_div_iff`,
   `localSweGridSize_eq_div_of_mul_iff`, `localSweGridSize_gt_div_of_overlap`,
   `localSweGridSize_ge_div`, `erratum_eqR_fails_with_overlap`.
-- **Tables `\label{Tab:space}`, `\label{fig:fig5}`, `\label{my-label2}` and physical witnesses**:
-  `SubdomainBenchmarkEntry`, `WeakScalingEntry`, `nlocBenchmarkSeq`, `tabSpaceAndFig5Entries`,
-  `qpBenchmarkSeq`, `weakScalingEntries`, `globalSweGridSize_32`,
-  `localSweGridSize_32_no_overlap`, `nlocBenchmarkSeq_grid_sizes`,
-  `tabSpaceAndFig5Entries_consistent`, `weakScalingEntries_consistent`,
-  `benchmark_tables_strictMono`, `tabSpaceAndFig5Entries_avg_speedup_gt_18`,
-  `earthSphericalParams`, `earthSpherical_witness`, `earthTurkelZwas_witness`,
-  `earthContinuity_witness`.
+- **Tables 1–3 (`L1465-1553`) and physical witnesses**: `SubdomainBenchmarkEntry`,
+  `WeakScalingEntry`, `nlocBenchmarkSeq`, `tabSpaceAndFig5Entries`, `qpBenchmarkSeq`,
+  `weakScalingEntries`, `globalSweGridSize_32`, `localSweGridSize_32_no_overlap`,
+  `nlocBenchmarkSeq_grid_sizes`, `tabSpaceAndFig5Entries_consistent`,
+  `weakScalingEntries_consistent`, `benchmark_tables_strictMono`,
+  `tabSpaceAndFig5Entries_avg_speedup_gt_18`, `earthSphericalParams`, `earthSpherical_witness`,
+  `earthTurkelZwas_witness`, `earthContinuity_witness`.
 
 ## Source correspondence
 
 `DD4DVARrevisedversion2021.tex` (Section 7, lines 1298--1560):
-- `\label{EquU}` (L1319--1321) and `F_1` (L1352--1354): `coriolisParam`, `coriolisMetricU`,
+- Eq. (60) (`L1319--1321`) and `F_1` (`L1352--1354`): `coriolisParam`, `coriolisMetricU`,
   `sweTendencyU`.
-- `\label{EquV}` (L1322--1324) and `F_2` (L1355--1357): `coriolisMetricV` (repaired `-`),
+- Eq. (61) (`L1322--1324`) and `F_2` (`L1355--1357`): `coriolisMetricV` (repaired `-`),
   `sweTendencyV`, `coriolisMetric_energy_orthogonal`, `erratum_equV_printed_energy_ne_zero`.
-- `\label{EquH}` (L1325) and `F_3` (L1358): `sweTendencyH` (repaired `h v \cos \theta`),
+- Eq. (62) (`L1325`) and `F_3` (`L1358`): `sweTendencyH` (repaired `h v \cos \theta`),
   `sweTendencyH_hasDerivAt_expand`, `erratum_equH_printed_zonal_flow_counterexample`.
-- `\label{ShallowWaterEqu}` (L1336--1368): `SphericalParams`, `sweOperator`,
-  `sweOperator_hasDerivAt_eq`.
-- `\label{ShallowWaterSemiDiscrete}` (L1373--1418): `TurkelZwasGrid`, `turkelZwasU`,
-  `turkelZwasV` (repaired), `turkelZwasH` (repaired), `turkelZwasRHS`, `*_alpha_zero`,
-  and Erratum 8 disproofs.
-- `\label{Eq-r}` and `\label{nlocx}` (L1448--1459): `globalSweGridSize`, `nlocExtent`,
-  `localSweGridSize`, `localSweGridSize_eq_div_iff`, `localSweGridSize_gt_div_of_overlap`.
-- `\label{Tab:space}` (L1465--1478), `\label{fig:fig5}` (L1463, L1490--1502), `\label{my-label2}`
-  (L1533--1553): `SubdomainBenchmarkEntry`, `WeakScalingEntry`, `tabSpaceAndFig5Entries`,
-  `weakScalingEntries`, `tabSpaceAndFig5Entries_avg_speedup_gt_18`, and exact grid-size
-  consistency theorems.
+- Eq. (63) (`L1335--1368`): `SphericalParams`, `sweOperator`, `sweOperator_hasDerivAt_eq`.
+- Eq. (70) and the unnumbered Turkel--Zwas display (`L1372--1418`): `TurkelZwasGrid`,
+  `turkelZwasU`, `turkelZwasV` (repaired), `turkelZwasH` (repaired), `turkelZwasRHS`,
+  `*_alpha_zero`, and discrepancy disproofs. Since the manuscript indexes `(i, j)` over
+  `0..nlon-1 × 0..nlat-1` with stencil offsets `i ± 1, i ± p, j ± 1, j ± q` without specifying
+  polar boundary conditions, `TurkelZwasGrid` uses periodic `ZMod nlon` and `ZMod nlat` index
+  carriers.
+- Eqs. (73) and (74) (`L1448--1459`): `globalSweGridSize`, `nlocExtent`, `localSweGridSize`,
+  `localSweGridSize_eq_div_iff`, `localSweGridSize_gt_div_of_overlap`.
+- Table 1 (`L1465--1478`), Table 2 (`L1463, L1490--1502`), and Table 3 (`L1533--1553`):
+  `SubdomainBenchmarkEntry`, `WeakScalingEntry`, `tabSpaceAndFig5Entries`, `weakScalingEntries`,
+  `tabSpaceAndFig5Entries_avg_speedup_gt_18`, and exact grid-size consistency theorems.
 
 ## Formalization Notes
 
-Five errors in Section 7 (Erratum 8) are recorded, disproved, and repaired:
-1. **`\label{EquV}` (L1323, L1356)**: prints `+ (f + u \tan \theta / a) u`, breaking kinetic
-   energy neutrality. Repaired to `- (f + u \tan \theta / a) u` (`coriolisMetricV`), restoring
+Five discrepancies in Section 7 are recorded, disproved, and repaired:
+1. **Eq. (61) (`L1323, L1356`)**: prints `+ (f + u \tan \theta / a) u`, breaking kinetic energy
+   neutrality. Repaired to `- (f + u \tan \theta / a) u` (`coriolisMetricV`), restoring
    `coriolisMetric_energy_orthogonal` (`erratum_equV_printed_energy_ne_zero`).
-2. **`\label{EquH}` (L1325, L1358)**: prints `\partial(h u \cos \theta)/\partial\theta` instead
-   of `\partial(h v \cos \theta)/\partial\theta` (`sweTendencyH`,
+2. **Eq. (62) (`L1325, L1358`)**: prints `\partial(h u \cos \theta)/\partial\theta` instead of
+   `\partial(h v \cos \theta)/\partial\theta` (`sweTendencyH`,
    `erratum_equH_printed_zonal_flow_counterexample`).
-3. **`\label{ShallowWaterSemiDiscrete}` `V_{i,j}` (L1406)**: prints `u_{i,j+1} - u_{i,j-1}`
+3. **Semi-discrete `V_{i,j}` following Eq. (70) (`L1406`)**: prints `u_{i,j+1} - u_{i,j-1}`
    instead of `v_{i,j+1} - v_{i,j-1}` (`turkelZwasV`,
    `erratum_turkelZwasV_printed_misses_meridional_advection`).
-4. **`\label{ShallowWaterSemiDiscrete}` `H_{i,j}` (L1411)**: prints outer factor `-\alpha` instead
-   of `-1 / (a \cos \theta_j)`, collapsing `H_{i,j}` to `0` at `\alpha = 0` (`turkelZwasH`,
-   `erratum_turkelZwasH_printed_alpha_zero_vanishes`).
-5. **`\label{Eq-r}` and `\label{nlocx}` (L1451, L1457)**: asserts `M / p = nloc_x * nloc_y * 3`
-   with `nloc_x = n / p_1 + 2 o_x`, `nloc_y = n / p_2 + 2 o_y`; for `n, p_1, p_2 > 0`, equality
-   holds iff `o_x = 0 ∧ o_y = 0`, and strict inequality holds when `0 < o_x ∨ 0 < o_y`
+4. **Semi-discrete `H_{i,j}` following Eq. (70) (`L1411--1417`)**: prints outer factor `-\alpha`
+   (collapsing `H_{i,j}` to `0` at `\alpha = 0`) and omits `h_{i,j} / \cos \theta_j` on the
+   meridional divergence term; repaired in `turkelZwasH` using directional finite-difference
+   scaling factors `-\sigma_{lon}` and `-\sigma_{lat}` matching `U_{i,j}, V_{i,j}` (which
+   collapse to `-\sigma` when `\sigma_{lon} = \sigma_{lat} = \sigma`) together with
+   `h_{i,j} / \cos \theta_j` on the meridional divergence term
+   (`erratum_turkelZwasH_printed_alpha_zero_vanishes`,
+   `erratum_turkelZwasH_printed_misses_sigma_and_h`).
+5. **Eqs. (73) and (74) (`L1450--1458`)**: assert `M / p = nloc_x * nloc_y * 3` with
+   `nloc_x = n / p_1 + 2 o_x`, `nloc_y = n / p_2 + 2 o_y`; for `n, p_1, p_2 > 0`, equality holds
+   iff `o_x = 0 ∧ o_y = 0`, and strict inequality holds when `0 < o_x ∨ 0 < o_y`
    (`localSweGridSize_eq_div_iff`, `localSweGridSize_gt_div_of_overlap`,
    `erratum_eqR_fails_with_overlap`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_06649.ShallowWater
 
@@ -120,55 +126,55 @@ noncomputable def coriolisParam (p : SphericalParams) (θ : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `coriolisParam`. -/
 theorem coriolisParam_def (p : SphericalParams) (θ : ℝ) :
-    coriolisParam p θ = 2 * p.omega * Real.sin θ := rfl
+    coriolisParam p θ = 2 * p.omega * Real.sin θ := by rfl
 
 @[simp, grind =]
 theorem coriolisParam_apply (p : SphericalParams) (θ : ℝ) :
-    coriolisParam p θ = 2 * p.omega * Real.sin θ := rfl
+    coriolisParam p θ = 2 * p.omega * Real.sin θ := by rfl
 
-/-- Combined Coriolis and spherical metric term in the zonal momentum equation (`\label{EquU}`):
-$(f(\theta) + u \tan \theta / a) v$. -/
+/-- Combined Coriolis and spherical metric term in the zonal momentum equation
+(Eq. (60), `DD4DVARrevisedversion2021.tex:1320`): $(f(\theta) + u \tan \theta / a) v$. -/
 noncomputable def coriolisMetricU (p : SphericalParams) (θ u v : ℝ) : ℝ :=
   (coriolisParam p θ + u * Real.tan θ / p.radius) * v
 
 /-- Definitional unfolding of `coriolisMetricU`. -/
 theorem coriolisMetricU_def (p : SphericalParams) (θ u v : ℝ) :
-    coriolisMetricU p θ u v = (coriolisParam p θ + u * Real.tan θ / p.radius) * v := rfl
+    coriolisMetricU p θ u v = (coriolisParam p θ + u * Real.tan θ / p.radius) * v := by rfl
 
 @[simp, grind =]
 theorem coriolisMetricU_apply (p : SphericalParams) (θ u v : ℝ) :
-    coriolisMetricU p θ u v = (coriolisParam p θ + u * Real.tan θ / p.radius) * v := rfl
+    coriolisMetricU p θ u v = (coriolisParam p θ + u * Real.tan θ / p.radius) * v := by rfl
 
-/-- Erratum-repaired Coriolis and spherical metric term in the meridional momentum equation
-(`\label{EquV}`): $-(f(\theta) + u \tan \theta / a) u$. -/
+/-- Repaired Coriolis and spherical metric term in the meridional momentum equation
+(Eq. (61), `DD4DVARrevisedversion2021.tex:1323`): $-(f(\theta) + u \tan \theta / a) u$. -/
 noncomputable def coriolisMetricV (p : SphericalParams) (θ u : ℝ) : ℝ :=
   -(coriolisParam p θ + u * Real.tan θ / p.radius) * u
 
 /-- Definitional unfolding of `coriolisMetricV`. -/
 theorem coriolisMetricV_def (p : SphericalParams) (θ u : ℝ) :
-    coriolisMetricV p θ u = -(coriolisParam p θ + u * Real.tan θ / p.radius) * u := rfl
+    coriolisMetricV p θ u = -(coriolisParam p θ + u * Real.tan θ / p.radius) * u := by rfl
 
 @[simp, grind =]
 theorem coriolisMetricV_apply (p : SphericalParams) (θ u : ℝ) :
-    coriolisMetricV p θ u = -(coriolisParam p θ + u * Real.tan θ / p.radius) * u := rfl
+    coriolisMetricV p θ u = -(coriolisParam p θ + u * Real.tan θ / p.radius) * u := by rfl
 
-/-- Erroneous positive-sign Coriolis/metric expression printed in `\label{EquV}` (L1323, L1356). -/
+/-- Printed positive-sign Coriolis/metric expression in Eq. (61) (`L1323, L1356`). -/
 noncomputable def coriolisMetricVPrinted (p : SphericalParams) (θ u : ℝ) : ℝ :=
   (coriolisParam p θ + u * Real.tan θ / p.radius) * u
 
 /-- Definitional unfolding of `coriolisMetricVPrinted`. -/
 theorem coriolisMetricVPrinted_def (p : SphericalParams) (θ u : ℝ) :
-    coriolisMetricVPrinted p θ u = (coriolisParam p θ + u * Real.tan θ / p.radius) * u := rfl
+    coriolisMetricVPrinted p θ u = (coriolisParam p θ + u * Real.tan θ / p.radius) * u := by rfl
 
 /-- Kinetic energy orthogonality of the repaired spherical Coriolis and metric terms:
 $u \, \mathrm{coriolisMetricU}(p, \theta, u, v) + v \, \mathrm{coriolisMetricV}(p, \theta, u) = 0$.
 -/
 theorem coriolisMetric_energy_orthogonal (p : SphericalParams) (θ u v : ℝ) :
     u * coriolisMetricU p θ u v + v * coriolisMetricV p θ u = 0 := by
-  rw [coriolisMetricU_def, coriolisMetricV_def]
+  rw [coriolisMetricU_def p, coriolisMetricV_def p]
   ring
 
-/-- Erratum 8 disproof for `\label{EquV}` (L1323, L1356): the printed `+` sign breaks kinetic
+/-- Counterexample for printed Eq. (61) (`L1323, L1356`): the printed `+` sign breaks kinetic
 energy orthogonality whenever the Coriolis/metric factor and both velocities are nonzero. -/
 theorem erratum_equV_printed_energy_ne_zero (p : SphericalParams) (θ u v : ℝ)
     (hc : coriolisParam p θ + u * Real.tan θ / p.radius ≠ 0) (hu : u ≠ 0) (hv : v ≠ 0) :
@@ -180,7 +186,7 @@ theorem erratum_equV_printed_energy_ne_zero (p : SphericalParams) (θ u v : ℝ)
   rw [hfac]
   exact mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hc) hu) hv
 
-/-- Continuous zonal velocity tendency $F_1$ (`\label{EquU}`, L1319--1321). -/
+/-- Continuous zonal velocity tendency $F_1$ (Eq. (60), `L1319--1321`). -/
 noncomputable def sweTendencyU (p : SphericalParams) (θ u v uLam uTheta hLam : ℝ) : ℝ :=
   -(1 / (p.radius * Real.cos θ)) * (u * uLam + v * Real.cos θ * uTheta) +
     coriolisMetricU p θ u v - (p.grav / (p.radius * Real.cos θ)) * hLam
@@ -189,15 +195,15 @@ noncomputable def sweTendencyU (p : SphericalParams) (θ u v uLam uTheta hLam : 
 theorem sweTendencyU_def (p : SphericalParams) (θ u v uLam uTheta hLam : ℝ) :
     sweTendencyU p θ u v uLam uTheta hLam =
       -(1 / (p.radius * Real.cos θ)) * (u * uLam + v * Real.cos θ * uTheta) +
-        coriolisMetricU p θ u v - (p.grav / (p.radius * Real.cos θ)) * hLam := rfl
+        coriolisMetricU p θ u v - (p.grav / (p.radius * Real.cos θ)) * hLam := by rfl
 
 @[simp, grind =]
 theorem sweTendencyU_apply (p : SphericalParams) (θ u v uLam uTheta hLam : ℝ) :
     sweTendencyU p θ u v uLam uTheta hLam =
       -(1 / (p.radius * Real.cos θ)) * (u * uLam + v * Real.cos θ * uTheta) +
-        coriolisMetricU p θ u v - (p.grav / (p.radius * Real.cos θ)) * hLam := rfl
+        coriolisMetricU p θ u v - (p.grav / (p.radius * Real.cos θ)) * hLam := by rfl
 
-/-- Erratum-repaired continuous meridional velocity tendency $F_2$ (`\label{EquV}`, L1322--1324),
+/-- Repaired continuous meridional velocity tendency $F_2$ (Eq. (61), `L1322--1324`),
 using `-` on the Coriolis/metric term. -/
 noncomputable def sweTendencyV (p : SphericalParams) (θ u v vLam vTheta hTheta : ℝ) : ℝ :=
   -(1 / (p.radius * Real.cos θ)) * (u * vLam + v * Real.cos θ * vTheta) +
@@ -207,15 +213,15 @@ noncomputable def sweTendencyV (p : SphericalParams) (θ u v vLam vTheta hTheta 
 theorem sweTendencyV_def (p : SphericalParams) (θ u v vLam vTheta hTheta : ℝ) :
     sweTendencyV p θ u v vLam vTheta hTheta =
       -(1 / (p.radius * Real.cos θ)) * (u * vLam + v * Real.cos θ * vTheta) +
-        coriolisMetricV p θ u - (p.grav / p.radius) * hTheta := rfl
+        coriolisMetricV p θ u - (p.grav / p.radius) * hTheta := by rfl
 
 @[simp, grind =]
 theorem sweTendencyV_apply (p : SphericalParams) (θ u v vLam vTheta hTheta : ℝ) :
     sweTendencyV p θ u v vLam vTheta hTheta =
       -(1 / (p.radius * Real.cos θ)) * (u * vLam + v * Real.cos θ * vTheta) +
-        coriolisMetricV p θ u - (p.grav / p.radius) * hTheta := rfl
+        coriolisMetricV p θ u - (p.grav / p.radius) * hTheta := by rfl
 
-/-- Erratum-repaired continuous fluid height tendency $F_3$ (`\label{EquH}`, L1325, L1358),
+/-- Repaired continuous fluid height tendency $F_3$ (Eq. (62), `L1325, L1358`),
 taking `huLam = ∂(h u)/∂λ` and `hvCosTheta = ∂(h v cos θ)/∂θ`. -/
 noncomputable def sweTendencyH (p : SphericalParams) (huLam hvCosTheta θ : ℝ) : ℝ :=
   -(1 / (p.radius * Real.cos θ)) * (huLam + hvCosTheta)
@@ -223,25 +229,25 @@ noncomputable def sweTendencyH (p : SphericalParams) (huLam hvCosTheta θ : ℝ)
 /-- Definitional unfolding of `sweTendencyH`. -/
 theorem sweTendencyH_def (p : SphericalParams) (huLam hvCosTheta θ : ℝ) :
     sweTendencyH p huLam hvCosTheta θ =
-      -(1 / (p.radius * Real.cos θ)) * (huLam + hvCosTheta) := rfl
+      -(1 / (p.radius * Real.cos θ)) * (huLam + hvCosTheta) := by rfl
 
 @[simp, grind =]
 theorem sweTendencyH_apply (p : SphericalParams) (huLam hvCosTheta θ : ℝ) :
     sweTendencyH p huLam hvCosTheta θ =
-      -(1 / (p.radius * Real.cos θ)) * (huLam + hvCosTheta) := rfl
+      -(1 / (p.radius * Real.cos θ)) * (huLam + hvCosTheta) := by rfl
 
-/-- Erroneous printed height tendency (`\label{EquH}`, L1325, L1358) taking `∂(h u cos θ)/∂θ`. -/
+/-- Printed height tendency (Eq. (62), `L1325, L1358`) taking `∂(h u cos θ)/∂θ`. -/
 noncomputable def sweTendencyHPrinted (p : SphericalParams) (huLam huCosTheta θ : ℝ) : ℝ :=
   -(1 / (p.radius * Real.cos θ)) * (huLam + huCosTheta)
 
 /-- Definitional unfolding of `sweTendencyHPrinted`. -/
 theorem sweTendencyHPrinted_def (p : SphericalParams) (huLam huCosTheta θ : ℝ) :
     sweTendencyHPrinted p huLam huCosTheta θ =
-      -(1 / (p.radius * Real.cos θ)) * (huLam + huCosTheta) := rfl
+      -(1 / (p.radius * Real.cos θ)) * (huLam + huCosTheta) := by rfl
 
 /-- Continuous spherical shallow water operator $\mathcal{M}(\mathbf{Z}) = (F_1, F_2, F_3)$
-(`\label{ShallowWaterEqu}`, L1336--1368) on scalar fields $u, v, h : \mathbb{R} \to
-\mathbb{R} \to \mathbb{R}$. -/
+(Eq. (63), `L1335--1368`) on scalar fields $u, v, h : \mathbb{R} \to \mathbb{R} \to \mathbb{R}$.
+-/
 noncomputable def sweOperator (p : SphericalParams) (u v h : ℝ → ℝ → ℝ) (lam θ : ℝ) :
     ℝ × ℝ × ℝ :=
   (sweTendencyU p θ (u lam θ) (v lam θ)
@@ -259,7 +265,7 @@ theorem sweOperator_def (p : SphericalParams) (u v h : ℝ → ℝ → ℝ) (lam
         sweTendencyV p θ (u lam θ) (v lam θ)
           (deriv (fun x ↦ v x θ) lam) (deriv (v lam) θ) (deriv (h lam) θ),
         sweTendencyH p (deriv (fun x ↦ h x θ * u x θ) lam)
-          (deriv (fun y ↦ h lam y * v lam y * Real.cos y) θ) θ) := rfl
+          (deriv (fun y ↦ h lam y * v lam y * Real.cos y) θ) θ) := by rfl
 
 @[simp, grind =]
 theorem sweOperator_apply (p : SphericalParams) (u v h : ℝ → ℝ → ℝ) (lam θ : ℝ) :
@@ -269,7 +275,7 @@ theorem sweOperator_apply (p : SphericalParams) (u v h : ℝ → ℝ → ℝ) (l
         sweTendencyV p θ (u lam θ) (v lam θ)
           (deriv (fun x ↦ v x θ) lam) (deriv (v lam) θ) (deriv (h lam) θ),
         sweTendencyH p (deriv (fun x ↦ h x θ * u x θ) lam)
-          (deriv (fun y ↦ h lam y * v lam y * Real.cos y) θ) θ) := rfl
+          (deriv (fun y ↦ h lam y * v lam y * Real.cos y) θ) θ) := by rfl
 
 /-- Product-rule advection-divergence expansion of the spherical continuity tendency
 `sweTendencyH` under explicit `HasDerivAt` regularity for $h, u, v$ at $(\lambda, \theta)$ and
@@ -295,8 +301,9 @@ theorem sweTendencyH_hasDerivAt_expand (p : SphericalParams) (h u v : ℝ → �
       (hhTheta * v lam θ + h lam θ * hvTheta) * Real.cos θ +
         h lam θ * v lam θ * (-Real.sin θ) :=
     ((hhThetaD.mul hvThetaD).mul (Real.hasDerivAt_cos θ)).deriv
+  have hrad : p.radius ≠ 0 := hp
   rw [h1, h2, Real.tan_eq_sin_div_cos]
-  field_simp [hp, hcos]
+  field_simp [hrad, hcos]
   ring
 
 /-- Evaluation of `sweOperator` on differentiable fields $(u, v, h)$ in terms of explicit partial
@@ -324,7 +331,7 @@ theorem sweOperator_hasDerivAt_eq (p : SphericalParams) (u v h : ℝ → ℝ →
   exact sweTendencyH_hasDerivAt_expand p h u v lam θ hLam uLam hTheta vTheta hp hcos
     hhLamD huLamD hhThetaD hvThetaD
 
-/-- Erratum 8 disproof for `\label{EquH}` (L1325, L1358): for a steady purely zonal flow
+/-- Counterexample for printed Eq. (62) (`L1325, L1358`): for a steady purely zonal flow
 $u(\lambda, \theta) = \sin \theta$, $v \equiv 0$, $h \equiv 1$ at $\theta = 0$, the repaired
 continuity tendency vanishes while the printed `h u \cos \theta` formula equals
 `-1 / p.radius ≠ 0`. -/
@@ -357,7 +364,8 @@ end ContinuousSWE
 section TurkelZwas
 
 /-- Parameters of the unstaggered Turkel--Zwas spatial semi-discretization
-(`\label{ShallowWaterSemiDiscrete}`, L1373--1418) on an `nlon × nlat` grid. -/
+(Eq. (70) and following display, `DD4DVARrevisedversion2021.tex:1372-1418`) on an
+`nlon × nlat` grid. -/
 @[ext]
 structure TurkelZwasGrid (nlon nlat : ℕ) where
   /-- Coarse-to-fine longitudinal step ratio $p$. -/
@@ -388,22 +396,22 @@ def TurkelZwasGrid.toSphericalParams {nlon nlat : ℕ} (g : TurkelZwasGrid nlon 
 
 /-- Definitional unfolding of `TurkelZwasGrid.toSphericalParams`. -/
 theorem TurkelZwasGrid.toSphericalParams_def {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat) :
-    g.toSphericalParams = { radius := g.radius, grav := g.grav, omega := g.omega } := rfl
+    g.toSphericalParams = { radius := g.radius, grav := g.grav, omega := g.omega } := by rfl
 
 @[simp, grind =]
 theorem TurkelZwasGrid.toSphericalParams_radius {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat) :
-    g.toSphericalParams.radius = g.radius := rfl
+    g.toSphericalParams.radius = g.radius := by rfl
 
 @[simp, grind =]
 theorem TurkelZwasGrid.toSphericalParams_grav {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat) :
-    g.toSphericalParams.grav = g.grav := rfl
+    g.toSphericalParams.grav = g.grav := by rfl
 
 @[simp, grind =]
 theorem TurkelZwasGrid.toSphericalParams_omega {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat) :
-    g.toSphericalParams.omega = g.omega := rfl
+    g.toSphericalParams.omega = g.omega := by rfl
 
-/-- Turkel--Zwas zonal velocity tendency $U_{i,j}$ (`\label{ShallowWaterSemiDiscrete}`,
-L1399--1404). -/
+/-- Turkel--Zwas zonal velocity tendency $U_{i,j}$ (unnumbered semi-discrete display following
+Eq. (70), `DD4DVARrevisedversion2021.tex:1399-1404`). -/
 noncomputable def turkelZwasU {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat)
     (u v h : ZMod nlon → ZMod nlat → ℝ) (i : ZMod nlon) (j : ZMod nlat) : ℝ :=
   let ip : ZMod nlon := (g.pStep : ZMod nlon);
@@ -430,10 +438,10 @@ theorem turkelZwasU_def {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat)
           (g.alpha / 2) *
             coriolisMetricU g.toSphericalParams (g.theta j) (u (i + ip) j) (v (i + ip) j) +
           (g.alpha / 2) *
-            coriolisMetricU g.toSphericalParams (g.theta j) (u (i - ip) j) (v (i - ip) j)) := rfl
+            coriolisMetricU g.toSphericalParams (g.theta j) (u (i - ip) j) (v (i - ip) j)) := by rfl
 
-/-- Erratum-repaired Turkel--Zwas meridional velocity tendency $V_{i,j}$
-(`\label{ShallowWaterSemiDiscrete}`, L1405--1410), using `v i (j + 1) - v i (j - 1)` in L1406. -/
+/-- Repaired Turkel--Zwas meridional velocity tendency $V_{i,j}$ (unnumbered semi-discrete display
+following Eq. (70), `L1405-1410`), using `v i (j + 1) - v i (j - 1)` in `L1406`. -/
 noncomputable def turkelZwasV {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat)
     (u v h : ZMod nlon → ZMod nlat → ℝ) (i : ZMod nlon) (j : ZMod nlat) : ℝ :=
   let jq : ZMod nlat := (g.qStep : ZMod nlat);
@@ -455,27 +463,30 @@ theorem turkelZwasV_def {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat)
         2 * ((1 - g.alpha) * coriolisMetricV g.toSphericalParams (g.theta j) (u i j) +
           (g.alpha / 2) * coriolisMetricV g.toSphericalParams (g.theta (j + jq)) (u i (j + jq)) +
           (g.alpha / 2) *
-            coriolisMetricV g.toSphericalParams (g.theta (j - jq)) (u i (j - jq))) := rfl
+            coriolisMetricV g.toSphericalParams (g.theta (j - jq)) (u i (j - jq))) := by rfl
 
-/-- Erratum-repaired Turkel--Zwas height tendency $H_{i,j}$ (`\label{ShallowWaterSemiDiscrete}`,
-L1411--1417), replacing outer `-g.alpha` with `-(1 / (g.radius * Real.cos (g.theta j)))`. -/
+/-- Repaired Turkel--Zwas height tendency $H_{i,j}$ (unnumbered semi-discrete display following
+Eq. (70), `L1411-1417`): replaces the printed outer `-\alpha` with the directional grid-scaling
+factors `-\sigma_{lon}` (on longitudinal differences) and `-\sigma_{lat}` (on latitudinal
+differences), matching $U_{i,j}$ and $V_{i,j}$, and restores the omitted $h_{i,j} / \cos \theta_j$
+factor on the meridional divergence term. -/
 noncomputable def turkelZwasH {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat)
     (u v h : ZMod nlon → ZMod nlat → ℝ) (i : ZMod nlon) (j : ZMod nlat) : ℝ :=
   let ip : ZMod nlon := (g.pStep : ZMod nlon);
   let jq : ZMod nlat := (g.qStep : ZMod nlat);
-  -(1 / (g.radius * Real.cos (g.theta j))) *
-    ((u i j / Real.cos (g.theta j)) * (h (i + 1) j - h (i - 1) j) +
-      v i j * (h i (j + 1) - h i (j - 1)) +
-      (h i j / Real.cos (g.theta j)) *
-        ((1 - g.alpha) * (u (i + ip) j - u (i - ip) j) + (g.alpha / 2) *
-          (u (i + ip) (j + jq) - u (i - ip) (j + jq) +
-            u (i + ip) (j - jq) - u (i - ip) (j - jq))) * (1 / (g.pStep : ℝ)) +
+  -g.sigmaLon * (u i j / Real.cos (g.theta j)) * (h (i + 1) j - h (i - 1) j) -
+    g.sigmaLat * v i j * (h i (j + 1) - h i (j - 1)) -
+    g.sigmaLon * (h i j / Real.cos (g.theta j)) *
+      ((1 - g.alpha) * (u (i + ip) j - u (i - ip) j) + (g.alpha / 2) *
+        (u (i + ip) (j + jq) - u (i - ip) (j + jq) +
+          u (i + ip) (j - jq) - u (i - ip) (j - jq))) * (1 / (g.pStep : ℝ)) -
+    g.sigmaLat * (h i j / Real.cos (g.theta j)) *
       ((1 - g.alpha) * (v i (j + jq) * Real.cos (g.theta (j + jq)) -
           v i (j - jq) * Real.cos (g.theta (j - jq))) +
         (g.alpha / 2) * (v (i + ip) (j + jq) * Real.cos (g.theta (j + jq)) -
           v (i + ip) (j - jq) * Real.cos (g.theta (j - jq))) +
         (g.alpha / 2) * (v (i - ip) (j + jq) * Real.cos (g.theta (j + jq)) -
-          v (i - ip) (j - jq) * Real.cos (g.theta (j - jq)))) * (1 / (g.qStep : ℝ)))
+          v (i - ip) (j - jq) * Real.cos (g.theta (j - jq)))) * (1 / (g.qStep : ℝ))
 
 /-- Definitional unfolding of `turkelZwasH`. -/
 theorem turkelZwasH_def {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat)
@@ -483,22 +494,23 @@ theorem turkelZwasH_def {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat)
     turkelZwasH g u v h i j =
       let ip : ZMod nlon := (g.pStep : ZMod nlon);
       let jq : ZMod nlat := (g.qStep : ZMod nlat);
-      -(1 / (g.radius * Real.cos (g.theta j))) *
-        ((u i j / Real.cos (g.theta j)) * (h (i + 1) j - h (i - 1) j) +
-          v i j * (h i (j + 1) - h i (j - 1)) +
-          (h i j / Real.cos (g.theta j)) *
-            ((1 - g.alpha) * (u (i + ip) j - u (i - ip) j) + (g.alpha / 2) *
-              (u (i + ip) (j + jq) - u (i - ip) (j + jq) +
-                u (i + ip) (j - jq) - u (i - ip) (j - jq))) * (1 / (g.pStep : ℝ)) +
+      -g.sigmaLon * (u i j / Real.cos (g.theta j)) * (h (i + 1) j - h (i - 1) j) -
+        g.sigmaLat * v i j * (h i (j + 1) - h i (j - 1)) -
+        g.sigmaLon * (h i j / Real.cos (g.theta j)) *
+          ((1 - g.alpha) * (u (i + ip) j - u (i - ip) j) + (g.alpha / 2) *
+            (u (i + ip) (j + jq) - u (i - ip) (j + jq) +
+              u (i + ip) (j - jq) - u (i - ip) (j - jq))) * (1 / (g.pStep : ℝ)) -
+        g.sigmaLat * (h i j / Real.cos (g.theta j)) *
           ((1 - g.alpha) * (v i (j + jq) * Real.cos (g.theta (j + jq)) -
               v i (j - jq) * Real.cos (g.theta (j - jq))) +
             (g.alpha / 2) * (v (i + ip) (j + jq) * Real.cos (g.theta (j + jq)) -
               v (i + ip) (j - jq) * Real.cos (g.theta (j - jq))) +
             (g.alpha / 2) * (v (i - ip) (j + jq) * Real.cos (g.theta (j + jq)) -
-              v (i - ip) (j - jq) * Real.cos (g.theta (j - jq)))) * (1 / (g.qStep : ℝ))) := rfl
+              v (i - ip) (j - jq) * Real.cos (g.theta (j - jq)))) *
+          (1 / (g.qStep : ℝ)) := by rfl
 
 /-- Full semi-discrete Turkel--Zwas operator $\mathcal{M}_{disc}(\mathbf{Z}_{disc}) = (U, V, H)$
-(`\label{ShallowWaterSemiDiscrete}`, L1373--1418). -/
+(Eq. (70) and following display, `DD4DVARrevisedversion2021.tex:1372-1418`). -/
 noncomputable def turkelZwasRHS {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat)
     (u v h : ZMod nlon → ZMod nlat → ℝ) :
     (ZMod nlon → ZMod nlat → ℝ) × (ZMod nlon → ZMod nlat → ℝ) × (ZMod nlon → ZMod nlat → ℝ) :=
@@ -508,15 +520,15 @@ noncomputable def turkelZwasRHS {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat)
 theorem turkelZwasRHS_def {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat)
     (u v h : ZMod nlon → ZMod nlat → ℝ) :
     turkelZwasRHS g u v h =
-      (turkelZwasU g u v h, turkelZwasV g u v h, turkelZwasH g u v h) := rfl
+      (turkelZwasU g u v h, turkelZwasV g u v h, turkelZwasH g u v h) := by rfl
 
 @[simp, grind =]
 theorem turkelZwasRHS_apply {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat)
     (u v h : ZMod nlon → ZMod nlat → ℝ) :
     turkelZwasRHS g u v h =
-      (turkelZwasU g u v h, turkelZwasV g u v h, turkelZwasH g u v h) := rfl
+      (turkelZwasU g u v h, turkelZwasV g u v h, turkelZwasH g u v h) := by rfl
 
-/-- Erroneous printed Turkel--Zwas $V_{i,j}$ (L1406), with `u i (j + 1) - u i (j - 1)`. -/
+/-- Printed Turkel--Zwas $V_{i,j}$ (`L1406`), with `u i (j + 1) - u i (j - 1)`. -/
 noncomputable def turkelZwasVPrinted {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat)
     (u v h : ZMod nlon → ZMod nlat → ℝ) (i : ZMod nlon) (j : ZMod nlat) : ℝ :=
   let jq : ZMod nlat := (g.qStep : ZMod nlat);
@@ -538,18 +550,48 @@ theorem turkelZwasVPrinted_def {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat)
         2 * ((1 - g.alpha) * coriolisMetricV g.toSphericalParams (g.theta j) (u i j) +
           (g.alpha / 2) * coriolisMetricV g.toSphericalParams (g.theta (j + jq)) (u i (j + jq)) +
           (g.alpha / 2) *
-            coriolisMetricV g.toSphericalParams (g.theta (j - jq)) (u i (j - jq))) := rfl
+            coriolisMetricV g.toSphericalParams (g.theta (j - jq)) (u i (j - jq))) := by rfl
 
-/-- Erroneous printed Turkel--Zwas $H_{i,j}$ (L1411--1417), with outer factor `-g.alpha`. -/
+/-- Printed Turkel--Zwas $H_{i,j}$ (`L1411--1417`), with outer factor `-g.alpha` and
+omitted $h_{i,j} / \cos \theta_j$ factor on the meridional divergence term. -/
 noncomputable def turkelZwasHPrinted {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat)
     (u v h : ZMod nlon → ZMod nlat → ℝ) (i : ZMod nlon) (j : ZMod nlat) : ℝ :=
-  -g.alpha * (-(g.radius * Real.cos (g.theta j)) * turkelZwasH g u v h i j)
+  let ip : ZMod nlon := (g.pStep : ZMod nlon);
+  let jq : ZMod nlat := (g.qStep : ZMod nlat);
+  -g.alpha *
+    ((u i j / Real.cos (g.theta j)) * (h (i + 1) j - h (i - 1) j) +
+      v i j * (h i (j + 1) - h i (j - 1)) +
+      (h i j / Real.cos (g.theta j)) *
+        ((1 - g.alpha) * (u (i + ip) j - u (i - ip) j) + (g.alpha / 2) *
+          (u (i + ip) (j + jq) - u (i - ip) (j + jq) +
+            u (i + ip) (j - jq) - u (i - ip) (j - jq))) * (1 / (g.pStep : ℝ)) +
+      ((1 - g.alpha) * (v i (j + jq) * Real.cos (g.theta (j + jq)) -
+          v i (j - jq) * Real.cos (g.theta (j - jq))) +
+        (g.alpha / 2) * (v (i + ip) (j + jq) * Real.cos (g.theta (j + jq)) -
+          v (i + ip) (j - jq) * Real.cos (g.theta (j - jq))) +
+        (g.alpha / 2) * (v (i - ip) (j + jq) * Real.cos (g.theta (j + jq)) -
+          v (i - ip) (j - jq) * Real.cos (g.theta (j - jq)))) * (1 / (g.qStep : ℝ)))
 
 /-- Definitional unfolding of `turkelZwasHPrinted`. -/
 theorem turkelZwasHPrinted_def {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat)
     (u v h : ZMod nlon → ZMod nlat → ℝ) (i : ZMod nlon) (j : ZMod nlat) :
     turkelZwasHPrinted g u v h i j =
-      -g.alpha * (-(g.radius * Real.cos (g.theta j)) * turkelZwasH g u v h i j) := rfl
+      let ip : ZMod nlon := (g.pStep : ZMod nlon);
+      let jq : ZMod nlat := (g.qStep : ZMod nlat);
+      -g.alpha *
+        ((u i j / Real.cos (g.theta j)) * (h (i + 1) j - h (i - 1) j) +
+          v i j * (h i (j + 1) - h i (j - 1)) +
+          (h i j / Real.cos (g.theta j)) *
+            ((1 - g.alpha) * (u (i + ip) j - u (i - ip) j) + (g.alpha / 2) *
+              (u (i + ip) (j + jq) - u (i - ip) (j + jq) +
+                u (i + ip) (j - jq) - u (i - ip) (j - jq))) * (1 / (g.pStep : ℝ)) +
+          ((1 - g.alpha) * (v i (j + jq) * Real.cos (g.theta (j + jq)) -
+              v i (j - jq) * Real.cos (g.theta (j - jq))) +
+            (g.alpha / 2) * (v (i + ip) (j + jq) * Real.cos (g.theta (j + jq)) -
+              v (i + ip) (j - jq) * Real.cos (g.theta (j - jq))) +
+            (g.alpha / 2) * (v (i - ip) (j + jq) * Real.cos (g.theta (j + jq)) -
+              v (i - ip) (j - jq) * Real.cos (g.theta (j - jq)))) *
+          (1 / (g.qStep : ℝ))) := by rfl
 
 /-- Unaveraged centered limit ($\alpha = 0, p = 1$) of `turkelZwasU`. -/
 theorem turkelZwasU_alpha_zero {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat)
@@ -560,7 +602,7 @@ theorem turkelZwasU_alpha_zero {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat)
         g.sigmaLat * v i j * (u i (j + 1) - u i (j - 1)) -
         g.sigmaLon * (g.grav / Real.cos (g.theta j)) * (h (i + 1) j - h (i - 1) j) +
         2 * coriolisMetricU g.toSphericalParams (g.theta j) (u i j) (v i j) := by
-  rw [turkelZwasU_def, hα, hp]
+  rw [turkelZwasU_def g, hα, hp]
   simp only [Nat.cast_one, one_mul, sub_zero, zero_div, zero_mul, add_zero]
 
 /-- Unaveraged centered limit ($\alpha = 0, q = 1$) of the repaired `turkelZwasV`. -/
@@ -572,7 +614,7 @@ theorem turkelZwasV_alpha_zero {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat)
         g.sigmaLat * v i j * (v i (j + 1) - v i (j - 1)) -
         g.sigmaLat * g.grav * (h i (j + 1) - h i (j - 1)) +
         2 * coriolisMetricV g.toSphericalParams (g.theta j) (u i j) := by
-  rw [turkelZwasV_def, hα, hq]
+  rw [turkelZwasV_def g, hα, hq]
   simp only [Nat.cast_one, div_one, sub_zero, one_mul, zero_div, zero_mul, add_zero]
 
 /-- Unaveraged centered limit ($\alpha = 0, p = 1, q = 1$) of the repaired `turkelZwasH`. -/
@@ -580,13 +622,13 @@ theorem turkelZwasH_alpha_zero {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat)
     (u v h : ZMod nlon → ZMod nlat → ℝ) (i : ZMod nlon) (j : ZMod nlat)
     (hα : g.alpha = 0) (hp : g.pStep = 1) (hq : g.qStep = 1) :
     turkelZwasH g u v h i j =
-      -(1 / (g.radius * Real.cos (g.theta j))) *
-        ((u i j / Real.cos (g.theta j)) * (h (i + 1) j - h (i - 1) j) +
-          v i j * (h i (j + 1) - h i (j - 1)) +
-          (h i j / Real.cos (g.theta j)) * (u (i + 1) j - u (i - 1) j) +
+      -g.sigmaLon * (u i j / Real.cos (g.theta j)) * (h (i + 1) j - h (i - 1) j) -
+        g.sigmaLat * v i j * (h i (j + 1) - h i (j - 1)) -
+        g.sigmaLon * (h i j / Real.cos (g.theta j)) * (u (i + 1) j - u (i - 1) j) -
+        g.sigmaLat * (h i j / Real.cos (g.theta j)) *
           (v i (j + 1) * Real.cos (g.theta (j + 1)) -
-            v i (j - 1) * Real.cos (g.theta (j - 1)))) := by
-  rw [turkelZwasH_def, hα, hp, hq]
+            v i (j - 1) * Real.cos (g.theta (j - 1))) := by
+  rw [turkelZwasH_def g, hα, hp, hq]
   simp only [Nat.cast_one, sub_zero, one_mul, zero_div, zero_mul, add_zero, div_one, mul_one]
 
 /-- Full unaveraged centered limit ($\alpha = 0, p = 1, q = 1$) of `turkelZwasRHS`. -/
@@ -604,18 +646,18 @@ theorem turkelZwasRHS_alpha_zero {nlon nlat : ℕ} (g : TurkelZwasGrid nlon nlat
             g.sigmaLat * g.grav * (h i (j + 1) - h i (j - 1)) +
             2 * coriolisMetricV g.toSphericalParams (g.theta j) (u i j),
         fun i j ↦
-          -(1 / (g.radius * Real.cos (g.theta j))) *
-            ((u i j / Real.cos (g.theta j)) * (h (i + 1) j - h (i - 1) j) +
-              v i j * (h i (j + 1) - h i (j - 1)) +
-              (h i j / Real.cos (g.theta j)) * (u (i + 1) j - u (i - 1) j) +
+          -g.sigmaLon * (u i j / Real.cos (g.theta j)) * (h (i + 1) j - h (i - 1) j) -
+            g.sigmaLat * v i j * (h i (j + 1) - h i (j - 1)) -
+            g.sigmaLon * (h i j / Real.cos (g.theta j)) * (u (i + 1) j - u (i - 1) j) -
+            g.sigmaLat * (h i j / Real.cos (g.theta j)) *
               (v i (j + 1) * Real.cos (g.theta (j + 1)) -
-                v i (j - 1) * Real.cos (g.theta (j - 1))))) := by
+                v i (j - 1) * Real.cos (g.theta (j - 1)))) := by
   rw [turkelZwasRHS_def]
   refine Prod.ext (funext fun i ↦ funext fun j ↦ turkelZwasU_alpha_zero g u v h i j hα hp)
     (Prod.ext (funext fun i ↦ funext fun j ↦ turkelZwasV_alpha_zero g u v h i j hα hq)
       (funext fun i ↦ funext fun j ↦ turkelZwasH_alpha_zero g u v h i j hα hp hq))
 
-/-- Erratum 8 disproof for L1406 (`V_{i,j}`): for a purely meridional flow ($u \equiv 0$,
+/-- Counterexample for `L1406` (`V_{i,j}`): for a purely meridional flow ($u \equiv 0$,
 $h \equiv 0$) with nonzero $v_{i,j}$ and $v_{i,j+1} - v_{i,j-1}$, `turkelZwasVPrinted` vanishes
 while `turkelZwasV` is nonzero whenever `g.sigmaLat ≠ 0`. -/
 theorem erratum_turkelZwasV_printed_misses_meridional_advection {nlon nlat : ℕ}
@@ -627,16 +669,45 @@ theorem erratum_turkelZwasV_printed_misses_meridional_advection {nlon nlat : ℕ
   · rw [turkelZwasVPrinted_def]; simp
   · rw [turkelZwasV_def]
     simp only [Pi.zero_apply, zero_div, mul_zero, zero_mul, sub_self, sub_zero,
-      coriolisMetricV_apply, add_zero, zero_sub, neg_ne_zero]
+      coriolisMetricV_def, add_zero, zero_sub, neg_ne_zero]
     exact mul_ne_zero (mul_ne_zero hsig hv) hdiff
 
-/-- Erratum 8 disproof for L1411 (`H_{i,j}`): whenever `g.alpha = 0`, the printed outer factor
+/-- Counterexample for `L1411` (`H_{i,j}`): whenever `g.alpha = 0`, the printed outer factor
 `-g.alpha` forces `turkelZwasHPrinted` to vanish identically for every field `(u, v, h)`. -/
 theorem erratum_turkelZwasH_printed_alpha_zero_vanishes {nlon nlat : ℕ}
     (g : TurkelZwasGrid nlon nlat) (u v h : ZMod nlon → ZMod nlat → ℝ)
     (i : ZMod nlon) (j : ZMod nlat) (hα : g.alpha = 0) :
     turkelZwasHPrinted g u v h i j = 0 := by
-  rw [turkelZwasHPrinted_def, hα, neg_zero, zero_mul]
+  rw [turkelZwasHPrinted_def g, hα, neg_zero, zero_mul]
+
+/-- Counterexample for `L1411--1417` (`H_{i,j}`) at nonzero $\alpha$: for zero fluid depth
+$h \equiv 0$ and purely meridional flow ($u \equiv 0$) with $v$ nonzero, `turkelZwasH` vanishes
+whereas `turkelZwasHPrinted` produces a nonzero spurious tendency when `g.alpha ≠ 0` and
+`g.qStep ≠ 0`. -/
+theorem erratum_turkelZwasH_printed_misses_sigma_and_h {nlon nlat : ℕ}
+    (g : TurkelZwasGrid nlon nlat) (v : ZMod nlon → ZMod nlat → ℝ)
+    (i : ZMod nlon) (j : ZMod nlat)
+    (hα : g.alpha ≠ 0) (hq : g.qStep ≠ 0)
+    (hdiv :
+      (1 - g.alpha) * (v i (j + (g.qStep : ZMod nlat)) *
+          Real.cos (g.theta (j + (g.qStep : ZMod nlat))) -
+          v i (j - (g.qStep : ZMod nlat)) *
+            Real.cos (g.theta (j - (g.qStep : ZMod nlat)))) +
+        (g.alpha / 2) * (v (i + (g.pStep : ZMod nlon)) (j + (g.qStep : ZMod nlat)) *
+            Real.cos (g.theta (j + (g.qStep : ZMod nlat))) -
+          v (i + (g.pStep : ZMod nlon)) (j - (g.qStep : ZMod nlat)) *
+            Real.cos (g.theta (j - (g.qStep : ZMod nlat)))) +
+        (g.alpha / 2) * (v (i - (g.pStep : ZMod nlon)) (j + (g.qStep : ZMod nlat)) *
+            Real.cos (g.theta (j + (g.qStep : ZMod nlat))) -
+          v (i - (g.pStep : ZMod nlon)) (j - (g.qStep : ZMod nlat)) *
+            Real.cos (g.theta (j - (g.qStep : ZMod nlat)))) ≠ 0) :
+    turkelZwasH g 0 v 0 i j = 0 ∧ turkelZwasHPrinted g 0 v 0 i j ≠ 0 := by
+  refine ⟨?_, ?_⟩
+  · rw [turkelZwasH_def]; simp
+  · rw [turkelZwasHPrinted_def]
+    simp only [Pi.zero_apply, zero_div, mul_zero, zero_mul, sub_self, add_zero, zero_add]
+    exact mul_ne_zero (neg_ne_zero.mpr hα)
+      (mul_ne_zero hdiv (one_div_ne_zero (Nat.cast_ne_zero.mpr hq)))
 
 end TurkelZwas
 
@@ -650,35 +721,35 @@ noncomputable def globalSweGridSize (n : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `globalSweGridSize`. -/
 theorem globalSweGridSize_def (n : ℕ) :
-    globalSweGridSize n = (n : ℝ) ^ 2 * 3 := rfl
+    globalSweGridSize n = (n : ℝ) ^ 2 * 3 := by rfl
 
 @[simp, grind =]
 theorem globalSweGridSize_apply (n : ℕ) :
-    globalSweGridSize n = (n : ℝ) ^ 2 * 3 := rfl
+    globalSweGridSize n = (n : ℝ) ^ 2 * 3 := by rfl
 
-/-- Local 1D subdomain extent $nloc = n / p + 2 o$ with overlap $o$ (`\label{nlocx}`, L1457). -/
+/-- Local 1D subdomain extent $nloc = n / p + 2 o$ with overlap $o$ (Eq. (74), `L1457`). -/
 noncomputable def nlocExtent (n p o : ℕ) : ℝ :=
   (n : ℝ) / (p : ℝ) + 2 * (o : ℝ)
 
 /-- Definitional unfolding of `nlocExtent`. -/
 theorem nlocExtent_def (n p o : ℕ) :
-    nlocExtent n p o = (n : ℝ) / (p : ℝ) + 2 * (o : ℝ) := rfl
+    nlocExtent n p o = (n : ℝ) / (p : ℝ) + 2 * (o : ℝ) := by rfl
 
 @[simp, grind =]
 theorem nlocExtent_apply (n p o : ℕ) :
-    nlocExtent n p o = (n : ℝ) / (p : ℝ) + 2 * (o : ℝ) := rfl
+    nlocExtent n p o = (n : ℝ) / (p : ℝ) + 2 * (o : ℝ) := by rfl
 
-/-- Local 2D subdomain SWE grid size $nloc_x \times nloc_y \times 3$ (`\label{Eq-r}`, L1451). -/
+/-- Local 2D subdomain SWE grid size $nloc_x \times nloc_y \times 3$ (Eq. (73), `L1451`). -/
 noncomputable def localSweGridSize (n p1 p2 ox oy : ℕ) : ℝ :=
   nlocExtent n p1 ox * nlocExtent n p2 oy * 3
 
 /-- Definitional unfolding of `localSweGridSize`. -/
 theorem localSweGridSize_def (n p1 p2 ox oy : ℕ) :
-    localSweGridSize n p1 p2 ox oy = nlocExtent n p1 ox * nlocExtent n p2 oy * 3 := rfl
+    localSweGridSize n p1 p2 ox oy = nlocExtent n p1 ox * nlocExtent n p2 oy * 3 := by rfl
 
 @[simp, grind =]
 theorem localSweGridSize_apply (n p1 p2 ox oy : ℕ) :
-    localSweGridSize n p1 p2 ox oy = nlocExtent n p1 ox * nlocExtent n p2 oy * 3 := rfl
+    localSweGridSize n p1 p2 ox oy = nlocExtent n p1 ox * nlocExtent n p2 oy * 3 := by rfl
 
 /-- Exact halo overhead decomposing
 `localSweGridSize n p1 p2 ox oy - globalSweGridSize n / (p1 * p2)` for `0 < p1` and `0 < p2`. -/
@@ -701,9 +772,9 @@ theorem localSweGridSize_ge_div (n p1 p2 ox oy : ℕ) (hp1 : 0 < p1) (hp2 : 0 < 
         12 * (ox : ℝ) * (oy : ℝ) := by positivity
   linarith
 
-/-- Erratum 8 sharp characterization of `\label{Eq-r}` and `\label{nlocx}`: for positive
-`n, p1, p2`, the local subdomain grid size equals `globalSweGridSize n / (p1 * p2)` if and only
-if both overlap widths vanish (`ox = 0 ∧ oy = 0`). -/
+/-- Sharp characterization of Eqs. (73) and (74) (`L1450--1458`): for positive `n, p1, p2`, the
+local subdomain grid size equals `globalSweGridSize n / (p1 * p2)` if and only if both overlap
+widths vanish (`ox = 0 ∧ oy = 0`). -/
 theorem localSweGridSize_eq_div_iff (n p1 p2 ox oy : ℕ)
     (hn : 0 < n) (hp1 : 0 < p1) (hp2 : 0 < p2) :
     localSweGridSize n p1 p2 ox oy = globalSweGridSize n / ((p1 : ℝ) * (p2 : ℝ)) ↔
@@ -740,7 +811,7 @@ theorem localSweGridSize_eq_div_of_mul_iff (n p p1 p2 ox oy : ℕ)
   push_cast
   exact localSweGridSize_eq_div_iff n p1 p2 ox oy hn hp1 hp2
 
-/-- Erratum 8 strict inequality for overlapping subdomains: whenever `0 < ox ∨ 0 < oy` (and
+/-- Strict inequality for overlapping subdomains: whenever `0 < ox ∨ 0 < oy` (and
 `0 < n, p1, p2`), `localSweGridSize` strictly exceeds `globalSweGridSize n / (p1 * p2)`. -/
 theorem localSweGridSize_gt_div_of_overlap (n p1 p2 ox oy : ℕ)
     (hn : 0 < n) (hp1 : 0 < p1) (hp2 : 0 < p2) (ho : 0 < ox ∨ 0 < oy) :
@@ -752,7 +823,7 @@ theorem localSweGridSize_gt_div_of_overlap (n p1 p2 ox oy : ℕ)
     omega
   exact lt_of_le_of_ne hle (Ne.symm hne)
 
-/-- Concrete Erratum 8 disproof of `\label{Eq-r}` (L1451) with unit overlap (`ox = 1, oy = 1`):
+/-- Concrete counterexample to Eq. (73) (`L1451`) with unit overlap (`ox = 1, oy = 1`):
 for `n = 64`, `p1 = p2 = 2`, `globalSweGridSize 64 / 4 = 3072` whereas `localSweGridSize = 3468`. -/
 theorem erratum_eqR_fails_with_overlap :
     globalSweGridSize 64 / ((2 : ℝ) * 2) = 3072 ∧
@@ -767,39 +838,37 @@ end SpatialSizing
 
 section BenchmarksAndWitnesses
 
-/-- Entry of Tables `\label{Tab:space}` (L1465--1478) and `\label{fig:fig5}` (L1490--1502). -/
+/-- Entry of Table 1 (`L1465--1478`) and Table 2 (`L1490--1502`). -/
 @[ext]
 structure SubdomainBenchmarkEntry where
   /-- Subdomain side grid count $n_{loc}$. -/
   nloc : ℕ
-  /-- Subdomain memory footprint on $PE_2$ in Mbyte (`\label{Tab:space}`). -/
+  /-- Subdomain memory footprint on $PE_2$ in Mbyte (Table 1, `L1473`). -/
   memMbyte : ℕ
-  /-- Measured GPU/CPU speedup $T_{blas} / T_{cublas}$ (`\label{fig:fig5}`). -/
+  /-- Measured GPU/CPU speedup $T_{blas} / T_{cublas}$ (Table 2, `L1495`). -/
   speedup : ℝ
   /-- Exact local 2D SWE grid size $3 n_{loc}^2$. -/
   exactGridSize : ℕ
 
-/-- Entry of Table `\label{my-label2}` (L1533--1553) for weak scalability at $n_{loc} = 32$. -/
+/-- Entry of Table 3 (`L1533--1553`) for weak scalability at $n_{loc} = 32$. -/
 @[ext]
 structure WeakScalingEntry where
   /-- Number of space-time subdomains $QP$. -/
   qp : ℕ
   /-- Exact SWE problem size $3 \cdot 32^2 \cdot QP$. -/
   exactGridSize : ℕ
-  /-- Two-significant-figure problem size printed in Table `\label{my-label2}`. -/
+  /-- Two-significant-figure problem size printed in Table 3 (`L1544`). -/
   reportedProblemSize : ℝ
-  /-- Measured software scale-up $Sc^{meas}_{1,QP}$ reported in Table `\label{my-label2}`. -/
+  /-- Measured software scale-up $Sc^{meas}_{1,QP}$ reported in Table 3 (`L1549`). -/
   measuredScaleup : ℝ
 
-/-- Benchmark sequence of subdomain sizes $n_{loc}$ in Tables `\label{Tab:space}` and
-`\label{fig:fig5}`. -/
+/-- Benchmark sequence of subdomain sizes $n_{loc}$ in Tables 1 and 2 (`L1469, L1494`). -/
 def nlocBenchmarkSeq : List ℕ := [32, 40, 48, 56, 64, 72, 80, 88]
 
 /-- Definitional unfolding of `nlocBenchmarkSeq`. -/
-theorem nlocBenchmarkSeq_def : nlocBenchmarkSeq = [32, 40, 48, 56, 64, 72, 80, 88] := rfl
+theorem nlocBenchmarkSeq_def : nlocBenchmarkSeq = [32, 40, 48, 56, 64, 72, 80, 88] := by rfl
 
-/-- Benchmark rows combining Table `\label{Tab:space}` (L1469--1473) and Table `\label{fig:fig5}`
-(L1494--1495). -/
+/-- Benchmark rows combining Table 1 (`L1469--1473`) and Table 2 (`L1494--1495`). -/
 noncomputable def tabSpaceAndFig5Entries : List SubdomainBenchmarkEntry :=
   [ ⟨32, 177, 15.3, 3072⟩, ⟨40, 286, 17.5, 4800⟩,
     ⟨48, 485, 18.08, 6912⟩, ⟨56, 812, 19.0, 9408⟩,
@@ -812,16 +881,15 @@ theorem tabSpaceAndFig5Entries_def :
       [ ⟨32, 177, 15.3, 3072⟩, ⟨40, 286, 17.5, 4800⟩,
         ⟨48, 485, 18.08, 6912⟩, ⟨56, 812, 19.0, 9408⟩,
         ⟨64, 1313, 19.8, 12288⟩, ⟨72, 2041, 20.2, 15552⟩,
-        ⟨80, 3057, 22.5, 19200⟩, ⟨88, 4427, 20.54, 23232⟩ ] := rfl
+        ⟨80, 3057, 22.5, 19200⟩, ⟨88, 4427, 20.54, 23232⟩ ] := by rfl
 
-/-- Benchmark sequence of subdomain counts $QP$ in Table `\label{my-label2}` (L1537). -/
+/-- Benchmark sequence of subdomain counts $QP$ in Table 3 (`L1537`). -/
 def qpBenchmarkSeq : List ℕ := [2, 4, 8, 16, 32, 64]
 
 /-- Definitional unfolding of `qpBenchmarkSeq`. -/
-theorem qpBenchmarkSeq_def : qpBenchmarkSeq = [2, 4, 8, 16, 32, 64] := rfl
+theorem qpBenchmarkSeq_def : qpBenchmarkSeq = [2, 4, 8, 16, 32, 64] := by rfl
 
-/-- Benchmark rows for weak scalability at $n_{loc} = 32$ from Table `\label{my-label2}`
-(L1537--1549). -/
+/-- Benchmark rows for weak scalability at $n_{loc} = 32$ from Table 3 (`L1537--1549`). -/
 noncomputable def weakScalingEntries : List WeakScalingEntry :=
   [ ⟨2, 6144, 6100, 3.3⟩, ⟨4, 12288, 12000, 15.4⟩,
     ⟨8, 24576, 24000, 54.1⟩, ⟨16, 49152, 49000, 123⟩,
@@ -832,9 +900,9 @@ theorem weakScalingEntries_def :
     weakScalingEntries =
       [ ⟨2, 6144, 6100, 3.3⟩, ⟨4, 12288, 12000, 15.4⟩,
         ⟨8, 24576, 24000, 54.1⟩, ⟨16, 49152, 49000, 123⟩,
-        ⟨32, 98304, 98000, 230⟩, ⟨64, 196608, 190000, 320⟩ ] := rfl
+        ⟨32, 98304, 98000, 230⟩, ⟨64, 196608, 190000, 320⟩ ] := by rfl
 
-/-- Baseline subdomain size $3 \cdot 32^2 = 3072$ for Table `\label{my-label2}`. -/
+/-- Baseline subdomain size $3 \cdot 32^2 = 3072$ for Table 3 (`L1552`). -/
 theorem globalSweGridSize_32 : globalSweGridSize 32 = 3072 := by
   rw [globalSweGridSize_def]; norm_num
 
@@ -879,15 +947,15 @@ theorem weakScalingEntries_consistent :
   rcases he with rfl | rfl | rfl | rfl | rfl | rfl <;>
     · rw [globalSweGridSize_def]; norm_num
 
-/-- Strict monotonicity of subdomain memory footprint in `\label{Tab:space}` and measured weak
-scale-up in `\label{my-label2}`. -/
+/-- Strict monotonicity of subdomain memory footprint in Table 1 (`L1473`) and measured weak
+scale-up in Table 3 (`L1549`). -/
 theorem benchmark_tables_strictMono :
     (tabSpaceAndFig5Entries.map SubdomainBenchmarkEntry.memMbyte).IsChain (· < ·) ∧
       (weakScalingEntries.map WeakScalingEntry.measuredScaleup).IsChain (· < ·) := by
   rw [tabSpaceAndFig5Entries_def, weakScalingEntries_def]
   norm_num [List.isChain_cons_cons]
 
-/-- Average GPU/CPU speedup across the eight subdomain configurations in Table `\label{fig:fig5}`
+/-- Average GPU/CPU speedup across the eight subdomain configurations in Table 2 (`L1490--1502`)
 exceeds `18` (`152.92 / 8 = 19.115 > 18`, `line 1463`). -/
 theorem tabSpaceAndFig5Entries_avg_speedup_gt_18 :
     (18 : ℝ) < (tabSpaceAndFig5Entries.map SubdomainBenchmarkEntry.speedup).sum /
@@ -904,7 +972,7 @@ noncomputable def earthSphericalParams : SphericalParams where
 
 /-- Definitional unfolding of `earthSphericalParams`. -/
 theorem earthSphericalParams_def :
-    earthSphericalParams = { radius := 6371000, grav := 9.81, omega := 7.292e-5 } := rfl
+    earthSphericalParams = { radius := 6371000, grav := 9.81, omega := 7.292e-5 } := by rfl
 
 /-- Intended-domain non-vacuity witness for the continuous spherical SWEs at $\theta = \pi / 4$
 with $(u, v, h) = (10, 5, 5000)$ on `earthSphericalParams`. -/
@@ -990,29 +1058,29 @@ theorem earthTurkelZwas_witness :
     · rfl
   have htheta1 : g.theta 1 = Real.pi / 3 := htheta_ne 1 (by decide)
   have htheta2 : g.theta (1 + 1 : ZMod 4) = Real.pi / 3 := htheta_ne (1 + 1) (by decide)
-  have hthetaM1 : g.theta (0 - 1 : ZMod 4) = Real.pi / 3 := htheta_ne (0 - 1) (by decide)
+  have hthetaM1 : g.theta (-1 : ZMod 4) = Real.pi / 3 := htheta_ne (-1) (by decide)
   have hH0 : turkelZwasH g u v h 0 0 = 0 := by
     rw [turkelZwasH_alpha_zero g u v h 0 0 rfl rfl rfl]
-    simp only [u, v, h, sub_self, mul_zero, add_zero, zero_add]
+    simp only [u, v, h, sub_self, mul_zero, zero_sub, zero_add]
     rw [htheta1, hthetaM1]; ring
   have hH1 : turkelZwasH g u v h 0 1 ≠ 0 := by
     rw [turkelZwasH_alpha_zero g u v h 0 1 rfl rfl rfl]
-    have hrad : g.radius ≠ 0 := by
-      change earthSphericalParams.radius ≠ 0; rw [earthSphericalParams_def]; norm_num
+    have hsig : g.sigmaLat ≠ 0 := by dsimp only [g]; norm_num
     have hcos3 : Real.cos (Real.pi / 3) ≠ 0 := by rw [Real.cos_pi_div_three]; norm_num
     have hdiff : Real.cos (Real.pi / 3) - Real.cos (Real.pi / 4) ≠ 0 := by
       rw [Real.cos_pi_div_three, Real.cos_pi_div_four]
       have hsq : (1 : ℝ) < Real.sqrt 2 := by
         rw [← Real.sqrt_one]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
       linarith
-    simp only [u, v, h, sub_self, mul_zero, add_zero, zero_add]
+    simp only [u, v, h, sub_self, mul_zero, zero_sub]
     rw [htheta0, htheta1, htheta2]
-    have hfac : -(1 / (g.radius * Real.cos (Real.pi / 3))) *
-        (5 * Real.cos (Real.pi / 3) - 5 * Real.cos (Real.pi / 4)) =
-        (-5 / (g.radius * Real.cos (Real.pi / 3))) *
+    have hfac : -(g.sigmaLat * (5000 / Real.cos (Real.pi / 3)) *
+          (5 * Real.cos (Real.pi / 3) - 5 * Real.cos (Real.pi / 4))) =
+        (-25000 * g.sigmaLat / Real.cos (Real.pi / 3)) *
           (Real.cos (Real.pi / 3) - Real.cos (Real.pi / 4)) := by ring
     rw [hfac]
-    exact mul_ne_zero (div_ne_zero (by norm_num) (mul_ne_zero hrad hcos3)) hdiff
+    exact mul_ne_zero
+      (div_ne_zero (mul_ne_zero (by norm_num) hsig) hcos3) hdiff
   exact ⟨hOrtho, hH0, hH1, erratum_turkelZwasH_printed_alpha_zero_vanishes g u v h 0 1 rfl⟩
 
 end BenchmarksAndWitnesses

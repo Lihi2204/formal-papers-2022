@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elisabet Edvardsson, J Lukas K König,
-   Marcus Stålhammar, "Biorthogonal Renormalization", arXiv:2212.06004 (v1),
+   Marcus Stålhammar, "Biorthogonal Renormalization", arXiv:2212.06004 (v2),
    https://arxiv.org/abs/2212.06004. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,11 +14,11 @@ public import Papers.arxiv_2212_06004.HatanoNelson
 public import Papers.arxiv_2212_06004.BasisIndependentMetric
 
 /-!
-# Hatano–Nelson Normalizations and Gauge Invariance (`arXiv:2212.06004v1`)
+# Hatano–Nelson Normalizations and Gauge Invariance (`arXiv:2212.06004v2`)
 
 Formalization of the three eigenvector normalizations and basis-independent gauge invariance of
 the Hatano–Nelson model from Sections 2.2 and 3.1 (Figure 3) of *Biorthogonal Renormalization*
-(`arXiv:2212.06004v1`):
+(`arXiv:2212.06004v2`):
 
 * Option 1 (`hnRightUnitR`, `hnRightUnitL`, `hnRightUnitPair`): normalized so `‖R¹_m‖ = 1` and
   `⟪L¹_m, R¹_m⟫_ℂ = 1`.
@@ -34,7 +34,7 @@ the Hatano–Nelson model from Sections 2.2 and 3.1 (Figure 3) of *Biorthogonal 
 
 ## Source correspondence
 
-Cites `main-IOP.tex` (`arXiv:2212.06004v1`):
+Cites `main-IOP.tex` (`arXiv:2212.06004v2`):
 * `\label{sec:compham}` (L227–229): Option 1–3 definitions and biorthogonal pairs.
 * `\label{sec:indepIP}` (L354–361, Fig. 3): `hatanoNelson_basisIndepMetric_invariant`,
   `hatanoNelson_gamma_zero_metric_eq_one`, `hatanoNelson_gamma_zero_intercept`.

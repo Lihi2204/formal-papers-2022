@@ -21,7 +21,7 @@ import Mathlib.Analysis.InnerProductSpace.Rayleigh
 # Quantum Union Bound and Spectral Gap of Averaged Projectors
 
 This module formalizes the spectral gap lower bound for an average of `m` orthogonal projectors
-in terms of the norm of their ordered product (`arXiv:2206.15292v1`), proved under standard Lean
+in terms of the norm of their ordered product (`arXiv:2206.15292v3`), proved under standard Lean
 axioms via the symmetric quantum union bound of O'Donnell and Venkateswaran, together with the
 exact two-projector formula and the two-dimensional saturation witness.
 
@@ -38,8 +38,9 @@ exact two-projector formula and the two-dimensional saturation witness.
 - `one_sub_norm_avg_proj_ge`, `one_sub_norm_avg_proj_list_ge`: lower bound
   `(1 - ‖P₁ ⋯ P_m‖) / (m (1 + ‖P₁ ⋯ P_m‖)) ≤ 1 - ‖(1 / m) ∑_j P_j‖` for `m ≥ 1` orthogonal
   projectors.
-- `one_sub_norm_avg_two_proj_ge`, `one_sub_norm_avg_two_proj`: two-projector lower bound and exact
-  identity `1 - ‖(P₁ + P₂) / 2‖ = (1 - ‖P₁ P₂‖) / 2` when `P₁ ≠ 0 ∨ P₂ ≠ 0`.
+- `one_sub_norm_avg_two_proj_ge`, `one_sub_norm_avg_two_proj`, `one_sub_norm_avg_two_proj_eq_iff`:
+  two-projector lower bound and exact identity
+  `1 - ‖(P₁ + P₂) / 2‖ = (1 - ‖P₁ P₂‖) / 2 ↔ P₁ ≠ 0 ∨ P₂ ≠ 0`.
 - `exists_proj_saturation_gapSumProd`: explicit rank-one orthogonal projectors on `ℂ²` saturating
   the `m`-projector spectral gap bound for all `m ≥ 2`.
 - `exists_zero_proj_two_proj_gap_counterexample`: genuine counterexample on `ℂ²` (`P₁ = P₂ = 0`)
@@ -48,25 +49,24 @@ exact two-projector formula and the two-dimensional saturation witness.
 
 ## Source correspondence
 
-- `\label{lem:GapSumProd}`, `\label{eq:GapSumProd}` (`EVGS.tex`):
+- Lemma 5 (`EVGS.tex:988-992`):
   `one_sub_norm_avg_proj_ge`, `one_sub_norm_avg_proj_list_ge`.
-- `\label{lem:GapSumProd}`, `\label{eq:GapSumProd2}` (`EVGS.tex`):
-  `one_sub_norm_avg_two_proj_ge`, `one_sub_norm_avg_two_proj`,
+- Lemma 5, two-projector identity (`EVGS.tex:993-996`):
+  `one_sub_norm_avg_two_proj_ge`, `one_sub_norm_avg_two_proj`, `one_sub_norm_avg_two_proj_eq_iff`,
   `exists_zero_proj_two_proj_gap_counterexample`.
-- `\label{lem:GapSumProd}` post-lemma saturation remark
-  (`EVGS.tex`): `exists_proj_saturation_gapSumProd`.
-- `\label{app:lem:GapSumProdproof}` (`EVGS.tex`):
+- Lemma 5 post-lemma saturation remark (`EVGS.tex:997-1002`):
+  `exists_proj_saturation_gapSumProd`.
+- Appendix B (`EVGS.tex:1976-2005`):
   `quantumUnionBound_sqrt`, `quantumUnionBound_div_apply`, `quantumUnionBound_symm`.
 
 ## Formalization Notes
 
-In Lemma 5 (`\label{lem:GapSumProd}`, Eq. `\label{eq:GapSumProd2}` of `arXiv:2206.15292v1`,
-`EVGS.tex:988-997, 1978`), the two-projector identity `1 - ‖(P₁ + P₂) / 2‖ = (1 - ‖P₁ P₂‖) / 2` is
-stated for arbitrary orthogonal projectors `P₁, P₂` without excluding `P₁ = P₂ = 0`. When
-`P₁ = P₂ = 0`, the left-hand side equals `1` while the right-hand side equals `1 / 2`
-(`exists_zero_proj_two_proj_gap_counterexample`). The lower bound
+In Lemma 5 (`EVGS.tex:988-997, 1978` of `arXiv:2206.15292v3`), the two-projector identity
+`1 - ‖(P₁ + P₂) / 2‖ = (1 - ‖P₁ P₂‖) / 2` is stated for arbitrary orthogonal projectors `P₁, P₂`
+without excluding `P₁ = P₂ = 0`. When `P₁ = P₂ = 0`, the left-hand side equals `1` while the
+right-hand side equals `1 / 2` (`exists_zero_proj_two_proj_gap_counterexample`). The lower bound
 `1 - ‖(P₁ + P₂) / 2‖ ≥ (1 - ‖P₁ P₂‖) / 2` (`one_sub_norm_avg_two_proj_ge`) holds unconditionally,
-and exact equality (`one_sub_norm_avg_two_proj`) holds whenever `P₁ ≠ 0 ∨ P₂ ≠ 0`.
+and exact equality holds if and only if `P₁ ≠ 0 ∨ P₂ ≠ 0` (`one_sub_norm_avg_two_proj_eq_iff`).
 -/
 
 public section
@@ -507,10 +507,8 @@ theorem one_sub_norm_avg_proj_list_ge {Ps : List (H →L[ℂ] H)} (hPs_len : 1 �
     rw [O.norm_eq_iSup_rayleighQuotient hsa.isSymmetric]
     apply ciSup_le
     intro x
-    by_cases hx : x = 0
-    · subst hx
-      simp only [ContinuousLinearMap.rayleighQuotient, norm_zero, ne_eq,
-        OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, div_zero, abs_zero]
+    rcases eq_or_ne x 0 with rfl | hx
+    · have h0 : |O.rayleighQuotient 0| = 0 := by simp [ContinuousLinearMap.rayleighQuotient]
       have hdiv_le : (1 - s) / (m * (1 + s)) ≤ 1 := by
         rw [div_le_one (mul_pos hm_pos (by linarith))]
         nlinarith
@@ -634,10 +632,8 @@ theorem one_sub_norm_avg_two_proj_ge {P₁ P₂ : H →L[ℂ] H}
     rw [O.norm_eq_iSup_rayleighQuotient hsa.isSymmetric]
     apply ciSup_le
     intro x
-    by_cases hx : x = 0
-    · subst hx
-      simp only [ContinuousLinearMap.rayleighQuotient, norm_zero, ne_eq,
-        OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, div_zero, abs_zero]
+    rcases eq_or_ne x 0 with rfl | hx
+    · have h0 : |O.rayleighQuotient 0| = 0 := by simp [ContinuousLinearMap.rayleighQuotient]
       linarith
     · have hnx_pos : 0 < ‖x‖ := norm_pos_iff.mpr hx
       set ψ : H := ((‖x‖⁻¹ : ℝ) : ℂ) • x
@@ -857,6 +853,17 @@ theorem one_sub_norm_avg_two_proj {P₁ P₂ : H →L[ℂ] H}
         _ ≤ c * ‖x‖ := mul_le_mul_of_nonneg_left hP₂x_le hc_pos.le
         _ ≤ (‖P₁ + P₂‖ - 1) * ‖x‖ := mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg x)
   linarith
+
+/-- Exact characterization of equality in the two-projector spectral gap identity (Eq. (58)):
+`1 - ‖(1 / 2) • (P₁ + P₂)‖ = (1 - ‖P₁ * P₂‖) / 2 ↔ P₁ ≠ 0 ∨ P₂ ≠ 0`. -/
+theorem one_sub_norm_avg_two_proj_eq_iff {P₁ P₂ : H →L[ℂ] H}
+    (hP₁ : IsOrthProj P₁) (hP₂ : IsOrthProj P₂) :
+    1 - ‖((1 / (2 : ℝ) : ℂ)) • (P₁ + P₂)‖ = (1 - ‖P₁ * P₂‖) / 2 ↔ P₁ ≠ 0 ∨ P₂ ≠ 0 := by
+  refine ⟨fun heq ↦ ?_, one_sub_norm_avg_two_proj hP₁ hP₂⟩
+  by_contra h
+  push Not at h
+  rcases h with ⟨rfl, rfl⟩
+  norm_num at heq
 
 end Complete
 

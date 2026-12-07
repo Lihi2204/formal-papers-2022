@@ -1,10 +1,12 @@
 # Non-fragile Finite-time Stabilization for Discrete Mean-field Stochastic Systems
 
-Lean 4 formalization of the definitions, state-transition matrix criteria, Lyapunov characterizations, robust LMI stabilization theorem, and numerical validation example from `ss.tex` (`arXiv:2208.01414v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the definitions, state-transition matrix criteria, Lyapunov characterizations, robust LMI stabilization theorem, and numerical validation example from `ss.tex` (`arXiv:2208.01414v3`).
 
 ## Formalization Notes
 
-The notes below record mathematical statement discrepancies encountered when formalizing compiled LaTeX source `ss.tex` (*Non-fragile Finite-time Stabilization for Discrete Mean-field Stochastic Systems*, Tianliang Zhang, Feiqi Deng, Peng Shi, `arXiv:2208.01414v1`, 2022-08-02). Each entry cites the exact compiled source location, provides a compiling Lean 4 counterexample on genuine `Plant` / `productNoise` carriers satisfying all standing assumptions of the paper, and points to the corresponding amended Lean theorem in `Papers.arxiv_2208_01414`.
+The notes below record mathematical statement discrepancies encountered when formalizing compiled LaTeX source `ss.tex` (*Non-fragile Finite-time Stabilization for Discrete Mean-field Stochastic Systems*, Tianliang Zhang, Feiqi Deng, Peng Shi, `arXiv:2208.01414v3`, 2022-08-02). Each entry cites the exact compiled source location, provides a compiling Lean 4 counterexample on genuine `Plant` / `productNoise` carriers satisfying all standing assumptions of the paper, and points to the corresponding amended Lean theorem in `Papers.arxiv_2208_01414`.
 
 ---
 
@@ -61,7 +63,7 @@ The notes below record mathematical statement discrepancies encountered when for
 - **Title**: *Non-fragile Finite-time Stabilization for Discrete Mean-field Stochastic Systems*
 - **Author(s)**: Tianliang Zhang, Feiqi Deng, Peng Shi
 - **Copyright**: Copyright © 2022 Tianliang Zhang, Feiqi Deng, Peng Shi (retained under CC BY 4.0).
-- **Source**: <https://arxiv.org/abs/2208.01414> (`arXiv:2208.01414v1`); arXiv `math.OC` (2022)
+- **Source**: <https://arxiv.org/abs/2208.01414> (`arXiv:2208.01414v3`); arXiv `math.OC` (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) (<https://creativecommons.org/licenses/by/4.0/>, legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -70,7 +72,7 @@ The notes below record mathematical statement discrepancies encountered when for
 
 All results are proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms. The formalization models the LDMFS plant, norm-bounded controller-gain uncertainties `ΔK₁,k = M F_k N₁`, `ΔK₂,k = M F_k N₂` (`F_kᵀ F_k ≤ I`), and mutually independent white-noise/Bernoulli processes `(w_k, α_k)` directly on Mathlib's `MeasureTheory`, `ProbabilityTheory.iIndepFun`, `Matrix`, `MatrixOrder`, `Matrix.PosDef`, and `CFC.sqrt`, reusing block-trace Kronecker identities (`PaperLib.LinearAlgebra.Matrix.BlockTrace`) and Petersen's uncertainty LMI (`PaperLib.Optimization.Conic.PetersenLMI`).
 
-Where statements in `arXiv:2208.01414v1` require side conditions or structural repairs (detailed with compiling counterexamples and amended theorems in `## Formalization Notes`), both the verbatim statements/disproofs and the amended theorems are formalized. Specifically:
+Where statements in `arXiv:2208.01414v3` require side conditions or structural repairs (detailed with compiling counterexamples and amended theorems in `## Formalization Notes`), both the verbatim statements/disproofs and the amended theorems are formalized. Specifically:
 
 - **Section 2 (Eq. (2), Definition 2.1, Lemma 2.1)**: Plant/controller data, `IsAdmissibleUncertainty`, `BernoulliWhiteNoise` with concrete `productNoise` realization on `ProductNoiseOmega`, finite-time stability/stabilizability (`IsFiniteTimeStable`, `IsFiniteTimeStabilizable`), and Kronecker mixed-product identity.
 - **Section 3 (Lemmas 3.1–3.5, Theorem 3.1)**: Mean/centered state decoupling (`augState`), forward and backward block STMs (`psiBlock`, `phiVarBlock`, `phiBlock`, `psiSTM`, `phiVarSTM`, `phiSTM`), mean-square state-transition identities, normalized system reduction, full-space STM equivalence (`tfae_fullSpace_stm`), `E₁`-projected exact equivalences (`tfae_projected_stm`), and counterexamples to full-space necessity and frozen-subscript normalization.

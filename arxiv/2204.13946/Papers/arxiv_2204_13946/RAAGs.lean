@@ -16,42 +16,42 @@ public import PaperLib.GroupTheory.Equations.DirectProducts
 /-!
 # Undecidability of `DP(A(Γ), ab)` for Non-Abelian Right-Angled Artin Groups
 
-Formalizes Theorem A (`\label{thm:DP_RAAGS}`) of Ciobanu--Garreta (`arxiv:2204.13946`, Section 6):
+Formalizes Theorem A (Theorem 6.14) of Ciobanu--Garreta (`arxiv:2204.13946`, Section 6):
 for every finite graph `Γ` whose Right-Angled Artin Group `Γ.RightAngledArtinGroup` is
 non-abelian, `DP(A(Γ), ab)` is undecidable.
 
 ## Main declarations
 
-- `CiobanuGarreta.RAAGs.not_isDecidableDPAb_of_two_weakModules` (`\label{thm:DP_RAAGS}`, two
+- `Papers.arxiv_2204_13946.RAAGs.not_isDecidableDPAb_of_two_weakModules` (Theorem 6.14, two
   non-adjacent weak modules case).
-- `CiobanuGarreta.RAAGs.not_isDecidableDPAb_of_noncommutative_raag` (`\label{thm:DP_RAAGS}`,
+- `Papers.arxiv_2204_13946.RAAGs.not_isDecidableDPAb_of_noncommutative_raag` (Theorem 6.14,
   general non-abelian finite RAAG case).
 
 ## Source correspondence
 
 - `main__1_.tex`:
-  - `\label{thm:DP_RAAGS}`: `not_isDecidableDPAb_of_two_weakModules`,
+  - Theorem 6.14: `not_isDecidableDPAb_of_two_weakModules`,
     `not_isDecidableDPAb_of_noncommutative_raag`.
 
 ## Formalization notes
 
-In `\label{thm:DP_RAAGS}`, the source passes from `A(Γ)` to `(G_d, ab_{G_d})` assuming
+In Theorem 6.14, the source passes from `A(Γ)` to `(G_d, ab_{G_d})` assuming
 `G' ∩ G_d = G_d'`, which fails on `Γ₂` (`gamma2_diagSubgroup_commutator_witness` in
 `RAAGDiagSubgroup.lean`). We bypass that step via `not_isDecidableDP_of_technical_subgroup`,
 interpreting `(ℤ, [])` directly inside `(A(Γ), P, abelianPredSpec A(Γ))` with domain `G_d`.
-Furthermore, in Case (ii) of `\label{thm:DP_RAAGS}`, vertices in `supp((h₁ b)^{h_b}) \ S₁` need
+Furthermore, in Case (ii) of Theorem 6.14, vertices in `supp((h₁ b)^{h_b}) \ S₁` need
 not form a clique; the proof below only uses that each `s ∈ S₁` is isolated in
 `Γᶜ[supp((h₁ b)^{h_b})]`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_13946.RAAGs
 
 open SimpleGraph.RightAngledArtinGroup
 open Papers.arxiv_2204_13946 Papers.arxiv_2204_13946.Technical
 
-/-! ### 1. Proof of Theorem A (`\label{thm:DP_RAAGS}`) -/
+/-! ### 1. Proof of Theorem A (Theorem 6.14) -/
 
 section TheoremA
 
@@ -678,7 +678,7 @@ private lemma not_isDecidableDPAb_of_two_weakModules_cond2 {V : Type*} [Finite V
           _ = h₀ * (c * h₁ ^ m) * h₀⁻¹ := by rw [hm.eq]
           _ = (h₁ * g) * (h₀ * h₁ ^ m * h₀⁻¹) := by dsimp only [c]; group
 
-/-- **Theorem A (Two-Weak-Modules Case)** (`\label{thm:DP_RAAGS}`): if `Γ` is a finite graph
+/-- **Theorem A (Two-Weak-Modules Case)** (Theorem 6.14): if `Γ` is a finite graph
 having two distinct non-adjacent weak modules, then `DP(A(Γ), ab)` is undecidable relative to
 any `Primcodable` generating family `P`. -/
 theorem not_isDecidableDPAb_of_two_weakModules {V ι : Type*} [Finite V] [Primcodable ι]
@@ -814,7 +814,7 @@ private lemma not_isMulCommutative_of_mulEquiv_prod {G G₁ G₂ : Type*}
   · simp [map_mul, h₂.is_comm.comm]
 
 /-- **Theorem A: Undecidability of `DP(A(Γ), ab)` for Non-Abelian RAAGs**
-(`\label{thm:DP_RAAGS}`): for every finite graph `Γ` whose Right-Angled Artin Group is
+(Theorem 6.14): for every finite graph `Γ` whose Right-Angled Artin Group is
 non-abelian, `DP(Γ.RightAngledArtinGroup, ab)` is undecidable relative to any finite generating
 family. -/
 theorem not_isDecidableDPAb_of_noncommutative_raag {V ι : Type*} [Finite V]

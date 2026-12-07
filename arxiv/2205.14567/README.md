@@ -1,14 +1,16 @@
-# Input-to-State Safety with Input Delay in Longitudinal Vehicle Control (`arXiv:2205.14567v1`)
+# Input-to-State Safety with Input Delay in Longitudinal Vehicle Control (`arXiv:2205.14567v2`)
 
-Lean 4 formalization of the mathematical definitions, control barrier function (CBF) conditions, predictor-feedback safety guarantees, tunable input-to-state safety (TISSf) theorems, prediction-error robustness bounds, and connected automated truck (CAT) application in Tamas G. Molnar, Anil Alan, Adam K. Kiss, Aaron D. Ames, and Gábor Orosz, *Input-to-State Safety with Input Delay in Longitudinal Vehicle Control* (`arXiv:2205.14567v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, control barrier function (CBF) conditions, predictor-feedback safety guarantees, tunable input-to-state safety (TISSf) theorems, prediction-error robustness bounds, and connected automated truck (CAT) application in Tamas G. Molnar, Anil Alan, Adam K. Kiss, Aaron D. Ames, and Gábor Orosz, *Input-to-State Safety with Input Delay in Longitudinal Vehicle Control* (`arXiv:2205.14567v2`).
 
 ## Formalization Notes
 
-The notes below record a minor inequality discrepancy identified while formalizing the compiled source `tds2022.tex` (`arXiv:2205.14567v1`, *Input-to-State Safety with Input Delay in Longitudinal Vehicle Control* by Tamas G. Molnar, Anil Alan, Adam K. Kiss, Aaron D. Ames, and Gábor Orosz).
+The notes below record a minor inequality discrepancy identified while formalizing the compiled source `tds2022.tex` (`arXiv:2205.14567v2`, *Input-to-State Safety with Input Delay in Longitudinal Vehicle Control* by Tamas G. Molnar, Anil Alan, Adam K. Kiss, Aaron D. Ames, and Gábor Orosz).
 
 ### 1. Strict Positivity of $\frac{\partial \gamma}{\partial h}$ in Appendix A, Eq. `(A.4)`
 
-- **Source location**: `tds2022.tex` (`arXiv:2205.14567v1`), Appendix A, unlabeled display Eq. `(A.4)`, lines 759–764.
+- **Source location**: `tds2022.tex` (`arXiv:2205.14567v2`), Appendix A, unlabeled display Eq. `(A.4)`, lines 759–764.
 - **Compiled source statement**: Under the hypotheses of Theorems 3 and 4 ($\alpha \in \mathcal{K}_{\infty}^{\rm e}$ with $\alpha^{-1} \in \mathcal{K}_{\infty}^{\rm e}$ continuously differentiable, and $\sigma : \mathbb{R} \to \mathbb{R}_{>0}$ continuously differentiable with $\sigma'(r) \le 0$ for all $r \in \mathbb{R}$), Eq. `(A.4)` writes
   $$\frac{\partial \gamma}{\partial h}(h(x_{\rm p}), \delta) = -\frac{\mathrm{d}\alpha^{-1}}{\mathrm{d}r}\!\left(-\frac{\delta^2}{4\sigma(h(x_{\rm p}))}\right)\frac{\delta^2 \sigma'(h(x_{\rm p}))}{4\sigma(h(x_{\rm p}))^2} > 0,$$
   stating in prose that "the derivative of $\alpha^{-1} \in \mathcal{K}_{\infty}^{\rm e}$ above is positive while $\sigma'(h(x_{\rm p})) \le 0$."
@@ -26,14 +28,14 @@ The notes below record a minor inequality discrepancy identified while formalizi
 - **Title**: *Input-to-State Safety with Input Delay in Longitudinal Vehicle Control*
 - **Author(s)**: Tamas G. Molnar, Anil Alan, Adam K. Kiss, Aaron D. Ames, Gabor Orosz
 - **Copyright**: Copyright © 2022 Tamas G. Molnar, Anil Alan, Adam K. Kiss, Aaron D. Ames, Gabor Orosz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.14567 (`arXiv:2205.14567v1`); arXiv eess.SY (2022)
+- **Source**: https://arxiv.org/abs/2205.14567 (`arXiv:2205.14567v2`); arXiv eess.SY (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Mathematical scope**: All compiled definitions, lemmas, propositions, theorems, and remarks in `tds2022.tex` (`arXiv:2205.14567v1`) are formalized in Lean 4 inside `namespace Papers.arxiv_2205_14567`. Numerical ODE simulations and trajectory plots (`Figs. 1–3`) are not re-executed in Lean, while the concrete Table 1 parameter regime and steady highway cruising equilibrium are formally verified (`table1_truck_joint_nonvacuity`).
+- **Mathematical scope**: All compiled definitions, lemmas, propositions, theorems, and remarks in `tds2022.tex` (`arXiv:2205.14567v2`) are formalized in Lean 4 inside `namespace Papers.arxiv_2205_14567`. Numerical ODE simulations and trajectory plots (`Figs. 1–3`) are not re-executed in Lean, while the concrete Table 1 parameter regime and steady highway cruising equilibrium are formally verified (`table1_truck_joint_nonvacuity`).
 - **Source discrepancy note**: Appendix A, unlabeled display Eq. `(A.4)` states $\frac{\partial\gamma}{\partial h}(h(x_{\rm p}), \delta) > 0$, whereas the sharp bound is $\frac{\partial\gamma}{\partial h}(h(x_{\rm p}), \delta) \ge 0$ (yielding $1 + \frac{\partial\gamma}{\partial h} \ge 1 > 0$). Both a formal counterexample to strict positivity and the adjusted formulation are proved; see `## Formalization Notes`.
 
 ## Module Structure

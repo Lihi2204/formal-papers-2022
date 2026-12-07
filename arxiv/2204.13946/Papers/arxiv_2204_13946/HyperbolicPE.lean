@@ -13,7 +13,7 @@ module
 public import PaperLib.Geometry.Group.HyperbolicCentralizers
 public import PaperLib.GroupTheory.Equations.DiophantineProblem
 public import PaperLib.GroupTheory.SubgroupGrowth.VerbalEllipticity
-public import Papers.arxiv_2204_13946.Preliminaries
+import Papers.arxiv_2204_13946.Preliminaries
 
 import PaperLib.GroupTheory.SubgroupGrowth.PolynomialGrowth
 
@@ -32,16 +32,16 @@ with virtually infinite cyclic centralizers, and exponent-sum equality/cross-equ
   `isPEDefinableIn_singleton`, `isPEDefinableIn_iUnion_fin`,
   `isPEDefinableIn_iInter_fin`, `isPEDefinableIn_exists_tail`,
   `isPEDefinableIn_preimage_fin`, `isPEDefinableIn_leftMul`,
-  `Set.IsPEDefinableIn.fin_prod_set`, `isPEDefinableIn_zpowers_of_isOfFinOrder`.
-- **Finite-index subgroup closure (`\label{l: f_i_interpret}`)**:
+  `isPEDefinableIn_fin_prod_set`, `isPEDefinableIn_zpowers_of_isOfFinOrder`.
+- **Finite-index subgroup closure (Lemma 7.1)**:
   `isPEDefinableIn_of_finiteRelIndex`.
-- **Virtually polycyclic finite-index subgroups (`\label{l: fi_PE}`)**:
+- **Virtually polycyclic finite-index subgroups (Lemma 7.2)**:
   `isPEDefinableIn_of_isVirtuallyPolycyclic_finiteIndex`.
-- **Powers of elements with virtually `ℤ` centralizer (`\label{l: PE-interpret_powers}`)**:
+- **Powers of elements with virtually `ℤ` centralizer (Lemma 7.3)**:
   `isVirtuallyPolycyclic_of_isVirtuallyCyclic`,
   `finiteIndex_zpowers_subgroupOf_centralizer`,
   `isPEDefinableIn_zpowers_of_isVirtuallyCyclic_centralizer`.
-- **Exponent-sum relations (`\label{l: R1_R2}`, `\label{l: PE-define_relation}`)**:
+- **Exponent-sum relations (Lemma 7.4, Lemma 7.5)**:
   `isPEDefinableIn_rel_eq_hom_of_generators`,
   `isPEDefinableIn_rel_eq_hom_of_isWordHyperbolic`,
   `isPEDefinableIn_rel_cross_hom_of_zpowers`,
@@ -50,26 +50,26 @@ with virtually infinite cyclic centralizers, and exponent-sum equality/cross-equ
 ## Source correspondence
 
 - `main__1_.tex`:
-  - `\label{def:ap}`: `Group.IsAbelianPrimitive`,
-    `Group.isAbelianPrimitive_iff_exists_hom_int` (from `Preliminaries.lean`).
-  - `\label{l: f_i_interpret}`: `isPEDefinableIn_of_finiteRelIndex`.
-  - `\label{l: fi_PE}`: `isPEDefinableIn_of_isVirtuallyPolycyclic_finiteIndex`.
-  - `\label{l: PE-interpret_powers}`:
+  - Definition 2.2: `Papers.arxiv_2204_13946.IsAbelianPrimitive`,
+    `Papers.arxiv_2204_13946.isAbelianPrimitive_iff_exists_hom_int` (from `Preliminaries.lean`).
+  - Lemma 7.1: `isPEDefinableIn_of_finiteRelIndex`.
+  - Lemma 7.2: `isPEDefinableIn_of_isVirtuallyPolycyclic_finiteIndex`.
+  - Lemma 7.3:
     `isPEDefinableIn_zpowers_of_isVirtuallyCyclic_centralizer`.
-  - `\label{l: R1_R2}`: `isPEDefinableIn_rel_eq_hom_of_generators`,
+  - Lemma 7.4: `isPEDefinableIn_rel_eq_hom_of_generators`,
     `isPEDefinableIn_rel_eq_hom_of_isWordHyperbolic`.
-  - `\label{l: PE-define_relation}`: `isPEDefinableIn_rel_cross_hom_of_zpowers`,
+  - Lemma 7.5: `isPEDefinableIn_rel_cross_hom_of_zpowers`,
     `isPEDefinableIn_rel_cross_hom_of_isWordHyperbolic`.
 
 ## Formalization notes
 
-None. Note that `\label{l: R1_R2}` in the source text assumes in its proof that generators in
+None. Note that Lemma 7.4 in the source text assumes in its proof that generators in
 `S \ {s}` lie in `ker |·|_s`; we formalize both that exact generator-aligned statement
 (`isPEDefinableIn_rel_eq_hom_of_generators`) and an unconditional word-hyperbolic version
 (`isPEDefinableIn_rel_eq_hom_of_isWordHyperbolic`) that avoids any alignment assumption on `P`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_13946.HyperbolicPE
 
@@ -78,6 +78,7 @@ open Papers.arxiv_2204_13946
 section PEHelpers
 
 /-- Noncomputable group word over generator constants representing a fixed element `g : G`. -/
+@[expose]
 noncomputable def wordOfElem {G ι : Type*} [Group G] (P : Group.Generators G ι) (g : G) :
     GroupEqWord ι :=
   FreeGroup.map Sum.inl (P.lift_surjective g).choose
@@ -416,7 +417,7 @@ end PEHelpers
 
 section Section7PE
 
-/-- **Finite-Index Subgroup PE-Definability Closure (`\label{l: f_i_interpret}`)**: if
+/-- **Finite-Index Subgroup PE-Definability Closure (Lemma 7.1)**: if
 `H ≤ K ≤ G`, `H` has finite index in `K`, and `H` is PE-definable in `(G, P, R)`, then `K` is
 PE-definable in `(G, P, R)`. -/
 theorem isPEDefinableIn_of_finiteRelIndex {G ι : Type*} [Group G]
@@ -448,7 +449,7 @@ theorem isPEDefinableIn_of_finiteRelIndex {G ι : Type*} [Group G]
       QuotientGroup.eq.mp hq
     simpa [rep, Subgroup.mem_subgroupOf] using hmem
 
-/-- **Finite-Index Subgroups of Virtually Polycyclic Groups (`\label{l: fi_PE}`)**: every
+/-- **Finite-Index Subgroups of Virtually Polycyclic Groups (Lemma 7.2)**: every
 finite-index subgroup `H` of a virtually polycyclic group `G` is PE-definable in `(G, P, R)`. -/
 theorem isPEDefinableIn_of_isVirtuallyPolycyclic_finiteIndex {G ι : Type*} [Group G]
     [Group.IsVirtuallyPolycyclic G] (P : Group.Generators G ι) (R : List (RelSpec G))
@@ -602,7 +603,7 @@ theorem finiteIndex_zpowers_subgroupOf_centralizer {G : Type*} [Group G] (g : G)
     exact mul_ne_zero hLZ_fi.index_ne_zero hZ_fi.index_ne_zero
   exact @Subgroup.finiteIndex_of_le _ _ (Z ⊓ L) L hZL_map_fi inf_le_right
 
-/-- **PE-Definability of Infinite Cyclic Subgroups (`\label{l: PE-interpret_powers}`)**: if `g : G`
+/-- **PE-Definability of Infinite Cyclic Subgroups (Lemma 7.3)**: if `g : G`
 has infinite order and its centralizer `C_G(g)` is virtually cyclic, then `Subgroup.zpowers g` is
 PE-definable in `(G, P, R)`. -/
 theorem isPEDefinableIn_zpowers_of_isVirtuallyCyclic_centralizer {G ι : Type*} [Group G]
@@ -740,7 +741,7 @@ theorem isPEDefinableIn_zpowers_of_isVirtuallyCyclic_centralizer {G ι : Type*} 
 
 end Section7PE
 
-/-! ### Exponent-Sum Relations (`\label{l: R1_R2}`, `\label{l: PE-define_relation}`) -/
+/-! ### Exponent-Sum Relations (Lemma 7.4, Lemma 7.5) -/
 
 section ExponentSumRelations
 
@@ -924,7 +925,7 @@ private lemma peDefinable_ker_of_zpowers_family {G ι : Type*} [Group G] [Finite
     obtain ⟨z, hz, hz_eq⟩ := hQ_sub hmem
     exact ⟨(List.ofFn z).prod, ⟨z, hz, rfl⟩, hz_eq⟩
 
-/-- **PE-Definability of `R_s` (`\label{l: R1_R2}`, generator-aligned case)**: if all generators in
+/-- **PE-Definability of `R_s` (Lemma 7.4, generator-aligned case)**: if all generators in
 `P` have infinite order and virtually cyclic centralizers, and every generator distinct from `s`
 lies in `φ.ker` (i.e. `H = ⟨ab(S \ {s})⟩`), then `R_s := {(g, h) | φ g = φ h}` is PE-definable in
 `(G, P, abelianPredSpec G)`. -/
@@ -965,7 +966,7 @@ theorem isPEDefinableIn_rel_eq_hom_of_generators {G ι : Type*} [Group G] [Finit
   exact peDefinable_eq_hom_of_ker P φ
     (peDefinable_ker_of_zpowers_family P φ t ht_ker hclosure hPE)
 
-/-- **PE-Definability of `R_s` in Word-Hyperbolic Groups (`\label{l: R1_R2}`, unconditional)**:
+/-- **PE-Definability of `R_s` in Word-Hyperbolic Groups (Lemma 7.4, unconditional)**:
 in any word-hyperbolic group `G` with any finite generating family `P`, for any retraction
 `φ : G →* Multiplicative ℤ` onto a `ℤ`-factor (`φ s = Multiplicative.ofAdd 1`), the exponent-sum
 equality relation `R_s := {(g, h) | φ g = φ h}` is PE-definable in `(G, P, abelianPredSpec G)`. -/
@@ -990,7 +991,7 @@ theorem isPEDefinableIn_rel_eq_hom_of_isWordHyperbolic {G ι : Type*} [Group G] 
     (peDefinable_ker_of_zpowers_family P φ t ht_ker
       (abelianization_mem_closure_of_gens P s φ hφs) hPE)
 
-/-- **PE-Definability of `R_{s, t}` (`\label{l: PE-define_relation}`)**: given independent
+/-- **PE-Definability of `R_{s, t}` (Lemma 7.5)**: given independent
 abelian-primitive retractions `(s, φs)` and `(t, φt)` with `φs s = 1`, `φs t = 0`, `φt s = 0`,
 `φt t = 1` (additive notation) and virtually cyclic centralizer `C_G(s * t)`, the cross-equality
 relation `R_{s, t} := {(g, h) | φs g = φt h}` is PE-definable in `(G, P, abelianPredSpec G)`. -/
@@ -1044,7 +1045,7 @@ theorem isPEDefinableIn_rel_cross_hom_of_zpowers {G ι : Type*} [Group G] [Primc
       rw [map_zpow, map_mul, hts, htt, one_mul, ← ofAdd_zsmul, zsmul_one, Int.cast_id, ← hEq]
       exact (ofAdd_toAdd (φs (a 0))).symm
 
-/-- Word-hyperbolic specialization of `\label{l: PE-define_relation}`. -/
+/-- Word-hyperbolic specialization of Lemma 7.5. -/
 theorem isPEDefinableIn_rel_cross_hom_of_isWordHyperbolic {G ι : Type*} [Group G] [Finite ι]
     [Primcodable ι] (hG : TauCeti.IsWordHyperbolicGroup G) (P : Group.Generators G ι)
     (s t : G) (φs φt : G →* Multiplicative ℤ)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakub Bielawski, Thiparat Chotibut,
    Fryderyk Falniowski, Michal Misiurewicz, Georgios Piliouras, "Unpredictable dynamics in
-   congestion games: memory loss can prevent chaos", arXiv:2201.10992 (v1),
+   congestion games: memory loss can prevent chaos", arXiv:2201.10992 (v2),
    https://arxiv.org/abs/2201.10992. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Perturbed Equilibrium Localization, Stability Thresholds, and Logit Dichotomy
 
 Formalizes Sections 4.1, 4.3, and 4.4 of Bielawski, Chotibut, Falniowski, Misiurewicz, and
-Piliouras (`arXiv:2201.10992v1`) under standard Lean axioms (`sigma-jet-arxiv.tex`):
+Piliouras (`arXiv:2201.10992v2`) under standard Lean axioms (`sigma-jet-arxiv.tex`):
 Remark 4.3, Proposition 4.5, Remark 4.6, Lemma 4.4 (statement discrepancy at
 $\sigma = 0$ and sharp $\sigma > 0$ repair), Theorem 4.7, Proposition 4.10, Proposition 4.11,
 and Proposition 4.12.

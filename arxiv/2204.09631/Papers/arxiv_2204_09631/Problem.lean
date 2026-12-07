@@ -54,11 +54,10 @@ equivalence, $\ell_1$ merit and line-search criteria, and trajectory semantics.
 ## Source correspondence
 
 Anchored to `arXiv:2204.09631v1` (formalized under standard Lean axioms):
-- `Sections_journal/Introduction.tex` (`\eqref{eqn:opt0}`).
-- `Sections_journal/Twostage.tex` (`\eqref{eqn:opt-ms-simp}`, `\eqref{eqn:opt-ms-simp-KKT}`).
-- `Sections_journal/Algorithm2.tex` (`\label{assp:upperC2}`, `\label{assp:boundedHc}`,
-  `\eqref{eqn:opt-rc-appx-x}`–`\eqref{eqn:line-search-cond-alt}`, `\label{alg:simp-bundle}`,
-  `\eqref{alg:finite-steps}`, `\label{lem:line-search-alt}`).
+- `Sections_journal/Introduction.tex` (Eq. (1.1)).
+- `Sections_journal/Twostage.tex` (Eq. (2.7), Eq. (2.8)).
+- `Sections_journal/Algorithm2.tex` (Assumption 3.1, Assumption 3.2,
+  Eq. (3.1)–Eq. (3.12), Algorithm 1, Eq. (3.13), Lemma 3.5).
 -/
 
-@[expose] public section
+public section

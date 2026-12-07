@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Wayne A. Johnson, "Exponential Hilbert series
-and hierarchical log-linear models", arXiv:2211.03765 (v1), https://arxiv.org/abs/2211.03765v1.
+and hierarchical log-linear models", arXiv:2211.03765 (v2), https://arxiv.org/abs/2211.03765v2.
 Original paper copyright (c) 2022 Wayne A. Johnson, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -15,7 +15,7 @@ public import Papers.arxiv_2211_03765.SimplicialExamples
 # Section 4 Hierarchical Log-Linear Model Examples and Joint Non-Vacuity Benchmark
 
 This module applies the exponential Hilbert series, $e$-vector, and Dehn–Sommerville rank formulas
-from `MainTheorems` to the Section 4 model families of `arXiv:2211.03765v1`, together with a joint
+from `MainTheorems` to the Section 4 model families of `arXiv:2211.03765v2`, together with a joint
 intended-domain non-vacuity benchmark (Section 5 examples live in `FurtherExamples`):
 
 1. **Cyclic hierarchical log-linear models (`cyclicComplex m`)**: for $m \ge 3$, `cyclicComplex m`
@@ -59,14 +59,14 @@ intended-domain non-vacuity benchmark (Section 5 examples live in `FurtherExampl
 
 ## Source correspondence
 
-- `arXiv:2211.03765v1`, Section 4, Proposition on cyclic models and DS remark (`main.tex`
+- `arXiv:2211.03765v2`, Section 4, Proposition on cyclic models and DS remark (`main.tex`
   lines 244–251, 287): `isDSHierarchical_cyclicComplex`, `isDSHierarchicalModel_cyclicComplex`,
   `rank_hierarchicalMatrix_cyclicComplex`, `rank_hierarchicalMatrix_cyclicComplex_nat`,
   `rank_hierarchicalMatrix_fin_cyclicComplex`, `rank_hierarchicalMatrix_fin_cyclicComplex_nat`,
   `isEmbeddedSubmanifold_hierarchicalModel_cyclicComplex`,
   `finrank_tangent_hierarchicalModel_cyclicComplex`,
   `codim_tangent_hierarchicalModel_cyclicComplex`, `erratum_thm2_cyclicComplex_three`.
-- `arXiv:2211.03765v1`, Section 4, $\Gamma = [12][14][23]$, Equation `(4.3)`, and non-DS remark
+- `arXiv:2211.03765v2`, Section 4, $\Gamma = [12][14][23]$, Equation `(4.3)`, and non-DS remark
   (`main.tex` lines 253–260, 267): `not_isDSHierarchical_threeEdgePathComplex`,
   `not_isDSHierarchicalModel_threeEdgePathComplex`,
   `rank_hierarchicalMatrix_threeEdgePathComplex_double_sum`,
@@ -75,7 +75,7 @@ intended-domain non-vacuity benchmark (Section 5 examples live in `FurtherExampl
   `isEmbeddedSubmanifold_hierarchicalModel_threeEdgePathComplex_two`,
   `finrank_tangent_hierarchicalModel_threeEdgePathComplex_two`,
   `codim_tangent_hierarchicalModel_threeEdgePathComplex_two`.
-- `arXiv:2211.03765v1`, Section 4, boundary of the tetrahedron (`main.tex` lines 261–266):
+- `arXiv:2211.03765v2`, Section 4, boundary of the tetrahedron (`main.tex` lines 261–266):
   `isDSHierarchical_tetrahedronBoundary`, `isDSHierarchicalModel_tetrahedronBoundary`,
   `rank_hierarchicalMatrix_tetrahedronBoundary`,
   `rank_hierarchicalMatrix_tetrahedronBoundary_two`,
@@ -86,7 +86,7 @@ intended-domain non-vacuity benchmark (Section 5 examples live in `FurtherExampl
 ## Formalization notes
 
 - **Upper summation index in Section 4, Theorem 2 on cyclic graphical models (`main.tex` line 216,
-  `arXiv:2211.03765v1`)**: Theorem 2 states $\mathrm{rank}(A_\Gamma) = \sum_{k=0}^d E_k r^k$
+  `arXiv:2211.03765v2`)**: Theorem 2 states $\mathrm{rank}(A_\Gamma) = \sum_{k=0}^d E_k r^k$
   writing $d = \dim(\Gamma)$, whereas Section 3 (`main.tex` line 179) and Corollary 1 (`main.tex`
   line 235) index the $e$-polynomial up to $d = \dim(\Gamma) + 1$ (`Γ.maxFaceCard`). On
   `cyclicComplex 3` ($\dim = 1$) with binary outcomes $r = 2$, `hierarchicalMatrix` has rank $7$,

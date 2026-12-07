@@ -31,7 +31,7 @@ import TauCeti.MeasureTheory.Constructions.Pi
 This module formalizes Remark 3.3 (`\ref{r:L2wo}`), Remark 4.6 (Chebyshev and
 Legendre–Chebyshev sampling), and the mixed Sobolev Hilbert spaces `H¹_mix((0, 1)^d)` and
 `H²_mix((0, 1)^d)` from Felix Bartel, *Error Guarantees for Least Squares Approximation with
-Noisy Samples in Domain Adaptation* (`arXiv:2204.04436v1`), under standard Lean axioms.
+Noisy Samples in Domain Adaptation* (`arXiv:2204.04436v3`), under standard Lean axioms.
 
 ## Main declarations
 

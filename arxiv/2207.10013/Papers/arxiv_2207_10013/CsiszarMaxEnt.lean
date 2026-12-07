@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emily Tallman, Mike West, "On Entropic
-   Tilting and Predictive Conditioning", arXiv:2207.10013 (v1),
+   Tilting and Predictive Conditioning", arXiv:2207.10013 (v2),
    https://arxiv.org/abs/2207.10013. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,13 +17,14 @@ public import Papers.arxiv_2207_10013.Defs
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import TauCeti.InformationTheory.KullbackLeibler.ChangeOfReference
 import TauCeti.InformationTheory.KullbackLeibler.Finite
+import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.InternalEnergy.Basic
 
 /-!
 # Csiszár–Pythagorean Proof and Maximum Entropy Equivalence
 
 This module formalizes Section 2.5 (`ET.tex` lines 264–277) and Section 1.8 (`ET.tex`
 lines 162–172) of Tallman and West, *On Entropic Tilting and Predictive Conditioning*
-(`arXiv:2207.10013v1`), on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
+(`arXiv:2207.10013v2`), on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 1. **General Csiszár / Pythagorean proof (§2.5)**:
    `klDiv g p = klDiv g (scoreTiltedMeasure p score τ) + klDiv (scoreTiltedMeasure p score τ) p` via
@@ -31,7 +32,8 @@ lines 162–172) of Tallman and West, *On Entropic Tilting and Predictive Condit
    `scoreTiltedMeasure`.
 2. **Entropic tilting and MaxEnt equivalence (§1.8)**: equivalence of KL minimization under a
    uniform baseline with maximizing `shannonEntropyReal` in the discrete case and
-   `relDiffEntropy` in the general finite-reference case.
+   `relDiffEntropy` for any nonzero reference measure (including improper flat priors such as
+   Lebesgue `volume`).
 
 ## Source correspondence
 
@@ -295,12 +297,51 @@ theorem scoreTiltedMeasure_smul_inv_univ {Ω ι : Type*} [MeasurableSpace Ω] [F
   simp only [smul_eq_mul]
   field_simp [hreal_pos.ne']
 
-/-- General finite-reference MaxEnt theorem (`ET.tex` §1.8, line 171):
-under any finite nonzero baseline measure $m$, `scoreTiltedMeasure m score τ` maximizes
-`relDiffEntropy m` over all probability measures $g$ satisfying the score moment constraint
+/-- Exact relative differential entropy of `scoreTiltedMeasure m score τ` against any nonzero
+reference measure $m$ (including possibly infinite improper flat priors):
+$h_m(f_\tau) = c(\tau) - \langle \boldsymbol{\tau}, E_{f_\tau}[\mathbf{s}(y)] \rangle$. -/
+theorem relDiffEntropy_scoreTiltedMeasure {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
+    (m : Measure Ω) [NeZero m]
+    {score : Ω → EuclideanSpace ℝ ι} {τ : EuclideanSpace ℝ ι}
+    (hτ : τ ∈ tiltedIntegrableExpSet m score)
+    (hint_f : Integrable score (scoreTiltedMeasure m score τ)) :
+    relDiffEntropy m (scoreTiltedMeasure m score τ) =
+      ((scoreCumulant m score τ - ⟪τ, scoreMean m score τ⟫_ℝ : ℝ) : EReal) := by
+  set f := scoreTiltedMeasure m score τ
+  have hτ' : Integrable (fun y ↦ Real.exp ⟪τ, score y⟫_ℝ) m :=
+    (mem_tiltedIntegrableExpSet_iff m score τ).1 hτ
+  have _ : IsProbabilityMeasure f := isProbabilityMeasure_scoreTiltedMeasure hτ
+  have hφ_f : Integrable (fun y ↦ ⟪τ, score y⟫_ℝ) f := (innerSL ℝ τ).integrable_comp hint_f
+  have hkl := TauCeti.klDiv_tilted_eq_boltzmannEntropy (m := m) (μ := f) hτ' hφ_f
+  have hf_eq : m.tilted (fun y ↦ ⟪τ, score y⟫_ℝ) = f := (scoreTiltedMeasure_def m score τ).symm
+  rw [hf_eq, klDiv_self, probReal_univ, one_mul, ← scoreCumulant_def] at hkl
+  have hne_bot : TauCeti.boltzmannEntropy m f ≠ ⊥ :=
+    TauCeti.boltzmannEntropy_ne_bot_of_integrable_exp hτ' hφ_f
+  have hne_top : TauCeti.boltzmannEntropy m f ≠ ⊤ := by
+    intro htop
+    simp only [htop, EReal.top_sub_coe, EReal.top_add_coe, EReal.coe_ennreal_zero] at hkl
+    rw [← EReal.coe_one, EReal.top_add_coe, EReal.top_sub_coe] at hkl
+    exact EReal.zero_ne_top hkl
+  have hcoe : ((TauCeti.boltzmannEntropy m f).toReal : EReal) = TauCeti.boltzmannEntropy m f :=
+    EReal.coe_toReal hne_top hne_bot
+  have hcomm : ∫ y, ⟪τ, score y⟫_ℝ ∂f = ⟪τ, scoreMean m score τ⟫_ℝ := by
+    simpa [scoreMean_def, innerSL_apply_apply] using (innerSL ℝ τ).integral_comp_comm hint_f
+  have hreal : (TauCeti.boltzmannEntropy m f).toReal =
+      ⟪τ, scoreMean m score τ⟫_ℝ - scoreCumulant m score τ := by
+    rw [← hcoe, hcomm, ← EReal.coe_one, ← EReal.coe_sub, ← EReal.coe_add, ← EReal.coe_add,
+      ← EReal.coe_sub, EReal.coe_ennreal_zero, ← EReal.coe_zero, EReal.coe_eq_coe_iff] at hkl
+    linarith
+  rw [relDiffEntropy_def, ← hcoe, hreal, ← EReal.coe_neg]
+  congr 1
+  ring
+
+/-- General MaxEnt theorem (`ET.tex` §1.8, line 171):
+under any nonzero baseline measure $m$ (including possibly infinite improper flat priors such as
+Lebesgue `volume`), `scoreTiltedMeasure m score τ` maximizes `relDiffEntropy m` over all
+probability measures $g$ satisfying the score moment constraint
 $E_g[\mathbf{s}(y)] = E_{f_\tau}[\mathbf{s}(y)]$, uniquely on the feasible set. -/
 theorem relDiffEntropy_le_scoreTiltedMeasure {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
-    (m : Measure Ω) [IsFiniteMeasure m] [NeZero m]
+    (m : Measure Ω) [NeZero m]
     {score : Ω → EuclideanSpace ℝ ι} {τ : EuclideanSpace ℝ ι}
     (hτ : τ ∈ tiltedIntegrableExpSet m score)
     (hint_f : Integrable score (scoreTiltedMeasure m score τ))
@@ -310,37 +351,71 @@ theorem relDiffEntropy_le_scoreTiltedMeasure {Ω ι : Type*} [MeasurableSpace Ω
     relDiffEntropy m g ≤ relDiffEntropy m (scoreTiltedMeasure m score τ) ∧
       (relDiffEntropy m g = relDiffEntropy m (scoreTiltedMeasure m score τ) ↔
         g = scoreTiltedMeasure m score τ) := by
-  set m₀ := (m Set.univ)⁻¹ • m
-  have hm₀_prob : IsProbabilityMeasure m₀ := ⟨by
-    rw [smul_apply, smul_eq_mul,
-      ENNReal.inv_mul_cancel (NeZero.ne _) (measure_ne_top m Set.univ)]⟩
-  have hτ₀ : τ ∈ tiltedIntegrableExpSet m₀ score := by
-    rw [mem_tiltedIntegrableExpSet_iff] at hτ ⊢
-    exact hτ.smul_measure (ENNReal.inv_ne_top.2 (NeZero.ne (m Set.univ)))
-  have htilt_eq : scoreTiltedMeasure m₀ score τ = scoreTiltedMeasure m score τ :=
-    scoreTiltedMeasure_smul_inv_univ m score τ
-  have hmean_eq : scoreMean m₀ score τ = scoreMean m score τ := by
-    rw [scoreMean_def, scoreMean_def, htilt_eq]
-  have hint_f₀ : Integrable score (scoreTiltedMeasure m₀ score τ) := htilt_eq ▸ hint_f
-  have _ : IsProbabilityMeasure (scoreTiltedMeasure m₀ score τ) :=
-    isProbabilityMeasure_scoreTiltedMeasure hτ₀
-  have hfeas : g ≪ m₀ → Integrable (fun y ↦ ⟪τ, score y⟫_ℝ) g ∧
-      ∫ y, ⟪τ, score y⟫_ℝ ∂g = ⟪τ, scoreMean m₀ score τ⟫_ℝ := fun _ ↦ by
-    have hcomm : ∫ y, ⟪τ, score y⟫_ℝ ∂g = ⟪τ, ∫ y, score y ∂g⟫_ℝ :=
-      (innerSL ℝ τ).integral_comp_comm hint_g
-    exact ⟨(innerSL ℝ τ).integrable_comp hint_g, by rw [hcomm, hmoment, hmean_eq]⟩
-  have hle_kl : klDiv (scoreTiltedMeasure m₀ score τ) m₀ ≤ klDiv g m₀ :=
-    klDiv_scoreTiltedMeasure_le hτ₀ hint_f₀ hfeas
-  have hle_ent : relDiffEntropy m g ≤ relDiffEntropy m (scoreTiltedMeasure m score τ) := by
-    rw [← htilt_eq]
-    exact (klDiv_normalized_le_iff_relDiffEntropy_le m (scoreTiltedMeasure m₀ score τ) g).1 hle_kl
-  refine ⟨hle_ent, ⟨fun heq ↦ ?_, fun h ↦ by rw [h]⟩⟩
-  rw [← htilt_eq] at heq ⊢
-  have heq_kl : klDiv g m₀ = klDiv (scoreTiltedMeasure m₀ score τ) m₀ :=
-    le_antisymm
-      ((klDiv_normalized_le_iff_relDiffEntropy_le m g (scoreTiltedMeasure m₀ score τ)).2 heq.ge)
-      hle_kl
-  exact (klDiv_eq_klDiv_scoreTiltedMeasure_iff hτ₀ hint_f₀ hfeas).1 heq_kl
+  set f := scoreTiltedMeasure m score τ
+  have hτ' : Integrable (fun y ↦ Real.exp ⟪τ, score y⟫_ℝ) m :=
+    (mem_tiltedIntegrableExpSet_iff m score τ).1 hτ
+  have _ : IsProbabilityMeasure f := isProbabilityMeasure_scoreTiltedMeasure hτ
+  have hφ_g : Integrable (fun y ↦ ⟪τ, score y⟫_ℝ) g := (innerSL ℝ τ).integrable_comp hint_g
+  have hf_ent : relDiffEntropy m f =
+      ((scoreCumulant m score τ - ⟪τ, scoreMean m score τ⟫_ℝ : ℝ) : EReal) :=
+    relDiffEntropy_scoreTiltedMeasure m hτ hint_f
+  have hkl_g := TauCeti.klDiv_tilted_eq_boltzmannEntropy (m := m) (μ := g) hτ' hφ_g
+  have hf_eq : m.tilted (fun y ↦ ⟪τ, score y⟫_ℝ) = f := (scoreTiltedMeasure_def m score τ).symm
+  have hcomm_g : ∫ y, ⟪τ, score y⟫_ℝ ∂g = ⟪τ, scoreMean m score τ⟫_ℝ := by
+    simpa [innerSL_apply_apply, hmoment] using (innerSL ℝ τ).integral_comp_comm hint_g
+  rw [hf_eq, probReal_univ, one_mul, ← scoreCumulant_def, hcomm_g] at hkl_g
+  have hg_ne_bot : TauCeti.boltzmannEntropy m g ≠ ⊥ :=
+    TauCeti.boltzmannEntropy_ne_bot_of_integrable_exp hτ' hφ_g
+  by_cases hg_top : TauCeti.boltzmannEntropy m g = ⊤
+  · have hg_bot : relDiffEntropy m g = ⊥ := by rw [relDiffEntropy_def, hg_top]; rfl
+    refine ⟨by rw [hg_bot]; exact bot_le, ⟨fun heq ↦ ?_, fun h ↦ by rw [h]⟩⟩
+    rw [hg_bot, hf_ent] at heq
+    exact absurd heq.symm (EReal.coe_ne_bot _)
+  · have hcoe_g : ((TauCeti.boltzmannEntropy m g).toReal : EReal) = TauCeti.boltzmannEntropy m g :=
+      EReal.coe_toReal hg_top hg_ne_bot
+    have hkl_ne_top : klDiv g f ≠ ⊤ := by
+      intro htop
+      rw [htop, EReal.coe_ennreal_top, ← hcoe_g, ← EReal.coe_one, ← EReal.coe_sub,
+        ← EReal.coe_add, ← EReal.coe_add, ← EReal.coe_sub] at hkl_g
+      exact EReal.coe_ne_top _ hkl_g.symm
+    have hcoe_kl : (((klDiv g f).toReal : ℝ) : EReal) = (klDiv g f : EReal) := by
+      rw [← EReal.coe_ennreal_toReal hkl_ne_top]
+    have hreal : (klDiv g f).toReal =
+        (TauCeti.boltzmannEntropy m g).toReal -
+          (⟪τ, scoreMean m score τ⟫_ℝ - scoreCumulant m score τ) := by
+      rw [← hcoe_kl, ← hcoe_g, ← EReal.coe_one, ← EReal.coe_sub, ← EReal.coe_add,
+        ← EReal.coe_add, ← EReal.coe_sub, EReal.coe_eq_coe_iff] at hkl_g
+      linarith
+    have hg_ent : relDiffEntropy m g =
+        ((scoreCumulant m score τ - ⟪τ, scoreMean m score τ⟫_ℝ - (klDiv g f).toReal : ℝ) :
+          EReal) := by
+      rw [relDiffEntropy_def, ← hcoe_g, ← EReal.coe_neg]
+      congr 1
+      linarith
+    have hle : relDiffEntropy m g ≤ relDiffEntropy m f := by
+      rw [hg_ent, hf_ent, EReal.coe_le_coe_iff]
+      linarith [ENNReal.toReal_nonneg (a := klDiv g f)]
+    refine ⟨hle, ⟨fun heq ↦ ?_, fun h ↦ by rw [h]⟩⟩
+    rw [hg_ent, hf_ent, EReal.coe_eq_coe_iff] at heq
+    have hkl_toReal : (klDiv g f).toReal = 0 := by linarith
+    have hkl_zero : klDiv g f = 0 :=
+      ((ENNReal.toReal_eq_zero_iff (klDiv g f)).1 hkl_toReal).resolve_right hkl_ne_top
+    exact (klDiv_eq_zero_iff).1 hkl_zero
+
+/-- Improper flat-prior Lebesgue MaxEnt theorem (`ET.tex` §1.8, line 171):
+under Lebesgue measure `volume` on $\mathbb{R}$, `scoreTiltedMeasure volume score τ` maximizes
+Lebesgue differential entropy `diffEntropy` among all moment-feasible probability measures. -/
+theorem diffEntropy_le_scoreTiltedMeasure {ι : Type*} [Fintype ι]
+    {score : ℝ → EuclideanSpace ℝ ι} {τ : EuclideanSpace ℝ ι}
+    (hτ : τ ∈ tiltedIntegrableExpSet (volume : Measure ℝ) score)
+    (hint_f : Integrable score (scoreTiltedMeasure (volume : Measure ℝ) score τ))
+    (g : Measure ℝ) [IsProbabilityMeasure g]
+    (hint_g : Integrable score g)
+    (hmoment : ∫ y, score y ∂g = scoreMean (volume : Measure ℝ) score τ) :
+    diffEntropy g ≤ diffEntropy (scoreTiltedMeasure (volume : Measure ℝ) score τ) ∧
+      (diffEntropy g = diffEntropy (scoreTiltedMeasure (volume : Measure ℝ) score τ) ↔
+        g = scoreTiltedMeasure (volume : Measure ℝ) score τ) :=
+  relDiffEntropy_le_scoreTiltedMeasure volume hτ hint_f g hint_g hmoment
 
 end MaxEntEquivalence
 

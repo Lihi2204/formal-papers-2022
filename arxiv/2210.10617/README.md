@@ -1,5 +1,7 @@
 # Isometric and Unitary Dilations for $Q$-Commuting Pairs and Brehmer $q$-Commuting Tuples (`arXiv:2210.10617v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All notes below refer strictly to the compiled text of `main.tex` (`arXiv:2210.10617v1`, up to `\end{document}` at line 1170). Each item is backed by a compiling counterexample in `Papers/arxiv_2210_10617/SzegoPositivity.lean`.

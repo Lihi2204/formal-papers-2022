@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aziz Burak Gulen, Alexander McCleary,
-   "Galois Connections in Persistent Homology", arXiv:2201.06650,
+   "Galois Connections in Persistent Homology", arXiv:2201.06650v4,
    https://arxiv.org/abs/2201.06650. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Order.Interval.Finset.Basic
 # Persistence Diagrams, $\mathsf{Dgm}$, Functoriality, and Positivity
 
 This module formalizes Subsection 5.2 of Gülen and McCleary, *Galois Connections in Persistent
-Homology* (`arXiv:2201.06650`), under standard Lean axioms:
+Homology* (`arXiv:2201.06650v4`), under standard Lean axioms:
 
 - **Persistence diagrams and the category $\mathsf{Dgm}$** (`main.tex:741–797`):
   `PersistenceDiagram`, diagonal equivalence `DiagEquiv`, `diagEquivSetoid`, `DiagramClass`,
@@ -32,11 +32,10 @@ Homology* (`arXiv:2201.06650`), under standard Lean axioms:
   `erratum_diagramCat_nonmonotone_counterexample` documenting why non-monotone maps fail
   `ProdInterval` image well-typedness and category composition.
 - **Main structural theorems** (`main.tex:754–829`): `diagOfModule` (Definition 5.5),
-  `diagEquiv_birthDeath_kernel` (Proposition 5.6, ),
-  `diagEquiv_freePresentations` (Corollary 5.7, ), `diagramFunctor`
-  (Proposition 5.8, ), and positivity on finite and arbitrary linear
-  orders (`positivity_finite_linearOrder`, `positivity_linearOrder`, Proposition 5.9,
-  ).
+  `diagEquiv_birthDeath_kernel` (Proposition 5.6),
+  `diagEquiv_freePresentations` (Corollary 5.7), `diagramFunctor`
+  (Proposition 5.8), and positivity on finite and arbitrary linear
+  orders (`positivity_finite_linearOrder`, `positivity_linearOrder`, Proposition 5.9).
 
 ## Main declarations
 
@@ -52,9 +51,8 @@ Homology* (`arXiv:2201.06650`), under standard Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2201.06650`):
-  - Subsection 5.2 (`main.tex:741–830`, , ,
-    , , ): `DiagEquiv`,
+- `main.tex` (`arXiv:2201.06650v4`):
+  - Subsection 5.2 (`main.tex:741–830`): `DiagEquiv`,
     `DiagramClass`, `DiagramCat`, `diagOfModule`, `diagEquiv_birthDeath_kernel`,
     `diagEquiv_freePresentations`, `diagramFunctor`, `positivity_finite_linearOrder`,
     `positivity_linearOrder`.
@@ -340,7 +338,7 @@ def NonMonotoneDiagMor {P Q : Type} [PartialOrder P] [PartialOrder Q]
       ∀ J : ProdInterval Q, v' J =
         ∑ I ∈ w'.support with (f I.fst = J.fst ∧ f I.snd = J.snd), w' I
 
-/-- **Source erratum (`main.tex:750`)**: allowing non-monotone functions $f : P \to Q$ in
+/-- **Source discrepancy (`main.tex:750`)**: allowing non-monotone functions $f : P \to Q$ in
 Definition 5.4 fails both well-typedness of $\bar f : \bar P \to \bar Q$ on off-diagonal support
 and associativity/closure of composition in $\mathsf{Dgm}$:
 1. For $f = \mathrm{not} : \mathrm{Bool} \to \mathrm{Bool}$ and the off-diagonal diagram
@@ -849,7 +847,7 @@ private theorem birthDeathFun_square_ineq {P : Type v} [PartialOrder P]
   rw [birthDeathFun_def, birthDeathFun_def, birthDeathFun_def, birthDeathFun_def]
   exact Int.ofNat_le.mpr hnat
 
-/-- **Proposition 5.9 (finite case, )**: if $P$ is a finite totally
+/-- **Proposition 5.9 (finite case)**: if $P$ is a finite totally
 ordered set and $\varphi : F \Rightarrow M$ is any free presentation of $M$, then
 $\partial m_\varphi(I) \ge 0$ for every $I \in \bar P$. -/
 theorem positivity_finite_linearOrder {P : Type v} [LinearOrder P] [Finite P]
@@ -1152,7 +1150,7 @@ private theorem bijective_constructible_map_of_eq {P : Type v} [PartialOrder P]
   let e : M.obj p' ≅ M.obj p := asIso (M.map (homOfLE hle))
   exact (FGModuleCat.isoToLinearEquiv e).bijective
 
-/-- **Proposition 5.9 (general linear order case, )**: for any
+/-- **Proposition 5.9 (general linear order case)**: for any
 constructible persistence module $M : P \to \mathsf{Vec}_K$ on an arbitrary (possibly infinite)
 totally ordered set `[LinearOrder P]` and any free presentation $\varphi : F \Rightarrow M$,
 $\partial m_\varphi(I) \ge 0$ for every $I \in \bar P$ (`main.tex:829`). -/

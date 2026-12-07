@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yasaman Omid, S. M. Mahdi Shahabi, Cunhua
    Pan, Yansha Deng, Arumugam Nallanathan, "Low-Complexity Beamforming Design for IRS-Aided NOMA
-   Communication System with Imperfect CSI", arXiv:2203.03004 (v1),
+   Communication System with Imperfect CSI", arXiv:2203.03004 (v2),
    https://arxiv.org/abs/2203.03004. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 # IRS Phase Update and Algorithm 1 PDD-BSUM Monotone Descent
 
 Formalization of Steps 7–10 and full Algorithm 1 inner/outer PDD-BSUM iteration from
-`arXiv:2203.03004v1`: the Hermitian positive-semidefinite quadratic reformulation (37)-(39) for
+`arXiv:2203.03004v2`: the Hermitian positive-semidefinite quadratic reformulation (37)-(39) for
 the IRS phase vector `v`, coordinate-wise unit-modulus optimality (40)-(41), the full primal
 BSUM inner loop `pddBsumInnerStep`, the outer dual and penalty updates (42)-(43), monotone
 descent `pddBsum_monotone_descent`, and a joint non-vacuity witness.

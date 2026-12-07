@@ -6,7 +6,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupam Das, Z. E. Musielak, "New Role of
    Null Lagrangians in Derivation of Equations of Motion for Dynamical Systems",
-   arXiv:2210.09105 (v1), https://arxiv.org/abs/2210.09105, DOI:
+   arXiv:2210.09105 (v2), https://arxiv.org/abs/2210.09105, DOI:
    https://doi.org/10.1088/1402-4896/acbdcf. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Duffing and Sine-Duffing Non-Standard Lagrangians and Erratum 4
 
 Formalization of Section 4.4 of R. Das and Z. E. Musielak, *New Role of Null Lagrangians in
-Derivation of Equations of Motion for Dynamical Systems* (`arXiv:2210.09105v1`,
+Derivation of Equations of Motion for Dynamical Systems* (`arXiv:2210.09105v2`,
 `HO_rd_zm_v12.tex`, lines 633–641), covering the classical and sine-Duffing gauges, null
 Lagrangians, damped zeroth-order Bateman reduction bounds, the undamped exact reduction, and the
 counterexample/repair for Erratum 4.
@@ -53,7 +53,7 @@ counterexample/repair for Erratum 4.
 
 ## Source correspondence & errata
 
-`HO_rd_zm_v12.tex` (`arXiv:2210.09105v1`, Section 4.4,
+`HO_rd_zm_v12.tex` (`arXiv:2210.09105v2`, Section 4.4,
 lines 633–641):
 * **Erratum 4 (line 639)**: The sine-Duffing null Lagrangian is printed with radicand
   `-4 γ₀ cos(a x) + γ₀ β x^4 + a c₁`, carrying a spurious factor `γ₀` on `β x^4`. The gauge

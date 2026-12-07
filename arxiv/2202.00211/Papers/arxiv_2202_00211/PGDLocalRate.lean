@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yixuan He, Quan Gan, David Wipf, Gesine
    Reinert, Junchi Yan, Mihai Cucuringu, "GNNRank: Learning Global Rankings from Pairwise
-   Comparisons via Directed Graph Neural Networks", arXiv:2202.00211 (v1),
+   Comparisons via Directed Graph Neural Networks", arXiv:2202.00211 (v3),
    https://arxiv.org/abs/2202.00211. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module formalizes Projected Gradient Descent (PGD) on the unit sphere $\mat
 its tangent-space linearization around a stationary point, and the forward local linear and
 locally uniform convergence guarantees for minimizing a symmetric quadratic form
 $\frac{1}{2}\mathbf{x}^\top\mathbf{B}\mathbf{x} - \mathbf{b}^\top\mathbf{x}$ over
-$\mathcal{S}^{m-1}$ (Vu et al., 2019, Theorem 1, recalled in Appendix C of `arXiv:2202.00211v1`).
+$\mathcal{S}^{m-1}$ (Vu et al., 2019, Theorem 1, recalled in Appendix C of `arXiv:2202.00211v3`).
 Necessary spectral conditions, the homogeneous equivalence, and explicit counterexamples live in
 `Papers.arxiv_2202_00211.PGDConvergence`.
 

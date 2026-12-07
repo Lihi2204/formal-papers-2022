@@ -46,7 +46,7 @@ to $g$.
 
 ## Source correspondence
 
-Supports `main.tex` (`arXiv:2201.12783v1`):
+Supports `main.tex` (`arXiv:2201.12783v3`):
 * Section 2 (lines 127–128, order of $a$ modulo $d$) and Section 3:
   `mulOrderMod`, `mulOrderMod_def`, `mulOrderMod_one_left`, `mulOrderMod_one_right`,
   `mulOrderMod_pos`, `mulOrderMod_natCast_pos`, `isLeast_mulOrderMod`,

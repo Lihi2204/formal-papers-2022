@@ -48,43 +48,43 @@ underlying Wei Zhang's paper *On an exponential sum related to the Möbius funct
 
 ## Main declarations
 
-- `Papers.«arxiv-2204.04613».moebiusExpSum`, `Papers.«arxiv-2204.04613».maxMoebiusExpSum`,
-  `Papers.«arxiv-2204.04613».moebiusCharSum`, `Papers.«arxiv-2204.04613».zhangExponent`,
-  `Papers.«arxiv-2204.04613».bakerHarmanExponent`,
-  `Papers.«arxiv-2204.04613».zhangMaxThreshold`: core definitions with `_def` and evaluation
+- `Papers.arxiv_2204_04613.moebiusExpSum`, `Papers.arxiv_2204_04613.maxMoebiusExpSum`,
+  `Papers.arxiv_2204_04613.moebiusCharSum`, `Papers.arxiv_2204_04613.zhangExponent`,
+  `Papers.arxiv_2204_04613.bakerHarmanExponent`,
+  `Papers.arxiv_2204_04613.zhangMaxThreshold`: core definitions with `_def` and evaluation
   lemmas (`moebiusExpSum_zero`, `moebiusExpSum_one`, `moebiusExpSum_add_int`,
   `moebiusExpSum_periodic`, `continuous_moebiusExpSum`, `norm_moebiusExpSum_le`,
   `norm_moebiusCharSum_le`).
-- `Papers.«arxiv-2204.04613».exists_mem_Icc_norm_moebiusExpSum_eq_max`,
-  `Papers.«arxiv-2204.04613».norm_moebiusExpSum_le_maxMoebiusExpSum`,
-  `Papers.«arxiv-2204.04613».maxMoebiusExpSum_nonneg`,
-  `Papers.«arxiv-2204.04613».maxMoebiusExpSum_le_of_forall`,
-  `Papers.«arxiv-2204.04613».maxMoebiusExpSum_one`,
-  `Papers.«arxiv-2204.04613».integral_norm_moebiusExpSum_sq`,
-  `Papers.«arxiv-2204.04613».one_le_maxMoebiusExpSum`: supremum attainment, Parseval identity,
+- `Papers.arxiv_2204_04613.exists_mem_Icc_norm_moebiusExpSum_eq_max`,
+  `Papers.arxiv_2204_04613.norm_moebiusExpSum_le_maxMoebiusExpSum`,
+  `Papers.arxiv_2204_04613.maxMoebiusExpSum_nonneg`,
+  `Papers.arxiv_2204_04613.maxMoebiusExpSum_le_of_forall`,
+  `Papers.arxiv_2204_04613.maxMoebiusExpSum_one`,
+  `Papers.arxiv_2204_04613.integral_norm_moebiusExpSum_sq`,
+  `Papers.arxiv_2204_04613.one_le_maxMoebiusExpSum`: supremum attainment, Parseval identity,
   and lower bound.
-- `Papers.«arxiv-2204.04613».instNeZeroDivOfMemDivisors`,
-  `Papers.«arxiv-2204.04613».norm_gaussSum_inv_stdAddChar_le_sqrt`,
-  `Papers.«arxiv-2204.04613».moebiusExpSum_rat_add_eq`,
-  `Papers.«arxiv-2204.04613».moebiusExpSum_rat_eq`,
-  `Papers.«arxiv-2204.04613».norm_sum_Icc_mul_stdExp_le`,
-  `Papers.«arxiv-2204.04613».norm_moebiusExpSum_add_le_sup'`:
+- `Papers.arxiv_2204_04613.instNeZeroDivOfMemDivisors`,
+  `Papers.arxiv_2204_04613.norm_gaussSum_inv_stdAddChar_le_sqrt`,
+  `Papers.arxiv_2204_04613.moebiusExpSum_rat_add_eq`,
+  `Papers.arxiv_2204_04613.moebiusExpSum_rat_eq`,
+  `Papers.arxiv_2204_04613.norm_sum_Icc_mul_stdExp_le`,
+  `Papers.arxiv_2204_04613.norm_moebiusExpSum_add_le_sup'`:
   character-orthogonality decomposition and finite Abel summation bounds.
-- `Papers.«arxiv-2204.04613».zhangExponent_half`,
-  `Papers.«arxiv-2204.04613».zhangExponent_le_quarter_add`,
-  `Papers.«arxiv-2204.04613».zhangExponent_lt_quarter_add`,
-  `Papers.«arxiv-2204.04613».zhangExponent_le_four_fifths`,
-  `Papers.«arxiv-2204.04613».zhangExponent_lt_four_fifths`,
-  `Papers.«arxiv-2204.04613».zhangExponent_lt_bakerHarmanExponent`,
-  `Papers.«arxiv-2204.04613».four_sevenths_lt_zhangMaxThreshold`,
-  `Papers.«arxiv-2204.04613».zhangMaxThreshold_lt_two_thirds`,
-  `Papers.«arxiv-2204.04613».half_add_le_zhangExponent`,
-  `Papers.«arxiv-2204.04613».ingham_exponent_le_zhangExponent`,
-  `Papers.«arxiv-2204.04613».density_exponent_le_half_add`,
-  `Papers.«arxiv-2204.04613».div_exponent_ingham_nonpos`,
-  `Papers.«arxiv-2204.04613».div_exponent_density_nonpos`,
-  `Papers.«arxiv-2204.04613».exists_card_divisors_le_rpow`,
-  `Papers.«arxiv-2204.04613».exists_totient_inv_le_rpow`:
+- `Papers.arxiv_2204_04613.zhangExponent_half`,
+  `Papers.arxiv_2204_04613.zhangExponent_le_quarter_add`,
+  `Papers.arxiv_2204_04613.zhangExponent_lt_quarter_add`,
+  `Papers.arxiv_2204_04613.zhangExponent_le_four_fifths`,
+  `Papers.arxiv_2204_04613.zhangExponent_lt_four_fifths`,
+  `Papers.arxiv_2204_04613.zhangExponent_lt_bakerHarmanExponent`,
+  `Papers.arxiv_2204_04613.four_sevenths_lt_zhangMaxThreshold`,
+  `Papers.arxiv_2204_04613.zhangMaxThreshold_lt_two_thirds`,
+  `Papers.arxiv_2204_04613.half_add_le_zhangExponent`,
+  `Papers.arxiv_2204_04613.ingham_exponent_le_zhangExponent`,
+  `Papers.arxiv_2204_04613.density_exponent_le_half_add`,
+  `Papers.arxiv_2204_04613.div_exponent_ingham_nonpos`,
+  `Papers.arxiv_2204_04613.div_exponent_density_nonpos`,
+  `Papers.arxiv_2204_04613.exists_card_divisors_le_rpow`,
+  `Papers.arxiv_2204_04613.exists_totient_inv_le_rpow`:
   Remark 1 inequalities, zero-density exponent optimization, and divisor/totient bounds.
 
 ## Source correspondence

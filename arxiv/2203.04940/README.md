@@ -1,21 +1,23 @@
 # Data-Efficient Structured Pruning via Submodular Optimization
 
-Lean 4 formalization of the theoretical results in *Data-Efficient Structured Pruning via Submodular Optimization* (`arXiv:2203.04940v1`), including all single-layer neuron and channel pruning objectives, weak submodularity and weak DR-modularity bounds, least-squares update recurrences and complexity bounds, `Stochastic-Greedy` expected approximation guarantees, layerwise and multilayer error convergence bounds, tightness constructions, and counterexamples to source statement discrepancies, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the theoretical results in *Data-Efficient Structured Pruning via Submodular Optimization* (`arXiv:2203.04940v4`), including all single-layer neuron and channel pruning objectives, weak submodularity and weak DR-modularity bounds, least-squares update recurrences and complexity bounds, `Stochastic-Greedy` expected approximation guarantees, layerwise and multilayer error convergence bounds, tightness constructions, and counterexamples to source statement discrepancies, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-All references below are to compiled LaTeX sources of *Data-Efficient Structured Pruning via Submodular Optimization* (`arXiv:2203.04940v1`). Under `module`-system privacy, un-`@[expose]` definitions (`pruningObj`, `asymPruningObj`, `totalCurvature`, etc.) are accessed through their `*_def` and `*_iff` API lemmas; these routine Lean formalization conventions are handled without remark. Five mathematical statement discrepancies in `arXiv:2203.04940v1` require explicit repairs and are paired with compiling counterexamples on genuine instances satisfying all stated assumptions.
+All references below are to compiled LaTeX sources of *Data-Efficient Structured Pruning via Submodular Optimization* (`arXiv:2203.04940v4`). Under `module`-system privacy, un-`@[expose]` definitions (`pruningObj`, `asymPruningObj`, `totalCurvature`, etc.) are accessed through their `*_def` and `*_iff` API lemmas; these routine Lean formalization conventions are handled without remark. Five mathematical statement discrepancies in `arXiv:2203.04940v4` require explicit repairs and are paired with compiling counterexamples on genuine instances satisfying all stated assumptions.
 
 ### 1. Asymmetric Channel Submodularity Ratio Bound (Proposition B.3)
 
-- **Source location**: `arXiv:2203.04940v1`, `appendix-proofs.tex`, Proposition B.3 (lines 64–68).
+- **Source location**: `arXiv:2203.04940v4`, `appendix-proofs.tex`, Proposition B.3 (lines 64–68).
 - **Note**: The stated inequality repeats the symmetric symbols $G$ and $A^\ell$ from Proposition 4.1 (`onelayer-channels.tex`) instead of the asymmetric channel objective $\tilde{G}$ and updated activation matrix $B^\ell$ announced in Section 5.1 (`multiple-layers.tex`, line 13) and in the preceding sentence (`appendix-proofs.tex`, line 59). Because $\tilde{G}(S) = \tilde{F}(M(S))$ projects onto the column space of $B^\ell_{M(S)}$, its submodularity ratio depends on sparse singular values of $B^\ell$ rather than $A^\ell$.
 - **Compiling counterexample**: [`asymChannelObj_unreplaced_bound_counterexample`](Papers/arxiv_2203_04940/WeakSubmodularity.lean#L1016-L1146) in `Papers/arxiv_2203_04940/WeakSubmodularity.lean` constructs full-column-rank $2 \times 2$ matrices $A$ and $B$ (viewed as `Fin 2` channels with $1 \times 1$ patches via `cnnChannelBlock 1 1`) and nonzero weights $W$ such that $\sigma_{\min, 2}^2(A) / \sigma_{\max, 1}^2(A) = 1$, whereas $\gamma_{\emptyset, 2}(\tilde{G}) \le 1/2$.
 - **Amended theorems**: [`submodularityRatio_asymChannelObj_ge`](Papers/arxiv_2203_04940/WeakSubmodularity.lean#L680-L689) and [`submodularityRatio_cnnAsymChannelObj_ge`](Papers/arxiv_2203_04940/WeakSubmodularity.lean#L692-L700) establish the exact lower bound for $\tilde{G}$ using `sparseMinEigSq B ... / sparseMaxEigSq B ...`.
 
 ### 2. `Stochastic-Greedy` Expected Approximation Guarantee (Proposition B.8)
 
-- **Source location**: `arXiv:2203.04940v1`, `appendix-proofs.tex`, Proposition B.8 (lines 219–222).
+- **Source location**: `arXiv:2203.04940v4`, `appendix-proofs.tex`, Proposition B.8 (lines 219–222).
 - **Note**: The proposition display states
   $$\mathbb{E}[F(\hat{S})] \ge (1 - e^{-\gamma_{\hat{S}, k}}) \max_{|S| \le k} F(S),$$
   omitting the $-\epsilon$ additive loss (or the $(1 - \epsilon)$ exponent factor) derived in its own proof (`appendix-proofs.tex`, lines 233–235) and stated in Section 3.3 (`onelayer-neurons.tex`, line 109).
@@ -24,7 +26,7 @@ All references below are to compiled LaTeX sources of *Data-Efficient Structured
 
 ### 3. Multilayer Global Error Convergence Bounds (Corollary 6.3)
 
-- **Source location**: `arXiv:2203.04940v1`, `error-bounds.tex`, Section 6, Corollary 6.3 (lines 26–32), and `appendix-proofs.tex`, Appendix B.4 (lines 260–284).
+- **Source location**: `arXiv:2203.04940v4`, `error-bounds.tex`, Section 6, Corollary 6.3 (lines 26–32), and `appendix-proofs.tex`, Appendix B.4 (lines 260–284).
 - **Discrepancies**:
   1. **Sequential bound (`SeqInChange`, line 29 and `appendix-proofs.tex`, line 269)**: The proof applies the triangle inequality to $\|y - y^{\hat{S}_L}\|_2 \le \sum_{\ell=1}^L \|y^{\hat{S}_\ell} - y^{\hat{S}_{\ell-1}}\|_2$ (`appendix-proofs.tex`, line 266), whose square introduces a Cauchy–Schwarz factor $L$ by $(\sum_{\ell=1}^L u_\ell)^2 \le L \sum_{\ell=1}^L u_\ell^2$. In addition, line 29 writes $\|A^\ell W^{\ell+1}\|_F^2$ in place of the updated pre-activation norm $\|B^\ell W^{\ell+1}\|_F^2$ appearing in line 269 of the proof.
   2. **Asymmetric bound (`AsymInChange`, line 31)**: The statement assumes Lipschitz continuity only for each suffix map $H_\ell$, whereas the proof (`appendix-proofs.tex`, lines 278–282) uses the factorization $\|H_{\ell-1}\|_{\mathrm{Lip}} = \|H_\ell\|_{\mathrm{Lip}} \|H_{\ell-1}^\ell\|_{\mathrm{Lip}}$ for intermediate transition maps $H_{\ell-1}^\ell$. Without a multiplicative Lipschitz assumption tying $H_\ell$ to $H_{\ell-1}^\ell$, $H_{\ell-1}$ can be constant ($\|H_{\ell-1}\|_{\mathrm{Lip}} = 0$) even when $H_\ell$ and $H_{\ell-1}^\ell$ are non-constant and layer $\ell$ incurs nonzero pruning error.
@@ -33,7 +35,7 @@ All references below are to compiled LaTeX sources of *Data-Efficient Structured
 
 ### 4. Total Curvature Index Domain, Equality Claim, and Sparse Minimum Domain (Definition D.2, Propositions D.3–D.4)
 
-- **Source location**: `arXiv:2203.04940v1`, `appendix-proofs.tex`, Definition D.2 (lines 313–316) and Propositions D.3–D.4 (lines 326–330, 345, 355–360, 396, 398, 409).
+- **Source location**: `arXiv:2203.04940v4`, `appendix-proofs.tex`, Definition D.2 (lines 313–316) and Propositions D.3–D.4 (lines 326–330, 345, 355–360, 396, 398, 409).
 - **Discrepancies**:
   1. **Index set $i \in V \setminus T$**: Definition D.2 minimizes $F(i \mid S) / F(i \mid T)$ over $|S| \le k, |T| \le k, i \in V \setminus T$ without excluding $i \in S$ (and without guarding $F(i \mid T) > 0$). Whenever $i \in S$, $F(i \mid S) = 0$ even when $F(i \mid T) > 0$, forcing the literal minimum to $0$ and the literal total curvature to $1$ even for modular functions (whereas Sviridenko et al. 2017 restrict $i \in V \setminus (S \cup T)$ or equivalently $i \notin S \cup T$ after checking monotonicity/positivity).
   2. **Equality vs. upper bound**: Propositions D.3 and D.4 conclude that $\tilde{F}$ and $F$ "have total curvature $1 - \alpha_k$" from a lower bound on $F(i \mid S) / F(i \mid T) \ge \alpha_k$. Because $\alpha_k$ is only a lower bound on the condition-number ratio, the total curvature satisfies $c_k \le 1 - \alpha_k$ rather than exact equality (for instance, diagonal weights on orthogonal activations yield $c_k = 0$ while $\alpha_k = 1/4 > 0$).
@@ -43,7 +45,7 @@ All references below are to compiled LaTeX sources of *Data-Efficient Structured
 
 ### 5. Linear Independence Hypothesis in Tightness Construction (Proposition F.1)
 
-- **Source location**: `arXiv:2203.04940v1`, `appendix-subbounds.tex`, Proposition F.1 (lines 61–63).
+- **Source location**: `arXiv:2203.04940v4`, `appendix-subbounds.tex`, Proposition F.1 (lines 61–63).
 - **Note**: Proposition F.1 states that for *any* matrix $A^\ell$ whose columns have equal norm, there exists $W^{\ell+1}$ such that $\gamma_{\emptyset, k} = \sigma_{\min, k}^2(A^\ell) / \sigma_{\max, 1}^2(A^\ell)$. Without assuming that every $k$ columns of $A^\ell$ are linearly independent (or equivalently $0 < \sigma_{\min, k}^2(A^\ell)$), an equal-column-norm rank-deficient matrix yields $\sigma_{\min, k}^2(A^\ell) / \sigma_{\max, 1}^2(A^\ell) = 0$ even though $F$ can still be submodular ($\gamma_{\emptyset, k} = 1$) for every $W^{\ell+1}$.
 - **Compiling counterexample**: [`counterexample_tightness_rank_deficient`](Papers/arxiv_2203_04940/SubmodularityTightness.lean#L561-L634) in `Papers/arxiv_2203_04940/SubmodularityTightness.lean` exhibits the rank-$1$ matrix $A \in \mathbb{R}^{2 \times 2}$ with identical unit columns $[1, 0]^\top$, showing $\sigma_{\min, 2}^2(A) / \sigma_{\max, 1}^2(A) = 0$ while $\gamma_{\emptyset, 2}(F) = 1$ for every $W \in \mathbb{R}^{2 \times M}$.
 - **Amended theorems**: [`exists_weights_submodularityRatio_eq`](Papers/arxiv_2203_04940/SubmodularityTightness.lean#L239-L357) and [`exists_weights_channelObj_submodularityRatio_eq`](Papers/arxiv_2203_04940/SubmodularityTightness.lean#L361-L447) prove the exact tightness equality under the additional hypothesis $0 < \sigma_{\min, k}^2(A)$ (`0 < sparseMinEigSq A k`).
@@ -53,14 +55,14 @@ All references below are to compiled LaTeX sources of *Data-Efficient Structured
 - **Title**: *Data-Efficient Structured Pruning via Submodular Optimization*
 - **Author(s)**: Marwa El Halabi, Suraj Srinivas, Simon Lacoste-Julien
 - **Copyright**: Copyright © 2022 Marwa El Halabi, Suraj Srinivas, Simon Lacoste-Julien (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.04940 (`arXiv:2203.04940v1`); arXiv cs.LG (2022)
+- **Source**: https://arxiv.org/abs/2203.04940 (`arXiv:2203.04940v4`); arXiv cs.LG (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized version**: `arXiv:2203.04940v1` (pinned latest version in source metadata).
+- **Formalized version**: `arXiv:2203.04940v4` (pinned latest version in source metadata).
 - **Theoretical vs. empirical scope**: All mathematical definitions, algorithms, lemmas, propositions, corollaries, sharpness constructions, and counterexamples across Sections 2–6 and Appendices B, D, and F.2 are formalized. Empirical deep-learning experiments and empirical rank tables (Section 7, Appendix F.1, and Appendix G) are outside the mathematical theorem scope; empirical sparse-eigenvalue behavior is represented via the exact tightness and non-tightness witnesses in `Papers/arxiv_2203_04940/SubmodularityTightness.lean` and `Papers/arxiv_2203_04940/WeakDRModularity.lean`.
 - **Source statement repairs**: Five statement-level discrepancies identified during formalization (Propositions B.3, B.8, Corollary 6.3, Definition D.2 / Propositions D.3–D.4, and Proposition F.1) are documented with compiling counterexamples and sharpened theorems; see `## Formalization Notes`.
 

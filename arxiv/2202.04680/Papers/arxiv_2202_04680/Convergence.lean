@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Nadja Gruber, Johannes Schwab, Sebastien
    Court, Elke Gizewski, Markus Haltmeier, "Lifting-based variational multiclass segmentation
    algorithm: design, convergence analysis, and implementation with applications in medical
-   imaging", arXiv:2202.04680 (v1), https://arxiv.org/abs/2202.04680. Original paper copyright
+   imaging", arXiv:2202.04680 (v3), https://arxiv.org/abs/2202.04680. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Analysis.BoundedVariation.Ball
 /-!
 # Convergence Analysis for Exact Binary Multiclass Segmentation Data
 
-Formalizes Section 2.5 (`Convergence`, lines 457–529) of Gruber et al. (`arXiv:2202.04680v1`),
+Formalizes Section 2.5 (`Convergence`, lines 457–529) of Gruber et al. (`arXiv:2202.04680v3`),
 under standard Lean axioms: problem `(2.4)` (`zeroRegObjective`, `dataFittingMinimizers`,
 `limitingSolutions`), Remark 2.6 (`indicatorBV`, `binaryChannelFn`, `binaryChannelLp`,
 `binaryFeatureTuple`, `totalVariationOn_binaryChannelFn`), Lemma 2.7
@@ -34,7 +34,7 @@ and non-vacuity (`not_mem_limitingSolutions_compl_pair_unitSquare`,
 ## Source correspondence & errata
 
 * `main.tex`, Section 2.5 (lines 457–529).
-* **Lemma 2.7 (`\label{lem:exact}`, `arXiv:2202.04680v1`, lines 489–496)**: (1) Problem `(2.4)`
+* **Lemma 2.7 (`\label{lem:exact}`, `arXiv:2202.04680v3`, lines 489–496)**: (1) Problem `(2.4)`
   constrains `u* ∈ 𝔸` (`∑_k u*_k ≤ 1` a.e.), omitted when listing all `u*_k ∈ {1_{Σ_k}, 1_{Ω\Σ_k}}`
   (`not_mem_limitingSolutions_compl_pair_unitSquare` on `(0, 1)²`, `K = 2`). (2) Necessity needs
   `0 < μ(Σ_k)` and `0 < μ(Ω \ Σ_k)` (`half_constBV_mem_limitingSolutions_empty_region`, `K = 1`,

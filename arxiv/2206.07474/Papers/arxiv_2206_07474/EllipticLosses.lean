@@ -49,11 +49,11 @@ loss densities and Sobolev $L^2$ residuals, and non-constant planar unit-disk wi
 ## Source correspondence
 
 Cites `arXiv:2206.07474v1` (`Error_MRM_SINUMv0.tex`):
-* Elliptic BVPs (`\label{eq:pde_neumann}`, §2.2, lines 129--143):
+* Elliptic BVPs (Section 2.2, lines 129--143):
   `IsClassicalC2OnClosure`, `IsNeumannClassicalSol`, `IsDirichletClassicalSol`.
 * Neumann variational (§3.1, lines 320--327) & Dirichlet Green identities (§3.2, lines 436--439):
   `IsNeumannClassicalSol.variational_identity`, `IsDirichletClassicalSol.green_identity`.
-* Expected & empirical MRM losses (`\label{eq:expected_loss_N}`, §2.2, lines 145--171 & §4.2,
+* Expected & empirical MRM losses (Eq. (2.1)–Eq. (2.2), §2.2, lines 145--171 & §4.2,
   lines 691--698).
 
 ## Formalization Notes
@@ -166,7 +166,6 @@ theorem isClassicalC2OnClosure_def (Ω : Opens (EuclideanSpace ℝ (Fin d)))
       EqOn u U (closure (Ω : Set (EuclideanSpace ℝ (Fin d)))) ∧
       EqOn (∇ u) (∇ U) (closure (Ω : Set (EuclideanSpace ℝ (Fin d))))) := by rfl
 
-@[simp]
 theorem isClassicalC2OnClosure_iff {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     {u : EuclideanSpace ℝ (Fin d) → ℝ} :
     IsClassicalC2OnClosure Ω u ↔ ∃ U : EuclideanSpace ℝ (Fin d) → ℝ, ContDiff ℝ (2 : ℕ∞) U ∧
@@ -428,7 +427,6 @@ theorem isNeumannClassicalSol_def (Ω : Opens (EuclideanSpace ℝ (Fin d)))
           (Ω : Set (EuclideanSpace ℝ (Fin d))) y⟫_ℝ)
         =ᵐ[euclideanSurfaceMeasure (Ω : Set (EuclideanSpace ℝ (Fin d)))] g₁)) := by rfl
 
-@[simp]
 theorem isNeumannClassicalSol_iff {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     {f g₁ u : EuclideanSpace ℝ (Fin d) → ℝ} :
     IsNeumannClassicalSol Ω f g₁ u ↔ IsClassicalC2OnClosure Ω u ∧
@@ -555,7 +553,6 @@ theorem isDirichletClassicalSol_def (Ω : Opens (EuclideanSpace ℝ (Fin d)))
       (∀ x ∈ (Ω : Set (EuclideanSpace ℝ (Fin d))), -Δ u x = f x) ∧
       (∀ y ∈ frontier (Ω : Set (EuclideanSpace ℝ (Fin d))), u y = g₂ y)) := by rfl
 
-@[simp]
 theorem isDirichletClassicalSol_iff {f g₂ u : EuclideanSpace ℝ (Fin d) → ℝ} :
     IsDirichletClassicalSol Ω f g₂ u ↔ IsClassicalC2OnClosure Ω u ∧
       MemLp f 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) ∧

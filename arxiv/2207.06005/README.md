@@ -1,5 +1,7 @@
 # Invariance of Schur Multiplier, Bogomolov Multiplier and Minimal Number of Generators (`arXiv:2207.06005`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of A. E. Antony, Sathasivam K, and V. Z. Thomas, *"Invariance of Schur multiplier, Bogomolov multiplier and the minimal number of generators under a variant of isoclinism"* (`arXiv:2207.06005`, `AKTQBogo9.tex`).
 
 Every compiled definition, lemma, proposition, theorem, corollary, and remark in `AKTQBogo9.tex` is formalized in `namespace Papers.arxiv_2207_06005` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no additional axioms.
@@ -9,7 +11,7 @@ Every compiled definition, lemma, proposition, theorem, corollary, and remark in
 - **Title**: *Invariance of Schur multiplier, Bogomolov multiplier and the minimal number of generators under a variant of isoclinism*
 - **Author(s)**: Ammu E. Antony, Sathasivam K, Viji Z. Thomas
 - **Copyright**: Copyright © 2022 Ammu E. Antony, Sathasivam K, Viji Z. Thomas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.06005 (`arXiv:2207.06005`, `AKTQBogo9.tex`); arXiv math.GR (2022)
+- **Source**: https://arxiv.org/abs/2207.06005 (`arXiv:2207.06005v2`, `AKTQBogo9.tex`); arXiv math.GR (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

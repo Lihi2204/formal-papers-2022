@@ -19,26 +19,26 @@ public import PaperLib.Geometry.Manifold.ChartForm
 This module formalizes Section 3.1, Section 3.2, and the component derivations of Appendix A.2
 of Fecko (2024):
 
-1. **Unique `(1 + n)`-decomposition (`\eqref{alphadecomp}`)**: relative to an adapted frame
+1. **Unique `(1 + n)`-decomposition (`Eq. (17)`)**: relative to an adapted frame
    `(e₀, e₁, …, eₙ)` and dual coframe `(e⁰, e¹, …, eⁿ)`, every `(k + 1)`-covector `α` decomposes
    uniquely as `α = e⁰ ∧ ŝ + r̂` into spatial forms `ŝ` (`contractTemporal e α`) and `r̂`
    (`spatialPart e α`).
 2. **Spatial Euclidean Hodge star `spatialHodgeStarAt` (`*̂`) and main involution
    `spatialMainInvolution` (`η̂`)**:
-   - `\eqref{hat*e^1e^n}`: `*̂(e¹ ∧ ⋯ ∧ eⁿ) = 1`.
-   - `\eqref{*onalphawithlambdaGalhab}` and `\eqref{starGalilei1}`:
-     `*_G(e⁰ ∧ ŝ + r̂) = e⁰ ∧ *̂ r̂` for `p < n + 1`, and `\eqref{*Galkabp=n+1_2}`:
+   - `Eq. (101)`: `*̂(e¹ ∧ ⋯ ∧ eⁿ) = 1`.
+   - `Eq. (84)` and `Eq. (19)`:
+     `*_G(e⁰ ∧ ŝ + r̂) = e⁰ ∧ *̂ r̂` for `p < n + 1`, and `Eq. (21)`:
      `*_G(e⁰ ∧ ω̂) = 1` for `p = n + 1`.
-   - `\eqref{*onalphawithlambdaCarhab}` and `\eqref{starCarroll1}`:
-     `*_C(e⁰ ∧ ŝ + r̂) = *̂ η̂ ŝ` for `p > 0`, and `\eqref{*Cartildekabp=0_2}`:
+   - `Eq. (90)` and `Eq. (20)`:
+     `*_C(e⁰ ∧ ŝ + r̂) = *̂ η̂ ŝ` for `p > 0`, and `Eq. (22)`:
      `*_C(1) = e⁰ ∧ ω̂` for `p = 0`.
-   - Exact coincidence and vanishing regimes of the `k`/`k̃`-based stars (`\eqref{*Galkabp<n}`–
-     `\eqref{*Galkabp=n+1}`, `\eqref{*Cartildekabp=0}`–`\eqref{*Cartildekabp=2dots}`).
+   - Exact coincidence and vanishing regimes of the `k`/`k̃`-based stars (`Eq. (106)`–
+     `Eq. (108)`, `Eq. (116)`–`Eq. (118)`).
 3. **Nilpotency, extremal squares, non-isomorphism, and kernels (Section 3.2)**:
-   - `\eqref{iteratedvanishes}`: `*_G ∘ *_G = 0` and `*_C ∘ *_C = 0` for `0 < p < n + 1`.
+   - `Eq. (24)`: `*_G ∘ *_G = 0` and `*_C ∘ *_C = 0` for `0 < p < n + 1`.
    - Extremal degrees (`p = 0, n + 1`): `*_G ∘ *_G = id` and `*_C ∘ *_C = (-1)^n • id`.
    - Non-injectivity / non-isomorphism for `0 < p < n + 1` and exact kernel characterizations
-     (`\eqref{starGalilei10}`, `\eqref{starCarroll10}`).
+     (`Eq. (26)`, `Eq. (27)`).
 -/
 
 public section
@@ -159,7 +159,7 @@ theorem leviCivitaSign_conj_equiv {m₁ m₂ : ℕ} (e : Fin m₁ ≃ Fin m₂) 
   rw [hsub, Matrix.det_submatrix_equiv_self]
 
 /-- Moving `0` past `p` spatial indices multiplies the Levi-Civita symbol by `(-1)^p`
-(`\eqref{*onhatrGalhab}`). -/
+(`Eq. (83)`). -/
 theorem leviCivitaSign_append_zero_mid : ∀ {p q : ℕ} (c : Fin p → Fin (p + q))
     (d : Fin q → Fin (p + q)),
     leviCivitaSign
@@ -274,7 +274,7 @@ theorem contractTemporal_apply {n k : ℕ} (e : Basis (Fin (n + 1)) ℝ V)
   rw [contractTemporal, AlternatingMap.coe_toContinuousAlternatingMap]
   rfl
 
-/-- A `p`-covector `α` is *spatial* relative to `e = (e₀, e₁, …, eₙ)` (`\eqref{alphadecomp}`) if
+/-- A `p`-covector `α` is *spatial* relative to `e = (e₀, e₁, …, eₙ)` (`Eq. (17)`) if
 it vanishes whenever any slot equals `e₀`. -/
 def IsSpatialForm {n p : ℕ} (e : Basis (Fin (n + 1)) ℝ V)
     (α : V [⋀^Fin p]→L[ℝ] ℝ) : Prop :=
@@ -416,7 +416,7 @@ theorem eq_sum_spatialBasisWedge {n k : ℕ} (e : Basis (Fin (n + 1)) ℝ V)
   · intro c₁ _ c₂ _ h
     exact funext fun r ↦ Fin.succ_injective n (congrFun h r)
 
-/-- Canonical spatial volume `n`-form `ω̂ := e¹ ∧ e² ∧ ⋯ ∧ eⁿ` (`\eqref{defhatomega}`). -/
+/-- Canonical spatial volume `n`-form `ω̂ := e¹ ∧ e² ∧ ⋯ ∧ eⁿ` (`Eq. (104)`). -/
 def spatialVolumeForm {n : ℕ} (e : Basis (Fin (n + 1)) ℝ V) : V [⋀^Fin n]→L[ℝ] ℝ :=
   spatialBasisWedge e id
 
@@ -425,7 +425,7 @@ theorem spatialVolumeForm_def {n : ℕ} (e : Basis (Fin (n + 1)) ℝ V) :
   spatialVolumeForm.eq_def e
 
 /-- The main involution (automorphism) `η̂(β) = (-1)^p • β` on `p`-forms
-(`\eqref{starondecompalphaMink}`). -/
+(`Eq. (79)`). -/
 def spatialMainInvolution {p : ℕ} (β : V [⋀^Fin p]→L[ℝ] ℝ) : V [⋀^Fin p]→L[ℝ] ℝ :=
   ((-1 : ℝ) ^ p) • β
 
@@ -435,7 +435,7 @@ theorem spatialMainInvolution_def {p : ℕ} (β : V [⋀^Fin p]→L[ℝ] ℝ) :
   spatialMainInvolution.eq_def β
 
 /-- The `n`-dimensional Euclidean Hodge star `*̂` relative to the spatial frame `(e₁, …, eₙ)`
-(`\eqref{starGalilei1}`, `\eqref{starCarroll1}`). -/
+(`Eq. (19)`, `Eq. (20)`). -/
 def spatialHodgeStarAt {n p q : ℕ} (e : Basis (Fin (n + 1)) ℝ V) (hpq : p + q = n)
     (β : V [⋀^Fin p]→L[ℝ] ℝ) : V [⋀^Fin q]→L[ℝ] ℝ :=
   (((Nat.factorial p * Nat.factorial q : ℝ))⁻¹) •
@@ -525,7 +525,7 @@ theorem wedgeCovector_cons_zero {n k : ℕ} (e : Basis (Fin (n + 1)) ℝ V)
   rw [h0, hrest, add_zero]
 
 /-- The spatial component `r̂ := α - e⁰ ∧ contractTemporal e α` of a `(k + 1)`-form `α`
-(`\eqref{alphadecomp}`). -/
+(`Eq. (17)`). -/
 def spatialPart {n k : ℕ} (e : Basis (Fin (n + 1)) ℝ V)
     (α : V [⋀^Fin (k + 1)]→L[ℝ] ℝ) : V [⋀^Fin (k + 1)]→L[ℝ] ℝ :=
   α - ContinuousAlternatingMap.wedgeCovector (continuousDualBasis e 0) (contractTemporal e α)
@@ -550,14 +550,14 @@ theorem isSpatialForm_spatialPart {n k : ℕ} (e : Basis (Fin (n + 1)) ℝ V)
     wedgeCovector_cons_zero _ (isSpatialForm_contractTemporal e α), contractTemporal_apply,
     sub_self]
 
-/-- Canonical `(1 + n)`-decomposition `\eqref{alphadecomp}`: `α = e⁰ ∧ ŝ + r̂`. -/
+/-- Canonical `(1 + n)`-decomposition `Eq. (17)`: `α = e⁰ ∧ ŝ + r̂`. -/
 theorem spatial_decomposition {n k : ℕ} (e : Basis (Fin (n + 1)) ℝ V)
     (α : V [⋀^Fin (k + 1)]→L[ℝ] ℝ) :
     α = ContinuousAlternatingMap.wedgeCovector (continuousDualBasis e 0)
       (contractTemporal e α) + spatialPart e α := by
   simp [spatialPart]
 
-/-- Uniqueness of the `(1 + n)`-decomposition `\eqref{alphadecomp}`: if `α = e⁰ ∧ ŝ + r̂` with
+/-- Uniqueness of the `(1 + n)`-decomposition `Eq. (17)`: if `α = e⁰ ∧ ŝ + r̂` with
 `ŝ` and `r̂` both spatial, then `ŝ = contractTemporal e α` and `r̂ = spatialPart e α`. -/
 theorem spatial_decomposition_unique {n k : ℕ} (e : Basis (Fin (n + 1)) ℝ V)
     {α : V [⋀^Fin (k + 1)]→L[ℝ] ℝ} {sHat : V [⋀^Fin k]→L[ℝ] ℝ}

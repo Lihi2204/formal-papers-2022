@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Biefel and Martin Schmidt,
    "On the Relation Between Affinely Adjustable Robust Linear Complementarity and Mixed-Integer
-   Linear Feasibility Problems", arXiv:2208.13445 (v2), https://arxiv.org/abs/2208.13445.
+   Linear Feasibility Problems", arXiv:2208.13445 (v3), https://arxiv.org/abs/2208.13445.
    Original paper copyright (c) 2022 Christian Biefel and Martin Schmidt, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -25,7 +25,7 @@ This module formalizes the problem definitions, index-set submatrix operations, 
 perturbation lemmas, and polyhedral linear-programming duality characterizations for affinely
 adjustable robust linear complementarity problems (AAR-LCPs) from Christian Biefel and Martin
 Schmidt, *"On the Relation Between Affinely Adjustable Robust Linear Complementarity and
-Mixed-Integer Linear Feasibility Problems"* (`arXiv:2208.13445v2`).
+Mixed-Integer Linear Feasibility Problems"* (`arXiv:2208.13445v3`).
 
 Given $M \in \mathbb{R}^{n \times n}$, $q \in \mathbb{R}^n$, perturbation matrix
 $T \in \mathbb{R}^{n \times k}$, and uncertainty set $\mathcal{U} \subseteq \mathbb{R}^k$, an
@@ -106,11 +106,11 @@ $$0 \le D u + r \perp M D u + M r + q + T u \ge 0.$$
 
 ## Source correspondence
 
-- `arXiv:2208.13445v2`, Section 1:
+- `arXiv:2208.13445v3`, Section 1:
   - Equations (1)–(2): `Complementarity.IsLCPSolution` (imported from
     `PaperLib.Optimization.Complementarity.Basic`), `Papers.arxiv_2208_13445.lcpSolSet`,
     `Papers.arxiv_2208_13445.mem_lcpSolSet_iff_dotProduct`.
-- `arXiv:2208.13445v2`, Section 2:
+- `arXiv:2208.13445v3`, Section 2:
   - Equation (4): `Papers.arxiv_2208_13445.affineDecisionRule`,
     `Papers.arxiv_2208_13445.IsAARLCPSolution`,
     `Papers.arxiv_2208_13445.isAARLCPSolution_iff_explicit`, and its nonnegativity,
@@ -123,7 +123,7 @@ $$0 \le D u + r \perp M D u + M r + q + T u \ge 0.$$
     `Papers.arxiv_2208_13445.submat`, `Matrix.principalSubmatrix`,
     `Papers.arxiv_2208_13445.rowSubmatrix_mulVec_add_subvec_eq_zero_iff`,
     `Papers.arxiv_2208_13445.rowSubmatrix_mul_add_mulVec_eq_zero_iff`.
-- `arXiv:2208.13445v2`, Section 3 foundational tools:
+- `arXiv:2208.13445v3`, Section 3 foundational tools:
   - Relative-interior rays ($0 \in \mathrm{relint}(\mathcal{U})$) and linear-hull basis vanishing:
     `Papers.arxiv_2208_13445.exists_pos_smul_mem_and_forall_pos_of_zero_mem_intrinsicInterior`,
     `Papers.arxiv_2208_13445.affine_coord_eq_zero_of_nonneg_of_not_mem_posSupport`,

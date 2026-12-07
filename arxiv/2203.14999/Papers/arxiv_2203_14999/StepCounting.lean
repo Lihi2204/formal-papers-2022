@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger, "Partial Skew Motzkin
-   Paths", arXiv:2203.14999 (v1), https://arxiv.org/abs/2203.14999. Original paper copyright (c)
+   Paths", arXiv:2203.14999 (v2), https://arxiv.org/abs/2203.14999. Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Section 3: Counting Flat and Left Steps in Skew Motzkin Paths
 
 This file formalizes Section 3 of Helmut Prodinger, *Partial Skew Motzkin Paths*
-(`arXiv:2203.14999v1`, `main.tex:330-358`), tracking flat (`level`) steps by `t` and left (`red`)
+(`arXiv:2203.14999v2`, `main.tex:330-358`), tracking flat (`level`) steps by `t` and left (`red`)
 steps by `w` over any commutative ring `R` (adding `[Invertible (2 : R)]` and `[IsDomain R]`
 where square-root extraction and kernel cancellation require them):
 

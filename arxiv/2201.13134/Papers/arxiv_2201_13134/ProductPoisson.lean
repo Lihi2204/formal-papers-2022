@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: B. Pal, P. Kumar, "Characterization of
-   Einstein Poisson warped product space", arXiv:2201.13134v2, https://arxiv.org/abs/2201.13134v2.
+   Einstein Poisson warped product space", arXiv:2201.13134v3, https://arxiv.org/abs/2201.13134v3.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.Prod
 # Horizontal/Vertical Lifts and Product Poisson Structure `Π = Π_B + Π_F`
 
 This module formalizes the product Poisson geometry from Subsection 2.1 of B. Pal and P. Kumar,
-*Characterization of Einstein Poisson warped product space* (`arXiv:2201.13134v2`):
+*Characterization of Einstein Poisson warped product space* (`arXiv:2201.13134v3`):
 
 1. **Horizontal and vertical lifts on `B × F`**: `liftFunB`, `liftFunF`, `liftFormB`, `liftFormF`,
    `liftVecB`, `liftVecF`, cotangent splitting `exists_liftFormB_add_liftFormF_at`, and Lie
@@ -45,7 +45,7 @@ This module formalizes the product Poisson geometry from Subsection 2.1 of B. Pa
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2201.13134v2`, Subsection 2.1):
+- `main.tex` (`arXiv:2201.13134v3`, Subsection 2.1):
   - Proposition 2.1 `(a)`–`(c)`: `prodPoissonBracket_oneFormField`,
     `prodPoissonBracket_lieDeriv`, `prodPoissonBracket_oneFormKoszulBracket`.
 -/

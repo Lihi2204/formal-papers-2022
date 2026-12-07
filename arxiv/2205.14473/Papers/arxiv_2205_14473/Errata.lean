@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Congliang Chen, Li Shen, Wei Liu, Zhi-Quan
-   Luo, "Efficient-Adam: Communication-Efficient Distributed Adam", arXiv:2205.14473 (v1),
+   Luo, "Efficient-Adam: Communication-Efficient Distributed Adam", arXiv:2205.14473 (v2),
    https://arxiv.org/abs/2205.14473. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,12 +17,12 @@ import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
-# Efficient-Adam: Formalized Source Discrepancies (`arXiv:2205.14473v1`)
+# Efficient-Adam: Formalized Source Discrepancies (`arXiv:2205.14473v2`)
 
 Self-contained Lean 4 counterexamples on genuine mathematical carriers (`EuclideanSpace ℝ (Fin 1)`,
 concrete filtered product probability spaces, and concrete $L$-smooth lower-bounded objectives)
 verifying three discrepancies in Congliang Chen, Li Shen, Wei Liu, and Zhi-Quan Luo,
-*"Efficient-Adam: Communication-Efficient Distributed Adam"* (`arXiv:2205.14473v1`).
+*"Efficient-Adam: Communication-Efficient Distributed Adam"* (`arXiv:2205.14473v2`).
 
 ## Main declarations
 
@@ -1030,7 +1030,7 @@ private lemma counterexample_trajectory_invariants (t : ℕ) (ω : ErrataSampleS
     rw [hdelta, euclidean_fin1_norm, vecOfFn_apply, abs_neg, hsgn_abs]
   exact ⟨hvt, heWt, heS_norm, hdelta_norm⟩
 
-/-- Counterexample to the summed virtual-descent drift inequality in `arXiv:2205.14473v1`:
+/-- Counterexample to the summed virtual-descent drift inequality in `arXiv:2205.14473v2`:
 on `EuclideanSpace ℝ (Fin 1)` (`d = 1, N = 1, T = 10000`) with the filtered product fair-coin
 probability space `ErrataSampleSpace 10000`, zero objective (`L = 1, F* = 0`), adapted
 conditionally unbiased Rademacher stochastic gradients (`G = 1`),

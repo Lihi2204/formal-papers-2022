@@ -1,5 +1,7 @@
 # Optimal Phase Design for RIS Channel Estimation (`arXiv:2210.09605v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Chelsea L. Miller, Peter J. Smith, and
 Pawel A. Dmochowski, *Optimal Phase Design for RIS Channel Estimation* (`arXiv:2210.09605v1`).
 All definitions, lemmas, and theorems in [`Papers.arxiv_2210_09605`](Papers/arxiv_2210_09605/)

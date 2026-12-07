@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard Evan Schwartz, "Conway's Nightmare:
-   Brahmagupta and Butterflies", arXiv:2201.07743 (v1), https://arxiv.org/abs/2201.07743.
+   Brahmagupta and Butterflies", arXiv:2201.07743 (v4), https://arxiv.org/abs/2201.07743.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.Algebra.MvPolynomial.Fin.Two
 # Polynomial Degree, Root-Multiplicity Proportionality, and Constancy on $L(\rho, \sigma)$
 
 This module formalizes the polynomial degree and root-multiplicity argument from Richard Evan
-Schwartz's *Conway's Nightmare: Brahmagupta and Butterflies* (`arXiv:2201.07743v1`, `brahma.tex`
+Schwartz's *Conway's Nightmare: Brahmagupta and Butterflies* (`arXiv:2201.07743v4`, `brahma.tex`
 lines 196--216):
 
 * **Bivariate polynomials on `L(ρ, σ) ≅ ℝ²`**: `signedSideAPoly`, `signedSideDPoly`,

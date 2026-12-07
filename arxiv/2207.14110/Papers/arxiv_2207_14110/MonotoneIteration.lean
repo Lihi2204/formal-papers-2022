@@ -23,8 +23,8 @@ import Mathlib.Topology.Order.MonotoneConvergence
 # Monotone Iteration, Fixed-Point Existence, and Uniqueness (Theorem 3.3)
 
 Monotone iterative construction and fractional Gronwall uniqueness for Theorem 3.3
-(`\label{MainTheorem}`) of Jorge González-Camus (`arXiv:2207.14110v2`), in Lean with standard Lean
-axioms. Starting from $v_0 \equiv 0$ and $w_0 \equiv \gamma \mathbf{1}$ in the order interval
+(`main.tex`, lines 460–570) of Jorge González-Camus (`arXiv:2207.14110v2`), in Lean with standard
+Lean axioms. Starting from $v_0 \equiv 0$ and $w_0 \equiv \gamma \mathbf{1}$ in the order interval
 $\mathcal{L}_\gamma$, we iterate the $-\rho I$-shifted coordinatewise mild operator
 $\mathcal{K}_\beta$ (`shiftedMildCoord`), establish order invariance, continuity on $[0, \infty)$,
 monotonicity $0 = v_0 \le v_1 \le \cdots \le v_k \le w_j \le \cdots \le w_1 \le w_0 = \gamma$, pass
@@ -49,7 +49,7 @@ Beta-iteration Gronwall inequality `volterra_rpow_gronwall_zero`.
 
 ## Source correspondence
 
-* Section 3 (`main.tex`, lines 464–574): Theorem `\ref{MainTheorem}`,
+* Section 3 (`main.tex`, lines 460–570): Theorem 3.3,
   monotone sequences $v_k$ and $w_k$, pointwise limits $v$ and $w$, and uniqueness.
 -/
 
@@ -1105,7 +1105,7 @@ theorem lowerLimit_eq_upperLimit {b : ConvL1}
       upperLimit_eq_shiftedMildCoord hb hβ0 hβ1 hγ hρ0 hf_meas hfC1 hfConc hfZero hρ hfγ hφ hs)
     t ht
 
-/-- Theorem 3.3 (`\label{MainTheorem}`): existence and uniqueness of a continuous
+/-- Theorem 3.3 (`main.tex`, lines 460–462): existence and uniqueness of a continuous
 $\mathcal{L}_\gamma$-valued coordinatewise mild solution on $[0, \infty)$ for
 $\varphi \in \mathcal{L}_\gamma$. -/
 theorem existsUnique_shiftedMildCoord_of_mem_LSet {b : ConvL1}

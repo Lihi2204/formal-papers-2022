@@ -1,20 +1,22 @@
 # Unbiased Test Error Estimation in the Poisson Means Problem via Coupled Bootstrap Techniques
 
-Lean 4 formalization of *"Unbiased Test Error Estimation in the Poisson Means Problem via Coupled Bootstrap Techniques"* (`arXiv:2212.01943v1`) inside `namespace Papers.arxiv_2212_01943`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *"Unbiased Test Error Estimation in the Poisson Means Problem via Coupled Bootstrap Techniques"* (`arXiv:2212.01943v3`) inside `namespace Papers.arxiv_2212_01943`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms.
 
 ## Source & Attribution
 
 - **Title**: *Unbiased Test Error Estimation in the Poisson Means Problem via Coupled Bootstrap Techniques*
 - **Author(s)**: Natalia L. Oliveira, Jing Lei, Ryan J. Tibshirani
 - **Copyright**: Copyright © 2022 Natalia L. Oliveira, Jing Lei, Ryan J. Tibshirani (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.01943 (`arXiv:2212.01943v1`); arXiv stat.ME (2022)
+- **Source**: https://arxiv.org/abs/2212.01943 (`arXiv:2212.01943v3`); arXiv stat.ME (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized theory**: All mathematical definitions, lemmas, propositions, theorems, corollaries, and proof arguments in Sections 1–4 and Appendices A–C of `arXiv:2212.01943v1` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with explicit integrability, coordinatewise separability, and variance-moment conditions where omitted or misstated in the preprint. Discrepancies between the literal preprint text and the repaired theorems are documented under [`## Formalization Notes`](#formalization-notes) below and proved sharp on genuine Poisson/Bregman carriers in [`Papers/arxiv_2212_01943/ErrataCounterexamples.lean`](Papers/arxiv_2212_01943/ErrataCounterexamples.lean).
+- **Formalized theory**: All mathematical definitions, lemmas, propositions, theorems, corollaries, and proof arguments in Sections 1–4 and Appendices A–C of `arXiv:2212.01943v3` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with explicit integrability, coordinatewise separability, and variance-moment conditions where omitted or misstated in the preprint. Discrepancies between the literal preprint text and the repaired theorems are documented under [`## Formalization Notes`](#formalization-notes) below and proved sharp on genuine Poisson/Bregman carriers in [`Papers/arxiv_2212_01943/ErrataCounterexamples.lean`](Papers/arxiv_2212_01943/ErrataCounterexamples.lean).
 - **Empirical and discussion sections**: Sections 5–7 (Simulated experiments, Applications, and Discussion) present numerical simulations, image-denoising and 2D density-estimation case studies, and open discussion without formal mathematical theorems; they are not modeled as empirical simulations, while the squared-loss, deviance, and positive-output padded estimators (`paddedEstimator`, `cbEstimator_negEntropyPotential_padded`, `integral_ueEstimator_negEntropyPotential_padded`) referenced there are formalized in the core modules.
 - **Canonical carriers**: Vector estimators act on counts `Fin n → ℕ` into `EuclideanSpace ℝ (Fin n)` with independent product Poisson law `poissonVecMeasure` built from `ProbabilityTheory.poissonMeasure`, conditional binomial thinning built from `ProbabilityTheory.binomial` via `Measure.compProd`, and Bregman divergence `bregmanDivergence`.
 
@@ -22,7 +24,7 @@ Lean 4 formalization of *"Unbiased Test Error Estimation in the Poisson Means Pr
 
 | File | Mathematical content | Source coverage |
 | :--- | :--- | :--- |
-| [`Papers/arxiv_2212_01943.lean`](Papers/arxiv_2212_01943/) | Umbrella re-export of all formalization modules | `arXiv:2212.01943v1` |
+| [`Papers/arxiv_2212_01943.lean`](Papers/arxiv_2212_01943/) | Umbrella re-export of all formalization modules | `arXiv:2212.01943v3` |
 | [`Papers/arxiv_2212_01943/Basic.lean`](Papers/arxiv_2212_01943/Basic.lean) | Poisson product law, Bregman test error & risk, Jensen gap, Efron optimism, squared loss, Poisson deviance, positive padding | Section 1 (Eqs. (1)–(7), (9)) |
 | [`Papers/arxiv_2212_01943/HudsonAndUnbiased.lean`](Papers/arxiv_2212_01943/HudsonAndUnbiased.lean) | Univariate & multivariate Hudson's lemma, unbiased Bregman test error estimator `UE(g)`, separability equivalence, `UE^sqr`, `UE^dev` | Sections 1.3–1.4 (Lemma 1, Proposition 1, Eqs. (8), (10)–(12)) |
 | [`Papers/arxiv_2212_01943/CoupledBootstrap.lean`](Papers/arxiv_2212_01943/CoupledBootstrap.lean) | Three-point Bregman identity, Poisson–Binomial thinning, coupled bootstrap `CB_p(g)`, unbiasedness for `Err_p(g)`, deviance singularity probabilities | Sections 2.1–2.2, Appendices A.1–A.2 (Proposition 2, Lemma 2, Corollary 1, Eqs. (13)–(20)) |
@@ -46,7 +48,7 @@ Lean 4 formalization of *"Unbiased Test Error Estimation in the Poisson Means Pr
 
 ## Formalization Notes
 
-All references below refer to `arXiv:2212.01943v1`. All minor statement discrepancies are resolved with sharp repairs and verified by compiling counterexamples on genuine Poisson and Bregman carriers in [`Papers/arxiv_2212_01943/ErrataCounterexamples.lean`](Papers/arxiv_2212_01943/ErrataCounterexamples.lean).
+All references below refer to `arXiv:2212.01943v3`. All minor statement discrepancies are resolved with sharp repairs and verified by compiling counterexamples on genuine Poisson and Bregman carriers in [`Papers/arxiv_2212_01943/ErrataCounterexamples.lean`](Papers/arxiv_2212_01943/ErrataCounterexamples.lean).
 
 ### 1. Evaluation point of $\nabla \phi$ in the three-point identity (Proposition 2, Eq. (13))
 

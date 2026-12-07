@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marwa El Halabi, Suraj Srinivas, Simon
    Lacoste-Julien, "Data-Efficient Structured Pruning via Submodular Optimization",
-   arXiv:2203.04940 (v1), https://arxiv.org/abs/2203.04940. Original paper copyright (c) 2022
+   arXiv:2203.04940 (v4), https://arxiv.org/abs/2203.04940. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,7 +15,7 @@ public import Papers.arxiv_2203_04940.ErrorBounds
 # Counterexamples to Unadjusted Multilayer Error Displays
 
 Concrete two-layer full-rank neural network counterexamples refuting the unadjusted sequential and
-asymmetric multilayer error displays in `arXiv:2203.04940v1` under standard Lean axioms:
+asymmetric multilayer error displays in `arXiv:2203.04940v4` under standard Lean axioms:
 
 * **Orthogonal activation submodularity**: `colSpanProj_insert_of_orth` and
   `submodularityRatio_eq_one_of_orth` prove that pruning objectives with pairwise orthogonal
@@ -41,12 +41,12 @@ asymmetric multilayer error displays in `arXiv:2203.04940v1` under standard Lean
 
 ## Formalization Notes
 
-* **Sequential multilayer bound (`arXiv:2203.04940v1`, `error-bounds.tex` line 29,
+* **Sequential multilayer bound (`arXiv:2203.04940v4`, `error-bounds.tex` line 29,
   `appendix-proofs.tex` lines 266–270)**: `counterexample_globalError_seq_cleanAct` and
   `counterexample_globalError_seq` demonstrate that omitting the Cauchy–Schwarz depth factor `L`
   renders both the `A^ℓ W^{ℓ+1}` (`error-bounds.tex`) and `B^ℓ W^{ℓ+1}` (`appendix-proofs.tex`)
   displayed inequalities false on `L = 2` networks.
-* **Asymmetric multilayer bound (`arXiv:2203.04940v1`, `error-bounds.tex` line 31,
+* **Asymmetric multilayer bound (`arXiv:2203.04940v4`, `error-bounds.tex` line 31,
   `appendix-proofs.tex` lines 278–282)**: `counterexample_globalError_asym` demonstrates that
   assuming Lipschitz constants only for each suffix map `H_ℓ` without multiplicative transition
   factorization allows `‖H_0‖_Lip = 0` to drop the layer-`0` error contribution while the layer-`1`
@@ -380,7 +380,7 @@ private theorem twoLayerFin2Net_suffixMap_one (W0 W1 : Matrix (Fin 2) (Fin 2) �
   exact lipschitzWith_entry11_add 0
 
 /-- Counterexample refuting the literal sequential multilayer display without the Cauchy–Schwarz
-depth factor `L` (`arXiv:2203.04940v1`, `error-bounds.tex` L29, written with unpruned activations
+depth factor `L` (`arXiv:2203.04940v4`, `error-bounds.tex` L29, written with unpruned activations
 `‖net.cleanAct ℓ.castSucc * net.W ℓ‖ ^ 2`) on an explicit `L = 2` full-rank linear/affine network
 (`W_0 = diag(2, 1)`, `W_1 = I_2`, `σ_0(Z) = diag(1000 * (1 - Z_{1,1}), 100 + Z_{1,1})`,
 `head(Z) = Z_{1,1}`) with `k = ![1, 1]` (`1 ≤ k ℓ < 2`) and Lipschitz constants `K = ![1, 1]`. -/
@@ -491,7 +491,7 @@ theorem counterexample_globalError_seq_cleanAct :
     nlinarith
 
 /-- Counterexample refuting the sequential multilayer display from the appendix proof without the
-Cauchy–Schwarz depth factor `L` (`arXiv:2203.04940v1`, `appendix-proofs.tex` L269, written with
+Cauchy–Schwarz depth factor `L` (`arXiv:2203.04940v4`, `appendix-proofs.tex` L269, written with
 `‖net.seqAct k ℓ.castSucc * net.W ℓ‖ ^ 2`) on an explicit `L = 2` full-rank linear network
 (`W_0 = diag(12, 11)`, `W_1 = I_2`) with `k = ![1, 1]` (`1 ≤ k ℓ < 2`) and Lipschitz constants
 `K = ![13, 1]`. -/
@@ -605,7 +605,7 @@ theorem counterexample_globalError_seq :
     have hexp_lt := exp_neg_half_lt
     nlinarith
 
-/-- Counterexample refuting the unadjusted asymmetric multilayer display (`arXiv:2203.04940v1`,
+/-- Counterexample refuting the unadjusted asymmetric multilayer display (`arXiv:2203.04940v4`,
 `error-bounds.tex` L31) under suffix Lipschitz hypotheses alone when `K 0 = 0 < K 1 * K_step 0`
 for an `L = 2` network whose first suffix map `H_0 = H_1 ∘ H_0^1` is constant (`1`). -/
 theorem counterexample_globalError_asym :

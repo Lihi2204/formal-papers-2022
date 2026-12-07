@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shidong Zhang, Zhengchun Zhou, Guolong Cui,
    Xiaohu Tang, Pingzhi Fan, "Enhanced Low-Redundancy Restricted Array for Direction of Arrival
-   Estimation", arXiv:2208.05263 (v1), https://arxiv.org/abs/2208.05263. Original paper
+   Estimation", arXiv:2208.05263 (v3), https://arxiv.org/abs/2208.05263. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ Formalizes the deterministic Section IV benchmark positions, co-array weight tri
 mutual-coupling leakage orderings, Table III numerical bounds, and sensor-count monotonicity
 properties under `simCouplingProfile` (`B = 100`, `c_1 = 0.3 e^{j\pi/3}`) from Shidong Zhang,
 Zhengchun Zhou, Guolong Cui, Xiaohu Tang, and Pingzhi Fan, "Enhanced Low-Redundancy Restricted
-Array for Direction of Arrival Estimation" (`arXiv:2208.05263v1`).
+Array for Direction of Arrival Estimation" (`arXiv:2208.05263v3`).
 
 ## Main declarations
 

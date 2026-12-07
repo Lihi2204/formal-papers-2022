@@ -12,9 +12,12 @@ module
    See README.md. -/
 
 public import PaperLib.Analysis.CStarAlgebra.ProjectionHomotopy
+public import PaperLib.RingTheory.CoreInverse.PseudoCore
+public import PaperLib.RingTheory.GeneralizedInverse.SpectralIdempotent
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import Mathlib.Analysis.InnerProductSpace.StarOrder
-public import Papers.arxiv_2209_10124.Basic
+
+import Papers.arxiv_2209_10124.Basic
 
 /-!
 # C*-Algebraic and Hilbert-Space Equivalence of Drazin and Pseudo-Core Invertibility

@@ -1,16 +1,18 @@
-# Formalization of `arXiv:2206.14027v1`
+# Formalization of `arXiv:2206.14027v6`
+
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 * **Title**: *Remarks on Catalan's equation over function fields*
 * **Author**: Anwesh Ray
 * **Publication**: *Finite Fields and Their Applications*, Vol. 91 (2023), 102271
-* **Source**: `arXiv:2206.14027v1` (`main.tex`)
+* **Source**: `arXiv:2206.14027v6` (`main.tex`)
 
 ## Source & Attribution
 
 - **Title**: *Remarks on Catalan's equation over function fields*
 - **Author(s)**: Anwesh Ray
 - **Copyright**: Copyright © 2022 Anwesh Ray (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.14027 (`arXiv:2206.14027v1`); DOI: https://doi.org/10.1016/j.ffa.2023.102271; Finite Fields & their Applications (2023), Vol. 91, no. 102271
+- **Source**: https://arxiv.org/abs/2206.14027 (`arXiv:2206.14027v6`); DOI: https://doi.org/10.1016/j.ffa.2023.102271; Finite Fields & their Applications (2023), Vol. 91, no. 102271
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,7 +21,7 @@
 
 This formalization covers all definitions, lemmas, the main theorem, the characteristic-`ℓ`
 necessity construction in the final remark, and the rational-function-field specialization in
-Sections 1–2 of `arXiv:2206.14027v1`. Section 1 historical background references (Mihăilescu,
+Sections 1–2 of `arXiv:2206.14027v6`. Section 1 historical background references (Mihăilescu,
 Silverman, Koymans) and the open-ended heuristic second bullet of Remark 1 concerning general
 equations `X^m = f(Y)` are background commentary rather than formal results in the source text.
 
@@ -51,11 +53,11 @@ documented with compiling counterexamples and repaired statements in
 
 All line numbers and labels refer to the compiled LaTeX source
 `main.tex` of Anwesh Ray, *Remarks on Catalan's equation over
-function fields* (`arXiv:2206.14027v1`).
+function fields* (`arXiv:2206.14027v6`).
 
 ### 1. Shared Support at the Infinite Place in Divisor Factorization (`Section 2`, lines 270–271 and 277–278)
 
-* **Source claim (`arXiv:2206.14027v1`, `main.tex`, lines 270–271 and 277–278)**:
+* **Source claim (`arXiv:2206.14027v6`, `main.tex`, lines 270–271 and 277–278)**:
   During the proof of Theorem `\ref{main}`, the paper defines the support of a divisor
   $D = \sum_v n_v v$ on $F(\mu_p)$ to be the set of primes $v$ with $n_v \neq 0$ (line 266),
   and asserts that because $(X - \zeta^i) - (X - \zeta^j) = \zeta^j - \zeta^i$ is a nonzero
@@ -95,7 +97,7 @@ function fields* (`arXiv:2206.14027v1`).
 
 ### 2. Class Number of Rational Function Fields (`Section 1`, line 227)
 
-* **Source claim (`arXiv:2206.14027v1`, `main.tex`, line 227)**:
+* **Source claim (`arXiv:2206.14027v6`, `main.tex`, line 227)**:
   When explaining why Theorem `\ref{main}` specializes to Nathanson's theorem for $\mathbb{F}(T)$
   over a finite field $\mathbb{F}$, the text states: *"This is because the class number of any
   rational function field is equal to $0$."*

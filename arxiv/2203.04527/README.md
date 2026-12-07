@@ -1,5 +1,7 @@
 # Formalization of arXiv:2203.04527v2 — *On the Stability of Krasnosel'skiĭ–Mann Iterations*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two mathematical statement discrepancies identified while formalizing Hui Ouyang, *On the Stability of Krasnosel'skiĭ–Mann Iterations* ([`arXiv:2203.04527v2`](https://arxiv.org/abs/2203.04527v2), submitted March 9, 2022; v2 dated March 25, 2022; `main.tex`), together with Lean counterexamples and sharp amended statements.

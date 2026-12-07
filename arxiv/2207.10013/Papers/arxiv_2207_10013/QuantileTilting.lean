@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emily Tallman, Mike West, "On Entropic
-   Tilting and Predictive Conditioning", arXiv:2207.10013 (v1),
+   Tilting and Predictive Conditioning", arXiv:2207.10013 (v2),
    https://arxiv.org/abs/2207.10013. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,8 +20,8 @@ import Mathlib.Probability.Moments.Tilted
 /-!
 # Entropic Tilting with Marginal Quantile Constraints
 
-This module formalizes Section 5 (`\label{sec:QExamples}`) of Tallman and West, *On Entropic
-Tilting and Predictive Conditioning* (`arXiv:2207.10013v1`), covering marginal quantile indicator
+This module formalizes Section 5 (`ET.tex` lines 396–558) of Tallman and West, *On Entropic
+Tilting and Predictive Conditioning* (`arXiv:2207.10013v2`), covering marginal quantile indicator
 scores, universal exponential integrability, the closed-form analytic solution via
 Sherman–Morrison inversion, coordinate monotonicity and cross-antitonicity, almost-exact
 two-quantile constraints, and discrete $(q + 1)$-valued importance sampling weights.

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2206.12743` — *On the distribution of polynomials having a given number of irreducible factors over finite fields*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source: Arghya Datta, *On the distribution of polynomials having a given number of irreducible factors over finite fields*, `arXiv:2206.12743v2` (`main-6.tex`, submitted `2022-06-25`, updated `2022-09-08`; published in *Research in Number Theory*, `2023-01-04`, DOI `10.1007/s40993-022-00423-9`).

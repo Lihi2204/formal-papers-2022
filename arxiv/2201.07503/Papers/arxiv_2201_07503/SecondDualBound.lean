@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gianira N. Alfarano, Alberto Ravagnani,
    Emina Soljanin, "Dual-Code Bounds on Multiple Concurrent (Local) Data Recovery",
-   arXiv:2201.07503 (v1), https://arxiv.org/abs/2201.07503. Original paper copyright (c) 2022
+   arXiv:2201.07503 (v2), https://arxiv.org/abs/2201.07503. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import Papers.arxiv_2201_07503.FirstDualBound
 # Extended Dual Parameters and Second Dual Distance Bound
 
 This module formalizes Subsection IV-B of Alfarano, Ravagnani, and Soljanin
-(`arXiv:2201.07503v1`), introducing the extended generator matrices `G_i = (G | e_i^T)` and their
+(`arXiv:2201.07503v2`), introducing the extended generator matrices `G_i = (G | e_i^T)` and their
 dual support-weight parameters `Γ_i, γ_i, δ_i^1, δ_i^2, ω_i`, proving the dual-codeword
 characterization of recovery sets for arbitrary (possibly non-systematic) matrices, establishing
 the Second Dual Distance Bound on the service rate region, and proving that it specializes to the
@@ -42,7 +42,7 @@ First Dual Distance Bound when `G` is systematic and `d^⊥ ≥ 3`.
 
 ## Source correspondence
 
-- `forarxiv.tex` (`arXiv:2201.07503v1`):
+- `forarxiv.tex` (`arXiv:2201.07503v2`):
   - Subsection IV-B, Notation: `extendedGenMatrix`,
     `dualExtendedSupportWeights`, `gammaParam`, `deltaOneParam`, `deltaTwoParam`, `omegaParam`.
   - Subsection IV-B, Proposition:

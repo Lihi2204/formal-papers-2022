@@ -38,10 +38,10 @@ Lie brackets, formal bracket trees (`BracketWord`), the step-`r` Hörmander cond
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.14008v2`), Section 2.2, lines 253–269.
+- `main.tex` (`arXiv:2202.14008v1`), Section 2.2, lines 253–269.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped ContDiff ENNReal InnerProductSpace Nat NNReal
@@ -56,7 +56,8 @@ variable {m n : ℕ}
 
 /-- Lie bracket of two vector fields `Y, Z : ℝⁿ → ℝⁿ` at `x`:
 `[Y, Z](x) = fderiv ℝ Z x (Y x) - fderiv ℝ Y x (Z x)`. -/
-noncomputable def vecFieldBracket (Y Z : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+@[expose] noncomputable def vecFieldBracket
+    (Y Z : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   fderiv ℝ Z x (Y x) - fderiv ℝ Y x (Z x)
 
@@ -90,7 +91,7 @@ inductive BracketWord (m : ℕ) where
   deriving DecidableEq
 
 /-- Number of generator leaves in a formal Lie bracket word. -/
-def BracketWord.length {m : ℕ} : BracketWord m → ℕ
+@[expose] def BracketWord.length {m : ℕ} : BracketWord m → ℕ
   | .gen _ => 1
   | .bracket a b => a.length + b.length
 
@@ -107,7 +108,7 @@ lemma BracketWord.length_pos {m : ℕ} (w : BracketWord m) : 1 ≤ w.length := b
   | bracket a b ha hb => simp; omega
 
 /-- Evaluation of a formal Lie bracket word on a family of vector fields `X`. -/
-noncomputable def BracketWord.eval
+@[expose] noncomputable def BracketWord.eval
     (X : Fin m → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) :
     BracketWord m → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)
   | .gen j => X j
@@ -141,7 +142,8 @@ lemma BracketWord.eval_contDiff
 
 /-- Step-`r` Hörmander bracket-generating condition on `U`: `1 ≤ r`, each `X_j` is `C^∞` on `U`,
 and at every `x ∈ U`, the iterated Lie brackets of length at most `r` span `ℝⁿ`. -/
-def SatisfiesHormanderStep (X : Fin m → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+@[expose] def SatisfiesHormanderStep
+    (X : Fin m → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (U : Set (EuclideanSpace ℝ (Fin n))) (r : ℕ) : Prop :=
   1 ≤ r ∧ (∀ j, ContDiffOn ℝ ∞ (X j) U) ∧
     ∀ x ∈ U, Submodule.span ℝ {v | ∃ w : BracketWord m, w.length ≤ r ∧ v = w.eval X x} = ⊤

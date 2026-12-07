@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Harrathi, S. Mabrouk, O. Ncib, S.
    Silvestrov, "Malcev Yang-Baxter equation, weighted $\mathcal{O}$-operators on Malcev algebras
-   and post-Malcev algebras", arXiv:2206.03629, https://arxiv.org/abs/2206.03629. Original paper
-   copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   and post-Malcev algebras", arXiv:2206.03629v1, https://arxiv.org/abs/2206.03629. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ Foundational definitions, algebraic typeclasses, carrier wrappers, and projectio
 under standard Lean axioms for alternative bimodules, $A$-bimodule alternative algebras,
 pre-alternative algebras, post-alternative algebras, and $\lambda$-weighted alternative
 $\mathcal{O}$-operators and Rota–Baxter operators in Harrathi, Mabrouk, Ncib, and Silvestrov
-(`arXiv:2206.03629`):
+(`arXiv:2206.03629v1`):
 
 1. **Alternative bimodules, module-algebras, and semidirect products**: Schafer's alternative
    bimodules (`IsAltBimodule`), $A$-bimodule alternative algebras (`IsAltBimoduleAlgebra`), and the
@@ -37,32 +37,30 @@ $\mathcal{O}$-operators and Rota–Baxter operators in Harrathi, Mabrouk, Ncib, 
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03629».IsAltBimodule`, `Papers.«arxiv-2206.03629».IsAltBimoduleAlgebra`,
-  `Papers.«arxiv-2206.03629».AltSemidirect`
-- `Papers.«arxiv-2206.03629».PreAltRing`, `Papers.«arxiv-2206.03629».PreAltAlgebra`,
-  `Papers.«arxiv-2206.03629».SatisfiesLiteralPreAltTwo`,
-  `Papers.«arxiv-2206.03629».PreAltTotal`
-- `Papers.«arxiv-2206.03629».PostAltRing`, `Papers.«arxiv-2206.03629».PostAltAlgebra`,
-  `Papers.«arxiv-2206.03629».SatisfiesLiteralPostAltEight`,
-  `Papers.«arxiv-2206.03629».PostAltDot`, `Papers.«arxiv-2206.03629».PostAltAssoc`,
-  `Papers.«arxiv-2206.03629».leftMulEnd`, `Papers.«arxiv-2206.03629».rightMulEnd`,
-  `Papers.«arxiv-2206.03629».IsWeightedAltOOp`, `Papers.«arxiv-2206.03629».IsAltRotaBaxterOp`
+- `Papers.arxiv_2206_03629.IsAltBimodule`, `Papers.arxiv_2206_03629.IsAltBimoduleAlgebra`,
+  `Papers.arxiv_2206_03629.AltSemidirect`
+- `Papers.arxiv_2206_03629.PreAltRing`, `Papers.arxiv_2206_03629.PreAltAlgebra`,
+  `Papers.arxiv_2206_03629.SatisfiesLiteralPreAltTwo`,
+  `Papers.arxiv_2206_03629.PreAltTotal`
+- `Papers.arxiv_2206_03629.PostAltRing`, `Papers.arxiv_2206_03629.PostAltAlgebra`,
+  `Papers.arxiv_2206_03629.SatisfiesLiteralPostAltEight`,
+  `Papers.arxiv_2206_03629.PostAltDot`, `Papers.arxiv_2206_03629.PostAltAssoc`,
+  `Papers.arxiv_2206_03629.leftMulEnd`, `Papers.arxiv_2206_03629.rightMulEnd`,
+  `Papers.arxiv_2206_03629.IsWeightedAltOOp`, `Papers.arxiv_2206_03629.IsAltRotaBaxterOp`
 
 ## Source correspondence
 
 - `main.tex`:
   - Section 3.1, Definitions 3.2–3.3 — `IsAltBimodule`, `PreAltRing`, `PreAltAlgebra`,
     `SatisfiesLiteralPreAltTwo`, `PreAltTotal`
-  - Section 3.2, Definitions 3.4–3.6 (`\label{postaltr}`, `\label{o-opALT}`,
-    `\eqref{repKaltalgebras1}`–`\eqref{repKaltalgebras4}`,
-    `\eqref{postaltr1}`–`\eqref{postaltr10}`, `\eqref{oopaltalg}`, `\eqref{rotabaxteraltalg}`)
-    and Proposition 3.3 (`\label{semidirectproductalt}`) — `IsAltBimoduleAlgebra`,
+  - Section 3.2, Definitions 3.4–3.6 (Eqs. (3.12)–(3.15), Eqs. (3.17)–(3.26), Eqs. (3.28)–(3.29))
+    and Proposition 3.3 — `IsAltBimoduleAlgebra`,
     `AltSemidirect`, `PostAltRing`, `PostAltAlgebra`, `SatisfiesLiteralPostAltEight`,
     `PostAltDot`, `PostAltAssoc`, `leftMulEnd`, `rightMulEnd`, `IsWeightedAltOOp`,
     `IsAltRotaBaxterOp`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_03629
 
@@ -291,11 +289,11 @@ instance instSMulCommClass [SMulCommClass R A A] [SMulCommClass R V V] :
 variable (l r)
 
 /-- Canonical `R`-linear inclusion `A →ₗ[R] AltSemidirect l r` (`x ↦ ⟨x, 0⟩`). -/
-def inl : A →ₗ[R] AltSemidirect l r :=
+@[expose] def inl : A →ₗ[R] AltSemidirect l r :=
   ⟨⟨fun x ↦ ⟨x, 0⟩, fun _ _ ↦ by ext <;> simp⟩, fun _ _ ↦ by ext <;> simp⟩
 
 /-- Canonical `R`-linear inclusion `V →ₗ[R] AltSemidirect l r` (`a ↦ ⟨0, a⟩`). -/
-def inr : V →ₗ[R] AltSemidirect l r :=
+@[expose] def inr : V →ₗ[R] AltSemidirect l r :=
   ⟨⟨fun a ↦ ⟨0, a⟩, fun _ _ ↦ by ext <;> simp⟩, fun _ _ ↦ by ext <;> simp⟩
 
 variable {l r}
@@ -307,7 +305,9 @@ variable {l r}
 
 /-- Decomposition of any element of `AltSemidirect l r` as `inl p.fst + inr p.snd`. -/
 theorem inl_fst_add_inr_snd (p : AltSemidirect l r) :
-    inl l r p.fst + inr l r p.snd = p := by ext <;> simp
+    inl l r p.fst + inr l r p.snd = p := by
+  rcases p with ⟨x, a⟩
+  ext <;> simp
 
 end Ring
 
@@ -395,7 +395,7 @@ variable {A : Type v} [PreAltRing A]
   op_sub_of_biadd' succ PreAltRing.succ_add x y z
 
 /-- Total multiplication `totalMul x y = prec x y + succ x y` of a pre-alternative ring. -/
-def totalMul (x y : A) : A := prec x y + succ x y
+@[expose] def totalMul (x y : A) : A := prec x y + succ x y
 
 theorem totalMul_def (x y : A) : totalMul x y = prec x y + succ x y := rfl
 @[simp, grind =] theorem zero_totalMul (x : A) : totalMul (0 : A) x = 0 := by simp [totalMul]
@@ -431,7 +431,8 @@ end PreAltRing
 
 /-- Predicate recording the literal second pre-alternative equation from the compiled source
 with `(z · x) ≻ y - z ≻ (x ≻ y)` in place of `(x · z) ≻ y - x ≻ (z ≻ y)`. -/
-def SatisfiesLiteralPreAltTwo {A : Type*} [AddCommGroup A] (prec succ : A → A → A) : Prop :=
+@[expose] def SatisfiesLiteralPreAltTwo {A : Type*} [AddCommGroup A] (prec succ : A → A → A) :
+    Prop :=
   ∀ x y z : A,
     let m := fun u v ↦ prec u v + succ u v
     prec (succ x y) z - succ x (prec y z) + succ (m z x) y - succ z (succ x y) = 0
@@ -448,14 +449,14 @@ theorem satisfiesLiteralPreAltTwo_def {A : Type*} [AddCommGroup A] (prec succ : 
       prec (succ x y) z - succ x (prec y z) + succ (m z x) y - succ z (succ x y) = 0 := Iff.rfl
 
 /-- Type wrapper equipping a `PreAltRing A` with its total multiplication `PreAltRing.totalMul`. -/
-def PreAltTotal (A : Type v) : Type v := A
+@[expose] def PreAltTotal (A : Type v) : Type v := A
 
 namespace PreAltTotal
 
 /-- Wraps an element of `A` into `PreAltTotal A`. -/
-def of {A : Type v} (x : A) : PreAltTotal A := x
+@[expose] def of {A : Type v} (x : A) : PreAltTotal A := x
 /-- Extracts the underlying element of `A` from `PreAltTotal A`. -/
-def toPreAlt {A : Type v} (x : PreAltTotal A) : A := x
+@[expose] def toPreAlt {A : Type v} (x : PreAltTotal A) : A := x
 
 @[simp] theorem toPreAlt_of {A : Type v} (x : A) : toPreAlt (of x) = x := rfl
 @[simp] theorem of_toPreAlt {A : Type v} (x : PreAltTotal A) : of (toPreAlt x) = x := rfl
@@ -612,7 +613,7 @@ variable {A : Type v} [PostAltRing A]
   op_sub_of_biadd' dot PostAltRing.dot_add x y z
 
 /-- Associated total multiplication `assocMul x y = prec x y + succ x y + dot x y`. -/
-def assocMul (x y : A) : A := prec x y + succ x y + dot x y
+@[expose] def assocMul (x y : A) : A := prec x y + succ x y + dot x y
 
 theorem assocMul_def (x y : A) : assocMul x y = prec x y + succ x y + dot x y := rfl
 @[simp, grind =] theorem zero_assocMul (x : A) : assocMul (0 : A) x = 0 := by simp [assocMul]
@@ -663,8 +664,8 @@ end PostAltRing
 
 /-- Predicate recording the literal eighth post-alternative equation from the compiled source with
 `(z ⋆ x) ≻ y - z ≻ (x ≻ y)` in place of `(x ⋆ z) ≻ y - x ≻ (z ≻ y)`. -/
-def SatisfiesLiteralPostAltEight {A : Type*} [AddCommGroup A] (prec succ dot : A → A → A) :
-    Prop :=
+@[expose] def SatisfiesLiteralPostAltEight {A : Type*} [AddCommGroup A]
+    (prec succ dot : A → A → A) : Prop :=
   ∀ x y z : A,
     let s := fun u v ↦ prec u v + succ u v + dot u v
     prec (succ x y) z - succ x (prec y z) + succ (s z x) y - succ z (succ x y) = 0
@@ -682,14 +683,14 @@ theorem satisfiesLiteralPostAltEight_def {A : Type*} [AddCommGroup A]
       prec (succ x y) z - succ x (prec y z) + succ (s z x) y - succ z (succ x y) = 0 := Iff.rfl
 
 /-- Type wrapper equipping a `PostAltRing A` with its underlying multiplication `dot`. -/
-def PostAltDot (A : Type v) : Type v := A
+@[expose] def PostAltDot (A : Type v) : Type v := A
 
 namespace PostAltDot
 
 /-- Wraps an element of `A` into `PostAltDot A`. -/
-def of {A : Type v} (x : A) : PostAltDot A := x
+@[expose] def of {A : Type v} (x : A) : PostAltDot A := x
 /-- Extracts the underlying element of `A` from `PostAltDot A`. -/
-def toPostAlt {A : Type v} (x : PostAltDot A) : A := x
+@[expose] def toPostAlt {A : Type v} (x : PostAltDot A) : A := x
 
 @[simp] theorem toPostAlt_of {A : Type v} (x : A) : toPostAlt (of x) = x := rfl
 @[simp] theorem of_toPostAlt {A : Type v} (x : PostAltDot A) : of (toPostAlt x) = x := rfl
@@ -724,14 +725,14 @@ end PostAltDot
 
 /-- Type wrapper equipping a `PostAltRing A` with its associated total multiplication
 `PostAltRing.assocMul`. -/
-def PostAltAssoc (A : Type v) : Type v := A
+@[expose] def PostAltAssoc (A : Type v) : Type v := A
 
 namespace PostAltAssoc
 
 /-- Wraps an element of `A` into `PostAltAssoc A`. -/
-def of {A : Type v} (x : A) : PostAltAssoc A := x
+@[expose] def of {A : Type v} (x : A) : PostAltAssoc A := x
 /-- Extracts the underlying element of `A` from `PostAltAssoc A`. -/
-def toPostAlt {A : Type v} (x : PostAltAssoc A) : A := x
+@[expose] def toPostAlt {A : Type v} (x : PostAltAssoc A) : A := x
 
 @[simp] theorem toPostAlt_of {A : Type v} (x : A) : toPostAlt (of x) = x := rfl
 @[simp] theorem of_toPostAlt {A : Type v} (x : PostAltAssoc A) : of (toPostAlt x) = x := rfl
@@ -765,7 +766,7 @@ instance instSMulCommClass {R : Type u} {A : Type v} [CommRing R] [PostAltRing A
 end PostAltAssoc
 
 /-- Left multiplication operator `leftMulEnd R A : A →ₗ[R] Module.End R A` (`x ↦ (y ↦ x * y)`). -/
-def leftMulEnd (R A : Type*) [CommRing R] [NonUnitalNonAssocRing A] [Module R A]
+@[expose] def leftMulEnd (R A : Type*) [CommRing R] [NonUnitalNonAssocRing A] [Module R A]
     [IsScalarTower R A A] [SMulCommClass R A A] : A →ₗ[R] Module.End R A where
   toFun x := ⟨⟨fun y ↦ x * y, left_distrib x⟩, fun r y ↦ mul_smul_comm r x y⟩
   map_add' x y := LinearMap.ext fun z ↦ right_distrib x y z
@@ -780,7 +781,7 @@ theorem leftMulEnd_def (R A : Type*) [CommRing R] [NonUnitalNonAssocRing A] [Mod
     leftMulEnd R A x y = x * y := rfl
 
 /-- Right multiplication operator `rightMulEnd R A : A →ₗ[R] Module.End R A` (`x ↦ (y ↦ y * x)`). -/
-def rightMulEnd (R A : Type*) [CommRing R] [NonUnitalNonAssocRing A] [Module R A]
+@[expose] def rightMulEnd (R A : Type*) [CommRing R] [NonUnitalNonAssocRing A] [Module R A]
     [IsScalarTower R A A] [SMulCommClass R A A] : A →ₗ[R] Module.End R A where
   toFun x := ⟨⟨fun y ↦ y * x, fun y z ↦ right_distrib y z x⟩, fun r y ↦ smul_mul_assoc r y x⟩
   map_add' x y := LinearMap.ext fun z ↦ left_distrib z x y
@@ -801,7 +802,7 @@ variable {R A V : Type*} [CommRing R] [NonUnitalNonAssocRing A] [Module R A]
 /-- Predicate asserting that `T : V →ₗ[R] A` is a *`wt`-weighted $\mathcal{O}$-operator* on an
 alternative algebra `A` associated to `(V, l, r)`:
 `T a * T b = T (l (T a) b + r (T b) a + wt • (a * b))`. -/
-def IsWeightedAltOOp [NonUnitalNonAssocRing V] [Module R V]
+@[expose] def IsWeightedAltOOp [NonUnitalNonAssocRing V] [Module R V]
     (l r : A →ₗ[R] Module.End R V) (wt : R) (T : V →ₗ[R] A) : Prop :=
   ∀ a b : V, T a * T b = T (l (T a) b + r (T b) a + wt • (a * b))
 
@@ -817,7 +818,7 @@ theorem isWeightedAltOOp_def [NonUnitalNonAssocRing V] [Module R V]
 
 /-- Predicate asserting that `P : A →ₗ[R] A` is a *`wt`-weighted Rota–Baxter operator* on an
 alternative `R`-algebra `A`: `P x * P y = P (P x * y + x * P y + wt • (x * y))`. -/
-def IsAltRotaBaxterOp (wt : R) (P : A →ₗ[R] A) : Prop :=
+@[expose] def IsAltRotaBaxterOp (wt : R) (P : A →ₗ[R] A) : Prop :=
   ∀ x y : A, P x * P y = P (P x * y + x * P y + wt • (x * y))
 
 theorem isAltRotaBaxterOp_def (wt : R) (P : A →ₗ[R] A) :

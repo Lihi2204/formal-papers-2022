@@ -1,5 +1,7 @@
 # Pointed Gromov–Hausdorff Topological Stability for Non-Compact Metric Spaces (`arXiv:2204.06649v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2204.06649v1` (*Pointed Gromov-Hausdorff Topological Stability for non-compact metric spaces*, `pGHstable1.tex`, 2022-04-13) completely inside `namespace Papers.arxiv_2204_06649`, proved entirely **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external megatheorems.
 
 ## Source & Attribution

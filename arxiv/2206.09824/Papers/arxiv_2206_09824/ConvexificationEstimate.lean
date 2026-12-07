@@ -12,8 +12,9 @@ module
 -/
 
 public import Papers.arxiv_2206_09824.Convexification
-public import Papers.arxiv_2206_09824.SobolevCarleman
 public import Papers.arxiv_2206_09824.SmoothDomainBridge
+
+import Papers.arxiv_2206_09824.SobolevCarleman
 
 /-!
 # Strong Convexity and Unique Minimizer for Carleman Convexification
@@ -33,8 +34,7 @@ $d \ge 1$.
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2206.09824v1`):
-* Section 4: Theorem 4.1 Parts 2 and 3 (`\label{thm convex}`,
-  `\eqref{convexity}`).
+* Section 4: Theorem 4.1 Parts 2 and 3 (`main.tex` lines 1108–1126).
 
 ## Formalization Notes
 
@@ -125,7 +125,7 @@ private lemma c2_taylor_bounds_on_segment
 
 end Helpers
 
-/-! ### Theorem 4.1, Part 2: Global Strong Convexity (`\label{thm convex}`, `\eqref{convexity}`) -/
+/-! ### Theorem 4.1, Part 2: Global Strong Convexity (`main.tex` lines 1108–1122) -/
 
 section StrongConvexity
 
@@ -145,7 +145,7 @@ theorem theorem_4_1_strong_convexity (hd : 1 ≤ d)
     {F : EuclideanSpace ℝ (Fin d) × ℝ × EuclideanSpace ℝ (Fin d) → ℝ}
     (hF : ContDiff ℝ 2 F) {ε₀ : ℝ} (hε₀ : 0 < ε₀)
     {M : ℝ} (hM : 0 ≤ M) :
-    let hΩ_lip := isBoundedLipschitzDomain_of_isSmoothBoundedDomain hd hΩ
+    (let hΩ_lip := isBoundedLipschitzDomain_of_isSmoothBoundedDomain hd hΩ;
     ∀ {β : ℝ}, 1 < β →
       ∃ lam₀ > 0, ∃ C > 0,
       ∀ {lam : ℝ}, lam₀ ≤ lam →
@@ -163,7 +163,7 @@ theorem theorem_4_1_strong_convexity (hd : 1 ≤ d)
           (|Sobolev.SobolevHk.evalOnClosure (hp_d_lt_two hp) hΩ_lip (u - v) x| ^ 2 +
             ‖Sobolev.SobolevHk.gradOnClosure (hp_one_le hp) (hp_d_lt_two_sub_one hp)
               hΩ_lip (u - v) x‖ ^ 2) ∂(TauCeti.PDE.surfaceMeasure Ω)) +
-        η * ‖u - v‖ ^ 2 := by
+        η * ‖u - v‖ ^ 2) := by
   intro hΩ_lip β hβ
   let Ωo : Opens (EuclideanSpace ℝ (Fin d)) := ⟨Ω, hΩ.isOpen⟩
   let T_val := SobolevHk.valBCFCLM (Ω := Ωo) (hp_d_lt_two hp) hΩ_lip

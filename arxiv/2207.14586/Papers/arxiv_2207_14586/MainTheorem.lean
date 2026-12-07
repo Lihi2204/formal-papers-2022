@@ -17,7 +17,7 @@ public import Papers.arxiv_2207_14586.GeneratingFunctions
 # Main Three-Variable Generating Function Identity
 
 Proof of the three-variable $(z, s, q)$ Schmidt-type generating function identity for Hunter
-Waldron, *Bijective Approaches for Schmidt-Type Theorems* (`arXiv:2207.14586v1`), proved under
+Waldron, *Bijective Approaches for Schmidt-Type Theorems* (`arXiv:2207.14586v2`), proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -41,7 +41,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2207.14586v1`, Section 1 (Theorem 1.10, lines 297–306) & Section 4
+- `arXiv:2207.14586v2`, Section 1 (Theorem 1.10, lines 297–306) & Section 4
   (`Proof of the main result`, lines 644–791): recurrence for $f_n(q, s)$, functional equation
   and $N$-fold iteration for $F(s, q, z)$, and row-splitting reduction for $F_r(s, q, z)$.
 

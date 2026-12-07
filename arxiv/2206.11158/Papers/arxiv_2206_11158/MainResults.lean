@@ -56,7 +56,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Formalized version: `arXiv:2206.11158v1` (`0templateArxiv.tex`).
+* Formalized version: `arXiv:2206.11158v2` (`0templateArxiv.tex`).
 * Constant-sign waveform maximization (Theorem 1.1, Eq. (3), lines 208–216, 562–635):
   `positiveBraceTerm`, `positiveMaxFormula`,
   `norm_inner_waveform_le_waveletMaxFormula_of_const_sign`, `theorem_positive_const_sign`,
@@ -68,7 +68,7 @@ standard Lean axioms.
 
 ## Formalization notes
 
-Two minor statement discrepancies in `arXiv:2206.11158v1` are recorded and resolved here:
+Two minor statement discrepancies in `arXiv:2206.11158v2` are recorded and resolved here:
 
 1. **Half-integer translation midpoint for even block lengths (Theorems 1.1–1.2,
    lines 209–210, 230–231, 634)**: The theorem statements write that the

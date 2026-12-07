@@ -18,7 +18,7 @@ public import Papers.arxiv_2207_14586.Basic
 Row-splitting equivalence `splitAtRowEquiv`, column-height multiplicity equivalence `colMultEquiv`,
 $m$-modular diagram representations, and colorwise conjugation `conjColorwise` on
 `Combinatorics.ColoredPartition` for Hunter Waldron,
-*Bijective Approaches for Schmidt-Type Theorems* (`arXiv:2207.14586v1`).
+*Bijective Approaches for Schmidt-Type Theorems* (`arXiv:2207.14586v2`).
 
 ## Main declarations
 
@@ -36,9 +36,9 @@ $m$-modular diagram representations, and colorwise conjugation `conjColorwise` o
 
 ## Source correspondence
 
-- `arXiv:2207.14586v1`, Section 2 (`Preliminaries`): $t$-colored partitions, `t = 2, n = 3`
+- `arXiv:2207.14586v2`, Section 2 (`Preliminaries`): $t$-colored partitions, `t = 2, n = 3`
   check, and $m$-modular diagrams.
-- `arXiv:2207.14586v1`, Sections 3–4 (auxiliary infrastructure): row splitting, column-height
+- `arXiv:2207.14586v2`, Sections 3–4 (auxiliary infrastructure): row splitting, column-height
   multiplicities, and colorwise conjugation.
 
 ## Formalization notes

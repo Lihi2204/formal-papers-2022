@@ -1,5 +1,15 @@
 module
 
+/-
+Source paper attribution (adapted work):
+  Adapted (AI-generated Lean 4 formalization) from: Yuusuke Sugiyama, "Formation of
+  singularities for a family of 1D quasilinear wave equations", arXiv:2203.04807 (v1),
+  https://arxiv.org/abs/2203.04807. Public domain dedication under CC0 1.0
+  (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+  https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+  Lean 4; no endorsement by the original authors is implied.
+-/
+
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -16,6 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.Bochner.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+import Papers.arxiv_2203_04807.LpIdentity
 
 /-!
 # Bootstrap A Priori Estimates and Characteristic Triangle Bounds (Section 3.1)
@@ -27,11 +38,11 @@ estimates on any finite interval `[0, T']` (`0 < T' ≤ T_b`) prior to blow-up:
 * `bootstrapC1`, `bootstrapC2`, `bootstrapC3`, `bootstrapC4`, `blowupSigmaSq`,
   `blowupTimeBound`: explicit $\varepsilon$-independent constants of Sections 3.1–3.2.
 * `exists_waveSpeed_bounds_near_zero`, `exists_eps_waveSpeed_bounds`: wave-speed and derivative
-  bounds (eqs. (3.5)–(3.6), , ) in a neighborhood of `u = 0`.
+  bounds (eqs. (3.5)–(3.6)) in a neighborhood of `u = 0`.
 * `riemannLpEnergy_zero_le_scaled`, `exists_eps_riemannLpEnergy_bootstrap`: initial energy
-  scaling and $L^{2/\lambda}$ energy bootstrap bound (eq. (3.7), ).
+  scaling and $L^{2/\lambda}$ energy bootstrap bound (eq. (3.7)).
 * `exists_eps_charTriangle_lp_bound`: characteristic triangle $\triangle_\varepsilon$ estimate
-  (eq. (3.11), ).
+  (eq. (3.9)).
 * `intervalIntegral_abs_le_rpow`: Hölder/Jensen inequality on compact intervals $[a, b]$.
 * `bootstrap_step_tight_of_rough`, `bootstrap_bounds_on_Icc`: full continuity bootstrap argument
   proving eqs. (3.1)–(3.2), (3.5)–(3.7), and spatial
@@ -39,19 +50,23 @@ estimates on any finite interval `[0, T']` (`0 < T' ≤ T_b`) prior to blow-up:
 
 ## Formalization Notes
 
-- In Section 3.1 (line 574 of `main.tex`), passing from line 573 to eq. (3.12)
+- In Section 3.1 (line 574 of `main.tex`), passing from line 573 to eq. (3.10)
   drops the factor $2^{2-\lambda} \le 4$ ($\lambda \in (0, 1]$); `bootstrapC1` includes the factor
   $4$ so eq. (3.2) holds unconditionally.
-- In Section 3.1 (line 590 of `main.tex`), eq. (3.14) writes $x_-(s)$ instead of $x_+(s)$ for the
-  characteristic along which $\frac{d}{ds} u(s, x_+(s)) = R(s, x_+(s))$;
-  `bootstrap_step_tight_of_rough` integrates along the forward `+`-characteristic `xPlus`.
+- In Section 3.1 (line 590 of `main.tex`), the integral representation along characteristics writes
+  $x_-(s)$ instead of $x_+(s)$ for the characteristic along which
+  $\frac{d}{ds} u(s, x_+(s)) = R(s, x_+(s))$; `bootstrap_step_tight_of_rough` integrates along the
+  forward `+`-characteristic `xPlus`.
 - In Section 3.2 (lines 621 and 625 of `main.tex`), $C^*_3$ omits the factor $2^{-(\lambda+7)/2}$
-  coming from $\frac{1}{4}(c_1/2)(2c_0)^{-(\lambda+1)/2}$, and $C^*_4$ writes $2$ instead of
-  $2^{(5-\lambda)/2} \le 8$; `bootstrapC3` and `bootstrapC4` incorporate these exact factors so
-  the differential inequality in Section 3.2 holds unconditionally.
+  coming from $\frac{1}{4}(c_1/2)(2c_0)^{-(\lambda+1)/2}$; `bootstrapC3` incorporates this exact
+  factor so the differential inequality in Section 3.2 holds unconditionally. For the perturbation
+  coefficient, $\frac{2-\lambda}{4}(2 c_1)(c_0/2)^{(\lambda-3)/2} =
+  2^{(1-\lambda)/2}(2-\lambda) c_1 c_0^{(\lambda-3)/2}$ with $2^{(1-\lambda)/2} \le \sqrt{2} <
+  2 \le 8$ for $\lambda \in (0, 1]$, so eq. (3.13)'s factor $2$ is already valid and `bootstrapC4`
+  uses the conservative bound $8$ (matching $2^{(3-\lambda)/2} \le 4$).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,17 +84,16 @@ Section 3.1, with factor `4 ≥ 2^{2 - λ}` for `λ ∈ (0, 1]`). -/
 def bootstrapC1 (c₀ c₁ lam I_φ : ℝ) : ℝ :=
   4 * (c₁ / c₀) * ((2 / c₀) * (2 ^ (4 / lam) * c₀ ^ (2 / lam) * I_φ + 1)) ^ lam
 
-/-- Bootstrap energy constant `C^*_2 = 2^{(4 + λ)/λ} c_0^{2/λ}` (eq. (3.7), ). -/
+/-- Bootstrap energy constant `C^*_2 = 2^{(4 + λ)/λ} c_0^{2/λ}` (eq. (3.7)). -/
 def bootstrapC2 (c₀ lam : ℝ) : ℝ :=
   2 ^ ((4 + lam) / lam) * c₀ ^ (2 / lam)
 
-/-- Riccati quadratic coefficient `C^*_3 = λ c_1 c_0^{-(λ + 1)/2} / 2^{(λ + 7)/2}` (eq. (3.17),
-). -/
+/-- Riccati quadratic coefficient `C^*_3 = λ c_1 c_0^{-(λ + 1)/2} / 2^{(λ + 7)/2}` (Section 3.2). -/
 def bootstrapC3 (c₀ c₁ lam : ℝ) : ℝ :=
   lam * c₁ * c₀ ^ (-(lam + 1) / 2) / 2 ^ ((lam + 7) / 2)
 
-/-- Riccati perturbation coefficient `C^*_4 = 8 (2 - λ) c_1 c_0^{(λ - 3)/2} (C^*_1)^2` (eq. (3.18),
-). -/
+/-- Riccati perturbation coefficient `C^*_4 = 8 (2 - λ) c_1 c_0^{(λ - 3)/2} (C^*_1)^2`
+(Section 3.2, with conservative factor `8 ≥ 2^{(1 - λ)/2}`). -/
 def bootstrapC4 (c₀ c₁ lam I_φ : ℝ) : ℝ :=
   8 * (2 - lam) * c₁ * c₀ ^ ((lam - 3) / 2) * (bootstrapC1 c₀ c₁ lam I_φ) ^ 2
 
@@ -87,20 +101,131 @@ def bootstrapC4 (c₀ c₁ lam I_φ : ℝ) : ℝ :=
 def blowupSigmaSq (c₀ lam dφ₀ : ℝ) : ℝ :=
   2 ^ ((lam - 1) / 2) * c₀ ^ ((lam + 1) / 2) * (-dφ₀)
 
-/-- Finite lifespan upper bound `T_b = 2 / (C^*_3 σ^2)` (eq. (3.15), ). -/
+/-- Finite lifespan upper bound `T_b = 2 / (C^*_3 σ^2)` (Section 3.2). -/
 def blowupTimeBound (c₀ c₁ lam dφ₀ : ℝ) : ℝ :=
   2 / (bootstrapC3 c₀ c₁ lam * blowupSigmaSq c₀ lam dφ₀)
 
 lemma bootstrapC3_def (c₀ c₁ lam : ℝ) :
-    bootstrapC3 c₀ c₁ lam = lam * c₁ * c₀ ^ (-(lam + 1) / 2) / 2 ^ ((lam + 7) / 2) := rfl
+    bootstrapC3 c₀ c₁ lam = lam * c₁ * c₀ ^ (-(lam + 1) / 2) / 2 ^ ((lam + 7) / 2) := by rfl
 
 lemma bootstrapC4_def (c₀ c₁ lam I_φ : ℝ) :
     bootstrapC4 c₀ c₁ lam I_φ =
-      8 * (2 - lam) * c₁ * c₀ ^ ((lam - 3) / 2) * (bootstrapC1 c₀ c₁ lam I_φ) ^ 2 := rfl
+      8 * (2 - lam) * c₁ * c₀ ^ ((lam - 3) / 2) * (bootstrapC1 c₀ c₁ lam I_φ) ^ 2 := by rfl
 
 lemma blowupTimeBound_def (c₀ c₁ lam dφ₀ : ℝ) :
     blowupTimeBound c₀ c₁ lam dφ₀ =
-      2 / (bootstrapC3 c₀ c₁ lam * blowupSigmaSq c₀ lam dφ₀) := rfl
+      2 / (bootstrapC3 c₀ c₁ lam * blowupSigmaSq c₀ lam dφ₀) := by rfl
+
+/-- Pointwise quadratic-coefficient lower bound for the Riccati differential inequality
+along forward `+`-characteristics (Section 3.2). -/
+lemma bootstrapC3_le_weighted {c₀ c₁ lam c_val c'_val : ℝ}
+    (hlam0 : 0 < lam) (hc₀ : 0 < c₀) (hc₁ : 0 < c₁)
+    (hc_pos : 0 < c_val) (hc_hi : c_val ≤ 2 * c₀) (hc'_lo : c₁ / 2 ≤ c'_val) :
+    bootstrapC3 c₀ c₁ lam ≤ lam * c'_val * c_val ^ (-(lam + 1) / 2) / 4 := by
+  have hpow_ge : (2 * c₀) ^ (-(lam + 1) / 2) ≤ c_val ^ (-(lam + 1) / 2) :=
+    Real.rpow_le_rpow_of_nonpos hc_pos hc_hi (by linarith)
+  have h2c0_eq : (2 * c₀) ^ (-(lam + 1) / 2) = 2 ^ (-(lam + 1) / 2) * c₀ ^ (-(lam + 1) / 2) :=
+    Real.mul_rpow (by norm_num) hc₀.le
+  have h2_div : (2 : ℝ) ^ (-(lam + 1) / 2) / 8 = 1 / 2 ^ ((lam + 7) / 2) := by
+    rw [div_eq_mul_inv, one_div, ← Real.rpow_neg (by norm_num),
+      show (8 : ℝ) = (2 : ℝ) ^ (3 : ℝ) by norm_num,
+      ← Real.rpow_neg (by norm_num), ← Real.rpow_add (by norm_num)]
+    congr 1; ring
+  calc bootstrapC3 c₀ c₁ lam
+      = lam * c₁ * c₀ ^ (-(lam + 1) / 2) * (1 / 2 ^ ((lam + 7) / 2)) := by
+        dsimp [bootstrapC3]; ring
+    _ = lam * (c₁ / 2) * (2 ^ (-(lam + 1) / 2) * c₀ ^ (-(lam + 1) / 2)) / 4 := by
+        rw [← h2_div]; ring
+    _ = lam * (c₁ / 2) * (2 * c₀) ^ (-(lam + 1) / 2) / 4 := by rw [h2c0_eq]
+    _ ≤ lam * c'_val * c_val ^ (-(lam + 1) / 2) / 4 := by
+        gcongr
+        have : 0 ≤ c'_val := by linarith
+        positivity
+
+/-- Pointwise perturbation-coefficient upper bound for the Riccati differential inequality
+along forward `+`-characteristics (Section 3.2). -/
+lemma weighted_le_bootstrapC4 {c₀ c₁ lam I_φ c_val c'_val R_sq bound_sq : ℝ}
+    (hlam0 : 0 < lam) (hlam1 : lam ≤ 1) (hc₀ : 0 < c₀) (hc₁ : 0 < c₁) (hI : 0 ≤ I_φ)
+    (hc_lo : c₀ / 2 ≤ c_val) (hc'_hi : c'_val ≤ 2 * c₁)
+    (hR_nn : 0 ≤ R_sq) (hbound_nn : 0 ≤ bound_sq)
+    (hR_le : R_sq ≤ (bootstrapC1 c₀ c₁ lam I_φ) ^ 2 * bound_sq) :
+    c'_val * c_val ^ ((lam - 3) / 2) / 4 * ((2 - lam) * R_sq) ≤
+      bootstrapC4 c₀ c₁ lam I_φ * bound_sq := by
+  have hC1_pos : 0 < bootstrapC1 c₀ c₁ lam I_φ := by dsimp [bootstrapC1]; positivity
+  have h2lam : 0 < 2 - lam := by linarith
+  have hval_pos : 0 < c_val := lt_of_lt_of_le (half_pos hc₀) hc_lo
+  have hRHS_nn : 0 ≤ bootstrapC4 c₀ c₁ lam I_φ * bound_sq := by
+    have : 0 ≤ bootstrapC4 c₀ c₁ lam I_φ := by dsimp [bootstrapC4]; positivity
+    exact mul_nonneg this hbound_nn
+  by_cases hc'_nn : 0 ≤ c'_val
+  · have hc₀2 : (c₀ / 2) ^ ((lam - 3) / 2) = c₀ ^ ((lam - 3) / 2) * 2 ^ ((3 - lam) / 2) := by
+      rw [div_eq_mul_inv, Real.mul_rpow hc₀.le (by norm_num)]
+      congr 1
+      rw [← Real.rpow_neg_one (2 : ℝ), ← Real.rpow_mul (by norm_num)]
+      congr 1; ring
+    have hpow_le : c_val ^ ((lam - 3) / 2) ≤ (c₀ / 2) ^ ((lam - 3) / 2) :=
+      Real.rpow_le_rpow_of_nonpos (by positivity) hc_lo (by linarith)
+    have h2pow_le : (2 : ℝ) ^ ((3 - lam) / 2) ≤ 4 := by
+      calc (2 : ℝ) ^ ((3 - lam) / 2) ≤ (2 : ℝ) ^ (2 : ℝ) :=
+            Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+        _ = 4 := by norm_num
+    have hcoeff : c'_val * c_val ^ ((lam - 3) / 2) / 4 * (2 - lam) ≤
+        8 * (2 - lam) * c₁ * c₀ ^ ((lam - 3) / 2) := by
+      calc c'_val * c_val ^ ((lam - 3) / 2) / 4 * (2 - lam)
+          = ((2 - lam) / 4) * c'_val * c_val ^ ((lam - 3) / 2) := by ring
+        _ ≤ ((2 - lam) / 4) * (2 * c₁) * (c₀ / 2) ^ ((lam - 3) / 2) := by gcongr
+        _ = ((2 - lam) / 2) * c₁ * (c₀ ^ ((lam - 3) / 2) * 2 ^ ((3 - lam) / 2)) := by
+            rw [hc₀2]; ring
+        _ ≤ ((2 - lam) / 2) * c₁ * (c₀ ^ ((lam - 3) / 2) * 4) := by gcongr
+        _ = 2 * (2 - lam) * c₁ * c₀ ^ ((lam - 3) / 2) := by ring
+        _ ≤ 8 * (2 - lam) * c₁ * c₀ ^ ((lam - 3) / 2) := by gcongr; norm_num
+    calc c'_val * c_val ^ ((lam - 3) / 2) / 4 * ((2 - lam) * R_sq)
+        = (c'_val * c_val ^ ((lam - 3) / 2) / 4 * (2 - lam)) * R_sq := by ring
+      _ ≤ (8 * (2 - lam) * c₁ * c₀ ^ ((lam - 3) / 2)) *
+            ((bootstrapC1 c₀ c₁ lam I_φ) ^ 2 * bound_sq) := by gcongr
+      _ = bootstrapC4 c₀ c₁ lam I_φ * bound_sq := by dsimp [bootstrapC4]; ring
+  · have hle0 : c'_val * c_val ^ ((lam - 3) / 2) / 4 * ((2 - lam) * R_sq) ≤ 0 := by
+      have hc'_le : c'_val ≤ 0 := (not_le.mp hc'_nn).le
+      have h1 : c'_val * c_val ^ ((lam - 3) / 2) / 4 ≤ 0 :=
+        div_nonpos_of_nonpos_of_nonneg
+          (mul_nonpos_of_nonpos_of_nonneg hc'_le (Real.rpow_nonneg hval_pos.le _)) (by norm_num)
+      exact mul_nonpos_of_nonpos_of_nonneg h1 (mul_nonneg h2lam.le hR_nn)
+    exact hle0.trans hRHS_nn
+
+lemma blowupTimeBound_eq_two_div_sq {c₀ c₁ lam dφ₀ : ℝ}
+    (hc₀ : 0 < c₀) (hc₁ : 0 < c₁) (hlam0 : 0 < lam) :
+    blowupTimeBound c₀ c₁ lam dφ₀ =
+      2 / ((Real.sqrt (bootstrapC3 c₀ c₁ lam)) ^ 2 * blowupSigmaSq c₀ lam dφ₀) := by
+  have hC3_pos : 0 < bootstrapC3 c₀ c₁ lam := by dsimp [bootstrapC3]; positivity
+  dsimp [blowupTimeBound]
+  rw [Real.sq_sqrt hC3_pos.le]
+
+/-- Monotonicity comparison for the initial blow-up amplitude `blowupSigmaSq` (Section 3.2). -/
+lemma blowupSigmaSq_le_weighted {c₀ lam dφ₀ c_val : ℝ}
+    (hlam0 : 0 < lam) (hlam1 : lam ≤ 1) (hc₀ : 0 < c₀) (hdφ₀ : dφ₀ < 0)
+    (hc_lo : c₀ / 2 ≤ c_val) :
+    blowupSigmaSq c₀ lam dφ₀ ≤ 2 * c_val ^ ((lam + 1) / 2) * (-dφ₀) := by
+  have hpow_lo : (c₀ / 2) ^ ((lam + 1) / 2) ≤ c_val ^ ((lam + 1) / 2) :=
+    Real.rpow_le_rpow (by positivity) hc_lo (by positivity)
+  have hc02_eq : (c₀ / 2) ^ ((lam + 1) / 2) =
+      c₀ ^ ((lam + 1) / 2) * 2 ^ (-(lam + 1) / 2) := by
+    rw [div_eq_mul_inv, Real.mul_rpow hc₀.le (by norm_num)]
+    congr 1
+    rw [← Real.rpow_neg_one (2 : ℝ), ← Real.rpow_mul (by norm_num)]
+    congr 1; ring
+  have h2pow_le : (2 : ℝ) ^ ((lam - 1) / 2) ≤ 2 ^ ((1 - lam) / 2) :=
+    Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+  have hneg_dφ : 0 < -dφ₀ := by linarith
+  calc blowupSigmaSq c₀ lam dφ₀
+      = 2 ^ ((lam - 1) / 2) * c₀ ^ ((lam + 1) / 2) * (-dφ₀) := by dsimp [blowupSigmaSq]
+    _ ≤ 2 ^ ((1 - lam) / 2) * c₀ ^ ((lam + 1) / 2) * (-dφ₀) := by gcongr
+    _ = 2 * (c₀ ^ ((lam + 1) / 2) * 2 ^ (-(lam + 1) / 2)) * (-dφ₀) := by
+        have h2 : (2 : ℝ) ^ ((1 - lam) / 2) = 2 * 2 ^ (-(lam + 1) / 2) := by
+          conv_lhs => rw [show (1 - lam) / 2 = 1 + -(lam + 1) / 2 by ring]
+          rw [Real.rpow_add (by norm_num), Real.rpow_one]
+        rw [h2]; ring
+    _ = 2 * (c₀ / 2) ^ ((lam + 1) / 2) * (-dφ₀) := by rw [hc02_eq]
+    _ ≤ 2 * c_val ^ ((lam + 1) / 2) * (-dφ₀) := by gcongr
 
 lemma bootstrapC1_pos {c₀ c₁ lam I_φ : ℝ}
     (hc₀ : 0 < c₀) (hc₁ : 0 < c₁) (hI : 0 ≤ I_φ) :
@@ -150,8 +275,7 @@ end Constants
 section WaveSpeedBounds
 
 /-- Local bounds `(1/2) c_0 ≤ c(θ) ≤ 2 c_0` and `(1/2) c_1 ≤ c'(θ) ≤ 2 c_1` near `θ = 0` when
-`c` is `C^1` at `0` with `c(0) = c_0 > 0` and `c'(0) = c_1 > 0` (eqs. (3.5)–(3.6), ,
-). -/
+`c` is `C^1` at `0` with `c(0) = c_0 > 0` and `c'(0) = c_1 > 0` (eqs. (3.5)–(3.6)). -/
 lemma exists_waveSpeed_bounds_near_zero {c : ℝ → ℝ} {c₀ c₁ : ℝ}
     (hc : ContDiffAt ℝ 1 c 0) (hc0 : c 0 = c₀) (hc'0 : deriv c 0 = c₁)
     (hc₀ : 0 < c₀) (hc₁ : 0 < c₁) :
@@ -245,7 +369,7 @@ lemma riemannLpEnergy_zero_le_scaled {c φ : ℝ → ℝ} {c₀ lam ε : ℝ} {u
     have hS0 : riemannS c u 0 x = -2 * c (ε * φ (x / ε)) * deriv φ (x / ε) :=
       riemannS_zero_of_hasScaledInitData hinit hε (hφ_diff (x / ε))
     have hc_u : 0 ≤ c (ε * φ (x / ε)) ∧ c (ε * φ (x / ε)) ≤ 2 * c₀ := by
-      simpa only [(hinit x).1] using hc_bound x
+      simpa only [((hasScaledInitData_iff c φ ε u).mp hinit x).1] using hc_bound x
     have hS_abs : |riemannS c u 0 x| ≤ (4 * c₀) * |deriv φ (x / ε)| := by
       rw [hS0, abs_mul, abs_mul, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 2),
         abs_of_nonneg hc_u.1]
@@ -267,19 +391,15 @@ lemma riemannLpEnergy_zero_le_scaled {c φ : ℝ → ℝ} {c₀ lam ε : ℝ} {u
       Integrable (fun x : ℝ ↦ 2 ^ (4 / lam) * c₀ ^ (2 / lam) * |deriv φ (x / ε)| ^ (2 / lam))
         volume :=
     (hφ_int.comp_div hε.ne').const_mul _
-  rw [riemannLpEnergy_def]
-  calc ∫ x : ℝ, (|riemannR c u 0 x| ^ (2 / lam) + |riemannS c u 0 x| ^ (2 / lam))
+  calc riemannLpEnergy c u (2 / lam) 0
       ≤ ∫ x : ℝ, 2 ^ (4 / lam) * c₀ ^ (2 / lam) * |deriv φ (x / ε)| ^ (2 / lam) :=
-        integral_mono_of_nonneg
-          (Eventually.of_forall fun _ ↦
-            add_nonneg (Real.rpow_nonneg (abs_nonneg _) _) (Real.rpow_nonneg (abs_nonneg _) _))
-          hscaled_integrable (Eventually.of_forall hpt)
+        riemannLpEnergy_le_integral_of_le hscaled_integrable hpt
     _ = 2 ^ (4 / lam) * c₀ ^ (2 / lam) * ∫ x : ℝ, |deriv φ (x / ε)| ^ (2 / lam) :=
         integral_const_mul _ _
     _ = 2 ^ (4 / lam) * c₀ ^ (2 / lam) * (∫ y : ℝ, |deriv φ y| ^ (2 / lam)) * ε := by
         rw [hscaled_int]; ring
 
-/-- Energy bootstrap step (eq. (3.7), ): under the rough `R`-bound
+/-- Energy bootstrap step (eq. (3.7)): under the rough `R`-bound
 `|R| ≤ 2 C^*_1 T_b^{1 - λ} ε^λ` and wave-speed bounds (3.5)–(3.6), for sufficiently small `ε > 0`,
 `riemannLpEnergy c u (2 / λ) t ≤ C^*_2 I_φ ε` for all `t ∈ [0, T']` (`T' ≤ T_b`). -/
 lemma exists_eps_riemannLpEnergy_bootstrap {c₀ c₁ lam T_b I_φ : ℝ}
@@ -311,7 +431,7 @@ lemma exists_eps_riemannLpEnergy_bootstrap {c₀ c₁ lam T_b I_φ : ℝ}
   refine ⟨ε₂, hε₂_pos, min_le_left _ _,
     fun {c φ u T' t ε} hε hε_le ht hTb_le hsol hsupp hinit hφ_diff hφ_int hI_le hc_bdd hR_bdd ↦ ?_⟩
   have hsub_t : Icc 0 t ⊆ Icc 0 T' := Icc_subset_Icc_right ht.2
-  have hE_exp := riemannLpEnergy_le_exp_on_Icc hlam0 hlam1 hsol hsupp ht
+  have hE_exp := riemannLpEnergy_le_exp_on_Icc_of_compactSupport hlam0 hlam1 hsol hsupp ht
     (M_R := 2 * bootstrapC1 c₀ c₁ lam I_φ * T_b ^ (1 - lam) * ε ^ lam)
     (M_c := 4 * c₁ / c₀)
     (by positivity) (by positivity)
@@ -374,11 +494,11 @@ lemma exists_eps_riemannLpEnergy_bootstrap {c₀ c₁ lam T_b I_φ : ℝ}
 
 end EnergyBootstrap
 
-/-! ### 4. Characteristic triangle `△_ε` bound (eq. (3.11), ) -/
+/-! ### 4. Characteristic triangle `△_ε` bound (eq. (3.9)) -/
 
 section CharacteristicTriangleBound
 
-/-- Characteristic triangle `△_ε` $L^{2/\lambda}$ bound (eq. (3.11), ):
+/-- Characteristic triangle `△_ε` $L^{2/\lambda}$ bound (eq. (3.9)):
 under the rough bootstrap bounds on `[0, T']` (`T' ≤ T_b`), for sufficiently small `ε > 0`,
 $$\int_{x_+(0)}^{x_+(t)} |R(t_+(y), y)|^{2/\lambda}\,dy +
   \int_{x_-(t)}^{x_-(0)} |S(t_-(y), y)|^{2/\lambda}\,dy \le
@@ -478,11 +598,8 @@ lemma exists_eps_charTriangle_lp_bound {c₀ c₁ lam T_b I_φ : ℝ}
     have hsub_int :
         (∫ y in (xPlus 0)..(xMinus 0),
           (|riemannR c u 0 y| ^ (2 / lam) + |riemannS c u 0 y| ^ (2 / lam))) ≤
-        riemannLpEnergy c u (2 / lam) 0 := by
-      rw [riemannLpEnergy_def, intervalIntegral.integral_of_le hx1_le_x2]
-      exact setIntegral_le_integral hinit_integrable
-        (Eventually.of_forall fun _ ↦
-          add_nonneg (Real.rpow_nonneg (abs_nonneg _) _) (Real.rpow_nonneg (abs_nonneg _) _))
+        riemannLpEnergy c u (2 / lam) 0 :=
+      intervalIntegral_rpow_sum_le_riemannLpEnergy hx1_le_x2 hinit_integrable
     have hE0_le : riemannLpEnergy c u (2 / lam) 0 ≤ 2 ^ (4 / lam) * c₀ ^ (2 / lam) * I_φ * ε :=
       hE0.trans (by gcongr)
     have hRHS_nn : 0 ≤ 2 ^ (4 / lam) * c₀ ^ (2 / lam) * I_φ * ε := by positivity
@@ -587,11 +704,8 @@ lemma exists_eps_charTriangle_lp_bound {c₀ c₁ lam T_b I_φ : ℝ}
     have htri_le_E :
         (∫ y in (xPlus s)..(xMinus s),
           (|riemannR c u s y| ^ (2 / lam) + |riemannS c u s y| ^ (2 / lam))) ≤
-        riemannLpEnergy c u (2 / lam) s := by
-      rw [riemannLpEnergy_def, intervalIntegral.integral_of_le (hx_order s hs).2.1]
-      exact setIntegral_le_integral hslice_integrable
-        (Eventually.of_forall fun _ ↦
-          add_nonneg (Real.rpow_nonneg (abs_nonneg _) _) (Real.rpow_nonneg (abs_nonneg _) _))
+        riemannLpEnergy c u (2 / lam) s :=
+      intervalIntegral_rpow_sum_le_riemannLpEnergy (hx_order s hs).2.1 hslice_integrable
     have hEs := hE_boot hε hε_le₂ (hsub_t hs) hTb_le hsol ⟨M₀, hM₀pos, hM₀⟩ hinit
       hφ_diff hφ_int hI_le hc_bdd hR_bdd
     calc ∫ y in (xPlus s)..(xMinus s), rhs s y
@@ -1104,10 +1218,10 @@ lemma bootstrap_step_tight_of_rough {c φ : ℝ → ℝ} {u : ℝ → ℝ → �
         by_contra hle; push Not at hle; exact hy (abs_le.mp hle)
       rw [dx_eq_zero_of_abs_gt hM hs hgt, mul_zero, abs_zero]
       exact le_max_right _ _
-  -- Now prove the tight `u`-bound (eq. (3.1), ) along `+`-characteristics.
+  -- Now prove the tight `u`-bound (eq. (3.1)) along `+`-characteristics.
   refine fun t ht x ↦ ⟨?_, hR_tight t ht x⟩
   rcases eq_or_lt_of_le ht.1 with rfl | ht_pos
-  · rw [(hinit x).1, abs_mul, abs_of_pos hε]
+  · rw [((hasScaledInitData_iff c φ ε u).mp hinit x).1, abs_mul, abs_of_pos hε]
     have hε_pow : ε ≤ ε ^ lam := by
       conv_lhs => rw [← Real.rpow_one ε]
       exact Real.rpow_le_rpow_of_exponent_ge hε hε1 hlam1
@@ -1135,7 +1249,7 @@ lemma bootstrap_step_tight_of_rough {c φ : ℝ → ℝ} {u : ℝ → ℝ → �
     hu_comp_cont hu_comp_deriv (hR_comp_cont.intervalIntegrable_of_Icc ht.1)
   rw [hxPlus_t] at hftc_u
   have hu0_bound : |u 0 (xPlus 0)| ≤ M_φ * ε ^ lam := by
-    rw [(hinit (xPlus 0)).1, abs_mul, abs_of_pos hε]
+    rw [((hasScaledInitData_iff c φ ε u).mp hinit (xPlus 0)).1, abs_mul, abs_of_pos hε]
     have hε_pow : ε ≤ ε ^ lam := by
       conv_lhs => rw [← Real.rpow_one ε]
       exact Real.rpow_le_rpow_of_exponent_ge hε hε1 hlam1
@@ -1224,7 +1338,7 @@ theorem bootstrap_bounds_on_Icc {c : ℝ → ℝ} {c₀ c₁ lam T_b M_φ I_φ :
     have hs0 : s = 0 := le_antisymm hs.2 hs.1
     subst hs0
     refine ⟨?_, ?_⟩
-    · rw [(hinit x).1, abs_mul, abs_of_pos hε]
+    · rw [((hasScaledInitData_iff c φ ε u).mp hinit x).1, abs_mul, abs_of_pos hε]
       have hε_pow : ε ≤ ε ^ lam := by
         conv_lhs => rw [← Real.rpow_one ε]
         exact Real.rpow_le_rpow_of_exponent_ge hε hε1 hlam1

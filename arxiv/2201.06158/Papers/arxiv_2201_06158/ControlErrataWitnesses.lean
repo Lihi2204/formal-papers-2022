@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 # Counterexample Witnesses for Control-Distance, Section 4, and Section 5 Errata
 
 Self-contained one- and two-dimensional Bolza counterexamples on `EuclideanSpace ℝ (Fin n)` under
-standard Lean axioms documenting the four remaining statement discrepancies in P. Bettiol and
+standard Lean axioms documenting the five statement discrepancies in P. Bettiol and
 C. Mariconda, *Uniform boundedness for the optimal controls of a discontinuous, non--convex Bolza
 problem* (`arXiv:2201.06158v1`).
 
@@ -47,16 +47,28 @@ problem* (`arXiv:2201.06158v1`).
   and $g(y) = \sqrt{\max(y, 0)}$ satisfying every hypothesis of Corollary 4.5 Case 2 and
   admitting global minimizers everywhere, yet yielding a value function
   $V(t, x) = \sqrt{\max(x, 0)}$ that is not locally Lipschitz at $(0, 0)$.
+* `Papers.arxiv_2201_06158.errata_uniform_boundedness_extended_requires_domainPropagation`:
+  extended-real piecewise-linear Lagrangian in dimension $1$ satisfying `BasicAssumptions`,
+  `IsStarShapedDom`, literal `(H_B^\delta(\chi))` (`ConditionHLiteral`) for every $\chi$, lower
+  semicontinuity `(a)`, open radial sections `(b)`, and `(c)` $\mathrm{dist}_\chi > 0$ a.e.
+  along a sequence of global minimizers at $(0, 0)$ with running cost $\le 110$, whose controls
+  have $L^\infty$ norms $100 + k \to \infty$.
 
 ## Source correspondence
 
 * Section 3.3, Definition 3.6 (second bullet): `errata_def36_wellInside_control_radial_vs_ball`.
+* Section 4, Theorem 4.1 (extended-valued case without domain propagation):
+  `errata_uniform_boundedness_extended_requires_domainPropagation`.
 * Section 4, Remark 4.3 (first bullet): `errata_remark43_b_not_implies_c_control`.
 * Section 4, Corollary 4.5 (Case 1): `errata_coro45_case1_requires_g_bddBelow`.
 * Section 5, Corollary 5.1 (under Case 2): `errata_coro51_case2_not_locally_lipschitz`.
 
 ## Formalization notes
 
+* Section 2.2, Condition `(S)` & Section 4, Theorem 4.1 (extended-valued case): literal
+  Condition `(S)` without local time-domain propagation (`ConditionHLiteral`) is insufficient
+  for extended-valued Theorem 4.1
+  (`errata_uniform_boundedness_extended_requires_domainPropagation`).
 * Section 3.3, Definition 3.6: $\mathrm{dist}_u((s, y, u), \mathrm{Dom}(\Lambda)^c) \ge \rho$
   requires $(s, y, u + v) \in \mathrm{Dom}(\Lambda)$ for all $\|v\| < \rho$, not merely radial
   perturbations $v = r u$ ($0 < r < \rho$).
@@ -101,10 +113,8 @@ private lemma norm_fin1Equiv_symm (r : ℝ) : ‖fin1Equiv.symm r‖ = |r| := by
 private lemma deriv_comp_linearIsometryEquiv {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     (L : E ≃ₗᵢ[ℝ] F) (y : ℝ → E) (s : ℝ) : deriv (L ∘ y) s = L (deriv y s) := by
-  by_cases h : DifferentiableAt ℝ y s
-  · exact (L.hasFDerivAt.comp_hasDerivAt s h.hasDerivAt).deriv
-  · rw [deriv_zero_of_not_differentiableAt (L.comp_differentiableAt_iff.not.mpr h),
-      deriv_zero_of_not_differentiableAt h, map_zero]
+  simp only [deriv]
+  exact congrArg (fun φ ↦ φ 1) (L.toContinuousLinearEquiv.comp_fderiv (f := y) (x := s))
 
 private lemma memW11_comp_linearIsometryEquiv {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -207,7 +217,7 @@ literal ray containment $(s, y, u + r u) \in \mathrm{Dom}(\Lambda)$ for all $0 <
 not imply `WellInsideDom 0 1 Λ .control A` when non-radial perturbations leave
 $\mathrm{Dom}(\Lambda)$. -/
 theorem errata_def36_wellInside_control_radial_vs_ball :
-    let Λ : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 2) → EReal :=
+    (let Λ : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 2) → EReal :=
       fun _ _ u ↦ if u.ofLp 1 = 0 then ((‖u‖ ^ 2 : ℝ) : EReal) else ⊤
     let b : EuclideanSpace ℝ (Fin 1) →
         EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 1) :=
@@ -221,7 +231,7 @@ theorem errata_def36_wellInside_control_radial_vs_ball :
       (∀ ω ∈ A, ∀ r : ℝ, 0 < r → r < 1 →
         (ω.1, ω.2.1, ω.2.2 + r • ω.2.2) ∈ domLambda 0 1 Λ) ∧
       distChi Λ 0 1 .control (0, 0, u₁) = 0 ∧
-      ¬ WellInsideDom 0 1 Λ .control A := by
+      ¬ WellInsideDom 0 1 Λ .control A) := by
   intro Λ b g u₁ A
   have hnb : ∀ s y u, Λ s y u ≠ ⊥ := fun _ _ u ↦ by
     dsimp only [Λ]; split_ifs <;> [exact EReal.coe_ne_bot _; exact top_ne_bot]
@@ -315,7 +325,7 @@ openness of $\{r > 0 : \Lambda(s, y, r u) < +\infty\}$ does not imply
 $\mathrm{dist}_u((s, y_*(s), u_*(s)), \mathrm{Dom}(\Lambda)^c) > 0$ a.e. when
 $\mathrm{Dom}(\Lambda) = [0, 1] \times \mathbb{R} \times \{0\}$. -/
 theorem errata_remark43_b_not_implies_c_control :
-    let Λ : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EReal :=
+    (let Λ : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EReal :=
       fun _ _ u ↦ if u = 0 then (0 : EReal) else ⊤
     let b : EuclideanSpace ℝ (Fin 1) →
         EuclideanSpace ℝ (Fin 1) →L[ℝ] EuclideanSpace ℝ (Fin 1) :=
@@ -335,7 +345,7 @@ theorem errata_remark43_b_not_implies_c_control :
       erealSetIntegral (fun s ↦ Λ s (y_star s) (u_star s)) 0 1 = 0 ∧
       (∀ s ∈ Icc (0 : ℝ) 1, distChi Λ 0 1 .control (s, y_star s, u_star s) = 0) ∧
       ¬ (∀ᵐ s ∂volume.restrict (Icc (0 : ℝ) 1),
-        ∃ ρ_s > 0, ENNReal.ofReal ρ_s ≤ distChi Λ 0 1 .control (s, y_star s, u_star s)) := by
+        ∃ ρ_s > 0, ENNReal.ofReal ρ_s ≤ distChi Λ 0 1 .control (s, y_star s, u_star s))) := by
   intro Λ b g y_star u_star
   have hnb : ∀ s y u, Λ s y u ≠ ⊥ := fun _ _ u ↦ by
     dsimp only [Λ]; split_ifs <;> [exact EReal.coe_ne_bot 0; exact top_ne_bot]
@@ -469,7 +479,7 @@ be bounded from below: $\Lambda(s, y, u) = \|u\|^2$ and $g(y) = -\|y\|^2$ satisf
 for every $B \ge 0$, $\delta \in [0, 1)$, and $\chi$, yet $(y_c(s) = c s, u_c(s) = c)$ is a
 global minimizer at $(0, 0)$ for every $c \in \mathbb{R}$. -/
 theorem errata_coro45_case1_requires_g_bddBelow :
-    let Λ : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EReal :=
+    (let Λ : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EReal :=
       fun _ _ u ↦ ((‖u‖ ^ 2 : ℝ) : EReal)
     let b : EuclideanSpace ℝ (Fin 1) →
         EuclideanSpace ℝ (Fin 1) →L[ℝ] EuclideanSpace ℝ (Fin 1) :=
@@ -485,7 +495,7 @@ theorem errata_coro45_case1_requires_g_bddBelow :
       (∀ (B δ : ℝ), 0 ≤ B → δ ∈ Ico 0 1 → ∀ χ : DistKind, ConditionH 0 1 Λ univ 1 1 B δ χ) ∧
       (∀ c : ℝ, IsBolzaMin 0 1 Λ b univ univ g 0 (y_c c) (u_c c)) ∧
       ¬ ∃ νbar : ℝ, ∀ c : ℝ,
-        ∀ᵐ s ∂volume.restrict (Icc (0 : ℝ) 1), ‖u_c c s‖ ≤ νbar := by
+        ∀ᵐ s ∂volume.restrict (Icc (0 : ℝ) 1), ‖u_c c s‖ ≤ νbar) := by
   intro Λ b g y_c u_c
   have hnb : ∀ s y u, Λ s y u ≠ ⊥ := fun _ _ _ ↦ EReal.coe_ne_bot _
   have hmeas : LebesgueBorelMeasurable Λ :=
@@ -656,7 +666,7 @@ Lipschitz: for $\Lambda(s, y, u) = \|u\|^2$, $\mathcal{U} = [0, \infty)$,
 $\mathcal{S} = \mathbb{R}$, and $g(y) = \sqrt{\max(y, 0)}$, every problem $(P_{t,x})$ has
 value $\sqrt{\max(x, 0)}$, which is not locally Lipschitz at $(0, 0)$. -/
 theorem errata_coro51_case2_not_locally_lipschitz :
-    let Λ : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EReal :=
+    (let Λ : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EReal :=
       fun _ _ u ↦ ((‖u‖ ^ 2 : ℝ) : EReal)
     let b : EuclideanSpace ℝ (Fin 1) →
         EuclideanSpace ℝ (Fin 1) →L[ℝ] EuclideanSpace ℝ (Fin 1) :=
@@ -674,13 +684,13 @@ theorem errata_coro51_case2_not_locally_lipschitz :
         ∀ z ∈ Metric.ball z₀ r, |(g z).toReal| ≤ M) ∧
       (∃ m_g : ℝ, ∀ z, (m_g : EReal) ≤ g z) ∧
       ((0 : EuclideanSpace ℝ (Fin 1)) ∈ U ∧ S = univ) ∧
-      (∀ (B δ : ℝ), 0 ≤ B → δ ∈ Ico 0 1 → ∀ χ : DistKind, ConditionH 0 1 Λ U 1 1 B δ χ) ∧
+      (∀ (B δ : ℝ), δ ∈ Ico 0 1 → ∀ χ : DistKind, ConditionH 0 1 Λ U 1 1 B δ χ) ∧
       (∀ t ∈ Icc (0 : ℝ) 1, ∀ x : EuclideanSpace ℝ (Fin 1),
         ∃ y_star u_star, IsBolzaMin t 1 Λ b U S g x y_star u_star) ∧
       (∀ t ∈ Icc (0 : ℝ) 1, ∀ x : EuclideanSpace ℝ (Fin 1),
         infBolza t 1 Λ b U S g x = ((Real.sqrt (max (x.ofLp 0) 0) : ℝ) : EReal)) ∧
       ¬ LocallyLipschitzOn (Ico (0 : ℝ) 1 ×ˢ (univ : Set (EuclideanSpace ℝ (Fin 1))))
-        (fun p ↦ (infBolza p.1 1 Λ b U S g p.2).toReal) := by
+        (fun p ↦ (infBolza p.1 1 Λ b U S g p.2).toReal)) := by
   intro Λ b U S g
   have hnb : ∀ s y u, Λ s y u ≠ ⊥ := fun _ _ _ ↦ EReal.coe_ne_bot _
   have hmeas : LebesgueBorelMeasurable Λ :=
@@ -737,23 +747,17 @@ theorem errata_coro51_case2_not_locally_lipschitz :
       have hmono := erealSetIntegral_mono_ae (Eventually.of_forall hnonneg) (by simp) hneg_lt
       have hz : erealSetIntegral (fun _ ↦ (0 : EReal)) t 1 = 0 := by
         rw [show (fun _ : ℝ ↦ (0 : EReal)) = fun _ ↦ ((0 : ℝ) : EReal) from rfl,
-          erealSetIntegral_coe_eq_integral integrableOn_zero]
-        simp
+          erealSetIntegral_coe_eq_integral integrableOn_zero]; simp
       rwa [hz] at hmono
     let y₀ : ℝ → ℝ := fin1Equiv ∘ y
     have hy0_w11 := memW11_comp_linearIsometryEquiv fin1Equiv hadm'.1
     have hy0_deriv : ∀ᵐ s ∂volume.restrict (Icc t 1), 0 ≤ deriv y₀ s := by
       filter_upwards [hadm'.2.2.1, hadm'.2.2.2.2.1] with s hdy huU
-      dsimp only [y₀]
-      rw [deriv_comp_linearIsometryEquiv fin1Equiv y s, hdy]
-      dsimp only [b]
-      exact huU
+      dsimp only [y₀, b]; rw [deriv_comp_linearIsometryEquiv fin1Equiv y s, hdy]; exact huU
     have hy0_diff : (y 1).ofLp 0 - x.ofLp 0 = ∫ s in Icc t 1, deriv y₀ s ∂volume := by
       have hsub := ((memW11_iff ..).mp hy0_w11).1.integral_deriv_eq_sub
       rw [intervalIntegral.integral_of_le ht.2, Measure.restrict_congr_set Ioc_ae_eq_Icc] at hsub
-      dsimp only [y₀]
-      rw [hsub]
-      change (y 1).ofLp 0 - x.ofLp 0 = (y 1).ofLp 0 - (y t).ofLp 0
+      dsimp only [y₀]; rw [hsub]; change (y 1).ofLp 0 - x.ofLp 0 = (y 1).ofLp 0 - (y t).ofLp 0
       rw [hadm'.2.2.2.1]
     have hy1_ge : x.ofLp 0 ≤ (y 1).ofLp 0 := by
       have hint_nonneg : 0 ≤ ∫ s in Icc t 1, deriv y₀ s ∂volume :=
@@ -779,7 +783,7 @@ theorem errata_coro51_case2_not_locally_lipschitz :
     fun _ _ _ _ ↦ EReal.coe_lt_top _, hbnd,
     fun _ ↦ EReal.coe_lt_top _, ?_,
     ⟨0, fun z ↦ EReal.coe_le_coe_iff.mpr (Real.sqrt_nonneg _)⟩, ⟨h0U, rfl⟩,
-    fun B δ _ _ χ ↦ conditionH_sq_norm U B δ χ,
+    fun B δ _ χ ↦ conditionH_sq_norm U B δ χ,
     fun t ht x ↦ ⟨fun _ ↦ x, fun _ ↦ 0, hmin t ht x⟩, hval, ?_⟩
   · intro z₀
     refine ⟨1, zero_lt_one, Real.sqrt (|z₀.ofLp 0| + 1), Real.sqrt_nonneg _, fun z hz ↦ ?_⟩
@@ -816,8 +820,7 @@ theorem errata_coro51_case2_not_locally_lipschitz :
       have hx0 : x_h.ofLp 0 = h := rfl
       rw [hx0, max_eq_left hh_pos.le]
     have hf0 : (infBolza 0 1 Λ b U S g 0).toReal = 0 := by
-      rw [hval 0 ⟨le_rfl, zero_le_one⟩ 0, EReal.toReal_coe]
-      simp
+      rw [hval 0 ⟨le_rfl, zero_le_one⟩ 0, EReal.toReal_coe]; simp
     have hp_dist : dist ((0 : ℝ), x_h) ((0 : ℝ), (0 : EuclideanSpace ℝ (Fin 1))) = h := by
       rw [Prod.dist_eq, Real.dist_eq, sub_zero, abs_zero, dist_zero_right, hx_norm,
         max_eq_right hh_pos.le]
@@ -840,6 +843,654 @@ theorem errata_coro51_case2_not_locally_lipschitz :
 
 end Errata4Coro51Case2
 
-end Papers.arxiv_2201_06158
+section Errata5Theorem41LiteralS
 
+private lemma abs_clamp_sub_le (a b s₁ s₂ : ℝ) :
+    |min (max s₁ a) b - min (max s₂ a) b| ≤ |s₁ - s₂| := by
+  have hmin : ∀ x y c : ℝ, |min x c - min y c| ≤ |x - y| := fun x y c ↦ by
+    rw [abs_le]; simp only [min_def]; constructor <;> split_ifs <;>
+      linarith [le_abs_self (x - y), neg_le_abs (x - y)]
+  have hmax : ∀ x y c : ℝ, |max x c - max y c| ≤ |x - y| := fun x y c ↦ by
+    rw [abs_le]; simp only [max_def]; constructor <;> split_ifs <;>
+      linarith [le_abs_self (x - y), neg_le_abs (x - y)]
+  exact (hmin _ _ b).trans (hmax s₁ s₂ a)
+
+/-- Counterexample on `[0, 1]` with one-dimensional state and control spaces showing that
+extended-valued Theorem 4.1 (`uniform_boundedness_extended`) fails when domain-propagating
+Condition `(S)` is replaced by literal Condition `(S)` (`ConditionHLiteral`): the Lagrangian
+satisfies `BasicAssumptions`, `IsStarShapedDom`, `ConditionHLiteral` for all $\chi \in
+\{\mathrm{euclid}, \mathrm{control}, \mathrm{infty}\}$ at $B = 110, \delta = 0$, lower
+semicontinuity `(a)`, and open radial sections `(b)`, while admitting a sequence of global
+minimizers $(y_k, u_k)$ at $(0, 0)$ with running cost $100.8 \le 110$ and a.e. well-inside controls
+`(c)` for all $\chi$, yet $\mathrm{ess\ sup} \|u_k\| = 100 + k \to \infty$. -/
+theorem errata_uniform_boundedness_extended_requires_domainPropagation :
+    (let Λ₀ : EuclideanSpace ℝ (Fin 1) → ℝ :=
+      fun u ↦ if ‖u‖ < 100 then 11 * ‖u‖ else 10 * ‖u‖ - 2
+    let Λ : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EReal :=
+      fun s _ u ↦ if s ≤ 1 / 10 ∨ ‖u‖ < 1 then (Λ₀ u : EReal) else ⊤
+    let b : EuclideanSpace ℝ (Fin 1) →
+        EuclideanSpace ℝ (Fin 1) →L[ℝ] EuclideanSpace ℝ (Fin 1) :=
+      fun _ ↦ ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 1))
+    let g : EuclideanSpace ℝ (Fin 1) → EReal :=
+      fun y ↦ ((10 * max (1000 - y.ofLp 0) 0 : ℝ) : EReal)
+    let y_k : ℕ → ℝ → EuclideanSpace ℝ (Fin 1) := fun k s ↦
+      let L : ℝ := 1 / (10 * (k : ℝ))
+      WithLp.toLp 2 fun _ ↦
+        (100 + (k : ℝ)) * min (max s 0) L + 100 * min (max (s - L) 0) (1 / 10 - L)
+    let u_k : ℕ → ℝ → EuclideanSpace ℝ (Fin 1) := fun k s ↦
+      let L : ℝ := 1 / (10 * (k : ℝ))
+      WithLp.toLp 2 fun _ ↦ if s ≤ L then 100 + (k : ℝ) else if s ≤ 1 / 10 then 100 else 0
+    BasicAssumptions 0 1 Λ b univ univ g 1 9 0 ∧
+      IsStarShapedDom 0 1 Λ ∧
+      (∀ χ : DistKind, ConditionHLiteral 0 1 Λ univ 9 0 110 0 χ) ∧
+      ¬ ConditionS 0 1 Λ ∧
+      (∀ s ∈ Icc (0 : ℝ) 1, ∀ (y u : EuclideanSpace ℝ (Fin 1)), Λ s y u < ⊤ →
+        LowerSemicontinuousWithinAt (fun q : ℝ × EuclideanSpace ℝ (Fin 1) ↦ Λ q.1 y q.2)
+          (Icc 0 1 ×ˢ univ) (s, u)) ∧
+      (∀ s ∈ Icc (0 : ℝ) 1, ∀ (y u : EuclideanSpace ℝ (Fin 1)), Λ s y u < ⊤ →
+        IsOpen {r : ℝ | 0 < r ∧ Λ s y (r • u) < ⊤}) ∧
+      (∀ k : ℕ, 1 ≤ k →
+        IsBolzaMin 0 1 Λ b univ univ g 0 (y_k k) (u_k k) ∧
+        erealSetIntegral (fun s ↦ Λ s (y_k k s) (u_k k s)) 0 1 ≤ (110 : EReal) ∧
+        ∀ χ : DistKind, ∀ᵐ s ∂volume.restrict (Icc (0 : ℝ) 1),
+          ∃ ρ_s > 0, ENNReal.ofReal ρ_s ≤ distChi Λ 0 1 χ (s, y_k k s, u_k k s)) ∧
+      ¬ ∃ νbar : ℝ, 0 < νbar ∧
+        ∀ k : ℕ, 1 ≤ k → ∀ᵐ s ∂volume.restrict (Icc (0 : ℝ) 1), ‖u_k k s‖ ≤ νbar) := by
+  intro Λ₀ Λ b g y_k u_k
+  have hnb : ∀ s y u, Λ s y u ≠ ⊥ := fun _ _ _ ↦ by
+    dsimp only [Λ]; split_ifs <;> [exact EReal.coe_ne_bot _; exact top_ne_bot]
+  have hΛ₀_meas : Measurable Λ₀ :=
+    Measurable.ite (measurableSet_Iio.preimage continuous_norm.measurable)
+      (measurable_const.mul continuous_norm.measurable)
+      ((measurable_const.mul continuous_norm.measurable).sub measurable_const)
+  have hmeas : LebesgueBorelMeasurable Λ :=
+    lebesgueBorelMeasurable_of_measurable (Measurable.ite
+      ((measurableSet_Iic.preimage continuous_fst.measurable).union
+        (measurableSet_Iio.preimage (continuous_norm.comp continuous_snd.snd).measurable))
+      (measurable_coe_real_ereal.comp (hΛ₀_meas.comp continuous_snd.snd.measurable))
+      measurable_const)
+  have hU : IsControlCone (univ : Set (EuclideanSpace ℝ (Fin 1))) :=
+    (isControlCone_iff _).mpr fun _ _ _ _ ↦ mem_univ _
+  have hlg : HasLinearGrowthBelow 0 1 Λ univ 9 0 := by
+    rw [hasLinearGrowthBelow_iff]
+    refine ⟨by norm_num, le_rfl, Eventually.of_forall fun _ _ u _ ↦ ?_⟩
+    dsimp only [Λ]; split_ifs
+    · refine EReal.coe_le_coe_iff.mpr ?_; dsimp only [Λ₀]
+      split_ifs with hu <;> [nlinarith [norm_nonneg u]; linarith [not_lt.mp hu]]
+    · rw [sub_zero]; exact le_top
+  have hb_ass : BasicAssumptions 0 1 Λ b univ univ g 1 9 0 := by
+    rw [basicAssumptions_iff]
+    refine ⟨zero_lt_one, hnb, hmeas, measurable_const, zero_le_one,
+      fun y ↦ ContinuousLinearMap.norm_id_le.trans (by linarith [norm_nonneg y]),
+      ⟨0, mem_univ _⟩, hU, fun _ ↦ EReal.coe_ne_bot _, ⟨0, EReal.coe_lt_top _⟩, hlg,
+      fun t _ x _ ↦ ⟨fun _ ↦ x, fun _ ↦ 0, ?_⟩⟩
+    rw [isBolzaAdmissible_iff, memW11_iff]
+    have h0_val : ∀ s, Λ s x (0 : EuclideanSpace ℝ (Fin 1)) = (0 : EReal) := fun s ↦ by
+      have h0lt : ‖(0 : EuclideanSpace ℝ (Fin 1))‖ < 1 := by simp
+      dsimp only [Λ, Λ₀]; rw [ite_eq_left_iff.mpr fun h ↦ absurd (Or.inr h0lt) h]; simp
+    refine ⟨⟨(LipschitzWith.const x).lipschitzOnWith.absolutelyContinuousOnInterval,
+        by simp only [deriv_const']; exact MemLp.zero⟩, measurable_const.aemeasurable,
+      Eventually.of_forall fun _ ↦ by simp [deriv_const', b], rfl,
+      Eventually.of_forall fun _ ↦ mem_univ _, fun _ _ ↦ mem_univ _, ?_⟩
+    dsimp only [g]
+    rw [bolzaCost_def, show (fun s ↦ Λ s x (0 : EuclideanSpace ℝ (Fin 1))) =
+        fun _ ↦ ((0 : ℝ) : EReal) from funext h0_val,
+      erealSetIntegral_coe_eq_integral integrableOn_zero, ← EReal.coe_add]
+    exact EReal.coe_lt_top _
+  have hstar : IsStarShapedDom 0 1 Λ := by
+    rw [isStarShapedDom_iff]; refine Eventually.of_forall fun s y u hfin r hr hr1 ↦ ?_
+    have hcond : s ≤ 1 / 10 ∨ ‖u‖ < 1 := by
+      by_contra hnot; dsimp only [Λ] at hfin
+      rw [ite_eq_right_iff.mpr fun h ↦ absurd h hnot] at hfin; exact (lt_irrefl ⊤) hfin
+    have hcond_r : s ≤ 1 / 10 ∨ ‖r • u‖ < 1 := hcond.imp id fun hu ↦ by
+      rw [norm_smul, Real.norm_of_nonneg hr.le]
+      exact lt_of_le_of_lt (mul_le_of_le_one_left (norm_nonneg u) hr1) hu
+    dsimp only [Λ]; rw [ite_eq_left_iff.mpr fun h ↦ absurd hcond_r h]; exact EReal.coe_lt_top _
+  have hSlit : ConditionSLiteralWitness 0 1 Λ 0 0 (fun _ ↦ 0) 1 := by
+    rw [conditionSLiteralWitness_iff]
+    refine ⟨le_rfl, le_rfl, zero_lt_one, integrableOn_zero,
+      Eventually.of_forall fun s s₁ _ s₂ _ y u hfin₁ hfin₂ ↦ ?_⟩
+    have h1 : Λ s₁ y u = (Λ₀ u : EReal) := by
+      dsimp only [Λ] at hfin₁ ⊢; split_ifs at hfin₁ ⊢ <;> [rfl; exact absurd hfin₁ (lt_irrefl ⊤)]
+    have h2 : Λ s₂ y u = (Λ₀ u : EReal) := by
+      dsimp only [Λ] at hfin₂ ⊢; split_ifs at hfin₂ ⊢ <;> [rfl; exact absurd hfin₂ (lt_irrefl ⊤)]
+    rw [h1, h2]; simp
+  have hrad_sub_high : ∀ s ∈ Icc (0 : ℝ) 1, ∀ (y u : EuclideanSpace ℝ (Fin 1)),
+      101 ≤ ‖u‖ → Λ s y u < ⊤ → ∀ p ∈ radialMuSubdiff Λ s y u, p = -2 := by
+    intro s _ y u hu hfin p hp
+    have hs_le : s ≤ 1 / 10 := by
+      by_contra hnot; dsimp only [Λ] at hfin
+      rw [ite_eq_right_iff.mpr fun h ↦ absurd h (not_or.mpr ⟨hnot, by linarith⟩)] at hfin
+      exact (lt_irrefl ⊤) hfin
+    rw [mem_radialMuSubdiff_iff] at hp
+    have hμ_eval : ∀ μ : ℝ, 0 < μ → μ ≤ ‖u‖ / 100 →
+        Λ s y (μ⁻¹ • u) * (μ : EReal) = ((10 * ‖u‖ - 2 * μ : ℝ) : EReal) := by
+      intro μ hμ_pos hμ_le
+      have hnorm_ge100 : ¬ ‖μ⁻¹ • u‖ < 100 := by
+        rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hμ_pos.le), inv_mul_eq_div, not_lt]
+        exact (le_div_iff₀ hμ_pos).mpr (by linarith [(le_div_iff₀ (by norm_num)).mp hμ_le])
+      dsimp only [Λ, Λ₀]
+      rw [ite_eq_left_iff.mpr fun h ↦ absurd (Or.inl hs_le) h,
+        ite_eq_right_iff.mpr fun h ↦ absurd h hnorm_ge100, ← EReal.coe_mul,
+        norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hμ_pos.le)]
+      congr 1; field_simp [hμ_pos.ne']
+    have h1 := hμ_eval 1 zero_lt_one (by linarith)
+    simp only [inv_one, one_smul, EReal.coe_one, mul_one] at h1
+    have h_low := hp.2.2 (1 / 2) (by norm_num); have h_high := hp.2.2 (101 / 100) (by norm_num)
+    rw [h1, hμ_eval (1 / 2) (by norm_num) (by linarith), ← EReal.coe_add,
+      EReal.coe_le_coe_iff] at h_low
+    rw [h1, hμ_eval (101 / 100) (by norm_num) (by linarith), ← EReal.coe_add,
+      EReal.coe_le_coe_iff] at h_high
+    linarith
+  have hrad_sub_low : ∀ s ∈ Icc (0 : ℝ) 1, ∀ (y u : EuclideanSpace ℝ (Fin 1)),
+      ‖u‖ < 50 → Λ s y u < ⊤ → ∀ p ∈ radialMuSubdiff Λ s y u, p = 0 := by
+    intro s _ y u hu hfin p hp; rw [mem_radialMuSubdiff_iff] at hp
+    by_cases hu0 : u = 0
+    · subst hu0
+      have h0_val : ∀ μ : ℝ, 0 < μ →
+          Λ s y (μ⁻¹ • (0 : EuclideanSpace ℝ (Fin 1))) * (μ : EReal) = 0 := fun μ _ ↦ by
+        simp only [smul_zero]; dsimp only [Λ, Λ₀]
+        have hlt1 : ‖(0 : EuclideanSpace ℝ (Fin 1))‖ < 1 := by simp
+        have hlt100 : ‖(0 : EuclideanSpace ℝ (Fin 1))‖ < 100 := by simp
+        rw [ite_eq_left_iff.mpr fun h ↦ absurd (Or.inr hlt1) h,
+          ite_eq_left_iff.mpr fun h ↦ absurd hlt100 h]; simp
+      have h1 := h0_val 1 zero_lt_one; simp only [inv_one, one_smul, EReal.coe_one, mul_one] at h1
+      have hle2 := hp.2.2 2 (by norm_num); have hle_half := hp.2.2 (1 / 2) (by norm_num)
+      rw [h1, h0_val 2 (by norm_num), zero_add, ← EReal.coe_zero, EReal.coe_le_coe_iff] at hle2
+      rw [h1, h0_val (1 / 2) (by norm_num), zero_add, ← EReal.coe_zero,
+        EReal.coe_le_coe_iff] at hle_half
+      linarith
+    · have hu_pos : 0 < ‖u‖ := norm_pos_iff.mpr hu0
+      have hΛ_val : Λ s y u = ((11 * ‖u‖ : ℝ) : EReal) := by
+        dsimp only [Λ] at hfin ⊢; split_ifs at hfin ⊢
+        · dsimp only [Λ₀]; rw [ite_eq_left_iff.mpr fun h ↦ absurd (by linarith : ‖u‖ < 100) h]
+        · exact absurd hfin (lt_irrefl ⊤)
+      have hμ_ge : ∀ μ : ℝ, ‖u‖ / 100 < μ → (s ≤ 1 / 10 ∨ ‖μ⁻¹ • u‖ < 1) →
+          Λ s y (μ⁻¹ • u) * (μ : EReal) = ((11 * ‖u‖ : ℝ) : EReal) := by
+        intro μ hμ_gt hdom; have hμ_pos : 0 < μ := lt_trans (by positivity) hμ_gt
+        have hlt100 : ‖μ⁻¹ • u‖ < 100 := by
+          rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hμ_pos.le), inv_mul_eq_div]
+          exact (div_lt_iff₀ hμ_pos).mpr (by linarith [(div_lt_iff₀ (by norm_num)).mp hμ_gt])
+        dsimp only [Λ, Λ₀]
+        rw [ite_eq_left_iff.mpr fun h ↦ absurd hdom h, ite_eq_left_iff.mpr fun h ↦ absurd hlt100 h,
+          ← EReal.coe_mul, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hμ_pos.le)]
+        congr 1; field_simp [hμ_pos.ne']
+      by_cases hs_le : s ≤ 1 / 10
+      · have h_zero : p = 0 := by
+          have h2 := hp.2.2 2 (by norm_num); have hhalf := hp.2.2 (3 / 4) (by norm_num)
+          rw [hΛ_val, hμ_ge 2 (by linarith) (Or.inl hs_le), ← EReal.coe_add,
+            EReal.coe_le_coe_iff] at h2
+          rw [hΛ_val, hμ_ge (3 / 4) (by linarith) (Or.inl hs_le), ← EReal.coe_add,
+            EReal.coe_le_coe_iff] at hhalf
+          linarith
+        subst h_zero; exfalso; set μ₀ : ℝ := ‖u‖ / 100
+        have hμ₀_pos : 0 < μ₀ := by positivity
+        have hμ₀_norm : ‖μ₀⁻¹ • u‖ = 100 := by
+          rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hμ₀_pos.le), inv_mul_eq_div]
+          dsimp only [μ₀]; field_simp [hu_pos.ne']
+        have hμ₀_eval : Λ s y (μ₀⁻¹ • u) * (μ₀ : EReal) = ((9.98 * ‖u‖ : ℝ) : EReal) := by
+          dsimp only [Λ, Λ₀]
+          rw [ite_eq_left_iff.mpr fun h ↦ absurd (Or.inl hs_le) h,
+            ite_eq_right_iff.mpr fun h ↦ absurd h (by rw [hμ₀_norm]; norm_num),
+            hμ₀_norm, ← EReal.coe_mul]
+          congr 1; dsimp only [μ₀]; ring
+        have hbot := hp.2.2 μ₀ hμ₀_pos
+        rw [hΛ_val, hμ₀_eval, mul_zero, EReal.coe_zero, add_zero, EReal.coe_le_coe_iff] at hbot
+        linarith
+      · have hu_lt1 : ‖u‖ < 1 := by
+          by_contra hnot; dsimp only [Λ] at hfin
+          rw [ite_eq_right_iff.mpr fun h ↦ absurd h (not_or.mpr ⟨hs_le, hnot⟩)] at hfin
+          exact (lt_irrefl ⊤) hfin
+        set μ₁ : ℝ := (1 + ‖u‖) / 2
+        have hμ₁_gt_u : ‖u‖ < μ₁ := by dsimp only [μ₁]; linarith
+        have hμ₁_lt_1 : μ₁ < 1 := by dsimp only [μ₁]; linarith
+        have hμ₁_pos : 0 < μ₁ := lt_trans hu_pos hμ₁_gt_u
+        have hμ₁_dom : ‖μ₁⁻¹ • u‖ < 1 := by
+          rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hμ₁_pos.le), inv_mul_eq_div]
+          exact (div_lt_one hμ₁_pos).mpr hμ₁_gt_u
+        have h2_dom : ‖(2 : ℝ)⁻¹ • u‖ < 1 := by
+          rw [norm_smul, Real.norm_of_nonneg (by norm_num), inv_mul_eq_div]; linarith
+        have h2 := hp.2.2 2 (by norm_num); have h1_sub := hp.2.2 μ₁ hμ₁_pos
+        rw [hΛ_val, hμ_ge 2 (by linarith) (Or.inr h2_dom), ← EReal.coe_add,
+          EReal.coe_le_coe_iff] at h2
+        rw [hΛ_val, hμ_ge μ₁ (by linarith) (Or.inr hμ₁_dom), ← EReal.coe_add,
+          EReal.coe_le_coe_iff] at h1_sub
+        have : p * (μ₁ - 1) ≤ 0 := by linarith
+        nlinarith [show p ≤ 0 by linarith]
+  have hHLit : ∀ χ : DistKind, ConditionHLiteral 0 1 Λ univ 9 0 110 0 χ := fun χ ↦ by
+    rw [conditionHLiteral_iff]
+    refine ⟨0, 0, fun _ ↦ 0, 1, (conditionHLiteralWitness_iff ..).mpr ⟨hSlit, fun K _ ↦ ?_⟩⟩
+    refine ⟨101, by norm_num, 50, by rw [cParam_def]; norm_num, fun ρ _ ↦ ?_⟩
+    have hhigh : sSup (highPValues 0 1 Λ univ K 101) ≤ (-2 : EReal) := sSup_le fun q hq ↦ by
+      rw [mem_highPValues_iff] at hq; rcases hq with ⟨s, hs, y, _, u, _, hu, hfin, p, hp, rfl⟩
+      rw [hrad_sub_high s hs y u hu hfin p hp]; exact le_rfl
+    have hlow : (0 : EReal) ≤ sInf (lowPValues 0 1 Λ univ χ K 50 ρ) := le_sInf fun q hq ↦ by
+      rw [mem_lowPValues_iff] at hq; rcases hq with ⟨s, hs, y, _, u, _, hu, hfin, _, p, hp, rfl⟩
+      rw [hrad_sub_low s hs y u hu hfin p hp]; exact le_rfl
+    rw [phiParam_autonomous, EReal.coe_zero, add_zero]
+    exact (hhigh.trans_lt (by norm_num : (-2 : EReal) < 0)).trans_le hlow
+  have hnotS : ¬ ConditionS 0 1 Λ := by
+    rintro hS; rw [conditionS_iff] at hS; rcases hS with ⟨κ, A, γ, ε_star, hSw⟩
+    rw [conditionSWitness_iff] at hSw; have hε : 0 < ε_star := hSw.2.2.1
+    set δ : ℝ := min (1 / 10) (ε_star / 2)
+    have hδ_pos : 0 < δ := lt_min (by norm_num) (by linarith)
+    have hδ_tenth : δ ≤ 1 / 10 := min_le_left _ _
+    have hδ_eps : δ ≤ ε_star / 2 := min_le_right _ _
+    have hae_sub : ∀ᵐ s ∂volume.restrict (Icc (1 / 10 - δ) (1 / 10)),
+        ∀ s₁ ∈ Icc (s - ε_star) (s + ε_star) ∩ Icc 0 1,
+        ∀ s₂ ∈ Icc (s - ε_star) (s + ε_star) ∩ Icc 0 1,
+        ∀ (y u : EuclideanSpace ℝ (Fin 1)), Λ s y u < ⊤ → Λ s₁ y u < ⊤ ∧ Λ s₂ y u < ⊤ ∧
+          |(Λ s₂ y u).toReal - (Λ s₁ y u).toReal| ≤
+            (κ * (Λ s y u).toReal + A * ‖u‖ + γ s) * |s₂ - s₁| :=
+      ae_restrict_of_ae_restrict_of_subset
+        (Icc_subset_Icc (by linarith [hδ_tenth]) (by norm_num)) hSw.2.2.2.2
+    have hex : ∃ s ∈ Icc (1 / 10 - δ) (1 / 10),
+        ∀ s₁ ∈ Icc (s - ε_star) (s + ε_star) ∩ Icc 0 1,
+        ∀ s₂ ∈ Icc (s - ε_star) (s + ε_star) ∩ Icc 0 1,
+        ∀ (y u : EuclideanSpace ℝ (Fin 1)), Λ s y u < ⊤ → Λ s₁ y u < ⊤ ∧ Λ s₂ y u < ⊤ ∧
+          |(Λ s₂ y u).toReal - (Λ s₁ y u).toReal| ≤
+            (κ * (Λ s y u).toReal + A * ‖u‖ + γ s) * |s₂ - s₁| := by
+      by_contra hnone
+      have hae_false : ∀ᵐ s ∂volume.restrict (Icc (1 / 10 - δ) (1 / 10)), False := by
+        filter_upwards [hae_sub, ae_restrict_mem measurableSet_Icc] with s hs hsmem
+        exact hnone ⟨s, hsmem, hs⟩
+      rw [ae_iff] at hae_false
+      simp only [not_false_eq_true, Set.ofPred_true, Measure.restrict_apply_univ] at hae_false
+      exact (by rw [Real.volume_Icc, ENNReal.ofReal_pos]; linarith :
+        0 < volume (Icc (1 / 10 - δ) (1 / 10))).ne' hae_false
+    rcases hex with ⟨s, hsmem, hs_prop⟩
+    have hs₁_mem : 1 / 10 + δ ∈ Icc (s - ε_star) (s + ε_star) ∩ Icc 0 1 :=
+      ⟨⟨by linarith [hsmem.2, hδ_pos, hε], by linarith [hsmem.1, hδ_eps]⟩,
+        ⟨by linarith [hδ_pos], by linarith [hδ_tenth]⟩⟩
+    set u₃ : EuclideanSpace ℝ (Fin 1) := fin1Equiv.symm 3
+    have hu₃_norm : ‖u₃‖ = 3 := by rw [norm_fin1Equiv_symm]; norm_num
+    have hfin_s : Λ s 0 u₃ < ⊤ := by
+      dsimp only [Λ]; rw [ite_eq_left_iff.mpr fun h ↦ absurd (Or.inl hsmem.2) h]
+      exact EReal.coe_lt_top _
+    have hfin_s₁ := (hs_prop (1 / 10 + δ) hs₁_mem (1 / 10 + δ) hs₁_mem 0 u₃ hfin_s).1
+    dsimp only [Λ] at hfin_s₁
+    rw [ite_eq_right_iff.mpr fun hcond ↦ hcond.elim (fun hle ↦ by linarith [hδ_pos])
+      (fun hlt ↦ by linarith [hu₃_norm])] at hfin_s₁
+    exact (lt_irrefl ⊤) hfin_s₁
+  have hlsc_of_cont : ∀ {f : EuclideanSpace ℝ (Fin 1) → ℝ} {u₀ : EuclideanSpace ℝ (Fin 1)},
+      ContinuousAt f u₀ → ∀ c : EReal, c < (f u₀ : EReal) →
+        ∀ᶠ u in 𝓝 u₀, c < (f u : EReal) := by
+    intro f u₀ hf c hc; cases c with
+    | bot => exact Eventually.of_forall fun _ ↦ EReal.bot_lt_coe _
+    | top => exact absurd hc (not_lt_of_ge le_top)
+    | coe r =>
+      filter_upwards [hf.preimage_mem_nhds (Ioi_mem_nhds (EReal.coe_lt_coe_iff.mp hc))] with u hu
+      exact EReal.coe_lt_coe_iff.mpr hu
+  have hlsc_Λ₀ : LowerSemicontinuous (fun u : EuclideanSpace ℝ (Fin 1) ↦ (Λ₀ u : EReal)) := by
+    intro u₀ c hc; dsimp only at hc ⊢
+    by_cases hu_lt : ‖u₀‖ < 100
+    · refine hlsc_of_cont ((by fun_prop :
+          Continuous (fun u : EuclideanSpace ℝ (Fin 1) ↦ 11 * ‖u‖)).continuousAt.congr ?_) c hc
+      filter_upwards [(isOpen_Iio.preimage continuous_norm).mem_nhds hu_lt] with u hu
+      change ‖u‖ < 100 at hu; dsimp only [Λ₀]; rw [ite_eq_left_iff.mpr fun h ↦ absurd hu h]
+    · by_cases hu_gt : 100 < ‖u₀‖
+      · refine hlsc_of_cont ((by fun_prop :
+            Continuous (fun u : EuclideanSpace ℝ (Fin 1) ↦ 10 * ‖u‖ - 2)).continuousAt.congr
+          ?_) c hc
+        filter_upwards [(isOpen_Ioi.preimage continuous_norm).mem_nhds hu_gt] with u hu
+        change 100 < ‖u‖ at hu; dsimp only [Λ₀]
+        rw [ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt.mpr hu.le)]
+      · have hu_eq : ‖u₀‖ = 100 := le_antisymm (not_lt.mp hu_gt) (not_lt.mp hu_lt)
+        have hΛ₀_eq : Λ₀ u₀ = 998 := by
+          dsimp only [Λ₀]; rw [ite_eq_right_iff.mpr fun h ↦ absurd h hu_lt, hu_eq]; norm_num
+        rw [hΛ₀_eq] at hc
+        filter_upwards [Metric.ball_mem_nhds u₀ zero_lt_one] with u hu
+        have hdist : ‖u - u₀‖ < 1 := Metric.mem_ball.mp hu
+        have hu_ge : 99 < ‖u‖ := by
+          have := norm_sub_le_norm_sub_add_norm_sub u₀ u 0
+          simp only [sub_zero] at this; rw [norm_sub_rev u₀ u] at this; linarith
+        refine hc.trans_le (EReal.coe_le_coe_iff.mpr ?_)
+        dsimp only [Λ₀]; split_ifs with h100 <;> [linarith; linarith [not_lt.mp h100]]
+  have ha_lsc : ∀ s ∈ Icc (0 : ℝ) 1, ∀ (y u : EuclideanSpace ℝ (Fin 1)), Λ s y u < ⊤ →
+      LowerSemicontinuousWithinAt (fun q : ℝ × EuclideanSpace ℝ (Fin 1) ↦ Λ q.1 y q.2)
+        (Icc 0 1 ×ˢ univ) (s, u) := by
+    intro s _ y u hfin c hc
+    have hΛ_eq : Λ s y u = (Λ₀ u : EReal) := by
+      dsimp only [Λ] at hfin ⊢; split_ifs at hfin ⊢ <;> [rfl; exact absurd hfin (lt_irrefl ⊤)]
+    dsimp only at hc ⊢; rw [hΛ_eq] at hc
+    filter_upwards [nhdsWithin_le_nhds
+      (continuous_snd.continuousAt.preimage_mem_nhds (hlsc_Λ₀ u c hc))] with q hq
+    exact hq.trans_le (by dsimp only [Λ]; split_ifs <;> [exact le_rfl; exact le_top])
+  have hb_open : ∀ s ∈ Icc (0 : ℝ) 1, ∀ (y u : EuclideanSpace ℝ (Fin 1)), Λ s y u < ⊤ →
+      IsOpen {r : ℝ | 0 < r ∧ Λ s y (r • u) < ⊤} := by
+    intro s _ y u _
+    by_cases hs_le : s ≤ 1 / 10
+    · have hset : {r : ℝ | 0 < r ∧ Λ s y (r • u) < ⊤} = Ioi 0 := by
+        ext r; simp only [mem_ofPred_eq, mem_Ioi, and_iff_left_iff_imp]
+        intro _; dsimp only [Λ]; rw [ite_eq_left_iff.mpr fun h ↦ absurd (Or.inl hs_le) h]
+        exact EReal.coe_lt_top _
+      rw [hset]; exact isOpen_Ioi
+    · have hset : {r : ℝ | 0 < r ∧ Λ s y (r • u) < ⊤} =
+          Ioi 0 ∩ (fun r : ℝ ↦ ‖r • u‖) ⁻¹' Iio 1 := by
+        ext r; simp only [mem_ofPred_eq, mem_inter_iff, mem_Ioi, mem_preimage, mem_Iio]
+        refine and_congr_right fun _ ↦ ?_; dsimp only [Λ]
+        constructor
+        · intro hr; by_contra hnot
+          rw [ite_eq_right_iff.mpr fun h ↦ absurd h (not_or.mpr ⟨hs_le, hnot⟩)] at hr
+          exact (lt_irrefl ⊤) hr
+        · intro hr; rw [ite_eq_left_iff.mpr fun h ↦ absurd (Or.inr hr) h]
+          exact EReal.coe_lt_top _
+      rw [hset]
+      exact isOpen_Ioi.inter (isOpen_Iio.preimage ((continuous_id.smul continuous_const).norm))
+  refine ⟨hb_ass, hstar, hHLit, hnotS, ha_lsc, hb_open, ?_, ?_⟩
+  · intro k hk
+    have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr (by omega)
+    set L : ℝ := 1 / (10 * (k : ℝ))
+    have hL_pos : 0 < L := by positivity
+    have hL_le : L ≤ 1 / 10 := div_le_div_of_nonneg_left (by norm_num) (by norm_num)
+      (le_mul_of_one_le_right (by norm_num) (by exact_mod_cast hk))
+    let y₀ : ℝ → ℝ := fun s ↦
+      (100 + (k : ℝ)) * min (max s 0) L + 100 * min (max (s - L) 0) (1 / 10 - L)
+    let u₀ : ℝ → ℝ := fun s ↦
+      if s ≤ L then 100 + (k : ℝ) else if s ≤ 1 / 10 then 100 else 0
+    have hy₀_eq_y : y_k k = fin1Equiv.symm ∘ y₀ := rfl
+    have hu₀_eq_u : u_k k = fin1Equiv.symm ∘ u₀ := rfl
+    have hy₀_lip : LipschitzWith (Real.toNNReal (200 + (k : ℝ))) y₀ := by
+      rw [lipschitzWith_iff_dist_le_mul]; intro s₁ s₂
+      rw [Real.dist_eq, Real.dist_eq, Real.coe_toNNReal _ (by positivity)]
+      have h1 := abs_clamp_sub_le 0 L s₁ s₂
+      have h2 : |min (max (s₁ - L) 0) (1 / 10 - L) - min (max (s₂ - L) 0) (1 / 10 - L)| ≤
+          |s₁ - s₂| := by
+        simpa [sub_sub_sub_cancel_right] using abs_clamp_sub_le 0 (1 / 10 - L) (s₁ - L) (s₂ - L)
+      have hsub : y₀ s₁ - y₀ s₂ = (100 + (k : ℝ)) * (min (max s₁ 0) L - min (max s₂ 0) L) +
+          100 * (min (max (s₁ - L) 0) (1 / 10 - L) - min (max (s₂ - L) 0) (1 / 10 - L)) := by
+        dsimp only [y₀]; ring
+      rw [hsub]; refine (abs_add_le _ _).trans ?_
+      rw [abs_mul, abs_mul, abs_of_pos (show (0 : ℝ) < 100 + k by positivity),
+        abs_of_pos (show (0 : ℝ) < 100 by norm_num)]
+      linarith [mul_le_mul_of_nonneg_left h1 (show (0 : ℝ) ≤ 100 + k by positivity),
+        mul_le_mul_of_nonneg_left h2 (by norm_num : (0 : ℝ) ≤ 100)]
+    have hae_deriv_y0 : ∀ᵐ s ∂volume.restrict (Icc (0 : ℝ) 1), HasDerivAt y₀ (u₀ s) s := by
+      have hnull : (({0, L, 1 / 10, 1} : Set ℝ)ᶜ) ∈ ae (volume.restrict (Icc (0 : ℝ) 1)) := by
+        rw [mem_ae_iff, compl_compl]
+        exact measure_mono_null (fun _ hx ↦ hx) (Set.Finite.measure_zero (by simp) _)
+      filter_upwards [ae_restrict_mem measurableSet_Icc, hnull] with s hsI hs_ne
+      simp only [mem_compl_iff, mem_insert_iff, mem_singleton_iff, not_or] at hs_ne
+      rcases hs_ne with ⟨hs0, hsL, hs10, hs1⟩
+      rcases lt_or_gt_of_ne hsL with hltL | hgtL
+      · have hs_mem : s ∈ Ioo 0 L := ⟨lt_of_le_of_ne hsI.1 (Ne.symm hs0), hltL⟩
+        have hu₀s : u₀ s = 100 + (k : ℝ) := by
+          dsimp only [u₀]; rw [ite_eq_left_iff.mpr fun h ↦ absurd hs_mem.2.le h]
+        have hd : HasDerivAt (fun τ ↦ (100 + (k : ℝ)) * τ) (100 + (k : ℝ)) s := by
+          simpa using (hasDerivAt_id s).const_mul (100 + (k : ℝ))
+        rw [hu₀s]; refine hd.congr_of_eventuallyEq
+          (Eventually.mono (Ioo_mem_nhds hs_mem.1 hs_mem.2) fun τ hτ ↦ ?_)
+        dsimp only [y₀]
+        rw [max_eq_left hτ.1.le, min_eq_left hτ.2.le, max_eq_right (sub_nonpos.mpr hτ.2.le),
+          min_eq_left (by linarith [hL_le]), mul_zero, add_zero]
+      · rcases lt_or_gt_of_ne hs10 with hlt10 | hgt10
+        · have hs_mem : s ∈ Ioo L (1 / 10) := ⟨hgtL, hlt10⟩
+          have hu₀s : u₀ s = 100 := by
+            dsimp only [u₀]
+            rw [ite_eq_right_iff.mpr fun h ↦ absurd h (not_le.mpr hs_mem.1),
+              ite_eq_left_iff.mpr fun h ↦ absurd hs_mem.2.le h]
+          have hd : HasDerivAt (fun τ ↦ (100 + (k : ℝ)) * L + 100 * (τ - L)) 100 s := by
+            simpa using (((hasDerivAt_id s).sub_const L).const_mul (100 : ℝ)).const_add
+              ((100 + (k : ℝ)) * L)
+          rw [hu₀s]; refine hd.congr_of_eventuallyEq
+            (Eventually.mono (Ioo_mem_nhds hs_mem.1 hs_mem.2) fun τ hτ ↦ ?_)
+          dsimp only [y₀]
+          rw [max_eq_left (hL_pos.le.trans hτ.1.le), min_eq_right hτ.1.le,
+            max_eq_left (sub_nonneg.mpr hτ.1.le), min_eq_left (by linarith [hτ.2])]
+        · have hs_mem : s ∈ Ioo (1 / 10) 1 := ⟨hgt10, lt_of_le_of_ne hsI.2 hs1⟩
+          have hu₀s : u₀ s = 0 := by
+            dsimp only [u₀]
+            rw [ite_eq_right_iff.mpr fun h ↦ absurd h (not_le.mpr (hL_le.trans_lt hs_mem.1)),
+              ite_eq_right_iff.mpr fun h ↦ absurd h (not_le.mpr hs_mem.1)]
+          rw [hu₀s]
+          refine (hasDerivAt_const s
+              ((100 + (k : ℝ)) * L + 100 * (1 / 10 - L))).congr_of_eventuallyEq
+            (Eventually.mono (Ioo_mem_nhds hs_mem.1 hs_mem.2) fun τ hτ ↦ ?_)
+          dsimp only [y₀]
+          rw [max_eq_left (by linarith [hτ.1]), min_eq_right (hL_le.trans hτ.1.le),
+            max_eq_left (by linarith [hL_le, hτ.1]), min_eq_right (by linarith [hτ.1])]
+    have hae_deriv : ∀ᵐ s ∂volume.restrict (Icc (0 : ℝ) 1), deriv (y_k k) s = u_k k s := by
+      filter_upwards [hae_deriv_y0] with s hs; rw [hy₀_eq_y, hu₀_eq_u]
+      let Lmap := fin1Equiv.symm.toContinuousLinearEquiv.toContinuousLinearMap
+      exact (Lmap.hasFDerivAt.comp_hasDerivAt s hs).deriv
+    have hu_aem : AEMeasurable (u_k k) (volume.restrict (Icc (0 : ℝ) 1)) := by
+      rw [hu₀_eq_u]
+      exact (fin1Equiv.symm.continuous.measurable.comp (Measurable.ite measurableSet_Iic
+        measurable_const (Measurable.ite measurableSet_Iic measurable_const
+        measurable_const))).aemeasurable
+    have hu₀_bd : ∀ s, |u₀ s| ≤ 100 + (k : ℝ) := fun s ↦ by
+      dsimp only [u₀]; split_ifs
+      · rw [abs_of_pos (by positivity)]
+      · rw [abs_of_pos (by norm_num)]; linarith
+      · rw [abs_zero]; positivity
+    have hyk_w11 : MemW11 0 1 (y_k k) := by
+      rw [memW11_iff]
+      refine ⟨(hy₀_eq_y ▸ fin1Equiv.symm.lipschitzWith.comp hy₀_lip)
+        |>.lipschitzOnWith.absolutelyContinuousOnInterval, ?_⟩
+      have hu_bd : ∀ s, ‖u_k k s‖ ≤ 100 + (k : ℝ) := fun s ↦ by
+        rw [hu₀_eq_u]; dsimp only [Function.comp_apply]; rw [norm_fin1Equiv_symm]; exact hu₀_bd s
+      have : IsFiniteMeasure (volume.restrict (Icc (0 : ℝ) 1)) := ⟨by simp⟩
+      exact (MemLp.of_bound hu_aem.aestronglyMeasurable (100 + (k : ℝ))
+        (Eventually.of_forall hu_bd)).ae_eq (Filter.EventuallyEq.symm hae_deriv)
+    have hyk_0 : y_k k 0 = 0 := by
+      rw [hy₀_eq_y]; dsimp only [Function.comp_apply, y₀]
+      rw [max_self, min_eq_left hL_pos.le, max_eq_right (by linarith),
+        min_eq_left (by linarith [hL_le])]; simp
+    have hy₀_1 : y₀ 1 = 101 / 10 := by
+      dsimp only [y₀]
+      rw [max_eq_left zero_le_one, min_eq_right (hL_le.trans (by norm_num)),
+        max_eq_left (by linarith [hL_le]), min_eq_right (by linarith [hL_le])]
+      have hLk : (k : ℝ) * L = 1 / 10 := by dsimp only [L]; field_simp [hk_pos.ne']
+      linarith
+    have hΛ_uk_eq : (fun s ↦ Λ s (y_k k s) (u_k k s)) =
+        fun s ↦ ((10 * u₀ s - (if s ≤ 1 / 10 then 2 else 0) : ℝ) : EReal) := by
+      ext s; have hu_eq : u_k k s = fin1Equiv.symm (u₀ s) := rfl
+      rw [hu_eq]; dsimp only [Λ, Λ₀]
+      have hnorm_u : ‖fin1Equiv.symm (u₀ s)‖ = |u₀ s| := norm_fin1Equiv_symm _
+      by_cases hs10 : s ≤ 1 / 10
+      · have hu_ge100 : ¬ ‖fin1Equiv.symm (u₀ s)‖ < 100 := by
+          rw [hnorm_u]; dsimp only [u₀]
+          split_ifs <;> [rw [abs_of_pos (by positivity)];
+            rw [abs_of_pos (by norm_num)]] <;> linarith
+        have hu_pos_u0 : 0 ≤ u₀ s := by dsimp only [u₀]; split_ifs <;> linarith
+        rw [ite_eq_left_iff.mpr fun h ↦ absurd (Or.inl hs10) h,
+          ite_eq_right_iff.mpr fun h ↦ absurd h hu_ge100,
+          hnorm_u, abs_of_nonneg hu_pos_u0, ite_eq_left_iff.mpr fun h ↦ absurd hs10 h]
+      · have hu0_val : u₀ s = 0 := by
+          dsimp only [u₀]
+          rw [ite_eq_right_iff.mpr fun h ↦ absurd h (not_le.mpr (hL_le.trans_lt (not_le.mp hs10))),
+            ite_eq_right_iff.mpr fun h ↦ absurd h hs10]
+        have hu_lt1 : ‖fin1Equiv.symm (u₀ s)‖ < 1 := by simp [hu0_val]
+        rw [ite_eq_left_iff.mpr fun h ↦ absurd (Or.inr hu_lt1) h,
+          ite_eq_left_iff.mpr fun h ↦ absurd (by linarith : ‖fin1Equiv.symm (u₀ s)‖ < 100) h,
+          hnorm_u, hu0_val, ite_eq_right_iff.mpr fun h ↦ absurd h hs10]; simp
+    have hint_u₀ : IntegrableOn u₀ (Icc (0 : ℝ) 1) volume := by
+      have hm : Measurable u₀ := Measurable.ite measurableSet_Iic measurable_const
+        (Measurable.ite measurableSet_Iic measurable_const measurable_const)
+      refine (integrableOn_const (C := 100 + (k : ℝ)) (hs := measure_Icc_lt_top.ne)).mono'
+        hm.aestronglyMeasurable (Eventually.of_forall fun s ↦ ?_)
+      rw [Real.norm_eq_abs]; exact hu₀_bd s
+    have hint_u₀_val : ∫ s in Icc (0 : ℝ) 1, u₀ s ∂volume = 101 / 10 := by
+      have hsub := ((memW11_iff ..).mp
+        (memW11_comp_linearIsometryEquiv fin1Equiv hyk_w11)).1.integral_deriv_eq_sub
+      rw [show (fin1Equiv ∘ y_k k) 0 = 0 by simp [hyk_0],
+        show (fin1Equiv ∘ y_k k) 1 = 101 / 10 by simp [hy₀_eq_y, hy₀_1], sub_zero,
+        intervalIntegral.integral_of_le zero_le_one, Measure.restrict_congr_set Ioc_ae_eq_Icc]
+        at hsub
+      rw [← hsub]; refine setIntegral_congr_ae measurableSet_Icc ?_
+      rw [ae_restrict_iff' measurableSet_Icc] at hae_deriv_y0
+      filter_upwards [hae_deriv_y0] with s hs hsI; exact (hs hsI).deriv.symm
+    have hint_ind : IntegrableOn (fun s : ℝ ↦ if s ≤ 1 / 10 then (2 : ℝ) else 0)
+        (Icc (0 : ℝ) 1) volume :=
+      (integrableOn_const (C := (2 : ℝ)) (hs := measure_Icc_lt_top.ne)).mono'
+        (Measurable.ite measurableSet_Iic measurable_const measurable_const).aestronglyMeasurable
+        (Eventually.of_forall fun s ↦ by rw [Real.norm_eq_abs]; split_ifs <;> norm_num)
+    have hint_ind_val :
+        ∫ s in Icc (0 : ℝ) 1, (if s ≤ 1 / 10 then (2 : ℝ) else 0) ∂volume = 1 / 5 := by
+      have heq : Set.indicator (Iic (1 / 10 : ℝ)) (fun _ : ℝ ↦ (2 : ℝ)) =
+          fun s ↦ if s ≤ 1 / 10 then (2 : ℝ) else 0 := funext fun _ ↦ by simp [Set.indicator_apply]
+      rw [← heq, setIntegral_indicator measurableSet_Iic,
+        show (Icc (0 : ℝ) 1 ∩ Iic (1 / 10 : ℝ)) = Icc 0 (1 / 10) from by
+          ext s; simp only [mem_inter_iff, mem_Iic, mem_Icc]
+          exact ⟨fun h ↦ ⟨h.1.1, h.2⟩, fun h ↦ ⟨⟨h.1, by linarith [h.2]⟩, h.2⟩⟩,
+        setIntegral_const, Real.volume_real_Icc_of_le (by norm_num)]; norm_num
+    have hint_run : erealSetIntegral (fun s ↦ Λ s (y_k k s) (u_k k s)) 0 1 =
+        ((100.8 : ℝ) : EReal) := by
+      let f : ℝ → ℝ := fun s ↦ 10 * u₀ s - (if s ≤ 1 / 10 then 2 else 0)
+      have hint_f : IntegrableOn f (Icc (0 : ℝ) 1) volume := (hint_u₀.const_mul 10).sub hint_ind
+      rw [hΛ_uk_eq, erealSetIntegral_coe_eq_integral hint_f]; dsimp only [f]
+      rw [integral_sub (hint_u₀.const_mul 10) hint_ind, integral_const_mul, hint_u₀_val,
+        hint_ind_val]; congr 1; norm_num
+    have hcost_k : bolzaCost 0 1 Λ g (y_k k) (u_k k) = ((9999.8 : ℝ) : EReal) := by
+      rw [bolzaCost_def, hint_run]; dsimp only [g]
+      rw [show (y_k k 1).ofLp 0 = 101 / 10 from hy₀_1, ← EReal.coe_add]; congr 1; norm_num
+    have hadm_k : IsBolzaAdmissible 0 1 Λ b univ univ g 0 (y_k k) (u_k k) := by
+      rw [isBolzaAdmissible_iff]
+      refine ⟨hyk_w11, hu_aem, Eventually.mono hae_deriv fun s hs ↦ by simp [hs, b],
+        hyk_0, Eventually.of_forall fun _ ↦ mem_univ _, fun _ _ ↦ mem_univ _,
+        by rw [hcost_k]; exact EReal.coe_lt_top _⟩
+    refine ⟨?_, ?_, ?_⟩
+    · rw [isBolzaMin_iff]; refine ⟨hadm_k, fun y u hadm ↦ ?_⟩; rw [hcost_k]
+      have hadm' := (isBolzaAdmissible_iff ..).mp hadm
+      by_cases hcost_top : bolzaCost 0 1 Λ g y u = ⊤
+      · rw [hcost_top]; exact le_top
+      have hint_lt : erealSetIntegral (fun s ↦ Λ s (y s) (u s)) 0 1 < ⊤ := by
+        rw [bolzaCost_def] at hcost_top; by_contra! htop
+        rw [top_le_iff.mp htop, EReal.top_add_of_ne_bot (EReal.coe_ne_bot _)] at hcost_top
+        exact hcost_top rfl
+      have hneg_lt : ∫⁻ s in Icc (0 : ℝ) 1, (-Λ s (y s) (u s)).toENNReal ∂volume < ⊤ := by
+        have h0 : (fun s ↦ (-Λ s (y s) (u s)).toENNReal) = fun _ ↦ 0 := funext fun s ↦ by
+          apply EReal.toENNReal_of_nonpos
+          have hnn : (0 : EReal) ≤ Λ s (y s) (u s) := by
+            dsimp only [Λ]; split_ifs
+            · refine EReal.coe_nonneg.mpr ?_; dsimp only [Λ₀]
+              split_ifs with hu <;> [positivity; linarith [not_lt.mp hu]]
+            · exact le_top
+          simpa using EReal.neg_le_neg_iff.mpr hnn
+        rw [h0, lintegral_zero]; exact ENNReal.zero_lt_top
+      obtain ⟨hfin_ae, hint_real, hrun_eq⟩ := erealSetIntegral_lt_top_implies_integrableOn
+        (aeMeasurable_comp_pair hmeas hadm'.1.continuousOn hadm'.2.1)
+        (Eventually.of_forall fun s ↦ hnb s (y s) (u s)) hneg_lt hint_lt
+      let v₀ : ℝ → ℝ := fin1Equiv ∘ u; let z₀ : ℝ → ℝ := fin1Equiv ∘ y
+      have hv₀_int : IntegrableOn v₀ (Icc (0 : ℝ) 1) volume := by
+        refine (hint_real.add (integrableOn_const (C := (1 : ℝ))
+          (hs := measure_Icc_lt_top.ne))).mono'
+          (fin1Equiv.continuous.measurable.comp_aemeasurable hadm'.2.1).aestronglyMeasurable ?_
+        filter_upwards [hfin_ae] with s hs_fin
+        have hΛ_ge : 9 * ‖u s‖ ≤ (Λ s (y s) (u s)).toReal := by
+          by_cases hdom : s ≤ 1 / 10 ∨ ‖u s‖ < 1
+          · dsimp only [Λ]; rw [ite_eq_left_iff.mpr fun h ↦ absurd hdom h, EReal.toReal_coe]
+            dsimp only [Λ₀]
+            split_ifs with hu100 <;> [nlinarith [norm_nonneg (u s)]; linarith [not_lt.mp hu100]]
+          · dsimp only [Λ] at hs_fin; rw [ite_eq_right_iff.mpr fun h ↦ absurd h hdom] at hs_fin
+            exact absurd hs_fin (lt_irrefl ⊤)
+        rw [Real.norm_eq_abs]; change |fin1Equiv (u s)| ≤ (Λ s (y s) (u s)).toReal + 1
+        rw [abs_fin1Equiv (u s)]; linarith [norm_nonneg (u s)]
+      have hz₀_deriv : ∀ᵐ s ∂volume.restrict (Icc (0 : ℝ) 1), deriv z₀ s = v₀ s := by
+        filter_upwards [hadm'.2.2.1] with s hs
+        dsimp only [z₀, v₀]; rw [deriv_comp_linearIsometryEquiv fin1Equiv y s, hs]; simp [b]
+      have hz₀_1 : z₀ 1 = ∫ s in Icc (0 : ℝ) 1, v₀ s ∂volume := by
+        have hsub := ((memW11_iff ..).mp
+          (memW11_comp_linearIsometryEquiv fin1Equiv hadm'.1)).1.integral_deriv_eq_sub
+        rw [show (fin1Equiv ∘ y) 0 = 0 by simp [hadm'.2.2.2.1], sub_zero,
+          intervalIntegral.integral_of_le zero_le_one, Measure.restrict_congr_set Ioc_ae_eq_Icc]
+          at hsub
+        dsimp only [z₀, v₀]; rw [← hsub]; refine setIntegral_congr_ae measurableSet_Icc ?_
+        rw [ae_restrict_iff' measurableSet_Icc] at hz₀_deriv
+        filter_upwards [hz₀_deriv] with s hs hsI; exact hs hsI
+      have hpw_lb : ∀ᵐ s ∂volume.restrict (Icc (0 : ℝ) 1),
+          10 * v₀ s - (if s ≤ 1 / 10 then (2 : ℝ) else 0) ≤ (Λ s (y s) (u s)).toReal := by
+        filter_upwards [hfin_ae] with s hs_fin
+        have hv_le_norm : v₀ s ≤ ‖u s‖ := by
+          dsimp only [v₀]; rw [Function.comp_apply, ← abs_fin1Equiv (u s)]; exact le_abs_self _
+        by_cases hdom : s ≤ 1 / 10 ∨ ‖u s‖ < 1
+        · dsimp only [Λ]; rw [ite_eq_left_iff.mpr fun h ↦ absurd hdom h, EReal.toReal_coe]
+          dsimp only [Λ₀]; split_ifs with hs10 hu100 hu100'
+          · linarith [norm_nonneg (u s)]
+          · linarith
+          · linarith [norm_nonneg (u s)]
+          · exact absurd (hdom.resolve_left hs10) (not_lt.mpr (by linarith [not_lt.mp hu100']))
+        · dsimp only [Λ] at hs_fin; rw [ite_eq_right_iff.mpr fun h ↦ absurd h hdom] at hs_fin
+          exact absurd hs_fin (lt_irrefl ⊤)
+      have hint_lb := setIntegral_mono_ae_restrict ((hv₀_int.const_mul 10).sub hint_ind) hint_real
+        hpw_lb
+      dsimp only [Pi.sub_apply] at hint_lb
+      rw [integral_sub (hv₀_int.const_mul 10) hint_ind, integral_const_mul, ← hz₀_1,
+        hint_ind_val] at hint_lb
+      have hrun_coe : erealSetIntegral (fun s ↦ Λ s (y s) (u s)) 0 1 =
+          ((∫ s in Icc (0 : ℝ) 1, (Λ s (y s) (u s)).toReal ∂volume : ℝ) : EReal) := by
+        rw [← hrun_eq, EReal.coe_toReal hint_lt.ne (erealSetIntegral_ne_bot hneg_lt)]
+      rw [bolzaCost_def, hrun_coe]; dsimp only [g]; rw [← EReal.coe_add, EReal.coe_le_coe_iff]
+      change 9999.8 ≤
+        (∫ s in Icc (0 : ℝ) 1, (Λ s (y s) (u s)).toReal ∂volume) + 10 * max (1000 - z₀ 1) 0
+      linarith [le_max_left (1000 - z₀ 1) 0]
+    · rw [hint_run]; exact EReal.coe_le_coe_iff.mpr (by norm_num)
+    · intro χ
+      have h_euclid_le : ∀ ω, distChi Λ 0 1 .euclid ω ≤ distChi Λ 0 1 χ ω := fun ω ↦ by
+        cases χ
+        · exact le_rfl
+        · exact distChi_euclid_le_control Λ 0 1 ω
+        · exact (distChi_euclid_le_control Λ 0 1 ω).trans (distChi_control_le_infty Λ 0 1 ω)
+      have hnull : (({0, 1 / 10, 1} : Set ℝ)ᶜ) ∈ ae (volume.restrict (Icc (0 : ℝ) 1)) := by
+        rw [mem_ae_iff, compl_compl]
+        exact measure_mono_null (fun _ hx ↦ hx) (Set.Finite.measure_zero (by simp) _)
+      filter_upwards [ae_restrict_mem measurableSet_Icc, hnull] with s hsI hs_ne
+      simp only [mem_compl_iff, mem_insert_iff, mem_singleton_iff, not_or] at hs_ne
+      rcases hs_ne with ⟨hs0, hs10, hs1⟩
+      rcases lt_or_gt_of_ne hs10 with hs_lt10 | hs_gt10
+      · set ρ : ℝ := min s (1 / 10 - s)
+        have hρ_pos : 0 < ρ := lt_min (lt_of_le_of_ne hsI.1 (Ne.symm hs0)) (by linarith)
+        refine ⟨ρ, hρ_pos, (le_distChi_euclid_iff.mpr fun ω' hω' hdist ↦ ?_).trans (h_euclid_le _)⟩
+        have hds : |s - ω'.1| < ρ := by
+          rw [← Real.sqrt_sq_eq_abs]
+          exact (Real.sqrt_le_sqrt (by
+            linarith [sq_nonneg ‖y_k k s - ω'.2.1‖, sq_nonneg ‖u_k k s - ω'.2.2‖])).trans_lt
+            hdist
+        have hω'10 : ω'.1 ≤ 1 / 10 := by linarith [(abs_lt.mp hds).1, min_le_right s (1 / 10 - s)]
+        refine (mem_domLambda_iff ..).mpr ⟨hω', ?_⟩
+        dsimp only [Λ]; rw [ite_eq_left_iff.mpr fun h ↦ absurd (Or.inl hω'10) h]
+        exact EReal.coe_lt_top _
+      · set ρ : ℝ := min (min (s - 1 / 10) (1 - s)) 1
+        have hρ_pos : 0 < ρ :=
+          lt_min (lt_min (by linarith) (by linarith [lt_of_le_of_ne hsI.2 hs1])) zero_lt_one
+        have hu_zero : u_k k s = 0 := by
+          rw [hu₀_eq_u]; dsimp only [Function.comp_apply, u₀]
+          rw [ite_eq_right_iff.mpr fun h ↦ absurd h (not_le.mpr (hL_le.trans_lt hs_gt10)),
+            ite_eq_right_iff.mpr fun h ↦ absurd h (not_le.mpr hs_gt10)]; simp
+        refine ⟨ρ, hρ_pos, (le_distChi_euclid_iff.mpr fun ω' hω' hdist ↦ ?_).trans (h_euclid_le _)⟩
+        have hdu : ‖u_k k s - ω'.2.2‖ < ρ := by
+          rw [← Real.sqrt_sq (norm_nonneg _)]
+          exact (Real.sqrt_le_sqrt (by
+            linarith [sq_nonneg (s - ω'.1), sq_nonneg (‖y_k k s - ω'.2.1‖)])).trans_lt hdist
+        rw [hu_zero, zero_sub, norm_neg] at hdu
+        refine (mem_domLambda_iff ..).mpr ⟨hω', ?_⟩
+        dsimp only [Λ]
+        rw [ite_eq_left_iff.mpr fun h ↦ absurd (Or.inr (hdu.trans_le (min_le_right _ _))) h]
+        exact EReal.coe_lt_top _
+  · rintro ⟨νbar, _, hk_bd⟩
+    set k : ℕ := Nat.ceil νbar + 1; have hk1 : 1 ≤ k := by omega
+    have hk_gt : νbar < 100 + (k : ℝ) := by
+      have h1 := Nat.le_ceil νbar; have h2 : (k : ℝ) = (Nat.ceil νbar : ℝ) + 1 := by simp [k]
+      linarith
+    set L : ℝ := 1 / (10 * (k : ℝ)); have hL_pos : 0 < L := by positivity
+    have hL_le1 : L ≤ 1 := div_le_one_of_le₀
+      (by nlinarith [show (1 : ℝ) ≤ (k : ℝ) from by exact_mod_cast hk1]) (by positivity)
+    have hae_false : ∀ᵐ s ∂volume.restrict (Icc 0 L), False := by
+      filter_upwards
+        [ae_restrict_of_ae_restrict_of_subset (Icc_subset_Icc_right hL_le1) (hk_bd k hk1),
+        ae_restrict_mem measurableSet_Icc] with s hs_bd hsI
+      have hnorm : ‖u_k k s‖ = 100 + (k : ℝ) := by
+        change ‖fin1Equiv.symm (if s ≤ L then 100 + (k : ℝ) else
+          if s ≤ 1 / 10 then 100 else 0)‖ = 100 + (k : ℝ)
+        rw [ite_eq_left_iff.mpr fun h ↦ absurd hsI.2 h, norm_fin1Equiv_symm,
+          abs_of_pos (by positivity)]
+      linarith
+    rw [ae_iff] at hae_false
+    simp only [not_false_eq_true, Set.ofPred_true, Measure.restrict_apply_univ] at hae_false
+    exact (by rw [Real.volume_Icc, ENNReal.ofReal_pos]; linarith :
+      0 < volume (Icc (0 : ℝ) L)).ne' hae_false
+
+end Errata5Theorem41LiteralS
+
+end Papers.arxiv_2201_06158
 end

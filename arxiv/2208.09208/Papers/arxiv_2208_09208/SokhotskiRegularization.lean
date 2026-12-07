@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mihail Nedjalkov, Mauro Ballicchia, Robert
-   Kosik, Josef Weinbub, "Gauge-Invariant Semi-Discrete Wigner Theory", arXiv:2208.09208,
+   Kosik, Josef Weinbub, "Gauge-Invariant Semi-Discrete Wigner Theory", arXiv:2208.09208 (v3),
    https://arxiv.org/abs/2208.09208, DOI: https://doi.org/10.1103/PhysRevA.106.052213. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -32,7 +32,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 # Sokhotski--Plemelj Regularization of the Long-Coherence Magnetic Integral
 
 This module formalizes Appendix D of *Gauge-Invariant Semi-Discrete Wigner Theory*
-(`arXiv:2208.09208v1`, Phys. Rev. A 106, 052213 (2022)) on canonical `Mathlib` and
+(`arXiv:2208.09208v3`, Phys. Rev. A 106, 052213 (2022)) on canonical `Mathlib` and
 `PaperLib.Analysis.Complex.SokhotskiLimit` carriers under standard Lean axioms.
 
 ## Main declarations
@@ -47,15 +47,15 @@ This module formalizes Appendix D of *Gauge-Invariant Semi-Discrete Wigner Theor
   `Papers.arxiv_2208_09208.erratum3_IbyParts_printed_sign_counterexample`: integration-by-parts
   evaluation into Sokhotski--Plemelj Cauchy and Lorentzian (Poisson) kernels, together with a
   smooth compactly supported genuine-carrier counterexample to the printed leading minus sign in
-  `\eqref{IbyParts}`.
+  Eq. (D2).
 * `Papers.arxiv_2208_09208.tendsto_regularizedFirstMagneticIntegral_sokhotski`,
   `Papers.arxiv_2208_09208.tendsto_regularizedFirstMagneticIntegral_magneticCouplingConst`:
   right-hand (`α → 0⁺`) Sokhotski--Plemelj limit recovering `(B(y) e / m) P_x ∂_{P_y} f_w`.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2208.09208v1`):
-* Appendix D, `main.tex:1264-1337` and `\eqref{IbyParts}`:
+In `main.tex` (`arXiv:2208.09208v3`):
+* Appendix D, `main.tex:1264-1337` and Eq. (D2):
   `magneticCouplingConst`, `regularizedFirstMagneticIntegral`, `printedIbyPartsRHS`,
   `repairedIbyPartsRHS`, `regularizedFirstMagneticIntegral_eq_repairedIbyPartsRHS`,
   `regularizedFirstMagneticIntegral_eq_poisson`, `erratum3_IbyParts_printed_sign_counterexample`,
@@ -64,15 +64,15 @@ In `main.tex` (`arXiv:2208.09208v1`):
 
 ## Formalization Notes
 
-* In Appendix D (`\eqref{IbyParts}`, `main.tex` line 1307), the final displayed right-hand side
+* In Appendix D (Eq. (D2), `main.tex` line 1307), the final displayed right-hand side
   carries a leading minus sign `-ℏ C P_x / (2π)`: integrating by parts in `ξ_y` and evaluating the
   damped half-line Laplace--Fourier integrals yields `+(ℏ C P_x / (2π))` (proved in
   `regularizedFirstMagneticIntegral_eq_repairedIbyPartsRHS`, with concrete smooth compactly
   supported bump counterexample `erratum3_IbyParts_printed_sign_counterexample`). When passing to
   the `α → 0⁺` limit in line 1333, the source omits the chain-rule minus sign in
   `∂_{ξ_y}[f_w(P_y - ξ_y)] = -(∂_{P_y} f_w)(P_y - ξ_y)`, canceling the sign discrepancy in
-  `\eqref{IbyParts}` so that the final limit `I = (B(y) e / m) P_x ∂_{P_y} f_w` (`main.tex` line
-  1333 and `\eqref{firstmagneticI}`) holds as stated.
+  Eq. (D2) so that the final limit `I = (B(y) e / m) P_x ∂_{P_y} f_w` (`main.tex` line
+  1333 and Eq. (D5)) holds as stated.
 -/
 
 public noncomputable section

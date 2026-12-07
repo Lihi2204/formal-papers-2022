@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cheng Cheng, Yang Chen, Jeon Yu Lee, Qiyu
-   Sun, "Graph Fourier transforms on directed product graphs", arXiv:2209.01336 (v1),
+   Sun, "Graph Fourier transforms on directed product graphs", arXiv:2209.01336 (v2),
    https://arxiv.org/abs/2209.01336. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import PaperLib.Combinatorics.Digraph.RootedForest
 # Undirected Spectral Coincidence and Symmetry Rigidity
 
 Formalizes the undirected specialization of $\mathcal{F}_\square$ and $\mathcal{F}_\otimes$ in
-Sections 2 and 3 of Cheng, Chen, Lee, and Sun (`arXiv:2209.01336v1`), together with Theorem 3.3
+Sections 2 and 3 of Cheng, Chen, Lee, and Sun (`arXiv:2209.01336v2`), together with Theorem 3.3
 and Appendix C, plus non-vacuity and sharpness
 witnesses.
 
@@ -55,7 +55,7 @@ witnesses.
 
 Formalizes eqs. , ,
 , Theorem , and Appendix  of
-`arXiv:2209.01336v1`.
+`arXiv:2209.01336v2`.
 
 ## Formalization notes
 

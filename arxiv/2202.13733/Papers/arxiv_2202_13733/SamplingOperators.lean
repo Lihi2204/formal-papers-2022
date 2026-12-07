@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaspard Beugnot, Julien Mairal, Alessandro
-   Rudi, "On the Benefits of Large Learning Rates for Kernel Methods", arXiv:2202.13733 (v1),
+   Rudi, "On the Benefits of Large Learning Rates for Kernel Methods", arXiv:2202.13733 (v2),
    https://arxiv.org/abs/2202.13733. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2202_13733.Defs
 
 RKHS feature maps, kernel Gram matrices, empirical covariance and sampling operators, square
 completion for kernel ridge regression, dual `ℝ^n` gradient descent recurrences, and spectral filter
-residuals for `arXiv:2202.13733v1` under standard Lean axioms.
+residuals for `arXiv:2202.13733v2` under standard Lean axioms.
 
 ## Main declarations
 - `rkhsFeature`, `kernelMatrix`, `posSemidef_kernelMatrix`, `rkhsEmpiricalRisk`, `empiricalCovOp`,
@@ -35,7 +35,7 @@ residuals for `arXiv:2202.13733v1` under standard Lean axioms.
   recurrences, and spectral filter residual identity.
 
 ## Source correspondence
-- `arXiv:2202.13733v1`, `main.tex` (`\label{eq:def_empirical_risk}`,
+- `arXiv:2202.13733v2`, `main.tex` (`\label{eq:def_empirical_risk}`,
   `\label{eq:def_empirical_covariance}`, `\label{eq:def_empirical_risk_quadratic}`);
   `sections/useful_operators.tex` (`\label{sec:appendix_operators}`,
   `\label{eq:relation_alpha_theta}`); `sections/appendix.tex`
@@ -46,7 +46,7 @@ residuals for `arXiv:2202.13733v1` under standard Lean axioms.
 
 ## Formalization notes
 1. **Regularized quadratic operator (`main.tex` `\label{eq:def_empirical_risk_quadratic}`, line 479,
-   `arXiv:2202.13733v1`)**: Writes `(1 / 2) ‖θ - θ̂‖_T² + L̂*` with `L̂*` depending on `λ` via
+   `arXiv:2202.13733v2`)**: Writes `(1 / 2) ‖θ - θ̂‖_T² + L̂*` with `L̂*` depending on `λ` via
    `(K / n + λ I_n)⁻¹`; for `λ > 0`, matching `rkhsEmpiricalRisk` requires `T + λ I_H`
    (`rkhsEmpiricalRisk_eq_empiricalLoss`), reducing to `T` with `L̂* = 0` when `λ = 0`.
 -/

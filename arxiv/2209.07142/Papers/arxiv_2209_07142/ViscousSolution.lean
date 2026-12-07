@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Abhishek Das, "Explicit structure of the vanishing viscosity limits with initial data consisting
-of delta-distributions starting from two point sources", arXiv:2209.07142 (v1),
+of delta-distributions starting from two point sources", arXiv:2209.07142 (v2),
 https://arxiv.org/abs/2209.07142. Original paper copyright (c) 2022 Abhishek Das, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,7 +17,7 @@ public import Mathlib.MeasureTheory.Function.StronglyMeasurable.Basic
 
 This module formalizes the explicit viscous heat-kernel solutions, generalized Hopf–Cole
 potentials, uniform bounds, spatial smoothness, and joint spacetime regularity for the modified
-adhesion system from Abhishek Das's paper `arXiv:2209.07142v1` (Section 2):
+adhesion system from Abhishek Das's paper `arXiv:2209.07142v2` (Section 2):
 
 * the explicit heat-kernel solutions `heatV` and `heatS` to the linear heat equations
   `V_t = (ε / 2) V_{xx}` and `S_t = (ε / 2) S_{xx}`;

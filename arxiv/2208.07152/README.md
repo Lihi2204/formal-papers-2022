@@ -1,5 +1,7 @@
 # Some Remarks on Characterization of t-Normed Integrals on Compacta
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Taras Radul, *"Some remarks on characterization of t-normed integrals on
 compacta"* ([arXiv:2208.07152](https://arxiv.org/abs/2208.07152), 2022-08-15). All declarations
 live strictly inside `namespace Papers.arxiv_2208_07152`.
@@ -69,7 +71,7 @@ LaTeX source of Taras Radul, *"Some remarks on characterization of t-normed inte
 - **Title**: Some remarks on characterization of t-normed integrals on compacta
 - **Author**: Taras Radul
 - **Copyright**: Copyright © 2022 Taras Radul (retained by the author under the license below)
-- **Source**: [arXiv:2208.07152](https://arxiv.org/abs/2208.07152) (`arXiv:2208.07152`, 2022-08-15)
+- **Source**: [arXiv:2208.07152v2](https://arxiv.org/abs/2208.07152) (`arXiv:2208.07152`, 2022-08-15)
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)
   ([Legal Code](https://creativecommons.org/licenses/by/4.0/legalcode))

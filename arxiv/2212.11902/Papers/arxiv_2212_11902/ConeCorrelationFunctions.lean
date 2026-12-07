@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Di Persio, Yuri Kondratiev, Viktorya
-   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v1),
+   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v3),
    https://arxiv.org/abs/2212.11902. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 # Local Projections, Correlation Functions, and Position Correlations on `𝕂_0(ℝ^d)`
 
 This module formalizes Section 4.3 of *Classical gases with singular densities*
-(`arXiv:2212.11902v1`, lines 1211–1293), establishing local projections `μ^Λ` and mark-local
+(`arXiv:2212.11902v3`, lines 1211–1293), establishing local projections `μ^Λ` and mark-local
 absolute continuity on `𝕂(ℝ^d)` (Definition 4.22), comparison with `Π(ℝ^d_0 × ℝ^d)` (Lemma 4.24
 and Proposition 4.25), existence and the integral formula for the Radon–Nikodym correlation
 function `k_μ = dρ_μ / dℒ_σ` (Theorem 4.26), symmetric `n`-point correlation functions
@@ -69,7 +69,7 @@ axioms. (Proposition 4.23 is formalized in `ConeL1Extension.lean` as
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.11902v1`, Section 4.3, lines 1211–1293):
+- `main.tex` (`arXiv:2212.11902v3`, Section 4.3, lines 1211–1293):
   - Definition 4.22 (lines 1215–1228): `coneProjectionMeasure`, `IsMarkLocallyACK`.
   - Proposition 4.23 (`\label{loc_finite_pi_k}`, lines 1230–1245): proved in
     `ConeL1Extension.lean`.

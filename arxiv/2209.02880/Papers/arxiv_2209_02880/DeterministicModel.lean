@@ -32,44 +32,43 @@ import Mathlib.Tactic.Ring
 # Deterministic SAIVRD Epidemic Model (`arXiv:2209.02880`)
 
 Formalization of the six-compartment deterministic SAIVRD differential equation system
-(`\label{eq:1}`), global forward existence and uniqueness, positive invariance of the living-
-population region (`\label{thm2.1}`), and exact closed-form witnesses from Section 2 of
-Bo-Sheng Chen, Zong-Ying Wu, Yen-Jia Chen, and Jann-Long Chern, *"Data Forecasts of the
-Epidemic COVID-19 by Deterministic and Stochastic Time-Dependent Models"*
-(`arXiv:2209.02880v1`, CC BY 4.0), proved under standard Lean axioms.
+(Eq. (1)), global forward existence and uniqueness, positive invariance of the living-population
+region (Theorem 2.1), and exact closed-form witnesses from Section 2 of Bo-Sheng Chen,
+Zong-Ying Wu, Yen-Jia Chen, and Jann-Long Chern, *"Data Forecasts of the Epidemic COVID-19 by
+Deterministic and Stochastic Time-Dependent Models"* (`arXiv:2209.02880v1`, CC BY 4.0), proved
+under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.02880».saivrdInvariantSet` — positively invariant region
+- `Papers.arxiv_2209_02880.saivrdInvariantSet` — positively invariant region
   `\Omega \subseteq \mathbb{R}^6`.
-- `Papers.«arxiv-2209.02880».IsSAIVRDSolution` — six-compartment SAIVRD ODE solution predicate.
-- `Papers.«arxiv-2209.02880».saivrd_hasDerivAt_total` &
-  `Papers.«arxiv-2209.02880».saivrd_hasDerivAt_living` — derivatives of the total and living
+- `Papers.arxiv_2209_02880.IsSAIVRDSolution` — six-compartment SAIVRD ODE solution predicate.
+- `Papers.arxiv_2209_02880.saivrd_hasDerivAt_total` &
+  `Papers.arxiv_2209_02880.saivrd_hasDerivAt_living` — derivatives of the total and living
   populations along any SAIVRD trajectory.
-- `Papers.«arxiv-2209.02880».saivrd_living_population_le`,
-  `Papers.«arxiv-2209.02880».saivrd_positively_invariant`, &
-  `Papers.«arxiv-2209.02880».saivrd_A_lower_bound` — positive invariance of the living-
+- `Papers.arxiv_2209_02880.saivrd_living_population_le`,
+  `Papers.arxiv_2209_02880.saivrd_positively_invariant`, &
+  `Papers.arxiv_2209_02880.saivrd_A_lower_bound` — positive invariance of the living-
   population bound `[0, B / \mu + N_0]`, strict positivity and exponential lower bounds of
-  `S(t)` and `A(t)`, and non-negativity of `I(t), V(t), R(t), D(t)` (`\label{thm2.1}`).
-- `Papers.«arxiv-2209.02880».saivrd_positively_invariant_of_rho_zero` — exact invariance of
+  `S(t)` and `A(t)`, and non-negativity of `I(t), V(t), R(t), D(t)` (Theorem 2.1).
+- `Papers.arxiv_2209_02880.saivrd_positively_invariant_of_rho_zero` — exact invariance of
   `\Omega` when `\rho = 0`.
-- `Papers.«arxiv-2209.02880».exists_saivrdReducedSolution`,
-  `Papers.«arxiv-2209.02880».exists_saivrdSolution`, &
-  `Papers.«arxiv-2209.02880».saivrdSolution_eqOn` — global forward existence and uniqueness of
+- `Papers.arxiv_2209_02880.exists_saivrdReducedSolution`,
+  `Papers.arxiv_2209_02880.exists_saivrdSolution`, &
+  `Papers.arxiv_2209_02880.saivrdSolution_eqOn` — global forward existence and uniqueness of
   SAIVRD solutions on `[0, \infty)`.
-- `Papers.«arxiv-2209.02880».exists_saivrdSolution_witness` — closed-form strictly-positive-
+- `Papers.arxiv_2209_02880.exists_saivrdSolution_witness` — closed-form strictly-positive-
   parameter non-vacuity witness.
-- `Papers.«arxiv-2209.02880».erratum_total_population_deriv_counterexample`,
-  `Papers.«arxiv-2209.02880».erratum_thm2_1_invariantSet_counterexample`, &
-  `Papers.«arxiv-2209.02880».thm2_1_not_invariantSet` — counterexamples and disproof refuting
-  `N'(t) = B - \mu N(t)` and `N(t) \le B / \mu + N_0` in `\label{thm2.1}` when `\rho > 0`.
+- `Papers.arxiv_2209_02880.erratum_total_population_deriv_counterexample`,
+  `Papers.arxiv_2209_02880.erratum_thm2_1_invariantSet_counterexample`, &
+  `Papers.arxiv_2209_02880.thm2_1_not_invariantSet` — counterexamples and disproof refuting
+  `N'(t) = B - \mu N(t)` and `N(t) \le B / \mu + N_0` in Theorem 2.1 when `\rho > 0`.
 
 ## Source correspondence
 
-- Section 2 (`\label{secder}`): ODE system (`\label{eq:1}`) and invariant region
-  (`\label{thm2.1}`). Equilibrium and stability theorems (`\label{char}`, `\label{r0}`,
-  `\label{thm3.1}`, `\label{thm3.3}`) are formalized in
-  `Papers.«arxiv-2209.02880».DeterministicStability`.
+- Section 2: ODE system (Eq. (1)) and invariant region (Theorem 2.1). Equilibrium and stability
+  theorems (Eqs. (2)–(3), Theorems 2.2–2.3) are formalized in
+  `Papers.arxiv_2209_02880.DeterministicStability`.
 -/
 
 public section
@@ -78,7 +77,7 @@ namespace Papers.arxiv_2209_02880
 
 /-- The positively invariant region
 `\Omega = \{ (S, A, I, V, R, D) \in \mathbb{R}^6 : 0 \le S + A + I + V + R + D \le B / \mu + N_0 \}`
-stated in `\label{thm2.1}` (which holds whenever `D = 0`, while the living population
+stated in Theorem 2.1 (which holds whenever `D = 0`, while the living population
 `S + A + I + V + R` always remains in `[0, B / \mu + N_0]`). -/
 def saivrdInvariantSet (B μ N₀ : ℝ) : Set (ℝ × ℝ × ℝ × ℝ × ℝ × ℝ) :=
   {x | let (S, A, I, V, R, D) := x
@@ -166,7 +165,7 @@ end IsSAIVRDSolution
 
 /-- Along any SAIVRD solution, the total population `N(t) = S(t) + A(t) + I(t) + V(t) + R(t) + D(t)`
 satisfies `N'(t) = B - \mu (S(t) + A(t) + I(t) + V(t) + R(t))` (since cumulative deaths `D` have
-no `-\mu D` natural decay term in `\label{eq:1}`). -/
+no `-\mu D` natural decay term in Eq. (1)). -/
 theorem saivrd_hasDerivAt_total {B μ β v w ρ γ N₀ S₀ A₀ : ℝ}
     {S A I V R D : ℝ → ℝ} (hsol : IsSAIVRDSolution B μ β v w ρ γ N₀ S₀ A₀ S A I V R D)
     {t : ℝ} (ht : 0 ≤ t) :
@@ -335,7 +334,7 @@ private lemma pos_of_linear_subsolution {f g h : ℝ → ℝ} {t : ℝ} (ht : 0 
 /-- Positive invariance of the living-population region `[0, B / \mu + N_0]` (and of `\Omega` when
 `D(t) = 0`), strict positivity of `S(t)` and `A(t)` (with explicit exponential lower bound for
 `S(t)`), and non-negativity of `I(t), V(t), R(t), D(t)` for all `t \ge 0` along any SAIVRD
-solution (`\label{thm2.1}`). -/
+solution (Theorem 2.1). -/
 theorem saivrd_positively_invariant {B μ β v w ρ γ N₀ S₀ A₀ : ℝ}
     (hB : 0 ≤ B) (hμ : 0 < μ) (hβ : 0 ≤ β) (hv : 0 ≤ v) (hw : 0 ≤ w) (hρ : 0 ≤ ρ) (hγ : 0 ≤ γ)
     (hN₀ : N₀ = S₀ + A₀) (hS₀ : 0 < S₀) (hA₀ : 0 < A₀)
@@ -432,7 +431,7 @@ theorem saivrd_positively_invariant {B μ β v w ρ γ N₀ S₀ A₀ : ℝ}
     hV_nonneg t ht_mem, hR_nonneg t ht_mem, hD_nonneg t ht_mem, hS_lower⟩
 
 /-- Exponential lower bound `A_0 \exp(-(w + \mu) t) \le A(t)` for all `t \ge 0` along any SAIVRD
-solution (`\label{thm2.1}`). -/
+solution (Theorem 2.1). -/
 theorem saivrd_A_lower_bound {B μ β v w ρ γ N₀ S₀ A₀ : ℝ}
     (hB : 0 ≤ B) (hμ : 0 < μ) (hβ : 0 ≤ β) (hv : 0 ≤ v) (hw : 0 ≤ w) (hρ : 0 ≤ ρ) (hγ : 0 ≤ γ)
     (hN₀ : N₀ = S₀ + A₀) (hS₀ : 0 < S₀) (hA₀ : 0 < A₀)
@@ -452,7 +451,7 @@ theorem saivrd_A_lower_bound {B μ β v w ρ γ N₀ S₀ A₀ : ℝ}
 
 /-- When the disease-induced death rate vanishes (`\rho = 0`), cumulative deaths stay identically
 zero (`D(t) = 0`) and `(S(t), A(t), I(t), V(t), R(t), D(t))` remains inside `saivrdInvariantSet`
-for all `t \ge 0` (`\label{thm2.1}`). -/
+for all `t \ge 0` (Theorem 2.1). -/
 theorem saivrd_positively_invariant_of_rho_zero {B μ β v w γ N₀ S₀ A₀ : ℝ}
     (hB : 0 ≤ B) (hμ : 0 < μ) (hβ : 0 ≤ β) (hv : 0 ≤ v) (hw : 0 ≤ w) (hγ : 0 ≤ γ)
     (hN₀ : N₀ = S₀ + A₀) (hS₀ : 0 < S₀) (hA₀ : 0 < A₀)
@@ -876,7 +875,7 @@ theorem exists_saivrdReducedSolution {B μ β v w ρ γ N₀ S₀ A₀ I₀ V₀
     · simpa [v₅, saivrdClampedVec, hc2, hc4] using hproj 4
 
 /-- Global forward existence on `[0, \infty)` for the full six-compartment deterministic SAIVRD
-ODE system (`\label{eq:1}`). -/
+ODE system (Eq. (1)). -/
 theorem exists_saivrdSolution {B μ β v w ρ γ N₀ S₀ A₀ : ℝ}
     (hB : 0 ≤ B) (hμ : 0 < μ) (hβ : 0 ≤ β) (hv : 0 ≤ v) (hw : 0 ≤ w)
     (hρ : 0 ≤ ρ) (hγ : 0 ≤ γ) (hN₀ : N₀ = S₀ + A₀) (hS₀ : 0 < S₀) (hA₀ : 0 < A₀) :
@@ -1007,7 +1006,7 @@ theorem exists_saivrdSolution_witness :
       (((hasDerivAt_const t (1 : ℝ)).sub hexp3).div_const 9)).congr_deriv ?_
     ring
 
-/-- Counterexample refuting `N'(t) = B - \mu N(t)` in the proof of `\label{thm2.1}`: whenever
+/-- Counterexample refuting `N'(t) = B - \mu N(t)` in the proof of Theorem 2.1: whenever
 `\mu > 0` and `D(t) > 0`, `B - \mu(S + A + I + V + R) \neq B - \mu(S + A + I + V + R + D)`. -/
 theorem erratum_total_population_deriv_counterexample {B μ S A I V R D : ℝ}
     (hμ : 0 < μ) (hD : 0 < D) :
@@ -1016,7 +1015,7 @@ theorem erratum_total_population_deriv_counterexample {B μ S A I V R D : ℝ}
   have : μ * D = 0 := by linarith
   exact mul_ne_zero (ne_of_gt hμ) (ne_of_gt hD) this
 
-/-- Counterexample refuting positive invariance of `saivrdInvariantSet` in `\label{thm2.1}`
+/-- Counterexample refuting positive invariance of `saivrdInvariantSet` in Theorem 2.1
 when `\rho > 0`: for `(B, μ, β, v, w, ρ, γ, N₀, S₀, A₀) = (4, 1, 4, 1, 1, 1, 1, 2, 1, 1)`, the
 exact closed-form solution starts in `saivrdInvariantSet 4 1 2` (`N(0) = 2 \le 6`) but exits at
 `t = 12` (`N(12) > 6 = B / \mu + N_0`). -/
@@ -1045,7 +1044,7 @@ theorem erratum_thm2_1_invariantSet_counterexample :
       exact inv_le_of_inv_le₀ (by norm_num) (by linarith)
     linarith
 
-/-- Direct disproof of the literal universal `\Omega`-invariance claim of `\label{thm2.1}` under
+/-- Direct disproof of the literal universal `\Omega`-invariance claim of Theorem 2.1 under
 all standing non-negativity and initial-positivity hypotheses, proved from
 `erratum_thm2_1_invariantSet_counterexample`. -/
 theorem thm2_1_not_invariantSet :

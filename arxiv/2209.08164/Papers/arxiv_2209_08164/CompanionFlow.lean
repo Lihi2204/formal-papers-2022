@@ -437,7 +437,7 @@ end SmoothCutoff
 section IVPUniqueness
 
 /-- **Uniqueness of IVP solutions on `(a, b)`**: under conditions `(i)` and `(ii)`, two
-solutions `y₁, y₂` of `(\ref{eq1})` on `(a, b)` sharing the same `n`-jet at `x₀ ∈ (a, b)`
+solutions `y₁, y₂` of `(1.1)` on `(a, b)` sharing the same `n`-jet at `x₀ ∈ (a, b)`
 agree on `(a, b)`. -/
 theorem ivp_unique_on_Ioo {n : ℕ} {f : ℝ → (Fin n → ℝ) → ℝ} {a b x₀ : ℝ}
     (hI : SatisfiesCondI n f a b) (hII : SatisfiesCondII n f a b) (hx₀ : x₀ ∈ Ioo a b)

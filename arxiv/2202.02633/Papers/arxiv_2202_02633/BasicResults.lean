@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Scott Dahlgren, Zachary Gershkoff,
    Leslie Hogben, Sara Motlaghian, Derek Young, "Inverse eigenvalue and related problems for
-   hollow matrices described by graphs", arXiv:2202.02633 (v1),
+   hollow matrices described by graphs", arXiv:2202.02633 (v2),
    https://arxiv.org/abs/2202.02633, DOI: https://doi.org/10.13001/ela.2022.6941. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Preliminary Spectral Results for Hollow Symmetric Matrices
 
-Formalizes Section 2 and Subsection 2.1 of `arXiv:2202.02633v1` (`arXiv:2202.02633`,
+Formalizes Section 2 and Subsection 2.1 of `arXiv:2202.02633v2` (`arXiv:2202.02633`,
 `main.tex` L265--379) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 - **Prop 2.1, Ex 2.2, Rem 2.3, Lem 2.4, Obs 2.5**: length-2 hollow spectral arbitrariness (and
   counterexample on `⊤ : SimpleGraph (Fin 4)`), spectra of `K_n` (incl. Rem 4.5 `MM_0(K_n) = n-1`),
@@ -34,7 +34,7 @@ Formalizes Section 2 and Subsection 2.1 of `arXiv:2202.02633v1` (`arXiv:2202.026
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2202.02633v1`), Section 2
+Corresponds to `main.tex` (`arXiv:2202.02633v2`), Section 2
 and Subsection 2.1 (`lines 265--379`).
 
 ## Formalization notes

@@ -1,5 +1,7 @@
 # Formalization of *Dynamic Practical Byzantine Fault Tolerance and Its Blockchain System: A Large-Scale Markov Modeling*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yan-Xia Chang, Quan-Lin Li, Qing Wang, and Xing-Shuo Song, *Dynamic Practical Byzantine Fault Tolerance and Its Blockchain System: A Large-Scale Markov Modeling* (`arXiv:2210.14003v1`, 2022).
 
 ## Overview

@@ -10,8 +10,10 @@ module
    original authors is implied. See README.md.
 -/
 
+public import Papers.lipics_itcs_2022_38.ModCircuits
 public import Cslib.Computability.Circuit.Basic
 public import Cslib.Computability.Circuit.Depth
+public import CslibFrontier.Computability.Circuit.Depth
 public import CslibFrontier.Computability.Circuit.Boolean.ACC0.Basic
 public import CslibFrontier.Computability.Circuit.Boolean.SymAnd
 public import CslibFrontier.Computability.Circuit.Boolean.SymAnd.ACC0
@@ -19,6 +21,7 @@ public import CslibFrontier.Computability.Circuit.Boolean.SymAnd.Collapse
 public import CslibFrontier.Computability.Circuit.Boolean.TC0
 public import CslibFrontier.Foundations.Data.BitString.Threshold
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Papers.lipics_itcs_2022_38.ExtProgramOps
 import CslibFrontier.Computability.Circuit.Boolean.SymAnd.Mobius
 import CslibFrontier.Computability.Circuit.Boolean.SymAnd.Restrict
 import CslibFrontier.Foundations.BooleanAnalysis.LowDegree.Polynomial
@@ -634,16 +637,17 @@ end LinearizedCollapseRun
 /-- **Hypothesis 7 (`SYM ∘ AND` Hypothesis)**: There exist constants `c > 1`, `k > 1`, and
 polylogarithmic overhead parameters `b, C_tc` such that for every constant `C_sym > 0`, for all
 sufficiently large `n`, there is a Boolean function `f : BitString n → Bool` computable by a `TC⁰`
-circuit (over `Unbounded.extInterpretation majority`) of depth at most `c`, size at most
-`C_tc * n * (log₂ n + 1) ^ b`, and maximum gate fan-in at most `C_tc * n * (log₂ n + 1) ^ b`,
-such that no `SYM ∘ AND` circuit of size at most `exp(C_sym * n ^ (1 / k))` computes `f`. -/
+circuit (over `Unbounded.extInterpretation majority`) of `extGateCost`-depth at most `c`, size at
+most `C_tc * n * (log₂ n + 1) ^ b`, and maximum gate fan-in at most
+`C_tc * n * (log₂ n + 1) ^ b`, such that no `SYM ∘ AND` circuit of size at most
+`exp(C_sym * n ^ (1 / k))` computes `f`. -/
 @[expose] def SymAndHypothesis : Prop :=
   ∃ (c : ℕ) (k : ℝ) (b C_tc : ℕ), 1 < c ∧ 1 < k ∧ 1 ≤ C_tc ∧
     ∀ C_sym : ℝ, 0 < C_sym → ∃ N₀ : ℕ, ∀ n ≥ N₀,
       ∃ f : BitString n → Bool,
         (∃ T : Circuit Unbounded.extSignature n 1,
           T.Computes (Unbounded.extInterpretation majority) (single f) ∧
-          T.depth ≤ c ∧
+          T.depthWith extGateCost ≤ c ∧
           T.size ≤ C_tc * n * (Nat.log 2 n + 1) ^ b ∧
           T.FanInAtMost (C_tc * n * (Nat.log 2 n + 1) ^ b)) ∧
         ∀ S : SymAnd (Fin n), S.eval = f → Real.exp (C_sym * (n : ℝ) ^ k⁻¹) < (S.size : ℝ)
@@ -1119,30 +1123,29 @@ private lemma tc0_polylog_succ_bound (C_tc b : ℕ) (hCtc : 1 ≤ C_tc) :
 
 /-- **Theorem 8 (Near-Optimality Modulo `SYM ∘ AND` Hypothesis)**: Assuming `SymAndHypothesis`,
 there exists a fixed `α > 0` such that for every modulus `m ≥ 2` (with `r = m.primeFactors.card`
-distinct prime factors) and every depth `d ≥ 1`, for sufficiently large `n`, every depth-`d`
-`ACC⁰[m]` circuit computing `majority n` has size at least `exp(n ^ (α / (r * d)))`. -/
+distinct prime factors) and every depth `d ≥ 1`, for sufficiently large `n`, every
+`extGateCost`-depth-`d` `ACC⁰[m]` circuit computing `majority n` has size at least
+`exp(n ^ (α / (r * d)))`. -/
 theorem theorem8_near_optimality (hH : SymAndHypothesis) :
     ∃ α : ℝ, 0 < α ∧ ∀ (m d : ℕ), 2 ≤ m → 1 ≤ d →
       ∃ N₀ : ℕ, ∀ n ≥ N₀, ∀ C : Circuit Unbounded.extSignature n 1,
         C.Computes (Unbounded.extInterpretation (modGate m)) (single (majority n)) →
-        C.depth ≤ d →
+        C.depthWith extGateCost ≤ d →
         Real.exp ((n : ℝ) ^ (α / ((m.primeFactors.card * d : ℕ) : ℝ))) ≤ (C.size : ℝ) := by
   obtain ⟨c, k, b, C_tc, hc1, hk1, hCtc, hHspec⟩ := hH
   have hk_pos : 0 < k := by linarith
-  set α : ℝ := 1 / (40 * (c : ℝ) * k)
+  set α : ℝ := 1 / (100 * (c : ℝ) * k)
   have hα_pos : 0 < α := by positivity
   refine ⟨α, hα_pos, fun m d hm hd => ?_⟩
   set r := m.primeFactors.card
   have hr_pos : 1 ≤ r := by
     obtain ⟨p, hp, hpdvd⟩ := Nat.exists_prime_and_dvd (by omega : m ≠ 1)
     exact Finset.card_pos.2 ⟨p, Nat.mem_primeFactors.2 ⟨hp, hpdvd, by omega⟩⟩
-  set E : ℕ := c * (d + 1) * (r + 1)
-  have hE_le : 2 * E + 1 ≤ 9 * c * r * d := by
-    have h1 : d + 1 ≤ 2 * d := by omega
+  set E : ℕ := 12 * c * d * (r + 1)
+  have hE_le : 2 * E + 1 ≤ 49 * c * r * d := by
     have h2 : r + 1 ≤ 2 * r := by omega
-    have h3 : E ≤ c * (2 * d) * (2 * r) :=
-      Nat.mul_le_mul (Nat.mul_le_mul_left c h1) h2
-    have h4 : c * (2 * d) * (2 * r) = 4 * c * r * d := by ring
+    have h3 : E ≤ 12 * c * d * (2 * r) := Nat.mul_le_mul_left (12 * c * d) h2
+    have h4 : 12 * c * d * (2 * r) = 24 * c * r * d := by ring
     have h5 : 1 ≤ c * r * d := by
       have : 1 ≤ c * r := Nat.mul_pos (by omega) hr_pos
       exact Nat.mul_pos this hd
@@ -1152,13 +1155,13 @@ theorem theorem8_near_optimality (hH : SymAndHypothesis) :
   have hlog2_pos : 0 < Real.log 2 := Real.log_pos one_lt_two
   obtain ⟨K_M, hKM_ge1, hgtc_succ_le⟩ := tc0_polylog_succ_bound C_tc b hCtc
   have hKM_pos : 0 < K_M := lt_of_lt_of_le zero_lt_one hKM_ge1
-  -- Exponent comparison: `(9 * c * r * d) * (α / (r * d)) * (3 / 2) = 27 / (80 * k) < 1 / k`!
-  set q : ℝ := (9 * c * r * d : ℕ) * (α / ((r * d : ℕ) : ℝ)) * (3 / 2 : ℝ)
-  have hq_eq : q = 27 / (80 * k) := by
+  -- Exponent comparison: `(49 * c * r * d) * (α / (r * d)) * (3 / 2) = 147 / (200 * k) < 1 / k`!
+  set q : ℝ := (49 * c * r * d : ℕ) * (α / ((r * d : ℕ) : ℝ)) * (3 / 2 : ℝ)
+  have hq_eq : q = 147 / (200 * k) := by
     have hrd_ne : ((r * d : ℕ) : ℝ) ≠ 0 := by
       exact_mod_cast (Nat.mul_pos hr_pos hd).ne'
     have hc_ne : (c : ℝ) ≠ 0 := by exact_mod_cast (by omega : c ≠ 0)
-    have hcast : ((9 * c * r * d : ℕ) : ℝ) = 9 * (c : ℝ) * ((r * d : ℕ) : ℝ) := by
+    have hcast : ((49 * c * r * d : ℕ) : ℝ) = 49 * (c : ℝ) * ((r * d : ℕ) : ℝ) := by
       push_cast; ring
     simp only [q, α, hcast]
     field_simp
@@ -1175,7 +1178,7 @@ theorem theorem8_near_optimality (hH : SymAndHypothesis) :
     exact div_pos hα_pos this
   set K_base : ℝ := 12 * (9 + 2 * (m + 1) : ℝ) * (m : ℝ) * (4 + ((m + 1) ^ 2 : ℕ) : ℝ)
   have hKbase_pos : 0 < K_base := by positivity
-  set K_ell : ℝ := 4 / Real.log 2
+  set K_ell : ℝ := 6 / Real.log 2
   have hKell_pos : 0 < K_ell := by positivity
   set K_all : ℝ :=
     Real.log 2 * (K_base ^ E * 4 * (K_ell * K_M ^ expRd) ^ (2 * E + 1)) + 1
@@ -1242,17 +1245,30 @@ theorem theorem8_near_optimality (hH : SymAndHypothesis) :
         _ ≤ n * (C_tc * (Nat.log 2 n + 1) ^ b) := Nat.mul_le_mul_left n h1
         _ = g_tc n := by simp only [g_tc]; ring
     omega
-  -- Get hard function `f` and its `TC⁰` circuit `T` from `SymAndHypothesis`.
+  -- Get hard function `f` and its `TC⁰` circuit `T` from `SymAndHypothesis`, then collapse NOTs.
   obtain ⟨f, ⟨T, hTf, hTdep, hTsize, hTfan⟩, hflb⟩ := hNH n hn_geNH
-  have hTfanM : T.FanInAtMost M := program_fanInAtMost_mono hTfan hgtc_le_M
-  obtain ⟨D, hDeval, hDdep, hDsize⟩ := substitute_majority_in_tc0 T hTfanM C hC
-  have hDdep_le : D.depth ≤ c * (d + 1) :=
-    hDdep.trans (Nat.mul_le_mul hTdep (Nat.add_le_add_right hCdep 1))
+  obtain ⟨T_norm, hTnorm_eval, hTnorm_dep, hTnorm_size, hTnorm_fan⟩ := collapseNotCircuit T
+  have hTnorm_f : T_norm.Computes (Unbounded.extInterpretation majority) (single f) :=
+    fun x => (congrFun (hTnorm_eval majority) x).trans (hTf x)
+  have hTnorm_fanM : T_norm.FanInAtMost M :=
+    hTnorm_fan M (by omega) (program_fanInAtMost_mono hTfan hgtc_le_M)
+  obtain ⟨C_norm, hCnorm_eval, hCnorm_dep, hCnorm_size, _⟩ := collapseNotCircuit C
+  have hCnorm_maj :
+      C_norm.Computes (Unbounded.extInterpretation (modGate m)) (single (majority M)) :=
+    fun x => (congrFun (hCnorm_eval (modGate m)) x).trans (hC x)
+  obtain ⟨D, hDeval, hDdep, hDsize⟩ :=
+    substitute_majority_in_tc0 T_norm hTnorm_fanM C_norm hCnorm_maj
+  have hDdep_le : D.depth ≤ 12 * c * d := by
+    have h1 : T_norm.depth ≤ 3 * c := by linarith [Nat.mul_le_mul_left 2 hTdep]
+    have h2 : C_norm.depth + 1 ≤ 4 * d := by linarith [Nat.mul_le_mul_left 2 hCdep]
+    calc D.depth ≤ T_norm.depth * (C_norm.depth + 1) := hDdep
+      _ ≤ (3 * c) * (4 * d) := Nat.mul_le_mul h1 h2
+      _ = 12 * c * d := by ring
   -- Collapse `D` to a `SymAnd (Fin n)` circuit `C'`.
   obtain ⟨C', hC'eval, _, hC'size⟩ := exists_symAnd_linearized_of_acc0 D hm
   have hC'f : C'.eval = f := by
     rw [hC'eval, hDeval]; funext x
-    have := congrFun (hTf x) 0
+    have := congrFun (hTnorm_f x) 0
     simpa [single_apply] using this
   have hlb := hflb C' hC'f
   -- Upper bound `ℓ = Nat.log 2 (n + D.size) + 1 ≤ K_ell * M ^ expRd`.
@@ -1265,36 +1281,51 @@ theorem theorem8_near_optimality (hH : SymAndHypothesis) :
     calc (10 : ℝ) ≤ (n : ℝ) ^ expRd := hNM1 n hn_geM1
       _ ≤ (M : ℝ) ^ expRd :=
         Real.rpow_le_rpow (by positivity) (by exact_mod_cast hn_le_M) hexpRd_pos.le
-  have hDsize_real : ((n + D.size : ℕ) : ℝ) ≤ 4 * (M : ℝ) * Real.exp ((M : ℝ) ^ expRd) := by
-    have h1 : n + D.size ≤ M + 2 + M * (C.size + 1) := by
-      have : T.size ≤ M := hTsize.trans hgtc_le_M
-      have := Nat.mul_le_mul_right (C.size + 1) this
-      omega
-    have h1R : ((n + D.size : ℕ) : ℝ) ≤ (M : ℝ) + 2 + (M : ℝ) * ((C.size : ℝ) + 1) := by
-      exact_mod_cast h1
+  have hDsize_real :
+      ((n + D.size : ℕ) : ℝ) ≤ 13 * (M : ℝ) ^ 2 * Real.exp ((M : ℝ) ^ expRd) := by
+    have hTnorm_M : T_norm.size ≤ 3 * M := by
+      have : T.size ≤ M := hTsize.trans hgtc_le_M; omega
+    have h1 : n + D.size ≤ M + 2 + 3 * M * (M + 2 * C.size + 1) := by
+      have hmul := Nat.mul_le_mul hTnorm_M (Nat.add_le_add_right hCnorm_size 1); omega
+    have h1R : ((n + D.size : ℕ) : ℝ) ≤
+        (M : ℝ) + 2 + 3 * (M : ℝ) * ((M : ℝ) + 2 * (C.size : ℝ) + 1) := by exact_mod_cast h1
     have hexp_ge1 : (1 : ℝ) ≤ Real.exp ((M : ℝ) ^ expRd) :=
       Real.one_le_exp (Real.rpow_nonneg hM_pos.le _)
     have hC_le : (C.size : ℝ) ≤ Real.exp ((M : ℝ) ^ expRd) := hlt.le
-    have hM_mul : (M : ℝ) * ((C.size : ℝ) + 1) ≤ (M : ℝ) * (2 * Real.exp ((M : ℝ) ^ expRd)) :=
-      mul_le_mul_of_nonneg_left (by linarith) hM_pos.le
-    have hM2_le : (M : ℝ) + 2 ≤ 2 * (M : ℝ) * Real.exp ((M : ℝ) ^ expRd) := by
-      have h1 : (M : ℝ) + 2 ≤ 2 * (M : ℝ) := by linarith
-      have h2 : 2 * (M : ℝ) * 1 ≤ 2 * (M : ℝ) * Real.exp ((M : ℝ) ^ expRd) :=
-        mul_le_mul_of_nonneg_left hexp_ge1 (by linarith)
-      linarith
-    linarith
-  have hlog_nD : Real.log ((n + D.size : ℕ) : ℝ) ≤ 3 * (M : ℝ) ^ expRd := by
+    have hM_inner :
+        (M : ℝ) + 2 * (C.size : ℝ) + 1 ≤ 4 * (M : ℝ) * Real.exp ((M : ℝ) ^ expRd) := by
+      have hM1e : (M : ℝ) + 1 ≤ 2 * (M : ℝ) * Real.exp ((M : ℝ) ^ expRd) :=
+        (show (M : ℝ) + 1 ≤ 2 * (M : ℝ) by linarith only [hM_ge4]).trans
+          ((mul_one _).symm.le.trans
+            (mul_le_mul_of_nonneg_left hexp_ge1 (by linarith only [hM_pos])))
+      have hCe : 2 * (C.size : ℝ) ≤ 2 * (M : ℝ) * Real.exp ((M : ℝ) ^ expRd) :=
+        (show 2 * (C.size : ℝ) ≤ 2 * 1 * Real.exp ((M : ℝ) ^ expRd) by
+          linarith only [hC_le]).trans
+          (mul_le_mul_of_nonneg_right (by linarith only [hM_ge4]) (by linarith only [hexp_ge1]))
+      linarith only [hM1e, hCe]
+    have hM3 : 3 * (M : ℝ) * ((M : ℝ) + 2 * (C.size : ℝ) + 1) ≤
+        12 * (M : ℝ) ^ 2 * Real.exp ((M : ℝ) ^ expRd) :=
+      (mul_le_mul_of_nonneg_left hM_inner (by linarith only [hM_pos])).trans_eq (by ring)
+    have hM2_le : (M : ℝ) + 2 ≤ (M : ℝ) ^ 2 * Real.exp ((M : ℝ) ^ expRd) := by
+      have hsq : 4 * (M : ℝ) ≤ (M : ℝ) ^ 2 := by nlinarith only [hM_ge4]
+      exact (show (M : ℝ) + 2 ≤ (M : ℝ) ^ 2 by linarith only [hM_ge4, hsq]).trans
+        ((mul_one _).symm.le.trans (mul_le_mul_of_nonneg_left hexp_ge1 (sq_nonneg _)))
+    linarith only [h1R, hM3, hM2_le]
+  have hlog_nD : Real.log ((n + D.size : ℕ) : ℝ) ≤ 5 * (M : ℝ) ^ expRd := by
     have hpos : (0 : ℝ) < ((n + D.size : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < n + D.size)
     have h1 : Real.log ((n + D.size : ℕ) : ℝ) ≤
-        Real.log (4 * (M : ℝ) * Real.exp ((M : ℝ) ^ expRd)) :=
+        Real.log (13 * (M : ℝ) ^ 2 * Real.exp ((M : ℝ) ^ expRd)) :=
       Real.log_le_log hpos hDsize_real
     rw [Real.log_mul (by positivity) (Real.exp_pos _).ne', Real.log_exp] at h1
-    have h4M_log : Real.log (4 * (M : ℝ)) ≤ 2 * (M : ℝ) ^ expRd := by
-      have h4M_le : 4 * (M : ℝ) ≤ (M : ℝ) ^ (2 : ℕ) := by
-        rw [sq]; exact mul_le_mul_of_nonneg_right hM_ge4 hM_pos.le
-      have hlog4M : Real.log (4 * (M : ℝ)) ≤ 2 * Real.log (M : ℝ) := by
-        rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, ← Real.log_pow]
-        exact Real.log_le_log (by positivity) h4M_le
+    have h13M_log : Real.log (13 * (M : ℝ) ^ 2) ≤ 4 * (M : ℝ) ^ expRd := by
+      have h13M_le : 13 * (M : ℝ) ^ 2 ≤ (M : ℝ) ^ (4 : ℕ) := by
+        have h16 : (13 : ℝ) ≤ (M : ℝ) ^ 2 := by nlinarith only [hM_ge4]
+        calc 13 * (M : ℝ) ^ 2 ≤ (M : ℝ) ^ 2 * (M : ℝ) ^ 2 :=
+              mul_le_mul_of_nonneg_right h16 (by positivity)
+          _ = (M : ℝ) ^ (4 : ℕ) := by ring
+      have hlog13M : Real.log (13 * (M : ℝ) ^ 2) ≤ 4 * Real.log (M : ℝ) := by
+        rw [show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num, ← Real.log_pow]
+        exact Real.log_le_log (by positivity) h13M_le
       have hlogM_le2 : Real.log (M : ℝ) ≤ (M : ℝ) ^ (expRd / 2) / (expRd / 2) :=
         real_log_le_rpow_div hM_pos (by positivity)
       have hhalf : (M : ℝ) ^ (expRd / 2) * (M : ℝ) ^ (expRd / 2) = (M : ℝ) ^ expRd := by
@@ -1322,7 +1353,7 @@ theorem theorem8_near_optimality (hH : SymAndHypothesis) :
       exact_mod_cast Nat.pow_log_le_self 2 (by omega : n + D.size ≠ 0)
     have hlog1 : (Nat.log 2 (n + D.size) : ℝ) * Real.log 2 ≤ Real.log ((n + D.size : ℕ) : ℝ) := by
       rw [← Real.log_pow]; exact Real.log_le_log (by positivity) hpow
-    have hlog2 : (Nat.log 2 (n + D.size) : ℝ) ≤ 3 * (M : ℝ) ^ expRd / Real.log 2 :=
+    have hlog2 : (Nat.log 2 (n + D.size) : ℝ) ≤ 5 * (M : ℝ) ^ expRd / Real.log 2 :=
       (le_div_iff₀ hlog2_pos).2 (hlog1.trans hlog_nD)
     have h1_le : (1 : ℝ) ≤ (M : ℝ) ^ expRd / Real.log 2 := by
       rw [le_div_iff₀ hlog2_pos]
@@ -1334,7 +1365,7 @@ theorem theorem8_near_optimality (hH : SymAndHypothesis) :
       simp only [ℓ]; push_cast; rfl
     rw [hell_eq]
     calc (Nat.log 2 (n + D.size) : ℝ) + 1
-        ≤ 3 * (M : ℝ) ^ expRd / Real.log 2 + (M : ℝ) ^ expRd / Real.log 2 := by linarith
+        ≤ 5 * (M : ℝ) ^ expRd / Real.log 2 + (M : ℝ) ^ expRd / Real.log 2 := by linarith
       _ = K_ell * (M : ℝ) ^ expRd := by simp only [K_ell]; ring
   -- Now bound `log₂(C'.size) = (12 * B * m * Ddeg) ^ (D.depth * (r + 1)) * (2 * ℓ + 2)`.
   have hell_ge1 : (1 : ℝ) ≤ (ℓ : ℝ) := by exact_mod_cast (Nat.succ_pos _)
@@ -1422,8 +1453,9 @@ theorem theorem8_near_optimality (hH : SymAndHypothesis) :
       _ ≤ (K_ell * K_M ^ expRd) ^ (2 * E + 1) * (n : ℝ) ^ q := by
           gcongr
           · exact_mod_cast (by omega : 1 ≤ n)
-          · have h1 : ((2 * E + 1 : ℕ) : ℝ) ≤ ((9 * c * r * d : ℕ) : ℝ) := by exact_mod_cast hE_le
-            have hq' : q = ((9 * c * r * d : ℕ) : ℝ) * ((3 / 2 : ℝ) * expRd) := by
+          · have h1 : ((2 * E + 1 : ℕ) : ℝ) ≤ ((49 * c * r * d : ℕ) : ℝ) := by
+              exact_mod_cast hE_le
+            have hq' : q = ((49 * c * r * d : ℕ) : ℝ) * ((3 / 2 : ℝ) * expRd) := by
               simp only [q, expRd]; ring
             rw [hq']
             exact mul_le_mul_of_nonneg_right h1 (by positivity)

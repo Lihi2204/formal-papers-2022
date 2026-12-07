@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Baichuan Mo, Haris N. Koutsopoulos, Max
    Zuo-Jun Shen, Jinhua Zhao, "Robust Path Recommendations During Public Transit Disruptions
-   Under Demand Uncertainty", arXiv:2201.01437, https://arxiv.org/abs/2201.01437, DOI:
-   https://doi.org/10.1016/j.trb.2023.02.004. Original paper copyright (c) 2025 the author(s),
+   Under Demand Uncertainty", arXiv:2201.01437v2, https://arxiv.org/abs/2201.01437, DOI:
+   https://doi.org/10.1016/j.trb.2023.02.004. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.Algebra.BigOperators.Field
 This module formalizes the uniform, capacity-based, and survey-informed status-quo benchmark
 path-share models together with four-route (`Fin 4`) feasibility and pairwise separation witnesses
 from Baichuan Mo, Haris N. Koutsopoulos, Max Zuo-Jun Shen, and Jinhua Zhao, *Robust Path
-Recommendations During Public Transit Disruptions Under Demand Uncertainty* (`arXiv:2201.01437`).
+Recommendations During Public Transit Disruptions Under Demand Uncertainty* (`arXiv:2201.01437v2`).
 
 ## Main declarations
 
@@ -41,14 +41,14 @@ Recommendations During Public Transit Disruptions Under Demand Uncertainty* (`ar
 
 ## Source correspondence
 
-- `main.tex`, Section 5.4 (Benchmark models, lines 743–756):
-  - Line 746 (uniform path shares $p_{hkr} = 1 / \lvert R_k \rvert$): `uniformPathShares`,
+- `main.tex`, Section 5.4 (Benchmark models, lines 767–786):
+  - Line 770 (uniform path shares $p_{hkr} = 1 / \lvert R_k \rvert$): `uniformPathShares`,
     `validPathShares_uniformPathShares`, `not_validPathShares_uniformPathShares_of_isEmpty`.
-  - Line 748 (capacity-based path shares proportional to available first-boarding capacity,
+  - Lines 772–776 (capacity-based path shares proportional to available first-boarding capacity,
     assigning zero share to suspended routes): `capacityPathShares`,
     `validPathShares_capacityPathShares`, `capacityPathShares_eq_zero_of_zero_cap`,
     `capacityPathShares_mul_cap_comm`, `capacityPathShares_const_eq_uniformPathShares`.
-  - Lines 750–755 (status-quo path shares fixing the waiting proportion on the disrupted route and
+  - Lines 778–786 (status-quo path shares fixing the waiting proportion on the disrupted route and
     distributing the complementary share proportionally to observed alternative-route demand
     increases): `statusQuoPathShares`, `statusQuoPathShares_wait`, `statusQuoPathShares_ne_wait`,
     `validPathShares_statusQuoPathShares`, `statusQuoPathShares_mul_delta_comm`.

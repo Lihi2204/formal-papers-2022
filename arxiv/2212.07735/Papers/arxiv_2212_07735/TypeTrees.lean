@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Martín Escardó and Paulo Oliva, "Higher-order Games with Dependent Types", arXiv:2212.07735 (v1),
+Martín Escardó and Paulo Oliva, "Higher-order Games with Dependent Types", arXiv:2212.07735 (v2),
 https://arxiv.org/abs/2212.07735. Original paper copyright (c) 2022–2023 the authors, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -14,7 +14,7 @@ public import Mathlib.Logic.Equiv.Defs
 # Dependent Type Trees, Paths, and Structured Type Trees
 
 This module formalizes Section 2 (`\label{sec:dtt}`) of Martín Escardó and Paulo Oliva,
-*"Higher-order Games with Dependent Types"* (`arXiv:2212.07735v1`), developing dependent type
+*"Higher-order Games with Dependent Types"* (`arXiv:2212.07735v2`), developing dependent type
 trees, paths through type trees, and the general construction of structured type trees.
 
 ## Main declarations
@@ -54,7 +54,7 @@ namespace Papers.arxiv_2212_07735
 
 universe u v w
 
-/-- Dependent type trees (`Tree` in `arXiv:2212.07735v1`): a tree is either the empty tree
+/-- Dependent type trees (`Tree` in `arXiv:2212.07735v2`): a tree is either the empty tree
 `TypeTree.empty` (`[]`), or a branching node `TypeTree.branch X Xf` (`X :: Xf`) consisting of
 a root type `X : Type u` of available moves and a forest `Xf : X → TypeTree.{u}` of subtrees. -/
 inductive TypeTree : Type (u + 1)
@@ -132,7 +132,7 @@ def cons {X : Type u} {Xf : X → TypeTree.{u}} (x : X) (xs : Path (Xf x)) :
   ⟨x, xs⟩
 
 /-- Uncurried path constructor `(x : X) × Path (Xf x) → Path (X :: Xf)` (`(-) :: (-)` in
-`arXiv:2212.07735v1`, Section 2). -/
+`arXiv:2212.07735v2`, Section 2). -/
 def consSigma {X : Type u} {Xf : X → TypeTree.{u}} :
     (Σ x : X, Path (Xf x)) → Path (.branch X Xf)
   | ⟨x, xs⟩ => cons x xs
@@ -229,7 +229,7 @@ theorem recOn'_cons {motive : ∀ t : TypeTree.{u}, Path t → Sort w}
 end Path
 
 /-- The type `Structure S Xt` of trees over `Xt : TypeTree.{u}` equipped with a structure
-`S : Type u → Type v` at each internal node (`structure (S, Xt)` in `arXiv:2212.07735v1`). -/
+`S : Type u → Type v` at each internal node (`structure (S, Xt)` in `arXiv:2212.07735v2`). -/
 def Structure (S : Type u → Type v) : TypeTree.{u} → Type (max u v)
   | .empty => PUnit.{max u v + 1}
   | .branch X Xf => S X × ((x : X) → Structure S (Xf x))

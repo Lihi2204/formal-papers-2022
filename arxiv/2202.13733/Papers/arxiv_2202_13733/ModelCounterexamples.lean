@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaspard Beugnot, Julien Mairal, Alessandro
-   Rudi, "On the Benefits of Large Learning Rates for Kernel Methods", arXiv:2202.13733 (v1),
+   Rudi, "On the Benefits of Large Learning Rates for Kernel Methods", arXiv:2202.13733 (v2),
    https://arxiv.org/abs/2202.13733. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 
 Compiling counterexamples on canonical finite-dimensional Euclidean spaces (`EuclideanSpace ℝ`)
 verifying the ridge-operator, iteration-complexity, proof-sketch, and appendix-display
-discrepancies documented in `README.md#formalization-notes` for `arXiv:2202.13733v1` under
+discrepancies documented in `README.md#formalization-notes` for `arXiv:2202.13733v2` under
 standard Lean axioms.
 
 ## Main declarations
@@ -28,18 +28,18 @@ standard Lean axioms.
   exhibit `c_α = 3 > 2` and `c_α * R(θ_s) < R(θ_b)` on `EuclideanSpace ℝ (Fin 2)`.
 
 ## Source correspondence
-- `arXiv:2202.13733v1`, `main.tex` (Example 1 line 71, `\label{lem:computational_complexity_ts_tb}`
+- `arXiv:2202.13733v2`, `main.tex` (Example 1 line 71, `\label{lem:computational_complexity_ts_tb}`
   line 360, `\label{eq:sketch_proof_big_lr}` line 409, `\label{eq:sketch_proof_small_lr}` line 413);
   `sections/new_proof.tex` (Theorem 13 lines 253–266 and 353–357).
 
 ## Formalization notes
-1. **Ridge operator scaling (`main.tex` Example 1 line 71, `arXiv:2202.13733v1`)**: `(1 / n)`
+1. **Ridge operator scaling (`main.tex` Example 1 line 71, `arXiv:2202.13733v2`)**: `(1 / n)`
    scales `λ I_d` instead of leaving `λ I_d` unscaled in `(1 / n) Xᵀ X + λ I_d`.
 2. **Complexity and sketch displays (`main.tex` Lemma 6 line 360, lines 409 & 413,
-   `arXiv:2202.13733v1`)**: puts `log(...)` in the numerator of `O(·)`, drops factor `2` for `θ_b`,
+   `arXiv:2202.13733v2`)**: puts `log(...)` in the numerator of `O(·)`, drops factor `2` for `θ_b`,
    and inverts `ς_n / σ_n`.
 3. **Appendix theorem displays (`sections/new_proof.tex` Theorem 13 lines 261 & 263,
-   `arXiv:2202.13733v1`)**: omits `17 (κ_U / κ_T)` and writes `c_α ≤ 2` where `c_α = 3 > 2`.
+   `arXiv:2202.13733v2`)**: omits `17 (κ_U / κ_T)` and writes `c_α ≤ 2` where `c_α = 3 > 2`.
 -/
 
 public section

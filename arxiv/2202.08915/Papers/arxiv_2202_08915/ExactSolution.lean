@@ -12,7 +12,8 @@ module
 -/
 
 public import Papers.arxiv_2202_08915.Defs
-public import Papers.arxiv_2202_08915.NonclassicalSymmetry
+
+import Papers.arxiv_2202_08915.NonclassicalSymmetry
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -25,11 +26,11 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Exact One-Parameter Solution and Qualitative Properties (`arxiv-2202.08915`)
 
-Formalizes the exact one-parameter family of time-dependent solutions `\eqref{eq:exact}` to the
-nonlinear reaction-diffusion equation `\eqref{eq:generalreactiondiffusion}` with diffusivity and
-reaction `\eqref{eq:DandR}`, its specialization from the two-parameter `b`-family nonclassical
-symmetry ansatz (, line 143), `C^∞` regularity, left no-flux and right
-Dirichlet boundary conditions, initial profile `\eqref{eq:exactIC}`, positivity and spatial/temporal
+Formalizes the exact one-parameter family of time-dependent solutions `(3)` to the
+nonlinear reaction-diffusion equation `(1)` with diffusivity and
+reaction `(4)`, its specialization from the two-parameter `b`-family nonclassical
+symmetry ansatz (Section 2.2, line 143), `C^∞` regularity, left no-flux and right
+Dirichlet boundary conditions, initial profile `(20)`, positivity and spatial/temporal
 monotonicity, time-translation invariance, and pointwise and uniform extinction as `t → ∞`.
 
 ## Main declarations
@@ -65,8 +66,8 @@ monotonicity, time-translation invariance, and pointwise and uniform extinction 
 ## Source correspondence
 
 * `McCue__arXiv2020.tex` (`arXiv:2202.08915v1`):
-  `\eqref{eq:exact}` (lines 63–67), `\eqref{eq:DandR}` (lines 69–74), Section 2.2
-  (, lines 143–148), and `\eqref{eq:exactIC}` (lines 210–215).
+  `(3)` (lines 63–67), `(4)` (lines 69–74), Section 2.2 (lines 143–148),
+  and `(20)` (lines 210–215).
 -/
 
 public section
@@ -180,7 +181,7 @@ theorem exactSolution_satisfies_pde {β : ℝ} (hβ : 0 < β) (u₀ x t : ℝ) :
     (neg_ne_zero.mpr hβ.ne') (by linarith)
     (satisfiesHelmholtz1D_exactPsi (by linarith) _ x)
 
-/-- Classical PDE verification on the open spatial interval `(0, L(β))` of `\eqref{eq:exact}`. -/
+/-- Classical PDE verification on the open spatial interval `(0, L(β))` of `(3)`. -/
 theorem exactSolution_satisfies_pde_on_Ioo {β : ℝ} (hβ : 0 < β) (u₀ : ℝ)
     {x : ℝ} (_hx : x ∈ Ioo 0 (exactDomainLength β)) (t : ℝ) :
     SatisfiesReactionDiffusion1D (nonlinDiffusivity β) (nonlinReaction β)
@@ -189,7 +190,7 @@ theorem exactSolution_satisfies_pde_on_Ioo {β : ℝ} (hβ : 0 < β) (u₀ : ℝ
 
 /-! ### Initial condition, boundary conditions, positivity, and monotonicity -/
 
-/-- Explicit initial profile `\eqref{eq:exactIC}` at `t = 0`. -/
+/-- Explicit initial profile `(20)` at `t = 0`. -/
 theorem exactSolution_initial_eq (β u₀ x : ℝ) :
     exactSolution β u₀ x 0 =
       β * (Real.exp (Real.log (1 + u₀ / β) * Real.cos (Real.sqrt (1 + β) * x)) - 1) := by
@@ -296,7 +297,7 @@ theorem exactSolution_space_strictAntiOn {β u₀ : ℝ} (hβ : 0 < β) (hu₀ :
     Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_left hcos hamp)
   exact mul_lt_mul_of_pos_left (sub_lt_sub_right hexp 1) hβ
 
-/-- Initial-profile strict monotonicity (`\eqref{eq:exactIC}`, line 215):
+/-- Initial-profile strict monotonicity (`(20)`, line 215):
 `x ↦ exactSolution β u₀ x 0` is strictly decreasing on `[0, L(β)]` whenever `β > 0` and
 `u₀ > 0`. -/
 theorem exactSolution_initial_strictAntiOn {β u₀ : ℝ} (hβ : 0 < β) (hu₀ : 0 < u₀) :
@@ -319,7 +320,7 @@ theorem exactSolution_time_strictAnti {β u₀ x : ℝ} (hβ : 0 < β) (hu₀ : 
     mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_left hexp_t hlog) hcos
   exact mul_lt_mul_of_pos_left (sub_lt_sub_right (Real.exp_lt_exp.mpr harg) 1) hβ
 
-/-! ### Time-translation invariance (, line 145) -/
+/-! ### Time-translation invariance (Section 2.2, line 145) -/
 
 /-- Time-translation invariance of the 1D reaction-diffusion equation: if `u` solves
 `SatisfiesReactionDiffusion1D D R u x (t - t₀)`, then `(y, s) ↦ u y (s - t₀)` solves the same
@@ -337,7 +338,7 @@ theorem satisfiesReactionDiffusion1D_time_shift {D R : ℝ → ℝ} {u : ℝ →
   exact hpde
 
 /-- Replacing `t` by `t - t₀` in `exactSolution β u₀` is identical to replacing `u₀` by
-`β (exp(ln(1 + u₀ / β) exp(β t₀)) - 1)` (, line 145). -/
+`β (exp(ln(1 + u₀ / β) exp(β t₀)) - 1)` (Section 2.2, line 145). -/
 theorem exactSolution_time_shift {β : ℝ} (hβ : 0 < β) (u₀ x t t₀ : ℝ) :
     exactSolution β u₀ x (t - t₀) =
       exactSolution β
@@ -354,7 +355,7 @@ theorem exactSolution_time_shift {β : ℝ} (hβ : 0 < β) (u₀ x t t₀ : ℝ)
   rw [h1u, Real.log_exp, hexp_split]
   ring_nf
 
-/-! ### Pointwise and uniform extinction as `t → ∞` (, line 147) -/
+/-! ### Pointwise and uniform extinction as `t → ∞` (Section 2.2, line 147) -/
 
 private lemma abs_exp_sub_one_le_two_mul {z : ℝ} (hz : |z| ≤ 1 / 2) :
     |Real.exp z - 1| ≤ 2 * |z| := by

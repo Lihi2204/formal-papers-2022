@@ -19,47 +19,54 @@ import TauCeti.GroupTheory.FreeGroup.MaximalRoot.Basic
 /-!
 # Free Groups: Exponent-Sum Relations, Ring Interpretation, and Undecidability
 
-Formalization of the free-group results in Section 3 (`\label{sec:free}`, lines 550–621) of
+Formalization of the free-group results in Section 3 (lines 550–621) of
 Laura Ciobanu and Albert Garreta, *Group equations with abelian predicates*
 (`main__1_.tex`).
 
 ## Main declarations
 
-- **Free-group exponent-sum vs abelianization (`\label{lemma: DP_implications}`(a))**:
-  `FreeGroup.expSumRelSpec`, `FreeGroup.expSumRels`, `FreeGroup.crossExpSumRelSpec`,
-  `FreeGroup.crossExpSumRels`, `FreeGroup.abelianization_eq_iff_forall_expSum`,
-  `FreeGroup.isPEInterpretableGroup_ab_in_expSum`,
-  `FreeGroup.isPEInterpretableGroup_crossExpSum_in_ab`,
-  `FreeGroup.isPEInterpretableGroup_expSum_in_crossExpSum`,
-  `FreeGroup.dp_implications_freeGroup_expSum_iff_ab`,
-  `FreeGroup.dp_implications_freeGroup_crossExpSum_iff_ab`.
-- **Ring interpretation and undecidability (`\label{thm:free_gp}`, `\label{rem:free_gp}`)**:
-  `FreeGroup.isPEDefinableIn_expSumPowMul`,
-  `FreeGroup.isPEInterpretableRing_int_in_crossExpSum`,
-  `FreeGroup.isPEInterpretableRing_int_in_ab`,
-  `FreeGroup.not_isDecidableDPAb`, `FreeGroup.not_isDecidableDP_expSum`,
-  `FreeGroup.not_isDecidableDP_crossExpSum`, `FreeGroup.fin2_not_isDecidableDPAb`.
+- **Free-group exponent-sum vs abelianization (Lemma 3.2(a))**:
+  `Papers.arxiv_2204_13946.FreeGroups.expSumRelSpec`,
+  `Papers.arxiv_2204_13946.FreeGroups.expSumRels`,
+  `Papers.arxiv_2204_13946.FreeGroups.crossExpSumRelSpec`,
+  `Papers.arxiv_2204_13946.FreeGroups.crossExpSumRels`,
+  `Papers.arxiv_2204_13946.FreeGroups.abelianization_eq_iff_forall_expSum`,
+  `Papers.arxiv_2204_13946.FreeGroups.isPEInterpretableGroup_ab_in_expSum`,
+  `Papers.arxiv_2204_13946.FreeGroups.isPEInterpretableGroup_crossExpSum_in_ab`,
+  `Papers.arxiv_2204_13946.FreeGroups.isPEInterpretableGroup_expSum_in_crossExpSum`,
+  `Papers.arxiv_2204_13946.FreeGroups.dp_implications_freeGroup_expSum_iff_ab`,
+  `Papers.arxiv_2204_13946.FreeGroups.dp_implications_freeGroup_crossExpSum_iff_ab`.
+- **Ring interpretation and undecidability (Theorem 3.3, Remark 3.4)**:
+  `Papers.arxiv_2204_13946.FreeGroups.isPEDefinableIn_expSumPowMul`,
+  `Papers.arxiv_2204_13946.FreeGroups.isPEInterpretableRing_int_in_crossExpSum`,
+  `Papers.arxiv_2204_13946.FreeGroups.isPEInterpretableRing_int_in_ab`,
+  `Papers.arxiv_2204_13946.FreeGroups.not_isDecidableDPAb`,
+  `Papers.arxiv_2204_13946.FreeGroups.not_isDecidableDP_expSum`,
+  `Papers.arxiv_2204_13946.FreeGroups.not_isDecidableDP_crossExpSum`,
+  `Papers.arxiv_2204_13946.FreeGroups.fin2_not_isDecidableDPAb`.
 
 ## Source correspondence
 
 Anchored to `main__1_.tex` (Section 3, lines 550–621):
 
-- `\label{lemma: DP_implications}`(a): `FreeGroup.dp_implications_freeGroup_expSum_iff_ab`,
-  `FreeGroup.dp_implications_freeGroup_crossExpSum_iff_ab`.
-- `\label{rem:free_gp}`: `FreeGroup.isPEDefinableIn_expSumPowMul`,
-  `FreeGroup.isPEInterpretableRing_int_in_ab`.
-- `\label{thm:free_gp}`: `FreeGroup.isPEInterpretableRing_int_in_crossExpSum`,
-  `FreeGroup.not_isDecidableDPAb`, `FreeGroup.not_isDecidableDP_expSum`,
-  `FreeGroup.not_isDecidableDP_crossExpSum`, `FreeGroup.fin2_not_isDecidableDPAb`.
+- Lemma 3.2(a): `Papers.arxiv_2204_13946.FreeGroups.dp_implications_freeGroup_expSum_iff_ab`,
+  `Papers.arxiv_2204_13946.FreeGroups.dp_implications_freeGroup_crossExpSum_iff_ab`.
+- Remark 3.4: `Papers.arxiv_2204_13946.FreeGroups.isPEDefinableIn_expSumPowMul`,
+  `Papers.arxiv_2204_13946.FreeGroups.isPEInterpretableRing_int_in_ab`.
+- Theorem 3.3: `Papers.arxiv_2204_13946.FreeGroups.isPEInterpretableRing_int_in_crossExpSum`,
+  `Papers.arxiv_2204_13946.FreeGroups.not_isDecidableDPAb`,
+  `Papers.arxiv_2204_13946.FreeGroups.not_isDecidableDP_expSum`,
+  `Papers.arxiv_2204_13946.FreeGroups.not_isDecidableDP_crossExpSum`,
+  `Papers.arxiv_2204_13946.FreeGroups.fin2_not_isDecidableDPAb`.
 
 ## Formalization notes
 
 None for the free-group statements in Section 3 (the omitted rank hypothesis `|Σ| ≥ 2` in
-`\label{thm:free_gp}` is explicitly recorded as `2 ≤ Nat.card ι`, matching the free-group rank
+Theorem 3.3 is explicitly recorded as `2 ≤ Nat.card ι`, matching the free-group rank
 assumption in the surrounding proof).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_13946.FreeGroups
 
@@ -68,6 +75,7 @@ open FreeGroup Papers.arxiv_2204_13946
 section ExpSumAndAbelianization
 
 /-- Binary same-generator exponent-sum relation `|x|_s = |y|_s` on `FreeGroup ι`. -/
+@[expose]
 noncomputable def expSumRelSpec {ι : Type*} (s : ι) : RelSpec (FreeGroup ι) :=
   ⟨2, fun v ↦ expSum s (v 0) = expSum s (v 1)⟩
 
@@ -78,14 +86,17 @@ theorem expSumRelSpec_iff {ι : Type*} (s : ι) (v : Fin 2 → FreeGroup ι) :
     (expSumRelSpec s).2 v ↔ expSum s (v 0) = expSum s (v 1) := Iff.rfl
 
 /-- List of equal-exponent-sum relations `|x|_s = |y|_s` over a generator enumeration `L`. -/
+@[expose]
 noncomputable def expSumRels {ι : Type*} (L : List ι) : List (RelSpec (FreeGroup ι)) :=
   L.map expSumRelSpec
 
 /-- Binary cross-generator exponent-sum relation `|x|_s = |y|_t` on `FreeGroup ι`. -/
+@[expose]
 noncomputable def crossExpSumRelSpec {ι : Type*} (s t : ι) : RelSpec (FreeGroup ι) :=
   ⟨2, fun v ↦ expSum s (v 0) = expSum t (v 1)⟩
 
 /-- List of all cross-generator exponent-sum relations `|x|_s = |y|_t` for `s, t ∈ L`. -/
+@[expose]
 noncomputable def crossExpSumRels {ι : Type*} (L : List ι) : List (RelSpec (FreeGroup ι)) :=
   (L.product L).map fun p ↦ crossExpSumRelSpec p.1 p.2
 
@@ -633,7 +644,7 @@ theorem isPEInterpretableGroup_expSum_in_crossExpSum {ι : Type*} (L : List ι)
         ([FreeGroup.of (.inr 0), FreeGroup.of (.inr 1)][1])) at hSat
       simpa [h0, h1] using hSat
 
-/-- **Lemma `\label{lemma: DP_implications}`(a) (same-letter exponent-sum relations)**:
+/-- **Lemma 3.2(a) (same-letter exponent-sum relations)**:
 for any finite `Primcodable` alphabet `ι`, enumeration `L` of `ι`, and finite `Primcodable`
 generating family `P'` of `FreeGroup ι`, `DP(F(ι), {|·|_i}_i)` is decidable if and only if
 `DP(F(ι), ab)` is decidable. -/
@@ -660,7 +671,7 @@ theorem dp_implications_freeGroup_expSum_iff_ab {ι ι' : Type*} [Finite ι] [Pr
     exact isDecidableDP_of_isPEInterpretableGroup P₀ (expSumRels L) P₀ (crossExpSumRels L)
       (isPEInterpretableGroup_expSum_in_crossExpSum L P₀) hcross
 
-/-- **Lemma `\label{lemma: DP_implications}`(a) (cross-generator exponent-sum relations)**:
+/-- **Lemma 3.2(a) (cross-generator exponent-sum relations)**:
 `DP(F(ι), {|·|_s = |·|_t}_{s, t})` is decidable if and only if `DP(F(ι), ab)` is decidable. -/
 theorem dp_implications_freeGroup_crossExpSum_iff_ab {ι ι' : Type*} [Finite ι] [Primcodable ι]
     [Finite ι'] [Primcodable ι'] (L : List ι) (hL : ∀ s : ι, s ∈ L)
@@ -685,7 +696,7 @@ end ExpSumAndAbelianization
 
 section UndecidabilityAndInterpretation
 
-/-- Observation in Remark `\label{rem:free_gp}`: for distinct generators `s₁ ≠ s₂`, the set
+/-- Observation in Remark 3.4: for distinct generators `s₁ ≠ s₂`, the set
 `{(of s₁ * (of s₂)^t₁)^t₂ | t₁, t₂ ∈ ℤ}` is positive-existentially definable in `FreeGroup ι`
 without any extra relations (`R = []`). -/
 theorem isPEDefinableIn_expSumPowMul {ι : Type*} (P : Group.Generators (FreeGroup ι) ι)
@@ -731,7 +742,7 @@ theorem isPEDefinableIn_expSumPowMul {ι : Type*} (P : Group.Generators (FreeGro
     obtain ⟨t₂, ht₂⟩ := (commute_of_mul_of_zpow_iff hne t₁ (a 0)).mp hca'
     exact ⟨t₁, t₂, ht₂⟩
 
-/-- Proof of Theorem `\label{thm:free_gp}`: when `2 ≤ Nat.card ι`, the ring `ℤ` is
+/-- Proof of Theorem 3.3: when `2 ≤ Nat.card ι`, the ring `ℤ` is
 positive-existentially interpretable in `(FreeGroup ι, crossExpSumRels L)`. -/
 theorem isPEInterpretableRing_int_in_crossExpSum {ι : Type*} [Finite ι] (hcard : 2 ≤ Nat.card ι)
     (L : List ι) (hL : ∀ s : ι, s ∈ L) (P : Group.Generators (FreeGroup ι) ι)
@@ -953,7 +964,7 @@ theorem isPEInterpretableRing_int_in_crossExpSum {ι : Type*} [Finite ι] (hcard
       dsimp only [φ]
       rw [heq']
 
-/-- Observation in Remark `\label{rem:free_gp}`: when `2 ≤ Nat.card ι`, the ring `ℤ` is
+/-- Observation in Remark 3.4: when `2 ≤ Nat.card ι`, the ring `ℤ` is
 positive-existentially interpretable in `(FreeGroup ι, abelianPredSpec (FreeGroup ι))`. -/
 theorem isPEInterpretableRing_int_in_ab {ι : Type*} [Finite ι] (hcard : 2 ≤ Nat.card ι)
     (P : Group.Generators (FreeGroup ι) ι) (hP : P.val = FreeGroup.of) :
@@ -1230,7 +1241,7 @@ theorem isPEInterpretableRing_int_in_ab {ι : Type*} [Finite ι] (hcard : 2 ≤ 
       dsimp only [φ]
       rw [heq']
 
-/-- **Theorem `\label{thm:free_gp}` (abelianization constraints)**: for any finite `Primcodable`
+/-- **Theorem 3.3 (abelianization constraints)**: for any finite `Primcodable`
 generating set `ι` with `2 ≤ Nat.card ι` and any finite `Primcodable` generating family `P'` of
 `FreeGroup ι`, `DP(F(ι), ab)` is undecidable. -/
 theorem not_isDecidableDPAb {ι ι' : Type*} [Finite ι] [Primcodable ι] (hcard : 2 ≤ Nat.card ι)
@@ -1242,7 +1253,7 @@ theorem not_isDecidableDPAb {ι ι' : Type*} [Finite ι] [Primcodable ι] (hcard
   exact not_isDecidableDP_of_isPEInterpretableRing_int P₀ (abelianPredSpec (FreeGroup ι))
     (isPEInterpretableRing_int_in_ab hcard P₀ rfl)
 
-/-- **Theorem `\label{thm:free_gp}` (same-letter exponent-sum constraints)**: for any finite
+/-- **Theorem 3.3 (same-letter exponent-sum constraints)**: for any finite
 `Primcodable` alphabet `ι` with `2 ≤ Nat.card ι`, enumeration `L` of `ι`, and finite `Primcodable`
 generating family `P'` of `FreeGroup ι`, `DP(F(ι), {|·|_i}_i)` is undecidable. -/
 theorem not_isDecidableDP_expSum {ι ι' : Type*} [Finite ι] [Primcodable ι]
@@ -1252,7 +1263,7 @@ theorem not_isDecidableDP_expSum {ι ι' : Type*} [Finite ι] [Primcodable ι]
   rw [dp_implications_freeGroup_expSum_iff_ab L hL P']
   exact not_isDecidableDPAb hcard P'
 
-/-- **Theorem `\label{thm:free_gp}` (cross-generator exponent-sum constraints)**:
+/-- **Theorem 3.3 (cross-generator exponent-sum constraints)**:
 `DP(F(ι), {|·|_s = |·|_t}_{s, t})` is undecidable when `2 ≤ Nat.card ι`. -/
 theorem not_isDecidableDP_crossExpSum {ι ι' : Type*} [Finite ι] [Primcodable ι]
     (hcard : 2 ≤ Nat.card ι) (L : List ι) (hL : ∀ s : ι, s ∈ L)

@@ -28,7 +28,7 @@ import TauCeti.Analysis.InnerProductSpace.Spectral.CompactNormal
 # Operator Cauchy Transforms, Aronszajn–Krein Formula, and Signed Self-Adjoint Square Roots
 Perturbation theory of operator Cauchy transforms for rank-one perturbations and reconstruction of
 compact self-adjoint square roots with prescribed eigenvalue signs, following Sections 4.1 and
-4.2.1 of Zhehui Liang and Sergei Treil (`arXiv:2203.10650v1`),
+4.2.1 of Zhehui Liang and Sergei Treil (`arXiv:2203.10650v6`),
 proved under standard Lean axioms. Source discrepancies: None.
 -/
 public section

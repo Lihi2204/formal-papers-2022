@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hao Guo, Dinh-Thuy Phan-Huy, Tommy
    Svensson, "Electromagnetic Field Exposure Avoidance thanks to Non-Intended User Equipment and
-   RIS", arXiv:2209.10367 (v1), https://arxiv.org/abs/2209.10367. Original paper copyright (c)
+   RIS", arXiv:2209.10367 (v2), https://arxiv.org/abs/2209.10367. Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ multi-stream upper-bound rate) and Lemma 2 (optimality of direct-link priority f
 direct link has strictly higher SNR), from Section III-B (`sec_power`, lines 248–292) and
 Appendices A–B (lines 397–418) of Hao Guo, Dinh-Thuy Phan-Huy, and Tommy Svensson,
 *Electromagnetic Field Exposure Avoidance thanks to Non-Intended User Equipment and RIS*
-(`arXiv:2209.10367v1`), under standard Lean axioms.
+(`arXiv:2209.10367v2`), under standard Lean axioms.
 
 ## Main declarations
 

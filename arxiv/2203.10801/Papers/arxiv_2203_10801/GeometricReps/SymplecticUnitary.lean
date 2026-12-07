@@ -80,7 +80,7 @@ This module formalizes the general faithfulness criterion and Subsections 5.1–
   $SU_{n-2}(2)$ (`geomSpecialUnitaryEmbed`).
 -/
 
-@[expose] public section
+public section
 
 open QuadraticMap TauCeti.QuadraticMap
 
@@ -118,7 +118,7 @@ theorem injective_of_perm_five_le_swap_ne {G : Type*} [Group G] {n : ℕ} (hn : 
 
 /-- Covariant coordinate-permutation linear equivalence `ψ(τ)(w_i) = w_{τ(i)}` on `Fin N → R`,
 defined by `(permCoordEquiv R N τ x) i = x (τ⁻¹ i)`. -/
-def permCoordEquiv (R : Type*) [Semiring R] (N : ℕ) (τ : Equiv.Perm (Fin N)) :
+@[expose] def permCoordEquiv (R : Type*) [Semiring R] (N : ℕ) (τ : Equiv.Perm (Fin N)) :
     (Fin N → R) ≃ₗ[R] (Fin N → R) where
   toFun x i := x (τ⁻¹ i)
   invFun x i := x (τ i)
@@ -176,7 +176,7 @@ theorem sum_permCoordEquiv {R : Type*} [CommSemiring R] {N : ℕ}
 /-- Reusable quotient-to-section linear equivalence `(W' ⧸ L) ≃ₗ[R] U` constructed from a linear
 projection `p : W' →ₗ[R] U` vanishing on `L` and a section `s : U →ₗ[R] W'` satisfying
 `p (s u) = u` and `s (p x) - x ∈ L`. -/
-def quotLinearEquivOfProj {R W' U : Type*} [Ring R] [AddCommGroup W'] [Module R W']
+@[expose] def quotLinearEquivOfProj {R W' U : Type*} [Ring R] [AddCommGroup W'] [Module R W']
     [AddCommGroup U] [Module R U] (L : Submodule R W') (p : W' →ₗ[R] U)
     (s : U →ₗ[R] W') (hpL : L ≤ LinearMap.ker p) (hps : ∀ u, p (s u) = u)
     (hsp : ∀ x : W', s (p x) - x ∈ L) : (W' ⧸ L) ≃ₗ[R] U where
@@ -206,7 +206,7 @@ private lemma fact_prime_two_geom : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 attribute [local instance] fact_prime_two_geom
 
 /-- The all-ones vector `w_1 + ... + w_N` in `Fin N → ZMod 2`. -/
-def onesVecF2 (N : ℕ) : Fin N → ZMod 2 := fun _ ↦ 1
+@[expose] def onesVecF2 (N : ℕ) : Fin N → ZMod 2 := fun _ ↦ 1
 
 @[simp, grind =] theorem onesVecF2_apply (N : ℕ) (i : Fin N) : onesVecF2 N i = 1 := rfl
 
@@ -246,7 +246,7 @@ theorem mem_permEvenSubspace_iff_geomSympAmbientForm_ones (m : ℕ)
   rw [geomSympAmbientForm_ones_right, mem_permEvenSubspace_iff]
 
 /-- The radical generator `w_1 + ... + w_{2m+2}` inside `permEvenSubspace (2 * m + 2)`. -/
-def onesEvenF2 (m : ℕ) : permEvenSubspace (2 * m + 2) :=
+@[expose] def onesEvenF2 (m : ℕ) : permEvenSubspace (2 * m + 2) :=
   ⟨onesVecF2 (2 * m + 2), by
     rw [mem_permEvenSubspace_iff]
     simp [onesVecF2_apply, Nat.cast_add, Nat.cast_mul, show (2 : ZMod 2) = 0 from rfl]⟩
@@ -258,7 +258,7 @@ abbrev GeomSympQuotSpace (m : ℕ) : Type :=
 
 /-- Linear projection `permEvenSubspace (2 * m + 2) →ₗ[ZMod 2] permEvenSubspace (2 * m + 1)`
 sending `x` to its unique coset representative modulo `onesEvenF2 m` with last coordinate `0`. -/
-def geomSympProj (m : ℕ) :
+@[expose] def geomSympProj (m : ℕ) :
     permEvenSubspace (2 * m + 2) →ₗ[ZMod 2] permEvenSubspace (2 * m + 1) where
   toFun x := ⟨fun i ↦ x.1 i.castSucc + x.1 (Fin.last (2 * m + 1)), by
     rw [mem_permEvenSubspace_iff, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
@@ -275,7 +275,7 @@ def geomSympProj (m : ℕ) :
 
 /-- Linear section `permEvenSubspace (2 * m + 1) →ₗ[ZMod 2] permEvenSubspace (2 * m + 2)` padding
 with `0` in the last coordinate. -/
-def geomSympSect (m : ℕ) :
+@[expose] def geomSympSect (m : ℕ) :
     permEvenSubspace (2 * m + 1) →ₗ[ZMod 2] permEvenSubspace (2 * m + 2) where
   toFun u := ⟨Fin.snoc u.1 0, by
     rw [mem_permEvenSubspace_iff, Fin.sum_univ_castSucc]
@@ -310,7 +310,7 @@ lemma geomSympSect_proj_sub_mem (m : ℕ) (x : permEvenSubspace (2 * m + 2)) :
       _ = x.1 j.castSucc + x.1 (Fin.last (2 * m + 1)) + x.1 j.castSucc := by ring
 
 /-- Canonical linear equivalence `GeomSympQuotSpace m ≃ₗ[ZMod 2] permEvenSubspace (2 * m + 1)`. -/
-def geomSympQuotModelEquiv (m : ℕ) :
+@[expose] def geomSympQuotModelEquiv (m : ℕ) :
     GeomSympQuotSpace m ≃ₗ[ZMod 2] permEvenSubspace (2 * m + 1) :=
   quotLinearEquivOfProj _ (geomSympProj m) (geomSympSect m)
     (geomSympProj_ker_le m) (geomSympProj_sect m) (geomSympSect_proj_sub_mem m)
@@ -350,7 +350,7 @@ theorem polarBilin_geomSympProj_eq (m : ℕ) (x y : permEvenSubspace (2 * m + 2)
     CharTwo.add_self_eq_zero, add_zero]
 
 /-- Induced nondegenerate alternating bilinear form on `GeomSympQuotSpace m` (`main.tex:270`). -/
-def geomSympQuotForm (m : ℕ) : LinearMap.BilinForm (ZMod 2) (GeomSympQuotSpace m) :=
+@[expose] def geomSympQuotForm (m : ℕ) : LinearMap.BilinForm (ZMod 2) (GeomSympQuotSpace m) :=
   ((permEvenForm (2 * m + 1)).polarBilin).compl₁₂
     (geomSympQuotModelEquiv m).toLinearMap (geomSympQuotModelEquiv m).toLinearMap
 
@@ -375,14 +375,14 @@ theorem nondegenerate_geomSympQuotForm (m : ℕ) : (geomSympQuotForm m).Nondegen
   exact hq ((geomSympQuotModelEquiv m).symm v) ▸ by simp [geomSympQuotForm]
 
 /-- Pair-sum vector `w_i + w_j` inside `permEvenSubspace N` for `i ≠ j`. -/
-def pairEvenVecF2 {N : ℕ} (i j : Fin N) (hij : i ≠ j) : permEvenSubspace N :=
+@[expose] def pairEvenVecF2 {N : ℕ} (i j : Fin N) (hij : i ≠ j) : permEvenSubspace N :=
   ⟨Pi.single i 1 + Pi.single j 1, by
     rw [mem_permEvenSubspace_iff, Pi.add_def, Finset.sum_add_distrib,
       sum_pi_single_apply, sum_pi_single_apply]
     have _ := hij; exact CharTwo.add_self_eq_zero 1⟩
 
 /-- Permutation action of `τ ∈ Equiv.Perm (Fin (2 * m + 2))` on `GeomSympQuotSpace m`. -/
-def geomSympQuotEquiv (m : ℕ) (τ : Equiv.Perm (Fin (2 * m + 2))) :
+@[expose] def geomSympQuotEquiv (m : ℕ) (τ : Equiv.Perm (Fin (2 * m + 2))) :
     GeomSympQuotSpace m ≃ₗ[ZMod 2] GeomSympQuotSpace m :=
   let L := Submodule.span (ZMod 2) {onesEvenF2 m}
   let f : permEvenSubspace (2 * m + 2) →ₗ[ZMod 2] permEvenSubspace (2 * m + 2) :=
@@ -416,7 +416,7 @@ def geomSympQuotEquiv (m : ℕ) (τ : Equiv.Perm (Fin (2 * m + 2))) :
 
 /-- Homomorphism `ψ : Equiv.Perm (Fin (2 * m + 2)) →* (geomSympQuotForm m).isometryGroup`
 (`main.tex:270`). -/
-def geomSympQuotHom (m : ℕ) :
+@[expose] def geomSympQuotHom (m : ℕ) :
     Equiv.Perm (Fin (2 * m + 2)) →* (geomSympQuotForm m).isometryGroup where
   toFun τ := ⟨geomSympQuotEquiv m τ, LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun q₁ q₂ ↦
     Submodule.Quotient.induction_on _ q₁ fun x ↦
@@ -737,6 +737,7 @@ private lemma omegaF4_four : omegaF4 ^ 4 = omegaF4 := by
     _ = omegaF4 := by rw [omegaF4_cube, one_mul]
 
 /-- Zero-sum hyperplane `W' = {x : Fin N → GaloisField 2 2 | ∑ i, x i = 0}` (`main.tex:272`). -/
+@[expose]
 def geomUnitaryHyperplane (N : ℕ) : Submodule (GaloisField 2 2) (Fin N → GaloisField 2 2) where
   carrier := {x | ∑ i : Fin N, x i = 0}
   zero_mem' := by simp
@@ -894,7 +895,7 @@ lemma geomUnitarySectFun_smul :
       split_ifs <;> ring)
 
 /-- Recursive DFT-3 linear section `(Fin (2 * m) → F_4) →ₗ geomUnitaryHyperplane (2 * m + 2)`. -/
-noncomputable def geomUnitarySect (m : ℕ) :
+@[expose] noncomputable def geomUnitarySect (m : ℕ) :
     (Fin (2 * m) → GaloisField 2 2) →ₗ[GaloisField 2 2] geomUnitaryHyperplane (2 * m + 2) where
   toFun := geomUnitarySectFun m
   map_add' := geomUnitarySectFun_add m

@@ -11,11 +11,13 @@ module
 -/
 
 public import Papers.arxiv_2209_06976.Defs
-public import Papers.arxiv_2209_06976.AppendixMKdVPeriodic
-public import PaperLib.Analysis.SpecialFunctions.JacobiElliptic.QuarterPeriod
 public import Mathlib.Analysis.SpecialFunctions.Artanh
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
-public import TauCeti.Analysis.SpecialFunctions.JacobiElliptic.Degeneration
+
+import Papers.arxiv_2209_06976.AppendixMKdVPeriodic
+import Papers.arxiv_2209_06976.EllipticCalculus
+import PaperLib.Analysis.SpecialFunctions.JacobiElliptic.QuarterPeriod
+import TauCeti.Analysis.SpecialFunctions.JacobiElliptic.Degeneration
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -25,6 +27,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
@@ -49,16 +52,16 @@ traveling-wave reductions in `AppendixMKdVPeriodic`.
 ## Source correspondence
 
 * `main.tex` (v1), Appendix B (with `m = k²`):
-  - Eqs. –: Solutions XI–XVI.
+  - Eqs. `(4.26)`–`(4.38)`: Solutions XI–XVI.
 
 ## Formalization Notes
 
-* Eq.  prints `4 c (x - 6 c² t)² + 1` in the denominator instead of
+* Eq. `(4.31)` prints `4 c (x - 6 c² t)² + 1` in the denominator instead of
   `4 c² (x - 6 c² t)² + 1`.
-* Eq.  prints `α² = -c / a` instead of `α² = c² / a²`; Eq.  prints
-  `tan⁻¹` instead of `tanh⁻¹` (`Real.artanh`), under which Eq.  (`g > 0`,
+* Eq. `(4.33)` prints `α² = -c / a` instead of `α² = c² / a²`; Eq. `(4.34)` prints
+  `tan⁻¹` instead of `tanh⁻¹` (`Real.artanh`), under which Eq. `(4.35)` (`g > 0`,
   `k₁² a⁴ = k₂² c⁴`, `α² = √(k₁² k₂²)`, `b`, `d`) holds verbatim globally on `ℝ²`;
-  Eq.  prints `α² = km / ((1 - k)(1 - m))` instead of
+  Eq. `(4.38)` prints `α² = km / ((1 - k)(1 - m))` instead of
   `α² = c² k₂² / (a² (1 - k₁²)) = |k₁ k₂| / √((1 - k₁²)(1 - k₂²))`.
 -/
 
@@ -414,6 +417,168 @@ private lemma isUncoupledNonlocalMKdV_inv_trig_prod
   rw [hu_t, hu_xxx, hu_x, hu_neg, hu_here]
   linear_combination κ * hΨ_deriv + 6 * Φ₁ x ^ 2 * Φ₂ x * κ * hκ_sq
 
+private lemma isUncoupledNonlocalMKdV_inv_trig_prod_entire
+    {F : ℝ → ℝ} {f f' f'' f''' h h' h'' h''' : ℝ → ℝ}
+    {P₀ P₂ P₄ Q₀ Q₂ Q₄ σ₁ σ₂ ε α a b c d g : ℝ}
+    (hε : ε ^ 2 = 1)
+    (hD_ne : ∀ y τ, 1 + ε * (α * f (a * y + b * τ) * h (c * y + d * τ)) ^ 2 ≠ 0)
+    (hF : ∀ y τ,
+      HasDerivAt F (1 / (1 + ε * (α * f (a * y + b * τ) * h (c * y + d * τ)) ^ 2))
+        (α * f (a * y + b * τ) * h (c * y + d * τ)))
+    (hf1 : ∀ ξ : ℝ, HasDerivAt f (f' ξ) ξ)
+    (hf2 : ∀ ξ : ℝ, HasDerivAt f' (f'' ξ) ξ)
+    (hf3 : ∀ ξ : ℝ, HasDerivAt f'' (f''' ξ) ξ)
+    (hh1 : ∀ η : ℝ, HasDerivAt h (h' η) η) (hh2 : ∀ η : ℝ, HasDerivAt h' (h'' η) η)
+    (hh3 : ∀ η : ℝ, HasDerivAt h'' (h''' η) η)
+    (hf_sq : ∀ ξ : ℝ, f' ξ ^ 2 = P₀ + P₂ * f ξ ^ 2 + P₄ * f ξ ^ 4)
+    (hf_d2 : ∀ ξ : ℝ, f'' ξ = P₂ * f ξ + 2 * P₄ * f ξ ^ 3)
+    (hf_d3 : ∀ ξ : ℝ, f''' ξ = f' ξ * (P₂ + 6 * P₄ * f ξ ^ 2))
+    (hh_sq : ∀ η : ℝ, h' η ^ 2 = Q₀ + Q₂ * h η ^ 2 + Q₄ * h η ^ 4)
+    (hh_d2 : ∀ η : ℝ, h'' η = Q₂ * h η + 2 * Q₄ * h η ^ 3)
+    (hh_d3 : ∀ η : ℝ, h''' η = h' η * (Q₂ + 6 * Q₄ * h η ^ 2))
+    (hf_par : ∀ ξ : ℝ, f (-ξ) = σ₁ * f ξ) (hh_par : ∀ η : ℝ, h (-η) = σ₂ * h η)
+    (hσ₁ : σ₁ ^ 2 = 1) (hσ₂ : σ₂ ^ 2 = 1) (hg : 0 < g * (-(σ₁ * σ₂)) * ε)
+    (hb : b = -a * (a ^ 2 * P₂ + 3 * c ^ 2 * Q₂))
+    (hd : d = -c * (3 * a ^ 2 * P₂ + c ^ 2 * Q₂))
+    (hα₁ : ε * α ^ 2 * a ^ 2 * P₀ = -c ^ 2 * Q₄)
+    (hα₂ : ε * α ^ 2 * c ^ 2 * Q₀ = -a ^ 2 * P₄) :
+    IsUncoupledNonlocalMKdV g (fun x t ↦ -(2 / √(g * (-(σ₁ * σ₂)) * ε)) *
+      deriv (fun y ↦ F (α * f (a * y + b * t) * h (c * y + d * t))) x) := by
+  set κ : ℝ := -(2 / √(g * (-(σ₁ * σ₂)) * ε))
+  set W : ℝ → ℝ → ℝ := fun y τ ↦ α * f (a * y + b * τ) * h (c * y + d * τ)
+  set Wx : ℝ → ℝ → ℝ := fun y τ ↦
+    α * (a * f' (a * y + b * τ) * h (c * y + d * τ) +
+      c * f (a * y + b * τ) * h' (c * y + d * τ))
+  set Wt : ℝ → ℝ → ℝ := fun y τ ↦
+    α * (b * f' (a * y + b * τ) * h (c * y + d * τ) +
+      d * f (a * y + b * τ) * h' (c * y + d * τ))
+  set Wxx : ℝ → ℝ → ℝ := fun y τ ↦
+    α * (a ^ 2 * f'' (a * y + b * τ) * h (c * y + d * τ) +
+      2 * a * c * f' (a * y + b * τ) * h' (c * y + d * τ) +
+      c ^ 2 * f (a * y + b * τ) * h'' (c * y + d * τ))
+  set Wxt : ℝ → ℝ → ℝ := fun y τ ↦
+    α * (a * b * f'' (a * y + b * τ) * h (c * y + d * τ) +
+      (a * d + b * c) * f' (a * y + b * τ) * h' (c * y + d * τ) +
+      c * d * f (a * y + b * τ) * h'' (c * y + d * τ))
+  set Wxxx : ℝ → ℝ → ℝ := fun y τ ↦
+    α * (a ^ 3 * f''' (a * y + b * τ) * h (c * y + d * τ) +
+      3 * a ^ 2 * c * f'' (a * y + b * τ) * h' (c * y + d * τ) +
+      3 * a * c ^ 2 * f' (a * y + b * τ) * h'' (c * y + d * τ) +
+      c ^ 3 * f (a * y + b * τ) * h''' (c * y + d * τ))
+  have hxl1 : ∀ y τ, HasDerivAt (fun z ↦ a * z + b * τ) a y := fun y τ ↦ by
+    simpa using ((hasDerivAt_id' y).const_mul a).add_const (b * τ)
+  have hxl2 : ∀ y τ, HasDerivAt (fun z ↦ c * z + d * τ) c y := fun y τ ↦ by
+    simpa using ((hasDerivAt_id' y).const_mul c).add_const (d * τ)
+  have htl1 : ∀ y τ, HasDerivAt (fun s ↦ a * y + b * s) b τ := fun y τ ↦ by
+    simpa using ((hasDerivAt_id' τ).const_mul b).const_add (a * y)
+  have htl2 : ∀ y τ, HasDerivAt (fun s ↦ c * y + d * s) d τ := fun y τ ↦ by
+    simpa using ((hasDerivAt_id' τ).const_mul d).const_add (c * y)
+  have hWx_at : ∀ y τ, HasDerivAt (fun z ↦ W z τ) (Wx y τ) y := fun y τ ↦ by
+    convert (((hf1 _).comp y (hxl1 y τ)).const_mul α).fun_mul
+      ((hh1 _).comp y (hxl2 y τ)) using 1
+    exacts [rfl, by dsimp only [Function.comp_def, Wx]; ring]
+  have hWt_at : ∀ y τ, HasDerivAt (fun s ↦ W y s) (Wt y τ) τ := fun y τ ↦ by
+    convert (((hf1 _).comp τ (htl1 y τ)).const_mul α).fun_mul
+      ((hh1 _).comp τ (htl2 y τ)) using 1
+    exacts [rfl, by dsimp only [Function.comp_def, Wt]; ring]
+  have hWxx_at : ∀ y τ, HasDerivAt (fun z ↦ Wx z τ) (Wxx y τ) y := fun y τ ↦ by
+    convert ((((hf2 _).comp y (hxl1 y τ)).const_mul a).fun_mul
+      ((hh1 _).comp y (hxl2 y τ)) |>.fun_add
+      ((((hf1 _).comp y (hxl1 y τ)).const_mul c).fun_mul
+      ((hh2 _).comp y (hxl2 y τ)))).const_mul α using 1
+    exacts [rfl, by dsimp only [Function.comp_def, Wxx]; ring]
+  have hWxt_t : ∀ y τ, HasDerivAt (fun s ↦ Wx y s) (Wxt y τ) τ := fun y τ ↦ by
+    convert ((((hf2 _).comp τ (htl1 y τ)).const_mul a).fun_mul
+      ((hh1 _).comp τ (htl2 y τ)) |>.fun_add
+      ((((hf1 _).comp τ (htl1 y τ)).const_mul c).fun_mul
+      ((hh2 _).comp τ (htl2 y τ)))).const_mul α using 1
+    exacts [rfl, by dsimp only [Function.comp_def, Wxt]; ring]
+  have hWxxx_at : ∀ y τ, HasDerivAt (fun z ↦ Wxx z τ) (Wxxx y τ) y := fun y τ ↦ by
+    convert (((((hf3 _).comp y (hxl1 y τ)).const_mul (a ^ 2)).fun_mul
+      ((hh1 _).comp y (hxl2 y τ)) |>.fun_add
+      ((((hf2 _).comp y (hxl1 y τ)).const_mul (2 * a * c)).fun_mul
+      ((hh2 _).comp y (hxl2 y τ)))).fun_add
+      ((((hf1 _).comp y (hxl1 y τ)).const_mul (c ^ 2)).fun_mul
+      ((hh3 _).comp y (hxl2 y τ)))).const_mul α using 1
+    exacts [rfl, by dsimp only [Function.comp_def, Wxxx]; ring]
+  have hF_x : ∀ y τ,
+      HasDerivAt (fun z ↦ F (α * f (a * z + b * τ) * h (c * z + d * τ)))
+        (Wx y τ / (1 + ε * W y τ ^ 2)) y := fun y τ ↦ by
+    convert (hF y τ).comp y (hWx_at y τ) using 1
+    exacts [rfl, by dsimp only [W]; ring]
+  let Φ₁ : ℝ → ℝ → ℝ := fun y τ ↦ Wx y τ / (1 + ε * W y τ ^ 2)
+  let Φ₂ : ℝ → ℝ → ℝ := fun y τ ↦
+    (Wxx y τ * (1 + ε * W y τ ^ 2) - 2 * ε * W y τ * Wx y τ ^ 2) / (1 + ε * W y τ ^ 2) ^ 2
+  let Φ₃ : ℝ → ℝ → ℝ := fun y τ ↦
+    (Wxxx y τ * (1 + ε * W y τ ^ 2) ^ 2 -
+      6 * ε * W y τ * Wx y τ * Wxx y τ * (1 + ε * W y τ ^ 2) -
+      2 * ε * Wx y τ ^ 3 * (1 - 3 * ε * W y τ ^ 2)) / (1 + ε * W y τ ^ 2) ^ 3
+  have hD_ne' : ∀ y τ, 1 + ε * W y τ ^ 2 ≠ 0 := hD_ne
+  have hΦ₁_x : ∀ y τ, HasDerivAt (fun z ↦ Φ₁ z τ) (Φ₂ y τ) y := fun y τ ↦ by
+    have hden : HasDerivAt (fun z ↦ 1 + ε * W z τ ^ 2) (2 * ε * W y τ * Wx y τ) y := by
+      convert ((((hWx_at y τ).pow 2).const_mul ε).const_add 1) using 1; ring
+    convert (hWxx_at y τ).div hden (hD_ne' y τ) using 1
+    dsimp only [Φ₂]; field_simp [hD_ne' y τ]
+  have hΦ₂_x : ∀ y τ, HasDerivAt (fun z ↦ Φ₂ z τ) (Φ₃ y τ) y := fun y τ ↦ by
+    have hW1 := hWx_at y τ
+    have hD1 : HasDerivAt (fun z ↦ 1 + ε * W z τ ^ 2) (2 * ε * W y τ * Wx y τ) y := by
+      convert (((hW1.pow 2).const_mul ε).const_add 1) using 1; ring
+    have hnum : HasDerivAt (fun z ↦ Wxx z τ * (1 + ε * W z τ ^ 2) - 2 * ε * W z τ * Wx z τ ^ 2)
+        (Wxxx y τ * (1 + ε * W y τ ^ 2) + Wxx y τ * (2 * ε * W y τ * Wx y τ) -
+          (2 * ε * Wx y τ * Wx y τ ^ 2 + 2 * ε * W y τ * (2 * Wx y τ * Wxx y τ))) y := by
+      convert ((hWxxx_at y τ).mul hD1).sub
+        ((hW1.const_mul (2 * ε)).mul ((hWxx_at y τ).pow 2)) using 1
+      simp only [Pi.pow_apply]; ring
+    convert hnum.div (hD1.pow 2) (pow_ne_zero 2 (hD_ne' y τ)) using 1
+    dsimp only [Φ₃]; simp only [Pi.pow_apply]; field_simp [hD_ne' y τ]; ring
+  have hu_eq : ∀ y τ, κ * deriv (fun z ↦ F (α * f (a * z + b * τ) * h (c * z + d * τ))) y =
+      κ * Φ₁ y τ := fun y τ ↦ by
+    dsimp only [Φ₁]; rw [(hF_x y τ).deriv]
+  have hu_x_eq : ∀ τ : ℝ,
+      deriv (fun y ↦ κ * deriv (fun z ↦ F (α * f (a * z + b * τ) * h (c * z + d * τ))) y) =
+        fun y ↦ κ * Φ₂ y τ := fun τ ↦ by
+    ext y
+    rw [show (fun z ↦ κ * deriv (fun w ↦ F (α * f (a * w + b * τ) * h (c * w + d * τ))) z) =
+        fun z ↦ κ * Φ₁ z τ from funext fun z ↦ hu_eq z τ]
+    exact ((hΦ₁_x y τ).const_mul κ).deriv
+  have hu_xx_eq : ∀ τ : ℝ,
+      deriv (deriv (fun y ↦ κ *
+        deriv (fun z ↦ F (α * f (a * z + b * τ) * h (c * z + d * τ))) y)) =
+        fun y ↦ κ * Φ₃ y τ := fun τ ↦ by
+    ext y; rw [hu_x_eq τ]; exact ((hΦ₂_x y τ).const_mul κ).deriv
+  refine ⟨fun x τ ↦ ?_, fun τ y ↦ ?_, fun τ y ↦ ?_, fun τ y ↦ ?_, fun x t ↦ ?_⟩
+  · rw [show (fun s ↦ κ * deriv (fun z ↦ F (α * f (a * z + b * s) * h (c * z + d * s))) x) =
+        fun s ↦ κ * Φ₁ x s from funext fun s ↦ hu_eq x s]
+    have hD1 : HasDerivAt (fun s ↦ 1 + ε * W x s ^ 2) (2 * ε * W x τ * Wt x τ) τ := by
+      convert ((((hWt_at x τ).pow 2).const_mul ε).const_add 1) using 1; ring
+    exact (((hWxt_t x τ).div hD1 (hD_ne x τ)).const_mul κ).differentiableAt
+  · rw [show (fun z ↦ κ * deriv (fun w ↦ F (α * f (a * w + b * τ) * h (c * w + d * τ))) z) =
+        fun z ↦ κ * Φ₁ z τ from funext fun z ↦ hu_eq z τ]
+    exact ((hΦ₁_x y τ).const_mul κ).differentiableAt
+  · rw [hu_x_eq τ]; exact ((hΦ₂_x y τ).const_mul κ).differentiableAt
+  · rw [hu_xx_eq τ]
+    have hW1 := (hWx_at y τ).differentiableAt
+    have hW2 := (hWxx_at y τ).differentiableAt
+    have hW3 := (hWxxx_at y τ).differentiableAt
+    have hW4 : DifferentiableAt ℝ (fun z ↦ Wxxx z τ) y :=
+      differentiableAt_Wxxx (S := fun _ ↦ True) (fun _ _ ↦ Eventually.of_forall fun _ ↦ trivial)
+        (fun ξ _ ↦ hf1 ξ) (fun ξ _ ↦ hf2 ξ) hh1 hh2 hh3
+        (fun ξ _ ↦ hf_d2 ξ) (fun ξ _ ↦ hf_d3 ξ) hh_d3 trivial
+    have hden_d : DifferentiableAt ℝ (fun z ↦ 1 + ε * W z τ ^ 2) y :=
+      (differentiableAt_const (1 : ℝ)).fun_add ((hW1.fun_pow 2).const_mul ε)
+    exact ((((hW4.fun_mul (hden_d.fun_pow 2)).fun_sub
+        (((((differentiableAt_const (6 * ε : ℝ)).fun_mul hW1).fun_mul hW2).fun_mul hW3).fun_mul
+          hden_d)).fun_sub
+        (((differentiableAt_const (2 * ε : ℝ)).fun_mul (hW2.fun_pow 3)).fun_mul
+          ((differentiableAt_const (1 : ℝ)).fun_sub ((hW1.fun_pow 2).const_mul (3 * ε))))).div
+      (hden_d.fun_pow 3) (pow_ne_zero 3 (hD_ne y τ))).const_mul κ
+  · exact isUncoupledNonlocalMKdV_inv_trig_prod (S := fun _ ↦ True)
+      (fun _ _ ↦ Eventually.of_forall fun _ ↦ trivial) (fun _ _ ↦ trivial)
+      hε (fun y τ _ ↦ hD_ne y τ) (fun y τ _ ↦ hF y τ)
+      (fun ξ _ ↦ hf1 ξ) (fun ξ _ ↦ hf2 ξ) (fun ξ _ ↦ hf3 ξ) hh1 hh2 hh3
+      (fun ξ _ ↦ hf_sq ξ) (fun ξ _ ↦ hf_d2 ξ) (fun ξ _ ↦ hf_d3 ξ) hh_sq hh_d2 hh_d3
+      hf_par hh_par hσ₁ hσ₂ hg hb hd hα₁ hα₂ trivial
+
 private lemma isUncoupledNonlocalMKdV_arctan_prod_entire
     {f f' f'' f''' h h' h'' h''' : ℝ → ℝ}
     {P₀ P₂ P₄ Q₀ Q₂ Q₄ σ₁ σ₂ α a b c d g : ℝ}
@@ -433,14 +598,11 @@ private lemma isUncoupledNonlocalMKdV_arctan_prod_entire
     (hα₁ : α ^ 2 * a ^ 2 * P₀ = -c ^ 2 * Q₄) (hα₂ : α ^ 2 * c ^ 2 * Q₀ = -a ^ 2 * P₄) :
     IsUncoupledNonlocalMKdV g (fun x t ↦ -(2 / √(g * (-(σ₁ * σ₂)))) *
       deriv (fun y ↦ Real.arctan (α * f (a * y + b * t) * h (c * y + d * t))) x) := by
-  rw [isUncoupledNonlocalMKdV_apply]; intro x t
-  simpa only [mul_one, one_mul] using isUncoupledNonlocalMKdV_inv_trig_prod (S := fun _ ↦ True)
-    (F := Real.arctan) (ε := 1) (fun _ _ ↦ Eventually.of_forall fun _ ↦ trivial)
-    (fun _ _ ↦ trivial) (by norm_num) (fun _ _ _ ↦ by positivity)
-    (fun _ _ _ ↦ by convert Real.hasDerivAt_arctan _ using 1; ring)
-    (fun ξ _ ↦ hf1 ξ) (fun ξ _ ↦ hf2 ξ) (fun ξ _ ↦ hf3 ξ) hh1 hh2 hh3
-    (fun ξ _ ↦ hf_sq ξ) (fun ξ _ ↦ hf_d2 ξ) (fun ξ _ ↦ hf_d3 ξ) hh_sq hh_d2 hh_d3
-    hf_par hh_par hσ₁ hσ₂ (by linarith) hb hd (by linarith) (by linarith) trivial
+  simpa only [mul_one, one_mul] using isUncoupledNonlocalMKdV_inv_trig_prod_entire
+    (F := Real.arctan) (ε := 1) (by norm_num) (fun _ _ ↦ by positivity)
+    (fun _ _ ↦ by convert Real.hasDerivAt_arctan _ using 1; ring)
+    hf1 hf2 hf3 hh1 hh2 hh3 hf_sq hf_d2 hf_d3 hh_sq hh_d2 hh_d3
+    hf_par hh_par hσ₁ hσ₂ (by linarith) hb hd (by linarith) (by linarith)
 
 /-- **Appendix B, Solution XI** (The Bion Solution, Eqs. `(4.27)`–`(4.28)` with `a₀ = c₀ = 0`):
 `u(x,t) = -(2 / √g) ∂_x arctan(c sin(a x + b t) / (a cosh(c x + d t)))` solves
@@ -912,12 +1074,10 @@ theorem appendixBSolutionXV_isUncoupledNonlocalMKdV {k₁ k₂ g α a b c d : �
     rw [mul_pow, mul_pow]
     nlinarith [sq_nonneg α, mul_nonneg (sq_nonneg (jacobiSn k₁ (a * y + b * τ)))
       (sq_nonneg (jacobiSn k₂ (c * y + d * τ)))]
-  rw [isUncoupledNonlocalMKdV_apply]; intro x t
   rw [show √g = √(g * -((-1 : ℝ) * (-1)) * (-1)) by ring_nf]
-  exact isUncoupledNonlocalMKdV_inv_trig_prod (S := fun _ ↦ True) (F := Real.artanh) (ε := -1)
-    (fun _ _ ↦ Eventually.of_forall fun _ ↦ trivial) (fun _ _ ↦ trivial) (by norm_num)
-    (fun y τ _ ↦ by have := hW_lt y τ; linarith)
-    (fun y τ _ ↦ by
+  exact isUncoupledNonlocalMKdV_inv_trig_prod_entire (F := Real.artanh) (ε := -1)
+    (by norm_num) (fun y τ ↦ by have := hW_lt y τ; linarith)
+    (fun y τ ↦ by
       have hw := hW_lt y τ
       convert Real.hasDerivAt_artanh
         (x := α * jacobiSn k₁ (a * y + b * τ) * jacobiSn k₂ (c * y + d * τ))
@@ -932,16 +1092,16 @@ theorem appendixBSolutionXV_isUncoupledNonlocalMKdV {k₁ k₂ g α a b c d : �
       jacobiCn k₂ η * jacobiDn k₂ η * (-(1 + k₂ ^ 2) + 6 * k₂ ^ 2 * jacobiSn k₂ η ^ 2))
     (P₀ := 1) (P₂ := -(1 + k₁ ^ 2)) (P₄ := k₁ ^ 2)
     (Q₀ := 1) (Q₂ := -(1 + k₂ ^ 2)) (Q₄ := k₂ ^ 2) (σ₁ := -1) (σ₂ := -1) (α := α)
-    (fun ξ _ ↦ hasDerivAt_jacobiSn hk₁ ξ) (fun ξ _ ↦ (hasDerivAt_jacobiSn_poly hk₁ ξ).1)
-    (fun ξ _ ↦ (hasDerivAt_jacobiSn_poly hk₁ ξ).2.1)
+    (hasDerivAt_jacobiSn hk₁) (fun ξ ↦ (hasDerivAt_jacobiSn_poly hk₁ ξ).1)
+    (fun ξ ↦ (hasDerivAt_jacobiSn_poly hk₁ ξ).2.1)
     (hasDerivAt_jacobiSn hk₂) (fun η ↦ (hasDerivAt_jacobiSn_poly hk₂ η).1)
     (fun η ↦ (hasDerivAt_jacobiSn_poly hk₂ η).2.1)
-    (fun ξ _ ↦ by have := (hasDerivAt_jacobiSn_poly hk₁ ξ).2.2; linarith)
-    (fun _ _ ↦ by ring) (fun _ _ ↦ by ring)
+    (fun ξ ↦ by have := (hasDerivAt_jacobiSn_poly hk₁ ξ).2.2; linarith)
+    (fun _ ↦ by ring) (fun _ ↦ by ring)
     (fun η ↦ by have := (hasDerivAt_jacobiSn_poly hk₂ η).2.2; linarith)
     (fun _ ↦ by ring) (fun _ ↦ by ring)
     (fun ξ ↦ by simp [jacobiSn_neg]) (fun η ↦ by simp [jacobiSn_neg])
-    (by norm_num) (by norm_num) (by linarith) (by linarith) (by linarith) hα₁ hα₂ trivial
+    (by norm_num) (by norm_num) (by linarith) (by linarith) (by linarith) hα₁ hα₂
 
 /-- Non-vacuity witness for **Appendix B, Solution XV** at
 `k₁ = 1/2, k₂ = 1/2, g = 1, α = 1/2, a = 1, b = 5, c = 1, d = 5`, including non-vanishing

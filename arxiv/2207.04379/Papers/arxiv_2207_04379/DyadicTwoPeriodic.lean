@@ -20,7 +20,7 @@ import TauCeti.NumberTheory.Padics.PadicIntegers
 This module formalizes the dyadic classification and cardinality formulas for the set of minimal
 $2$-periodic points `twoPeriodicPointSet lam` of the nonlinear $2$-adic operator
 $F_\lambda : C_0(\mathbb{N}, \mathbb{Q}_2) \to C_0(\mathbb{N}, \mathbb{Q}_2)$ from Theorem 8
-(`\label{Tp2}`, `\eqref{no2}`) of `arXiv:2207.04379v1`:
+(eq. (3.14)) of `arXiv:2207.04379v1`:
 
 1. **Quarter-norm shell characterizations ($|\theta|_2 = 1/4$)**:
    `exists_sq_twoPeriodicDiscriminant_two_of_norm_eq_quarter_iff` and
@@ -42,7 +42,7 @@ $F_\lambda : C_0(\mathbb{N}, \mathbb{Q}_2) \to C_0(\mathbb{N}, \mathbb{Q}_2)$ fr
 ## Source correspondence
 
 - `main.tex` (`arXiv:2207.04379v1`):
-  - §3.2, Theorem 8 (`\label{Tp2}`, `\eqref{no2}`, lines 471–509):
+  - §3.2, Theorem 8 (eq. (3.14), lines 471–509):
     `exists_sq_twoPeriodicDiscriminant_two_of_norm_eq_quarter_iff`,
     `exists_sq_twoPeriodicDiscriminant_two_of_norm_eq_quarter_digits_iff`,
     `exists_sq_twoPeriodicDiscriminant_two_iff`,
@@ -61,7 +61,7 @@ $F_\lambda : C_0(\mathbb{N}, \mathbb{Q}_2) \to C_0(\mathbb{N}, \mathbb{Q}_2)$ fr
 
 ## Source formalization notes
 
-- **Theorem 8 (`\label{Tp2}`, eq. `\eqref{no2}`, lines 476, 479–481, 484–485, 487–488 of
+- **Theorem 8 (eq. (3.14), lines 476, 479–481, 484–485, 487–488 of
   `arXiv:2207.04379v1`)**:
   Carry bits from $-1 = 1 + 2 + 4 + \cdots \in \mathbb{Z}_2$ and the $2^3 \theta_2$ term of
   $\theta^2$ at $|\theta|_2 = 1$ modify five shells: $|\theta|_2 = 1$ and $|\theta|_2 = 1/2$ yield

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bikash Chakraborty, "A visual tour via the
-   Definite Integration $\int_{a}^{b}\frac{1}{x}dx$", arXiv:2205.09033 (v1),
-   https://arxiv.org/abs/2205.09033v1. Original paper copyright (c) 2022 the author(s), licensed
+   Definite Integration $\int_{a}^{b}\frac{1}{x}dx$", arXiv:2205.09033 (v3),
+   https://arxiv.org/abs/2205.09033v3. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 This module formalizes Section 1 (`Introduction`) and the two rectangle comparison inequalities
 used in Section 6 (`Tour-5`) of Bikash Chakraborty, *"A visual tour via the Definite Integration
-$\int_{a}^{b}\frac{1}{x}dx$"* (`arXiv:2205.09033v1`). Following the paper's geometric area
+$\int_{a}^{b}\frac{1}{x}dx$"* (`arXiv:2205.09033v3`). Following the paper's geometric area
 arguments, we establish continuity, monotonicity, integrability, and strict monotonicity of the
 cumulative integral `t ↦ ∫ x in 1..t, 1 / x` on `(0, ∞)`, together with the trapezoidal secant
 upper bound, midpoint tangent lower bound, and endpoint rectangle bounds for `∫ x in a..b, 1 / x`

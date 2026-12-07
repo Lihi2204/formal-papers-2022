@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Bruce Pell, Samantha Brozak, Tin Phan,
    Fuqing Wu, Yang Kuang, "The emergence of a virus variant: dynamics of a competition model
    with cross-immunity time-delay validated by wastewater surveillance data for COVID-19",
-   arXiv:2209.07563 (v1), https://arxiv.org/abs/2209.07563v1. Original paper copyright (c) 2022
+   arXiv:2209.07563 (v2), https://arxiv.org/abs/2209.07563v2. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.Analysis.ODE.ScalarLinear
 Steady-state classification, coexistence threshold geometry, characteristic quasi-polynomials,
 delay-independent linearized stability/instability, harmless-delay invariance, and zero-delay
 nonlinear ODE stability/instability for Section 2.2 of Pell, Brozak, Phan, Wu, and Kuang
-(`arXiv:2209.07563v1`).
+(`arXiv:2209.07563v2`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ nonlinear ODE stability/instability for Section 2.2 of Pell, Brozak, Phan, Wu, a
 
 ## Source correspondence
 
-* `Draft6.tex` (`arXiv:2209.07563v1`), Section 2.2:
+* `Draft6.tex` (`arXiv:2209.07563v2`), Section 2.2:
   `\label{eqn: E_0}`, `\label{eqn: E_c}` (L336–356),
   Proposition 3 (`\label{eq exist}`, L358–365), Remark 1 (`\label{eqn: R2 curve}`, L367–373),
   Propositions 4, 6, 8 (`\label{LAS E0}`, L375–585),

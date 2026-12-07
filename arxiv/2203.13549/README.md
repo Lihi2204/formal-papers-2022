@@ -1,12 +1,14 @@
 # An Existence Criterion for a Cycle Whose Complement Vertex Set Is Independent
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of **Nikolai Karol**, *An existence criterion
-for a cycle such that the vertex set beyond this cycle is independent* (`arXiv:2203.13549v2`).
+for a cycle such that the vertex set beyond this cycle is independent* (`arXiv:2203.13549v3`).
 
 ## Formalization Notes
 
 None. Every theorem, lemma, intermediate claim, and sharpness construction in the compiled source
-(`arXiv:2203.13549v2`) holds as stated without requiring any statement modifications.
+(`arXiv:2203.13549v3`) holds as stated without requiring any statement modifications.
 
 ## Source & Attribution
 
@@ -15,7 +17,7 @@ None. Every theorem, lemma, intermediate claim, and sharpness construction in th
 - **Author**: Nikolai Karol
 - **Copyright**: Copyright © 2020 Nikolai Karol (retained under the Creative Commons Attribution
   4.0 International license)
-- **Source**: https://arxiv.org/abs/2203.13549 (`arXiv:2203.13549v2`, submitted 2022-03-25,
+- **Source**: https://arxiv.org/abs/2203.13549 (`arXiv:2203.13549v3`, submitted 2022-03-25,
   updated 2022-11-21; Russian journal publication: *Zap. Nauchn. Sem. POMI*, 497, pp. 53–79, 2020)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`),
   https://creativecommons.org/licenses/by/4.0/ (full legal code:
@@ -25,13 +27,13 @@ None. Every theorem, lemma, intermediate claim, and sharpness construction in th
   (https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2203_13549/`, the
   umbrella module `Papers/arxiv_2203_13549.lean`, and `README.md` constitute an
-  AI-generated formalization adapted from `arXiv:2203.13549v2`, translating its mathematical
+  AI-generated formalization adapted from `arXiv:2203.13549v3`, translating its mathematical
   definitions, statements, and proofs into Lean 4. No endorsement by, or affiliation with, the
   original author or copyright holder is implied.
 
 ## Mathematical Scope & Overview
 
-This directory formalizes the complete mathematical content of `arXiv:2203.13549v2` in Lean with
+This directory formalizes the complete mathematical content of `arXiv:2203.13549v3` in Lean with
 standard axioms (`propext`, `Classical.choice`, `Quot.sound`), zero `sorry`s, zero external axiom
 extensions, and zero conditional conjecture hypotheses:
 

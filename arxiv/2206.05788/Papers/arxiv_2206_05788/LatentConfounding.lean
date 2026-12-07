@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Audrey Renson, Michael Hudgens, Alexander
    Keil, Paul Zivich, Allison Aiello, "Identifying and estimating effects of sustained
-   interventions under parallel trends assumptions", arXiv:2206.05788 (v1),
+   interventions under parallel trends assumptions", arXiv:2206.05788 (v2),
    https://arxiv.org/abs/2206.05788, DOI: https://doi.org/10.1111/biom.13862. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 # Parallel Trends Under Time-Invariant Unmeasured Confounding
 
 Formalization of Appendix B and the Section 5.1 linear
-unmeasured confounding model of Renson et al. (`arXiv:2206.05788v1`), showing that conditional
+unmeasured confounding model of Renson et al. (`arXiv:2206.05788v2`), showing that conditional
 parallel trends (`SatisfiesParallelTrends`) follows from additive equi-confounding, latent
 ignorability, and conditional independence between measured time-varying covariates and the
 unmeasured baseline confounder $U_0$.
@@ -52,7 +52,7 @@ unmeasured baseline confounder $U_0$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2206.05788v1`):
+Corresponds to `main.tex` (`arXiv:2206.05788v2`):
 -  (Appendix B, Assumption 7): `SatisfiesAdditiveEquiConfounding`.
 -  (Appendix B, Assumption 8): `SatisfiesLatentIgnorability`.
 -  (Appendix B, Assumption 9): `SatisfiesCovariateIndepUnmeasured`.

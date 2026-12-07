@@ -1,5 +1,7 @@
 # Multiple Packing: Lower Bounds via Infinite Constellations (`arXiv:2211.04407`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies identified while formalizing the compiled LaTeX sources `multipack-ppp-journal-mod2.tex` and `unbdd.tex` of `arXiv:2211.04407` (*Multiple Packing: Lower Bounds via Infinite Constellations*, Yihan Zhang and Shashank Vatedka; `NOTICE` omits the `arXiv` `vN` revision suffix, `arxiv_metadata.json` is absent, and the staged sources pin the IEEE Transactions on Information Theory 2023 journal source, `DOI: 10.1109/tit.2023.3260950`). Each entry cites the compiled source location, states the discrepancy under the paper's standing assumptions, and points to a compiling counterexample and amended theorem in `Papers.arxiv_2211_04407`.
@@ -79,7 +81,7 @@ The notes below record mathematical statement discrepancies identified while for
 - **Title**: *Multiple Packing:Lower Bounds via Infinite Constellations*
 - **Author(s)**: Yihan Zhang, Shashank Vatedka
 - **Copyright**: Copyright © 2023 Yihan Zhang, Shashank Vatedka (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.04407 (`arXiv:2211.04407`); DOI: https://doi.org/10.1109/tit.2023.3260950; IEEE Transactions on Information Theory (Rank #113)
+- **Source**: https://arxiv.org/abs/2211.04407 (`arXiv:2211.04407v2`); DOI: https://doi.org/10.1109/tit.2023.3260950; IEEE Transactions on Information Theory (Rank #113)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

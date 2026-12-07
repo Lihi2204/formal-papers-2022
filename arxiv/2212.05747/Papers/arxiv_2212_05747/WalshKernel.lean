@@ -31,26 +31,26 @@ $\rho(k, l)$ (Sections 1 and 3 of Pillichshammer, `arXiv:2212.05747v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2212.05747».periodicL2Discrepancy`, `seqPeriodicL2Discrepancy`,
+- `Papers.arxiv_2212_05747.periodicL2Discrepancy`, `seqPeriodicL2Discrepancy`,
   `periodicL2Discrepancy_eq_diaphony`: normalized periodic $L_2$-discrepancy and exact diaphony
-  proportionality (`\label{pr_dia}`).
+  proportionality (Eq. (1), `main.tex:116–127`).
 - `walsh2`, `walsh2Multi`, `IsDyadicRational`, `dyadicAdd`, `dyadicAddVec`,
   `walsh2Multi_dyadicAdd`: base-2 Walsh functions, dyadic rationals, and digit-wise addition
-  multiplicativity (`\label{wal:mult}`).
+  multiplicativity (Eq. (7), `main.tex:319–321`).
 - `kernel1D`, `kernel1D_eq`, `betaFourier`, `rho1D`, `rhoMulti`, `rho1D_eq_tsum_fourier`:
   periodic discrepancy kernel and Fourier--Walsh coefficients.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2212.05747v1`):
-  - Section 1 (lines 97--127, `\label{pr_dia}`): `periodicL2Discrepancy`,
+  - Section 1 (lines 97--127, Eq. (1)): `periodicL2Discrepancy`,
     `seqPeriodicL2Discrepancy`, `periodicL2Discrepancy_eq_diaphony`.
-  - Section 3 (lines 295--353, `\label{wal:mult}`): `walsh2`, `walsh2Multi`, `dyadicAdd`,
+  - Section 3 (lines 295--353, Eq. (7)): `walsh2`, `walsh2Multi`, `dyadicAdd`,
     `walsh2Multi_dyadicAdd`, `kernel1D`, `betaFourier`, `rho1D`, `rhoMulti`.
 
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 open MeasureTheory Set
@@ -61,7 +61,7 @@ namespace Papers.arxiv_2212_05747
 def unitCube (d : ℕ) : Set (Fin d → ℝ) := {x | ∀ j, x j ∈ Set.Ico 0 1}
 
 lemma mem_unitCube {d : ℕ} {x : Fin d → ℝ} :
-    x ∈ unitCube d ↔ ∀ j, x j ∈ Set.Ico (0 : ℝ) 1 := Iff.rfl
+    x ∈ unitCube d ↔ ∀ j, x j ∈ Set.Ico (0 : ℝ) 1 := by rfl
 
 /-! ### 1. Normalized Periodic $L_2$-Discrepancy and Diaphony -/
 
@@ -71,7 +71,7 @@ noncomputable def periodicL2Discrepancy {d N : ℕ} (P : Fin N → Fin d → ℝ
   NumberTheory.Discrepancy.l2PeriodicDiscrepancy P / (N : ℝ)
 
 theorem periodicL2Discrepancy_def {d N : ℕ} (P : Fin N → Fin d → ℝ) :
-    periodicL2Discrepancy P = NumberTheory.Discrepancy.l2PeriodicDiscrepancy P / (N : ℝ) := rfl
+    periodicL2Discrepancy P = NumberTheory.Discrepancy.l2PeriodicDiscrepancy P / (N : ℝ) := by rfl
 
 /-- Normalized periodic $L_2$-discrepancy of the initial $N$ points $S_0, \dots, S_{N-1}$ of an
 infinite sequence $S : \mathbb{N} \to \mathrm{Fin}\,d \to \mathbb{R}$. -/
@@ -79,7 +79,7 @@ noncomputable def seqPeriodicL2Discrepancy {d : ℕ} (S : ℕ → Fin d → ℝ)
   periodicL2Discrepancy (fun n : Fin N ↦ S n.1)
 
 theorem seqPeriodicL2Discrepancy_def {d : ℕ} (S : ℕ → Fin d → ℝ) (N : ℕ) :
-    seqPeriodicL2Discrepancy S N = periodicL2Discrepancy (fun n : Fin N ↦ S n.1) := rfl
+    seqPeriodicL2Discrepancy S N = periodicL2Discrepancy (fun n : Fin N ↦ S n.1) := by rfl
 
 theorem periodicL2Discrepancy_nonneg {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     0 ≤ periodicL2Discrepancy P :=
@@ -113,7 +113,7 @@ theorem periodicL2Discrepancy_eq_diaphony {d N : ℕ} (hN : 1 ≤ N) {P : Fin N 
 noncomputable def walsh2 (k : ℕ) (x : ℝ) : ℝ :=
   (QMC.walsh 2 k x).re
 
-theorem walsh2_def (k : ℕ) (x : ℝ) : walsh2 k x = (QMC.walsh 2 k x).re := rfl
+theorem walsh2_def (k : ℕ) (x : ℝ) : walsh2 k x = (QMC.walsh 2 k x).re := by rfl
 
 /-- Multivariate base-2 Walsh function $\mathrm{wal}_{\mathbf{k}}(\mathbf{x}) =
 \prod_{j=1}^d \mathrm{wal}_{k_j}(x_j)$. -/
@@ -121,7 +121,7 @@ noncomputable def walsh2Multi {d : ℕ} (k : Fin d → ℕ) (x : Fin d → ℝ) 
   ∏ j : Fin d, walsh2 (k j) (x j)
 
 theorem walsh2Multi_def {d : ℕ} (k : Fin d → ℕ) (x : Fin d → ℝ) :
-    walsh2Multi k x = ∏ j : Fin d, walsh2 (k j) (x j) := rfl
+    walsh2Multi k x = ∏ j : Fin d, walsh2 (k j) (x j) := by rfl
 
 @[scoped simp, scoped grind =]
 theorem walshRoot_two : QMC.walshRoot 2 = -1 := by
@@ -231,8 +231,8 @@ def IsDyadicRational (x : ℝ) : Prop :=
   x ∈ Set.Ico (0 : ℝ) 1 ∧ ∃ M : ℕ, ∀ a ≥ M, QMC.realDigit 2 x a = 0
 
 theorem isDyadicRational_def (x : ℝ) :
-    IsDyadicRational x ↔ x ∈ Set.Ico (0 : ℝ) 1 ∧ ∃ M : ℕ, ∀ a ≥ M, QMC.realDigit 2 x a = 0 :=
-  Iff.rfl
+    IsDyadicRational x ↔ x ∈ Set.Ico (0 : ℝ) 1 ∧ ∃ M : ℕ, ∀ a ≥ M, QMC.realDigit 2 x a = 0 := by
+  rfl
 
 /-- Digit-wise modulo-2 dyadic addition $x \oplus y$ on $[0, 1)$. -/
 noncomputable def dyadicAdd (x y : ℝ) : ℝ :=
@@ -242,7 +242,7 @@ noncomputable def dyadicAdd (x y : ℝ) : ℝ :=
 theorem dyadicAdd_def (x y : ℝ) :
     dyadicAdd x y =
       ∑' a : ℕ,
-        (((QMC.realDigit 2 x a + QMC.realDigit 2 y a) % 2 : ℕ) : ℝ) / (2 : ℝ) ^ (a + 1) :=
+        (((QMC.realDigit 2 x a + QMC.realDigit 2 y a) % 2 : ℕ) : ℝ) / (2 : ℝ) ^ (a + 1) := by
   rfl
 
 /-- Coordinatewise digit-wise modulo-2 addition on $\mathbb{R}^d$. -/
@@ -250,11 +250,11 @@ noncomputable def dyadicAddVec {d : ℕ} (x y : Fin d → ℝ) : Fin d → ℝ :
   fun j ↦ dyadicAdd (x j) (y j)
 
 theorem dyadicAddVec_def {d : ℕ} (x y : Fin d → ℝ) :
-    dyadicAddVec x y = fun j ↦ dyadicAdd (x j) (y j) := rfl
+    dyadicAddVec x y = fun j ↦ dyadicAdd (x j) (y j) := by rfl
 
 @[simp, grind =]
 theorem dyadicAddVec_apply {d : ℕ} (x y : Fin d → ℝ) (j : Fin d) :
-    dyadicAddVec x y j = dyadicAdd (x j) (y j) := rfl
+    dyadicAddVec x y j = dyadicAdd (x j) (y j) := by rfl
 
 lemma isDyadicRational_zero : IsDyadicRational 0 :=
   ⟨⟨le_rfl, zero_lt_one⟩, 0, fun a _ ↦ QMC.realDigit_zero 2 a⟩
@@ -354,7 +354,7 @@ noncomputable def kernel1D (x y : ℝ) : ℝ :=
 theorem kernel1D_def (x y : ℝ) :
     kernel1D x y =
       (∑' h : ℤ, ((1 / (NumberTheory.Discrepancy.zinterhofWeight1D h) ^ 2 : ℝ) : ℂ) *
-        Complex.exp (2 * Real.pi * Complex.I * (h : ℂ) * ((x - y : ℝ) : ℂ))).re := rfl
+        Complex.exp (2 * Real.pi * Complex.I * (h : ℂ) * ((x - y : ℝ) : ℂ))).re := by rfl
 
 private lemma one_div_zinterhofWeight1D_sq_of_ne_zero {h : ℤ} (hh : h ≠ 0) :
     1 / (NumberTheory.Discrepancy.zinterhofWeight1D h) ^ 2 =
@@ -454,7 +454,7 @@ noncomputable def betaFourier (h : ℤ) (k : ℕ) : ℂ :=
 
 theorem betaFourier_def (h : ℤ) (k : ℕ) :
     betaFourier h k = ∫ x in (0 : ℝ)..1,
-      Complex.exp (2 * Real.pi * Complex.I * (h : ℂ) * (x : ℂ)) * (walsh2 k x : ℂ) := rfl
+      Complex.exp (2 * Real.pi * Complex.I * (h : ℂ) * (x : ℂ)) * (walsh2 k x : ℂ) := by rfl
 
 /-- One-dimensional Walsh--Fourier kernel coefficient $\rho(k, l)$. -/
 noncomputable def rho1D (k l : ℕ) : ℝ :=
@@ -462,7 +462,7 @@ noncomputable def rho1D (k l : ℕ) : ℝ :=
 
 theorem rho1D_def (k l : ℕ) :
     rho1D k l =
-      ∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..1, kernel1D x y * walsh2 k x * walsh2 l y := rfl
+      ∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..1, kernel1D x y * walsh2 k x * walsh2 l y := by rfl
 
 /-- Multivariate product coefficient
 $\rho(\mathbf{k}, \mathbf{l}) = \prod_{j=1}^d \rho(k_j, l_j)$. -/
@@ -470,7 +470,7 @@ noncomputable def rhoMulti {d : ℕ} (k l : Fin d → ℕ) : ℝ :=
   ∏ j : Fin d, rho1D (k j) (l j)
 
 theorem rhoMulti_def {d : ℕ} (k l : Fin d → ℕ) :
-    rhoMulti k l = ∏ j : Fin d, rho1D (k j) (l j) := rfl
+    rhoMulti k l = ∏ j : Fin d, rho1D (k j) (l j) := by rfl
 
 lemma aestronglyMeasurable_walsh2_Icc (k : ℕ) :
     AEStronglyMeasurable (walsh2 k) (volume.restrict (Set.Icc (0 : ℝ) 1)) :=

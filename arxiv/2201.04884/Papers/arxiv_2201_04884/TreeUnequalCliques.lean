@@ -27,7 +27,7 @@ $R(P_2, K_m \cup K_l) = m + l$ showing that $n \ge 3$ is sharp, together with th
 on $K_n$ ($n \ge 2$) failing $2 K_2$-goodness and $T_n$ ($2 \le n \le t$) failing $t K_2$-goodness.
 Formalizes Section 3 (Theorem 3.1 `\label{Tnn}` and Corollary 3.2 `\label{coro}`) and Section 5
 Remarks of Sinan Hu and Yuejian Peng,
-*The Ramsey Number for a Forest versus Disjoint Union of Complete Graphs* (`arXiv:2201.04884v2`).
+*The Ramsey Number for a Forest versus Disjoint Union of Complete Graphs* (`arXiv:2201.04884v1`).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ Remarks of Sinan Hu and Yuejian Peng,
 
 ## Source correspondence
 
-Corresponds to `HSNPYJ.tex` (`arXiv:2201.04884v2`):
+Corresponds to `HSNPYJ.tex` (`arXiv:2201.04884v1`):
 - Theorem 3.1 (`\label{Tnn}`, lines 504–520):
   `isRamseyGood_sum_top_of_exists_leaves_induce`,
   `edgeRamseyNumber₂_sum_top_of_exists_leaves_induce`.

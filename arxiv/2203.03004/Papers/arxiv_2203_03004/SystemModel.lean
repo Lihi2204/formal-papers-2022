@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yasaman Omid, S. M. Mahdi Shahabi, Cunhua
    Pan, Yansha Deng, Arumugam Nallanathan, "Low-Complexity Beamforming Design for IRS-Aided NOMA
-   Communication System with Imperfect CSI", arXiv:2203.03004 (v1),
+   Communication System with Imperfect CSI", arXiv:2203.03004 (v2),
    https://arxiv.org/abs/2203.03004. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Moments
 
 Formalization of the system model, continuous and discrete IRS phase-shift sets, cascaded
 AP-IRS-user channels, effective channel error decomposition, exact second-moment effective error
-covariance, and two-user NOMA achievable rate formulation from `arXiv:2203.03004v1`.
+covariance, and two-user NOMA achievable rate formulation from `arXiv:2203.03004v2`.
 
 ## Main declarations
 

@@ -1,10 +1,12 @@
-# Formalization of *Nodal domain theorems of signed hypergraphs* (`arXiv:2207.02664v1`)
+# Formalization of *Nodal domain theorems of signed hypergraphs* (`arXiv:2207.02664v2`)
 
-This directory contains a complete Lean 4 formalization of the mathematical definitions, lemmas, propositions, theorems, and corollaries of Lei Zhang and Yaoping Hou, *"Nodal domain theorems of signed hypergraphs"*, `arXiv:2207.02664v1` (`111.tex`), proved entirely **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a complete Lean 4 formalization of the mathematical definitions, lemmas, propositions, theorems, and corollaries of Lei Zhang and Yaoping Hou, *"Nodal domain theorems of signed hypergraphs"*, `arXiv:2207.02664v2` (`111.tex`), proved entirely **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
 
 ## Formalization Notes
 
-This section records statement discrepancies identified while formalizing Lei Zhang and Yaoping Hou, *"Nodal domain theorems of signed hypergraphs"*, `arXiv:2207.02664v1` (`111.tex`). Numbering below follows the compiled LaTeX counters, with parenthetical TeX source labels where the `.tex` label strings differ from the compiled numbers. Each item is paired with a compiling counterexample theorem proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2207_02664.SignedHypergraph`, together with the sharp repaired theorem formalized in this repository.
+This section records statement discrepancies identified while formalizing Lei Zhang and Yaoping Hou, *"Nodal domain theorems of signed hypergraphs"*, `arXiv:2207.02664v2` (`111.tex`). Numbering below follows the compiled LaTeX counters, with parenthetical TeX source labels where the `.tex` label strings differ from the compiled numbers. Each item is paired with a compiling counterexample theorem proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2207_02664.SignedHypergraph`, together with the sharp repaired theorem formalized in this repository.
 
 ### 1. Remark 2.13 (`111.tex:150-159`): Jost–Mulas Laplacian vs. $I - D^{-1} A$
 

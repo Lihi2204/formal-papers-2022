@@ -19,6 +19,7 @@ public import Papers.arxiv_2205_04576.ZetaZeroPhase
 
 import PaperLib.NumberTheory.DirichletCharacter.GaussSum
 import Papers.arxiv_2205_04576.CharacterSums
+import Papers.arxiv_2205_04576.CharacterSumsAux
 import Papers.arxiv_2205_04576.ExplicitFormula
 import Papers.arxiv_2205_04576.VonMangoldtTwist
 
@@ -45,12 +46,12 @@ and intended-domain non-vacuity checks.
   combined equivalence under `RiemannHypothesis`.
 - `Papers.arxiv_2205_04576.not_literal_eq_superbound_of_RH`:
   compiling disproof under `RiemannHypothesis` of the literal printed bound `(1.3)`
-  (`\label{eq:superbound}`) at $q = 2$, $m = 1$, $B = \mathrm{bumpIoi}$, $\varepsilon = 1/20$,
+  at $q = 2$, $m = 1$, $B = \mathrm{bumpIoi}$, $\varepsilon = 1/20$,
   showing that the missing factor $\xi^{-1/2}$ and rescaling $\gamma / (2\pi \xi X)$ are
   mathematically essential.
 - `Papers.arxiv_2205_04576.not_literal_eq_chi_basic`:
   compiling disproof of the literal printed prefactor $\chi(-1)\tau(\chi)/q$ in `(5.3)`
-  (`\label{eq:chi-basic}`) at the primitive odd character modulo $3$ and $n = 1$.
+  at the primitive odd character modulo $3$ and $n = 1$.
 - `Papers.arxiv_2205_04576.nonvacuity_bumpIoi_primitive_mod_three`:
   intended-domain witness verifying joint satisfiability of the hypotheses on the non-degenerate
   test function `bumpIoi`, rational $\xi = 1 / 3$, and the odd primitive Dirichlet character
@@ -89,7 +90,7 @@ namespace Papers.arxiv_2205_04576
 open Complex Filter MeasureTheory Set Topology
 open scoped ComplexConjugate Distributions ContDiff
 
-/-! ### 1. Main Theorems (`thm:RHvsGRH` and `thm:RHvsGRH2`) -/
+/-! ### 1. Main Theorems (Theorems 1.1 and 1.2) -/
 
 private lemma riemannHypothesis_implies_principal_quasiRH
     (hRH : RiemannHypothesis) {q : ℕ} [NeZero q] :

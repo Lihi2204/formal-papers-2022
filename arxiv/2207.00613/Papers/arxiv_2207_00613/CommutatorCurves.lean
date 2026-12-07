@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Anshelevich, Austin Pritchett,
-   "Product of exponentials concentrates around the exponential of the sum", arXiv:2207.00613v3,
+   "Product of exponentials concentrates around the exponential of the sum", arXiv:2207.00613v2,
    https://arxiv.org/abs/2207.00613. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2207_00613.ProductSet
 
 Formalizes the Appendix Section A remarks (`Revision3-arXiv.tex:803-808`) of Michael Anshelevich
 and Austin Pritchett, *Product of exponentials concentrates around the exponential of the sum*
-(`arXiv:2207.00613v3`) by proving the one-dimensional real-segment descriptions of
+(`arXiv:2207.00613v2`) by proving the one-dimensional real-segment descriptions of
 `productClosureSet A B` under real-scalar conditions (`[A, B] = s • B` with `s : ℝ` and upper
 triangular / diagonal pairs with `a - b ∈ ℝ`), generalizing the algebraic product formula
 `wordExpProd_of_commutator_smul_complex` to all `s : ℂ`, and supplying counterexamples over `ℂ`

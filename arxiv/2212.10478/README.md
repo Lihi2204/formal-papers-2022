@@ -1,13 +1,15 @@
 # Machine Learning and Polymer Self-Consistent Field Theory in Two Spatial Dimensions
 
-Lean 4 formalization of the mathematical formulations, architectural invariance theorems, Sobolev-space training gradient and loss identities, conditional ScftGAN architectures and measure-theoretic expected objectives, Algorithm 1 selection pipeline, and projected gradient-descent cell-size relaxation from *Machine Learning and Polymer Self-Consistent Field Theory in Two Spatial Dimensions* (`arXiv:2212.10478v1`). All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical formulations, architectural invariance theorems, Sobolev-space training gradient and loss identities, conditional ScftGAN architectures and measure-theoretic expected objectives, Algorithm 1 selection pipeline, and projected gradient-descent cell-size relaxation from *Machine Learning and Polymer Self-Consistent Field Theory in Two Spatial Dimensions* (`arXiv:2212.10478v2`). All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Machine Learning and Polymer Self-Consistent Field Theory in Two Spatial Dimensions*
 - **Author(s)**: Yao Xuan, Kris T. Delaney, Hector D. Ceniceros, Glenn H. Fredrickson
 - **Copyright**: Copyright © 2022 Yao Xuan, Kris T. Delaney, Hector D. Ceniceros, Glenn H. Fredrickson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.10478 (`arXiv:2212.10478v1`); DOI: https://doi.org/10.1063/5.0142608; arXiv cond-mat.mtrl-sci (2022)
+- **Source**: https://arxiv.org/abs/2212.10478 (`arXiv:2212.10478v2`); DOI: https://doi.org/10.1063/5.0142608; arXiv cond-mat.mtrl-sci (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,7 +21,7 @@ Lean 4 formalization of the mathematical formulations, architectural invariance 
 
 ## Module Structure
 
-| Source Section (`arXiv:2212.10478v1`) | Lean Module | Contents |
+| Source Section (`arXiv:2212.10478v2`) | Lean Module | Contents |
 | :--- | :--- | :--- |
 | Section 3.1, Figure 3 | `Papers/arxiv_2212_10478/CircularConv2D.lean` | 2D periodic matrix grids (`Matrix.circShift2D`), circular padding, `Conv^c`, `AvgP^c`, `MaxP^c`, `AcF`, `GlA`, `GlM`, Lemma 1, and Figure 3 zero-padding vs. circular-padding counterexample and `6 × 6` benchmark (`89` vs. `9`). |
 | Section 2 Eq. (1), Section 3.1 Eqs. (2)–(9), Theorem 2, Appendix A.2 Table 4 | `Papers/arxiv_2212_10478/InvariantCNN.lean` | Parallelogram cell invariants `(l₁, l₂, θ)`, exact area formula `|a₁ × a₂| = ‖a₁‖ ‖a₂‖ sin θ`, rectangular-cell witness for the `cos θ` typo in Eqs. (5) & (11), 5-conv / 4-`AffineLayer` `ScftHamiltonianCNN`, Theorem 2 shift invariance, and simultaneous rotation + shift invariance of `H̃`. |
@@ -30,7 +32,7 @@ Lean 4 formalization of the mathematical formulations, architectural invariance 
 
 ## Formalization Notes
 
-1. **Cell parallelogram area formula in Section 3.1 Eq. (5) and Section 3.2 Eq. (11)** (`XDCF2020_v3.tex`, `arXiv:2212.10478v1`,  line 234 and  line 322):
+1. **Cell parallelogram area formula in Section 3.1 Eq. (5) and Section 3.2 Eq. (11)** (`XDCF2020_v3.tex`, `arXiv:2212.10478v2`,  line 234 and  line 322):
    - **Discrepancy**: In Section 2 Eq. (1) (, line 159), the enthalpic interaction term divides by the cell parallelogram area `|a₁ × a₂|`. When rewriting `H̃` and the remainder target `R_i` in terms of the cell side lengths `l₁ = ‖a₁‖`, `l₂ = ‖a₂‖` and the angle `θ` between `a₁` and `a₂`, Section 3.1 Eq. (5) (, line 234) and Section 3.2 Eq. (11) (, line 322), together with the accompanying cancellation remark on line 328, write `|l₁ l₂ cos θ|` in the denominator instead of `|l₁ l₂ sin θ| = l₁ l₂ sin θ` (`θ ∈ [0, π]`). For an orthogonal cell (`θ = π / 2`, which lies inside the paper's parameter interval `[π / 2, 5π / 6]`), `|l₁ l₂ cos(π / 2)| = 0`, whereas `|a₁ × a₂| = l₁ l₂ > 0`. Notably, the discretized gradient formula in Section 3.2 Eq. (12) (, line 326) cancels the angle factor between the sub-parallelogram area `Δl₁ Δl₂ sin θ` and the total cell area `l₁ l₂ sin θ`, which is consistent with `sin θ`.
    - **Formalization**:
      - Counterexample: `Papers.arxiv_2212_10478.cellArea2D_ne_abs_mul_cos_angle` in `Papers/arxiv_2212_10478/InvariantCNN.lean` proves that for `a₁ = !₂[l₁, 0]` and `a₂ = !₂[0, l₂]` with `l₁, l₂ > 0`, `cellAngle a₁ a₂ = π / 2` and `cellArea2D a₁ a₂ = l₁ * l₂ ≠ 0 = |l₁ * l₂ * Real.cos (cellAngle a₁ a₂)|`.

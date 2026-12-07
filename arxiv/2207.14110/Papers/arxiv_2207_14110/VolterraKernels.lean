@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge González-Camus, "Well-posedness for
-   Cauchy fractional problems involving discrete convolution operators", arXiv:2207.14110,
+   Cauchy fractional problems involving discrete convolution operators", arXiv:2207.14110v2,
    https://arxiv.org/abs/2207.14110. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 /-!
 # Shifted Volterra Kernel Convolution Identities via Beta-Cauchy Expansions
 
-Shifted Volterra kernel convolution identities for Jorge González-Camus (`arXiv:2207.14110`),
+Shifted Volterra kernel convolution identities for Jorge González-Camus (`arXiv:2207.14110v2`),
 in Lean with standard Lean axioms. For $b \in \ell^1(\mathbb{Z})$, $r \in \mathbb{R}$, and
 $0 < \beta \le 1$, we establish Beta-function interval integrability and evaluation formulas,
 prove interval integrability of $s \mapsto P_\beta(b, t - s) * S_\beta(b - r I, s)$ and
@@ -39,10 +39,10 @@ Cauchy product.
 
 ## Source correspondence
 
-* Section 3 (`main.tex`, lines 420–472): Volterra convolution
+* Section 3 (`main.tex`, lines 416–468): Volterra convolution
   identities linking the unshifted and $-\rho I$-shifted resolvent families
   `resolventKernel` ($S_\beta$) and `integralResolventKernel` ($P_\beta$) needed for the
-  mild-solution equivalence between `\eqref{Auxequation}` and `\eqref{fixedpointoperator}`.
+  mild-solution equivalence between Eq. (3.5) and Eq. (3.10).
 
 ## Formalization notes
 

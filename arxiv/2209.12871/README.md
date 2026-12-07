@@ -1,10 +1,12 @@
-# Variationally Mimetic Operator Networks (`arXiv:2209.12871v2`)
+# Variationally Mimetic Operator Networks (`arXiv:2209.12871v3`)
 
-Lean 4 formalization of the mathematical definitions, variational discretization, operator-network architecture, stability, generalization, structural inverse-stiffness approximation, nonlinear extension, and MIONet comparison results in *Variationally Mimetic Operator Networks* (`arXiv:2209.12871v2`, submitted 2022-09-26, revised 2023-08-29), verified entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, variational discretization, operator-network architecture, stability, generalization, structural inverse-stiffness approximation, nonlinear extension, and MIONet comparison results in *Variationally Mimetic Operator Networks* (`arXiv:2209.12871v3`, submitted 2022-09-26, revised 2023-08-29), verified entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The following adjustments relative to the literal text of *Variationally Mimetic Operator Networks* (`arXiv:2209.12871v2`, revised 2023-08-29) are recorded below. For the two substantive constant-definition and residual discrepancies (Notes 2 and 3), compiling counterexamples on genuine carriers are provided in [`Benchmarks.lean`](Papers/arxiv_2209_12871/Benchmarks.lean).
+The following adjustments relative to the literal text of *Variationally Mimetic Operator Networks* (`arXiv:2209.12871v3`, revised 2023-08-29) are recorded below. For the two substantive constant-definition and residual discrepancies (Notes 2 and 3), compiling counterexamples on genuine carriers are provided in [`Benchmarks.lean`](Papers/arxiv_2209_12871/Benchmarks.lean).
 
 ### 1. Sensing-Operator Notation in the Definition of $\hat{\mathcal{E}}_{\mathrm{stab}}$
 
@@ -43,7 +45,7 @@ The following adjustments relative to the literal text of *Variationally Mimetic
 - **Title**: *Variationally Mimetic Operator Networks*
 - **Author(s)**: Dhruv Patel, Deep Ray, Michael R. A. Abdelmalik, Thomas J. R. Hughes, Assad A. Oberai
 - **Copyright**: Copyright © 2022 Dhruv Patel, Deep Ray, Michael R. A. Abdelmalik, Thomas J. R. Hughes, Assad A. Oberai (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.12871v2 (`arXiv:2209.12871v2`, submitted 2022-09-26, revised 2023-08-29); arXiv math.NA
+- **Source**: https://arxiv.org/abs/2209.12871v3 (`arXiv:2209.12871v3`, submitted 2022-09-26, revised 2023-08-29); arXiv math.NA
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -51,7 +53,7 @@ The following adjustments relative to the literal text of *Variationally Mimetic
 ## Scope
 
 - **Formalized mathematical scope**: Covers all theoretical definitions, lemmas, propositions, theorems, and corollaries in Sections 2, 3, 4 (4.1–4.7), 5, 6.1.3, 6.2, and Appendix A, together with a concrete 1D elliptic Neumann boundary value problem in `Benchmarks.lean` establishing joint intended-domain satisfiability of the main theorem hypotheses. Empirical neural-network training experiments in Section 6 (2D steady-state heat conduction and 2D advection-diffusion simulations) are not simulated numerically, while the analytical equations and architectures introduced in Sections 6.1.3 and 6.2 are formalized in `NonlinearAndComparison.lean`.
-- **Formalization notes**: Three notation, constant-definition, and hypothesis adjustments in `arXiv:2209.12871v2` are documented (with compiling Lean counterexamples for the two substantive discrepancies) in `## Formalization Notes`.
+- **Formalization notes**: Three notation, constant-definition, and hypothesis adjustments in `arXiv:2209.12871v3` are documented (with compiling Lean counterexamples for the two substantive discrepancies) in `## Formalization Notes`.
 
 ## Module Map
 

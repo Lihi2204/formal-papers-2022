@@ -3,8 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Valentina Grazian, Carmine Monetta,
    Marialaura Noce, "On the structure of finite groups determined by the arithmetic and
-   geometric means of element orders", arXiv:2212.13770, https://arxiv.org/abs/2212.13770, DOI:
-   https://doi.org/10.1080/00927872.2024.2305283. Original paper copyright (c) 2024 the
+   geometric means of element orders", arXiv:2212.13770v2, https://arxiv.org/abs/2212.13770v2,
+   published in Comm. Algebra 52 (2024), no. 7, 2715-2723, DOI:
+   https://doi.org/10.1080/00927872.2024.2305283. Original paper copyright (c) 2022-2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,16 +29,16 @@ import Papers.arxiv_2212_13770.Properties
 
 Formalization under standard Lean axioms of the Baniasad Azad–Khosravi structure theorem for
 $\psi''(G) > \psi''(D_{2 p})$, Theorem C (cyclicity for $p = 3$, nilpotency for $p \le 5$,
-supersolvability for $p \le 13$), Corollary 1.2 (`cor:two.primes`), Corollary 1.3 (`cor:odd`), and
+supersolvability for $p \le 13$), Corollary 1.2, Corollary 1.3, and
 joint non-vacuity witnesses on nontrivial finite groups from Valentina Grazian, Carmine Monetta,
 and Marialaura Noce, *On the structure of finite groups determined by the arithmetic and geometric
-means of element orders*, *Comm. Algebra* **52** (2024), 2461–2468 (`arXiv:2212.13770`).
+means of element orders*, *Comm. Algebra* **52** (2024), no. 7, 2715–2723 (`arXiv:2212.13770v2`).
 
 ## Main declarations & source correspondence (`main.tex`)
 
-* Cited Baniasad Azad–Khosravi structure theorem (`\cite[Main Theorem]{AKpnil}`):
+* Cited Baniasad Azad–Khosravi structure theorem (Baniasad Azad–Khosravi 2020, Main Theorem):
   `akpnil_sumRatio_gt_dihedral`.
-* Main theorem C (`p=3`, parts (1)–(3)) and Corollaries 1.2–1.3 (`cor:two.primes`, `cor:odd`):
+* Main Theorem C (parts (1)–(3)) and Corollaries 1.2–1.3:
   `theoremC_{cyclicity,nilpotency,supersolvability}_{sum,prod}`,
   `corollary_1_2_two_primes_nilpotent`, `corollary_1_3_odd_order_cyclic`,
   `corollary_1_3_odd_order_cyclic_iff`.

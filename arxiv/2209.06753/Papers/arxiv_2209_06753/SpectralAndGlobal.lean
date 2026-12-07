@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua W. Moore, Trevor C. Dale, Thomas E.
    Woolley, "Modelling polarity-driven laminar patterns in bilayer tissues with mixed signalling
-   mechanisms", arXiv:2209.06753v1, https://arxiv.org/abs/2209.06753. Original paper copyright (c)
+   mechanisms", arXiv:2209.06753v2, https://arxiv.org/abs/2209.06753. Original paper copyright (c)
    2022 Joshua W. Moore, Trevor C. Dale, Thomas E. Woolley, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -52,16 +52,16 @@ symmetric biadjacency spectral gaps from `BipartiteSpectralGap`).
 
 ## Source correspondence
 
-* `arXiv:2209.06753v1`, Sec. 3.3 (`\label{sec:spec_links}`, lines 886–937): non-bipartite
+* `arXiv:2209.06753v2`, Sec. 3.3 (`\label{sec:spec_links}`, lines 886–937): non-bipartite
   semi-regular diffusive bilayer spectral extrema (family `G₃`, degrees `(2, 4, 2, 4)`, in
   Table 2 `\label{tab:non_bi_summary}`; family `G₁` is in `BipartiteSpectralGap`).
-* `arXiv:2209.06753v1`, Sec. 3.4 (`\label{sec:global_convergence}`, lines 941–1043): Lemma 3.6
+* `arXiv:2209.06753v2`, Sec. 3.4 (`\label{sec:global_convergence}`, lines 941–1043): Lemma 3.6
   (`\label{lemma:large_scale_mono}`, `\label{eqn:large_aux}`, `\label{eqn:quo_to_large_map}`,
   `\label{eqn:aux_large_jac_trans}`) and Theorem 3.2 (`\label{thm:global_convergence}`).
 
 ## Formalization notes
 
-* Lemma 3.6 and Theorem 3.2 (`arXiv:2209.06753v1`, lines 945–1042): nonnegative off-diagonal row
+* Lemma 3.6 and Theorem 3.2 (`arXiv:2209.06753v2`, lines 945–1042): nonnegative off-diagonal row
   sums (lines 1022–1030) do not imply Type K monotonicity on `(L₁ ⊕ L₂)` when `w₁ > 0`
   (`counterexample_lemma_large_scale_mono_pos_w1` in `ErrataMonotoneCounterexamples.lean`).
   Full-space

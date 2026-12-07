@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fernando H. C. Dias, Lucia Williams,
    Brendan Mumey, Alexandru I. Tomescu, "Minimum Flow Decomposition in Graphs with Cycles using
-   Integer Linear Programming", arXiv:2209.00042 (v1), https://arxiv.org/abs/2209.00042.
+   Integer Linear Programming", arXiv:2209.00042 (v4), https://arxiv.org/abs/2209.00042.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ Formalizes Figures 2–4 and shared finite-digraph helpers (`sum_finDigraph_out_
 `sum_finDigraph_in_int`, `sum_finDigraph_out_nat`, `sum_finDigraph_in_nat`,
 `excessAt_finDigraph_val`, `scSubgraph_stronglyConnected_of_closed_walk`,
 `tarjanAux_induce_sc_of_trail`, `not_satisfiesTrailElimImp_of_isViolating`) of Dias, Williams,
-Mumey, and Tomescu (`arXiv:2209.00042v1`):
+Mumey, and Tomescu (`arXiv:2209.00042v4`):
 
 1. **Figure 2 (, `fig2Net`)**: 5-vertex flow network admitting a
    2-FDPC and 1-FDW, yet no `k`-FDT for any `k`.
@@ -36,7 +36,7 @@ Mumey, and Tomescu (`arXiv:2209.00042v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2209.00042v1`): Figures 2–4.
+- `main.tex` (`arXiv:2209.00042v4`): Figures 2–4.
 -/
 
 public section

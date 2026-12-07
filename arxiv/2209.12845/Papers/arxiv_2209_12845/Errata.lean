@@ -45,18 +45,18 @@ proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot
    line 50 writes $k < 0$. When $k \le -1$, $\pi(\lfloor x^{k+1}\rfloor_+) = 0$ while
    $\pi_k(x) \ge 2^k > 0$ for all $x \ge 2$, refuting $\Omega_{\pm}$.
 2. **Theorem 3 (`main.tex`, lines 71, 341–348)**: passing from
-   Lemma 7 (`main.tex:310`, bound $0.04621\, x^{k+3/2}/\log x$) to line 341 inadvertently divided
+   Lemma 8 (`main.tex:310`, bound $0.04621\, x^{k+3/2}/\log x$) to line 341 inadvertently divided
    $0.04621$ by $k + 3/2$. The un-divided bound yields $0.04621(k + 3/2) - 1/(2k + 1) < 0$, which
    holds for $0 < k \le 2.327$ (`2327 / 1000`) rather than $0 < k \le 10.32$. Moreover, at
    $k = 5 \in (2.327, 10.32]$, simultaneous Diophantine approximation on the Riemann zeta zeros
    yields arbitrarily large $x$ with $\int_1^x (\pi_5(t) - \pi(\lfloor t^6\rfloor_+))\,dt > 0$,
    unconditionally refuting the forward claim of Theorem 3 at $k = 5$ and refuting the stated
    equivalence under RH.
-3. **Lemma 2 (`main.tex`, lines 179–183)**: the Perron formula is
+3. **Lemma 3 (`main.tex`, lines 179–183)**: the Perron formula is
    stated for arbitrary $k \in \mathbb{R}$ and $c > k + 1$ without requiring $c > 0$. When
    $-1 < c < 0$ and $k + 1 < c$ (e.g. $k = -2$, $c = -1/2$, $x = 1$), shifting past the pole at
    $s = 0$ introduces the nonzero residue $x\,\zeta'(-k)/\zeta(-k)$.
-4. **Lemma 6 (`main.tex`, lines 258–264)**: for $-1 < k < -1/2$,
+4. **Lemma 7 (`main.tex`, lines 258–264)**: for $-1 < k < -1/2$,
    the $s = 0$ residue in the smoothed average contributes the constant $-(\zeta'/\zeta)(-k)$,
    which is $O(1)$ rather than $O(x^{k + 1/2})$ whenever $\mathrm{Re}((\zeta'/\zeta)(-k)) \ne 0$
    (for instance at $k = -3/4$, where $-(\zeta'/\zeta)(3/4) \le -8/3 < 0$).
@@ -79,14 +79,14 @@ proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot
   genuine disproof of Theorem 3 at $k = 5 \in (2.327, 10.32]$ (conditional sign refutation under RH,
   unconditional refutation of eventual negativity, and refutation of the stated RH equivalence).
 - `Papers.arxiv_2209_12845.counterexample_lemma2_neg_two_half`:
-  explicit counterexample to the unshifted Lemma 2 identity at $k = -2$, $c = -1/2$, $x = 1$.
+  explicit counterexample to the unshifted Lemma 3 identity at $k = -2$, $c = -1/2$, $x = 1$.
 - `Papers.arxiv_2209_12845.not_lemma6_bound_of_logDeriv_ne_zero`:
-  refutation of the $O(x^{k + 1/2})$ remainder in Lemma 6 whenever $-1 < k < -1/2$ and
+  refutation of the $O(x^{k + 1/2})$ remainder in Lemma 7 whenever $-1 < k < -1/2$ and
   $\mathrm{Re}((\zeta'/\zeta)(-k)) \ne 0$.
 - `Papers.arxiv_2209_12845.re_neg_logDeriv_riemannZeta_three_quarters_le`:
   explicit Hadamard upper bound $\mathrm{Re}(-(\zeta'/\zeta)(3/4)) \le -8/3$.
 - `Papers.arxiv_2209_12845.counterexample_lemma6_neg_three_quarters`:
-  explicit counterexample to the $O(x^{k + 1/2})$ remainder in Lemma 6 at $k = -3/4$.
+  explicit counterexample to the $O(x^{k + 1/2})$ remainder in Lemma 7 at $k = -3/4$.
 
 ## Source correspondence
 
@@ -96,9 +96,9 @@ proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot
 - `main.tex` (lines 71, 341–348, Theorem 3):
   `erratum_theorem3_threshold`, `not_eventually_integral_piPow_sub_five_of_rh`,
   `not_theorem3_forward_five`, `counterexample_theorem3_five`.
-- `main.tex` (lines 179–183, `Lemma \ref{Lemma2}`):
+- `main.tex` (lines 179–183, Lemma 3):
   `counterexample_lemma2_neg_two_half`.
-- `main.tex` (lines 258–264, `Lemma \ref{Lemma6}`):
+- `main.tex` (lines 258–264, Lemma 7):
   `not_lemma6_bound_of_logDeriv_ne_zero`, `re_neg_logDeriv_riemannZeta_three_quarters_le`,
   `counterexample_lemma6_neg_three_quarters`.
 -/
@@ -108,7 +108,7 @@ open scoped BigOperators
 
 namespace Papers.arxiv_2209_12845
 
-@[expose] public section
+public section
 
 /-- For all $k \le -1$ and all $x \ge 2$, $x^{k+1} \le 1$ so $\pi(\lfloor x^{k+1}\rfloor_+) = 0$,
 while $2 \le x$ contributes $2^k$ to $\pi_k(x)$; hence
@@ -161,7 +161,7 @@ theorem counterexample_theorem1_rh_neg_two :
         (fun x : ℝ ↦ x ^ (((-2 : ℝ) + 1) / 2) * Real.log (Real.log (Real.log x)) / Real.log x) :=
   ⟨by norm_num, not_isOmegaPlusMinus_of_le_neg_one (by norm_num)⟩
 
-/-- **Threshold discrepancy in Theorem 3 (`main.tex:71, 341–348`)**: Lemma 7 (`main.tex:310`)
+/-- **Threshold discrepancy in Theorem 3 (`main.tex:71, 341–348`)**: Lemma 8 (`main.tex:310`)
 bounds $|\int_2^x (\psi_k(t) - t^{k+1}/(k+1)) / \log t\,dt| < 0.04621\, x^{k+3/2}/\log x$,
 which equals $0.04621(k + 3/2)\, x^{k+3/2}/((k + 3/2)\log x)$. Thus the Section 3 inequality
 $0.04621(k + 3/2) - 1/(2k + 1) < 0$ holds for $0 < k \le 2.327$ (`2327 / 1000`), whereas at
@@ -178,7 +178,7 @@ theorem erratum_theorem3_threshold :
   nlinarith
 
 /-- Explicit counterexample at $k = -2$, $c = -1/2 > k + 1$, $x = 1 > 0$ to the unshifted
-`Lemma \ref{Lemma2}` identity (`main.tex:179–183`) when the hypothesis $c > 0$ is omitted. -/
+Lemma 3 identity (`main.tex:179–183`) when the hypothesis $c > 0$ is omitted. -/
 theorem counterexample_lemma2_neg_two_half :
     ¬ Tendsto (fun T : ℝ ↦
         -((2 * Real.pi : ℝ) : ℂ)⁻¹ *
@@ -192,7 +192,7 @@ theorem counterexample_lemma2_neg_two_half :
   not_lemma2_perron_integral_psiPow_of_neg_one_lt_neg
     (k := -2) (c := -1 / 2) (x := 1) (by norm_num) (by norm_num) (by norm_num) one_pos
 
-/-- **Refutation of the $O(x^{k + 1/2})$ remainder in `Lemma \ref{Lemma6}` (`main.tex:258–264`)
+/-- **Refutation of the $O(x^{k + 1/2})$ remainder in Lemma 7 (`main.tex:258–264`)
 for $-1 < k < -1/2$**: whenever $\mathrm{Re}((\zeta'/\zeta)(-k)) \ne 0$, the constant $s = 0$
 residue term $-(\zeta'/\zeta)(-k)$ cannot be absorbed into $O(x^{k + 1/2})$ as $x \to \infty$
 because $x^{k + 1/2} \to 0$. -/
@@ -358,7 +358,7 @@ theorem re_neg_logDeriv_riemannZeta_three_quarters_le :
   linarith
 
 /-- Explicit counterexample at $k = -3/4 \in (-1, -1/2)$ to the $O(x^{k + 1/2})$ remainder in
-`Lemma \ref{Lemma6}` (`main.tex:258–264`). -/
+Lemma 7 (`main.tex:258–264`). -/
 theorem counterexample_lemma6_neg_three_quarters (hRH : RiemannHypothesis) :
     ¬ ∃ C : ℝ, 0 < C ∧ ∀ {x δ : ℝ}, 4 ≤ x → 1 / (2 * x) ≤ δ → δ ≤ 1 / 2 →
       |((Real.exp δ - Real.exp (-δ)) * x)⁻¹ *

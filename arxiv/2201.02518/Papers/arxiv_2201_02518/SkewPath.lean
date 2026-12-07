@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger,
-"Skew Dyck paths with catastrophes", arXiv:2201.02518 (v1),
+"Skew Dyck paths with catastrophes", arXiv:2201.02518 (v2),
 https://arxiv.org/abs/2201.02518. Original paper copyright (c) 2022 Helmut Prodinger,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import Mathlib.Data.Fintype.Sum
 This module formalizes the geometric skew Dyck path model in the upper half-lattice `ℤ × ℕ`, the
 decorated (two-colored) Dyck path model on `ℕ`, their canonical height-preserving bijection, and
 the exact enumeration of excursions of small lengths (Figures 3 and 4) from Section 3 of Helmut
-Prodinger, *Skew Dyck paths with catastrophes* (`arXiv:2201.02518v1`).
+Prodinger, *Skew Dyck paths with catastrophes* (`arXiv:2201.02518v2`).
 
 A geometric skew Dyck path starts at `(0, 0)`, stays in `ℤ × ℕ` using north-east steps `(1, 1)`,
 south-east steps `(1, -1)`, and south-west steps `(-1, -1)`, and never revisits a lattice vertex
@@ -61,7 +61,7 @@ downward step on `ℕ` yields an equivalent model forbidding adjacent `(up, down
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2201.02518v1`):
+Source file: `main.tex` (`arXiv:2201.02518v2`):
 
 - Section 3, geometric skew Dyck paths and Figure 3 (, lines 268–321):
   `SkewGeoStep`, `SkewGeoStep.delta`, `SkewGeoStep.nextPos?`, `SkewGeoStep.AllowedAdj`,

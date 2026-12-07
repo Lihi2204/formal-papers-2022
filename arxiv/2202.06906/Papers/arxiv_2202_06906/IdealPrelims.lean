@@ -17,7 +17,7 @@ import all Papers.arxiv_2202_06906.SteinbergGroupoid
 # Section 6 (Preliminaries): Two-Sided $*$-Ideals, $\mathbb{Z}^k$-Graded Ideals, and Subgraphs
 
 This module provides the foundational infrastructure for Section 6 (`main.tex:558-668`) of Hossein
-Larki, *Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v1`):
+Larki, *Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v2`):
 
 * `StarTwoSidedIdeal`: two-sided self-adjoint ideals of a non-unital $*$-algebra over a unital
   commutative $*$-ring $R$ (`main.tex:560`), with lattice structure, generation

@@ -92,10 +92,10 @@ on `Set.Ici d` from Kozachek, Bobtsov, and Nikolaev (`arXiv:2211.08827`, Section
 ## Source correspondence
 
 - Specification file: `ifacconf.tex` (Sections 2 and 3.1).
-- Equations , , and `\phi(t) = t - d`:
+- Equations (1), (2), and `\phi(t) = t - d`:
   `Papers.arxiv_2211_08827.delayMap`, `Papers.arxiv_2211_08827.delayMap_nonneg_iff`,
   `Papers.arxiv_2211_08827.IsDelayedPlantSolOn`.
-- Equations  and :
+- Equations (4) and (5):
   `Papers.arxiv_2211_08827.IsHarmonicParam`,
   `Papers.arxiv_2211_08827.isHarmonicParam_iff_exists_sin_cos`.
 - Assumption 1 (`C(t) = I_{n \times n}`):
@@ -109,20 +109,20 @@ on `Set.Ici d` from Kozachek, Bobtsov, and Nikolaev (`arXiv:2211.08827`, Section
 - Assumption 4 (`f(x, u) = A(y, u) x + B(y, u) u`):
   `Papers.arxiv_2211_08827.IsAffineInStateForm`,
   `Papers.arxiv_2211_08827.hasDerivWithinAt_plant_of_isAffineInStateForm`.
-- Equations , , and :
+- Equations (13), (14b), and (15):
   `Papers.arxiv_2211_08827.delayedState`, `Papers.arxiv_2211_08827.delayedInput`,
   `Papers.arxiv_2211_08827.delayedNonlin`, `Papers.arxiv_2211_08827.delayedParam`,
   `Papers.arxiv_2211_08827.hasDerivWithinAt_delayedState`,
   `Papers.arxiv_2211_08827.isHarmonicParam_delayedParam`,
   `Papers.arxiv_2211_08827.delayedParam_eq_sin_cos_of_isHarmonicParam`.
-- Equations  and  and `\dot{\Psi}_j = \alpha_j + 2k\eta_j\Psi_j`:
+- Equations (16) and (17) and `\dot{\Psi}_j = \alpha_j + 2k\eta_j\Psi_j`:
   `Papers.arxiv_2211_08827.quadEnergy`,
   `Papers.arxiv_2211_08827.quadEnergy_delayedState_eq_output`,
   `Papers.arxiv_2211_08827.alphaCoeff`,
   `Papers.arxiv_2211_08827.alphaCoeff_eq_two_mul_dotProduct`,
   `Papers.arxiv_2211_08827.hasDerivWithinAt_quadEnergy_sum`,
   `Papers.arxiv_2211_08827.hasDerivWithinAt_quadEnergy`.
-- Definition `\xi_j = \ln \Psi_j`, `\beta_j = \alpha_j / \Psi_j`, and :
+- Definition `\xi_j = \ln \Psi_j`, `\beta_j = \alpha_j / \Psi_j`, and (22):
   `Papers.arxiv_2211_08827.betaCoeff`, `Papers.arxiv_2211_08827.logQuadEnergy`,
   `Papers.arxiv_2211_08827.hasDerivWithinAt_logQuadEnergy`,
   `Papers.arxiv_2211_08827.delayedParam_eq_div_two_mul_k`.
@@ -133,20 +133,20 @@ on `Set.Ici d` from Kozachek, Bobtsov, and Nikolaev (`arXiv:2211.08827`, Section
   alongside `$C(t) \in \mathbb{R}^{n \times n}$` as "known matrices", whereas `$f$` is a vector
   field into `\mathbb{R}^n`.
 - In Assumption 2, the source specifies only `$k \in \mathbb{Z}$` without explicitly proving
-  `$k > 0$` (needed to divide by `$2k$` in ). Together with Assumption 3 and
+  `$k > 0$` (needed to divide by `$2k$` in (22)). Together with Assumption 3 and
   `$n \ge 1$`, positivity `$0 < k$` is forced mathematically and proved here in
   `Papers.arxiv_2211_08827.pos_of_isOrthogonalScaledProjFamily_of_isQuadFormPositiveOn`.
 - In Section 3.1 (`ifacconf.tex` line 214), `$f_d$` drops a closing parenthesis and depends on
   `$u(\phi(t))$` as well as `$x_d$` (similarly `\alpha_j` and `\beta_j` depend on `$f_d$` and
   `$y$`), which is made explicit in `Papers.arxiv_2211_08827.delayedNonlin`,
   `Papers.arxiv_2211_08827.alphaCoeff`, and `Papers.arxiv_2211_08827.betaCoeff`.
-- In  (`ifacconf.tex` line 355), the first frequency is misprinted as
+- In (37) (`ifacconf.tex` line 355), the first frequency is misprinted as
   `\omega_j` instead of `\omega_i`;
   `Papers.arxiv_2211_08827.delayedParam_eq_sin_cos_of_isHarmonicParam` uses the intended
   `\omega_i`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_08827
 
@@ -157,7 +157,7 @@ open scoped Matrix
 section SystemAndAssumptions
 
 /-- The constant-delay measurement time map `\phi(t) = t - d`. -/
-def delayMap (d t : ℝ) : ℝ := t - d
+@[expose] def delayMap (d t : ℝ) : ℝ := t - d
 
 /-- Explicit defining formula for `Papers.arxiv_2211_08827.delayMap`. -/
 theorem delayMap_def (d : ℝ) : delayMap d = fun t ↦ t - d := rfl
@@ -173,7 +173,7 @@ theorem delayMap_nonneg_iff (d t : ℝ) : 0 ≤ delayMap d t ↔ d ≤ t :=
 /-- Solution predicate for the delayed nonlinear plant
 `\dot{x}(t) = f(x(t), u(t)) + \sum_i \theta_i(t) Q_i x(t)` on `J` with delayed output
 `y(t) = C(t) x(t - d)` for `d ≤ t`. -/
-def IsDelayedPlantSolOn (n : ℕ) (f : (Fin n → ℝ) → ℝ → (Fin n → ℝ)) (u : ℝ → ℝ)
+@[expose] def IsDelayedPlantSolOn (n : ℕ) (f : (Fin n → ℝ) → ℝ → (Fin n → ℝ)) (u : ℝ → ℝ)
     (Q : Fin n → Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ → ℝ)
     (C : ℝ → Matrix (Fin n) (Fin n) ℝ) (d : ℝ) (x y : ℝ → Fin n → ℝ) (J : Set ℝ) : Prop :=
   (∀ t ∈ J, HasDerivWithinAt x (f (x t) (u t) + ∑ i : Fin n, θ i t • (Q i *ᵥ x t)) J t) ∧
@@ -198,7 +198,7 @@ theorem isDelayedPlantSolOn_iff (n : ℕ) (f : (Fin n → ℝ) → ℝ → (Fin 
 
 /-- Harmonic-oscillator parameter dynamics: for every index `i : Fin n`, `0 < ω i` and `θ i`
 solves `\ddot{\theta}_i(t) = -ω_i^2 \theta_i(t)`. -/
-def IsHarmonicParam {n : ℕ} (ω : Fin n → ℝ) (θ : Fin n → ℝ → ℝ) : Prop :=
+@[expose] def IsHarmonicParam {n : ℕ} (ω : Fin n → ℝ) (θ : Fin n → ℝ → ℝ) : Prop :=
   ∀ i : Fin n, 0 < ω i ∧ ODE.IsHarmonicOscillatorSol (ω i) (θ i)
 
 /-- Explicit defining formula for `Papers.arxiv_2211_08827.IsHarmonicParam`. -/
@@ -241,7 +241,7 @@ theorem output_eq_of_isDelayedPlantSolOn {n : ℕ} {f : (Fin n → ℝ) → ℝ 
 
 /-- Assumption 2: the family `Q : Fin n → Matrix (Fin n) (Fin n) ℝ` consists of pairwise
 orthogonal symmetric scaled projections with integer scaling `k : ℤ`. -/
-def IsOrthogonalScaledProjFamily {n : ℕ} (k : ℤ)
+@[expose] def IsOrthogonalScaledProjFamily {n : ℕ} (k : ℤ)
     (Q : Fin n → Matrix (Fin n) (Fin n) ℝ) : Prop :=
   (∀ i j : Fin n, i ≠ j → Q i * Q j = 0) ∧
     (∀ i : Fin n, (Q i)ᵀ = Q i) ∧
@@ -265,7 +265,7 @@ theorem isOrthogonalScaledProjFamily_iff {n : ℕ} (k : ℤ)
         (∀ i : Fin n, Q i * Q i = (k : ℝ) • Q i) := Iff.rfl
 
 /-- Assumption 3: each quadratic form `y t ⬝ᵥ (Q i *ᵥ y t)` is strictly positive on `J`. -/
-def IsQuadFormPositiveOn {n : ℕ} (Q : Fin n → Matrix (Fin n) (Fin n) ℝ)
+@[expose] def IsQuadFormPositiveOn {n : ℕ} (Q : Fin n → Matrix (Fin n) (Fin n) ℝ)
     (y : ℝ → Fin n → ℝ) (J : Set ℝ) : Prop :=
   ∀ i : Fin n, ∀ t ∈ J, 0 < y t ⬝ᵥ (Q i *ᵥ y t)
 
@@ -357,7 +357,7 @@ theorem two_mul_cast_ne_zero_of_isOrthogonalScaledProjFamily_of_isQuadFormPositi
 
 /-- Assumption 4: on `J`, the nonlinearity admits the output-dependent state-affine
 representation `f(x(t), u(t)) = A(y(t), u(t)) x(t) + u(t) • B(y(t), u(t))`. -/
-def IsAffineInStateForm {n : ℕ} (A : (Fin n → ℝ) → ℝ → Matrix (Fin n) (Fin n) ℝ)
+@[expose] def IsAffineInStateForm {n : ℕ} (A : (Fin n → ℝ) → ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : (Fin n → ℝ) → ℝ → (Fin n → ℝ)) (f : (Fin n → ℝ) → ℝ → (Fin n → ℝ))
     (y : ℝ → Fin n → ℝ) (u : ℝ → ℝ) (x : ℝ → Fin n → ℝ) (J : Set ℝ) : Prop :=
   ∀ t ∈ J, f (x t) (u t) = A (y t) (u t) *ᵥ x t + u t • B (y t) (u t)
@@ -401,7 +401,7 @@ end SystemAndAssumptions
 section PreliminaryTransformations
 
 /-- The delayed state trajectory `x_d(t) = x(t - d)`. -/
-def delayedState {n : ℕ} (x : ℝ → Fin n → ℝ) (d t : ℝ) : Fin n → ℝ := x (t - d)
+@[expose] def delayedState {n : ℕ} (x : ℝ → Fin n → ℝ) (d t : ℝ) : Fin n → ℝ := x (t - d)
 
 /-- Explicit defining formula for `Papers.arxiv_2211_08827.delayedState`. -/
 theorem delayedState_def {n : ℕ} (x : ℝ → Fin n → ℝ) (d : ℝ) :
@@ -413,7 +413,7 @@ theorem delayedState_apply {n : ℕ} (x : ℝ → Fin n → ℝ) (d t : ℝ) :
     delayedState x d t = x (t - d) := rfl
 
 /-- The delayed control input `u_d(t) = u(t - d)`. -/
-def delayedInput (u : ℝ → ℝ) (d t : ℝ) : ℝ := u (t - d)
+@[expose] def delayedInput (u : ℝ → ℝ) (d t : ℝ) : ℝ := u (t - d)
 
 /-- Explicit defining formula for `Papers.arxiv_2211_08827.delayedInput`. -/
 theorem delayedInput_def (u : ℝ → ℝ) (d : ℝ) :
@@ -425,7 +425,7 @@ theorem delayedInput_apply (u : ℝ → ℝ) (d t : ℝ) :
     delayedInput u d t = u (t - d) := rfl
 
 /-- The delayed known vector field `f_d(t) = f(x(t - d), u(t - d))`. -/
-def delayedNonlin {n : ℕ} (f : (Fin n → ℝ) → ℝ → (Fin n → ℝ)) (x : ℝ → Fin n → ℝ)
+@[expose] def delayedNonlin {n : ℕ} (f : (Fin n → ℝ) → ℝ → (Fin n → ℝ)) (x : ℝ → Fin n → ℝ)
     (u : ℝ → ℝ) (d t : ℝ) : Fin n → ℝ :=
   f (x (t - d)) (u (t - d))
 
@@ -441,7 +441,7 @@ theorem delayedNonlin_apply {n : ℕ} (f : (Fin n → ℝ) → ℝ → (Fin n �
     delayedNonlin f x u d t = f (x (t - d)) (u (t - d)) := rfl
 
 /-- The delayed unknown parameter `\eta_i(t) = \theta_i(t - d)`. -/
-def delayedParam {n : ℕ} (θ : Fin n → ℝ → ℝ) (d : ℝ) (i : Fin n) (t : ℝ) : ℝ :=
+@[expose] def delayedParam {n : ℕ} (θ : Fin n → ℝ → ℝ) (d : ℝ) (i : Fin n) (t : ℝ) : ℝ :=
   θ i (t - d)
 
 /-- Explicit defining formula for `Papers.arxiv_2211_08827.delayedParam`. -/
@@ -529,7 +529,7 @@ theorem delayedParam_eq_sin_cos_of_isHarmonicParam {n : ℕ} {ω : Fin n → ℝ
   exact ⟨a₁, a₂, fun t ↦ hrep (t - d)⟩
 
 /-- Quadratic output energy `\Psi_j(t) = y(t)^T Q_j y(t)`. -/
-def quadEnergy {n : ℕ} (Q : Fin n → Matrix (Fin n) (Fin n) ℝ) (y : ℝ → Fin n → ℝ)
+@[expose] def quadEnergy {n : ℕ} (Q : Fin n → Matrix (Fin n) (Fin n) ℝ) (y : ℝ → Fin n → ℝ)
     (j : Fin n) (t : ℝ) : ℝ :=
   y t ⬝ᵥ (Q j *ᵥ y t)
 
@@ -555,7 +555,7 @@ theorem quadEnergy_delayedState_eq_output {n : ℕ} {f : (Fin n → ℝ) → ℝ
   simp only [quadEnergy_apply, delayedState_eq_output hsol hC ht]
 
 /-- Known bilinear drift coefficient `\alpha_j(t) = f_d(t)^T Q_j y(t) + y(t)^T Q_j f_d(t)`. -/
-def alphaCoeff {n : ℕ} (Q : Fin n → Matrix (Fin n) (Fin n) ℝ) (f_d y : ℝ → Fin n → ℝ)
+@[expose] def alphaCoeff {n : ℕ} (Q : Fin n → Matrix (Fin n) (Fin n) ℝ) (f_d y : ℝ → Fin n → ℝ)
     (j : Fin n) (t : ℝ) : ℝ :=
   f_d t ⬝ᵥ (Q j *ᵥ y t) + y t ⬝ᵥ (Q j *ᵥ f_d t)
 
@@ -722,7 +722,7 @@ theorem hasDerivWithinAt_quadEnergy {n : ℕ}
   rwa [hsum_eq] at hraw
 
 /-- Normalized drift ratio `\beta_j(t) = \alpha_j(t) / \Psi_j(t)`. -/
-noncomputable def betaCoeff {n : ℕ} (Q : Fin n → Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def betaCoeff {n : ℕ} (Q : Fin n → Matrix (Fin n) (Fin n) ℝ)
     (f_d y : ℝ → Fin n → ℝ) (j : Fin n) (t : ℝ) : ℝ :=
   alphaCoeff Q f_d y j t / quadEnergy Q y j t
 
@@ -738,7 +738,7 @@ theorem betaCoeff_apply {n : ℕ} (Q : Fin n → Matrix (Fin n) (Fin n) ℝ) (f_
     betaCoeff Q f_d y j t = alphaCoeff Q f_d y j t / quadEnergy Q y j t := rfl
 
 /-- Logarithmic quadratic energy `\xi_j(t) = \ln \Psi_j(t)`. -/
-noncomputable def logQuadEnergy {n : ℕ} (Q : Fin n → Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def logQuadEnergy {n : ℕ} (Q : Fin n → Matrix (Fin n) (Fin n) ℝ)
     (y : ℝ → Fin n → ℝ) (j : Fin n) (t : ℝ) : ℝ :=
   Real.log (quadEnergy Q y j t)
 

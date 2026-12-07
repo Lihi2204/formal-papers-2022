@@ -3,8 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Valentina Grazian, Carmine Monetta,
    Marialaura Noce, "On the structure of finite groups determined by the arithmetic and
-   geometric means of element orders", arXiv:2212.13770, https://arxiv.org/abs/2212.13770, DOI:
-   https://doi.org/10.1080/00927872.2024.2305283. Original paper copyright (c) 2024 the
+   geometric means of element orders", arXiv:2212.13770v2, https://arxiv.org/abs/2212.13770v2,
+   published in Comm. Algebra 52 (2024), no. 7, 2715-2723, DOI:
+   https://doi.org/10.1080/00927872.2024.2305283. Original paper copyright (c) 2022-2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +26,7 @@ import Mathlib.Tactic.Positivity
 Formalization under standard Lean axioms of all sharpness examples, remarks, non-isomorphism
 witnesses, and counterexamples in Section 1 of Valentina Grazian, Carmine Monetta, and Marialaura
 Noce, *On the structure of finite groups determined by the arithmetic and geometric means of
-element orders*, *Comm. Algebra* **52** (2024), 2461–2468 (`arXiv:2212.13770`).
+element orders*, *Comm. Algebra* **52** (2024), no. 7, 2715–2723 (`arXiv:2212.13770v2`).
 
 ## Main declarations
 
@@ -62,18 +63,18 @@ element orders*, *Comm. Algebra* **52** (2024), 2461–2468 (`arXiv:2212.13770`)
 
 ## Source correspondence
 
-Citing `main.tex` (`arXiv:2212.13770`):
+Citing `main.tex` (`arXiv:2212.13770v2`):
 
-* Sharpness remark following Theorem A (`p=2`, Section 1, line 245):
+* Sharpness remark following Theorem A (Section 1, line 245):
   `Papers.arxiv_2212_13770.not_isPNilpotent_two_alternatingGroup_fin_four`.
-* Non-isomorphism and sharpness remarks following Theorem B (`main`, Section 1, lines 273–274):
+* Non-isomorphism and sharpness remarks following Theorem B (Section 1, lines 273–274):
   `Papers.arxiv_2212_13770.not_isPNilpotent_dihedral_prime` and
   `Papers.arxiv_2212_13770.elementOrderProdRatio_eq_and_isEmpty_mulEquiv_s3_c3_d18`.
 * Separation of $\psi''$ and $l$ above $D_{2 p}$ (Section 1, lines 278–284):
   `Papers.arxiv_2212_13770.elementOrderProdRatio_zmod_prod_alternatingGroup_fin_four_gt_dihedral`,
   `Papers.arxiv_2212_13770.elementOrderProdRatio_zmod_prod_alternatingGroup_fin_five_gt_dihedral`.
 * Prime-threshold sharpness and strict benchmark separations following Theorem C
-  (`p=3`, Section 1, lines 297–303):
+  (Section 1, lines 297–303):
   `Papers.arxiv_2212_13770.elementOrderSumRatio_zmod_prod_quaternionGroup_two_gt_dihedral`,
   `Papers.arxiv_2212_13770.elementOrderProdRatio_zmod_prod_quaternionGroup_two_gt_dihedral`,
   `Papers.arxiv_2212_13770.elementOrderSumRatio_zmod_prod_perm_fin_three_gt_dihedral`,
@@ -82,7 +83,7 @@ Citing `main.tex` (`arXiv:2212.13770`):
   `Papers.arxiv_2212_13770.elementOrderSumRatio_dihedral_three_lt_zmod_180_lt_zmod_two_prod`,
   `Papers.arxiv_2212_13770.elementOrderSumRatio_dihedral_five_lt_c5_q8_lt_s3`, and
   `Papers.arxiv_2212_13770.elementOrderProdRatio_dihedral_five_lt_c5_q8_lt_s3`.
-* Sharpness counterexample following Corollary 1.3 (`cor:odd`, Section 1, line 324):
+* Sharpness counterexample following Corollary 1.3 (Section 1, line 324):
   `Papers.arxiv_2212_13770.elementOrderProdRatio_zmod_315_lt_dihedral_three`.
 
 ## Formalization Notes

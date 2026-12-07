@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v1), https://arxiv.org/abs/2209.08657.
+Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v2), https://arxiv.org/abs/2209.08657.
 Original paper copyright (c) 2022 Owen Shen, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import Papers.arxiv_2209_08657.OLPLocalConvexity
 Standing Assumptions 1*–3* (`IsRegenerativeOLP`), first-order subgradient concentration
 (Proposition Q3), and pointwise and cell-oscillation concentration on active logarithmic-grid
 cells (Propositions L1353 and 4.10) for Owen Shen, *Online Regenerative Learning*
-(`arXiv:2209.08657v1`), under standard Lean axioms. Uniform quadratic lower bounds, Matrix
+(`arXiv:2209.08657v2`), under standard Lean axioms. Uniform quadratic lower bounds, Matrix
 Chernoff specialization, non-vacuity, and verbatim counterexamples appear in
 `DualConcentrationUniform.lean`.
 
@@ -30,11 +30,11 @@ Chernoff specialization, non-vacuity, and verbatim counterexamples appear in
   `prop_410_cellOsc_conc`.
 
 ## Source correspondence
-Anchored to `main.tex` (`arXiv:2209.08657v1`):
+Anchored to `main.tex` (`arXiv:2209.08657v2`):
 - Assumptions 1*–3* (L450–473): `IsRegenerativeOLP`.
-- Proposition `\ref{Q3}` / `\label{4.7}` (L526–535, L1299–1324): `prop_Q3_subgrad_conc`,
+- Proposition 3.10 (L526–535, L1299–1324): `prop_Q3_subgrad_conc`,
   `prop_Q3_subgrad_conc_threshold`.
-- Propositions L1353 & `\ref{4.10}` (L1345–1414): `activeBox`, `prop_L1353_secondOrder_conc`,
+- Propositions A.1 & A.2 (L1345–1414): `activeBox`, `prop_L1353_secondOrder_conc`,
   `prop_410_cellOsc_conc`.
 -/
 

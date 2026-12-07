@@ -1,5 +1,7 @@
 # Synchronization Fronts in a Spatially Extended System of Hybrid Rayleigh–van der Pol Oscillators (`arXiv:2208.09119v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Synchronization Fronts in a Spatially Extended System of Hybrid Rayleigh-van der Pol Oscillators*

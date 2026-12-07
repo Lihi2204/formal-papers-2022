@@ -17,7 +17,7 @@ import Mathlib.Analysis.Complex.Tietze
 # Example 4.7: Pointwise, Non-Strict Attractors on `ℂ`, `OnePoint ℂ`, and `S²`
 
 This module completes Example 4.7 of Magdalena Nowak,
-*Pointwise attractors which are not strict* (`arXiv:2206.03244v1`):
+*Pointwise attractors which are not strict* (`arXiv:2206.03244v3`):
 
 1. **Compactly supported ALR-maps on `ℂ` and extensions to `OnePoint ℂ`**:
    - `complexCompactALR`: modifies `complexRadialPullALR A` outside `Metric.closedBall c (R + 1)`
@@ -53,7 +53,7 @@ This module completes Example 4.7 of Magdalena Nowak,
 
 ## Source correspondence
 
-- `arXiv:2206.03244v1`, Section 4, Example 4.7:
+- `arXiv:2206.03244v3`, Section 4, Example 4.7:
   `complexCompactALR`, `onePointComplexALR`, `exists_ifs_complex_retract_union`,
   `exists_ifs_onePointComplex_retract_union`, `exists_ifs_sphere2_retract_union`, `PlanarPiece`,
   `exists_ifs_complex_onePoint_sphere2_planar_union`.

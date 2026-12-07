@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chongjun Ouyang, Yuanwei Liu, Hongwen Yang,
    "Performance of Downlink and Uplink Integrated Sensing and Communications (ISAC) Systems",
-   arXiv:2202.06207 (v1), https://arxiv.org/abs/2202.06207. Public domain dedication under CC0
+   arXiv:2202.06207 (v2), https://arxiv.org/abs/2202.06207. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 This module establishes the complex positive-semidefinite determinant inequalities, dirty-paper
 coding (DPC) outer-product determinant bounds, and multiple-input multiple-output (MIMO)
 water-filling optimization and high-SNR asymptotics used in the downlink and uplink ISAC
-performance analysis of Ouyang, Liu, and Yang (arXiv:2202.06207v1), proved in Lean with
+performance analysis of Ouyang, Liu, and Yang (arXiv:2202.06207v2), proved in Lean with
 standard axioms.
 
 ## Main declarations

@@ -25,7 +25,7 @@ Formalizes Section 5 (problem setup, Definition , Assumption
 `T_PDMC^λ`, `T_FB^λ`, `T_PS^λ`) and Section 5.1 (Theorem , Remark
 , Corollary ) of Jan Harold Alcantara and
 Ching-pei Lee, *Global convergence and acceleration of projection methods for feasibility problems
-involving union convex sets* (`arXiv:2202.10052v1`, `pm-lcp.tex`,
+involving union convex sets* (`arXiv:2202.10052v4`, `pm-lcp.tex`,
 lines 2194–2636), under standard Lean axioms.
 
 ## Main declarations
@@ -81,7 +81,7 @@ lines 2194–2636), under standard Lean axioms.
 
 ## Source notes
 
-In Remark  (b) (`arXiv:2202.10052v1`, `pm-lcp.tex` lines
+In Remark  (b) (`arXiv:2202.10052v4`, `pm-lcp.tex` lines
 2282–2294), the active piece set $D_j(g) = \{w \in \mathrm{dom}(g) \mid g(w) = g_j(w)\}$ need not
 be closed when pieces $g_{j_1}, g_{j_2}$ have distinct closed domains (witnessed on `ℝ` by
 `not_isClosed_activeMinSet_g_witness` in `Papers.arxiv_2202_10052.PdmcWitnesses`). Closedness

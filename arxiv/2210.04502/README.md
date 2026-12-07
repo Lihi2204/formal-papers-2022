@@ -1,14 +1,16 @@
 # A Reunion of Gödel, Tarski, Carnap, and Rosser
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Saeed Salehi**, *A Reunion of Gödel, Tarski, Carnap, and Rosser*,
-`arXiv:2210.04502v1`.
+`arXiv:2210.04502v2`.
 
 ## Source & Attribution
 
 - **Title**: *A Reunion of Gödel, Tarski, Carnap, and Rosser* (`A Reunion of Godel, Tarski, Carnap, and Rosser`)
 - **Author(s)**: Saeed Salehi
 - **Copyright**: Copyright © 2022 Saeed Salehi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.04502 (`arXiv:2210.04502v1`); arXiv math.LO (2022)
+- **Source**: https://arxiv.org/abs/2210.04502 (`arXiv:2210.04502v2`); arXiv math.LO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Lean 4 formalization of **Saeed Salehi**, *A Reunion of Gödel, Tarski, Carnap, 
 ## Scope
 
 All definitions, lemmas, propositions, and theorems of `main.tex`
-(`arXiv:2210.04502v1`, Sections 1–4) are formalized inside `namespace Papers.arxiv_2210_04502`
+(`arXiv:2210.04502v2`, Sections 1–4) are formalized inside `namespace Papers.arxiv_2210_04502`
 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external
 megatheorem axioms or conditional conjecture hypotheses. In particular, Presburger's theorem (used
 in Section 2 to establish decidability of $T^* = \mathrm{Th}(\mathfrak{M}^*)$ and computability of
@@ -84,7 +86,7 @@ hold as stated.
 ## Formalization Notes
 
 Statement discrepancies noted while formalizing Saeed Salehi, *A Reunion of Gödel, Tarski, Carnap,
-and Rosser*, `arXiv:2210.04502v1` (`main.tex`).
+and Rosser*, `arXiv:2210.04502v2` (`main.tex`).
 
 1. **Empty-string boundary in Lemma 2.5 (, `main.tex` lines 377–396)**:
    Definition 2.4 (, `main.tex` lines 364–372) specifies that $0$ is not the

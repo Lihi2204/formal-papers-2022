@@ -25,7 +25,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Worked Examples and Counterexample for `arXiv:2210.15171`
 
-Formalization of the worked examples and verified Case-1 counterexample in `arXiv:2210.15171v1`:
+Formalization of the worked examples and verified counterexamples in `arXiv:2210.15171v1`:
 
 1. **Exponentially many nonnegative solutions (`ex1Tensor`, `ex1Rhs`)**: order-`4`, dimension-`2k`
    nonsingular `M`-tensor equation with `2 ^ k` nonnegative solutions and explicit extremal

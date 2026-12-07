@@ -1,5 +1,7 @@
 # Gauge-Invariant Semi-Discrete Wigner Theory (`arXiv:2208.09208v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Gauge-Invariant Semi-Discrete Wigner Theory* (`arXiv:2208.09208v3`, Phys.
 Rev. A 106, 052213 (2022)).
 
@@ -8,8 +10,9 @@ Rev. A 106, 052213 (2022)).
 All references below are to `main.tex` of Mihail Nedjalkov, Mauro
 Ballicchia, Robert Kosik, and Josef Weinbub, *Gauge-Invariant Semi-Discrete Wigner Theory*
 (`arXiv:2208.09208v3`, Phys. Rev. A 106, 052213 (2022)). All counterexamples compile under
-standard Lean axioms using smooth compactly supported phase-space profiles built on canonical
-`Mathlib` and `PaperLib` carriers, satisfying all standing assumptions of the paper.
+standard Lean axioms on canonical `Mathlib` and `PaperLib` carriers (`erratum1`–`erratum3` using
+smooth compactly supported phase-space profiles and `erratum4` using an explicit discrete mode
+profile), satisfying all standing assumptions of the paper.
 
 ### 1. Sign discrepancy in Eq. (20) and Appendix A Eq. (A1)
 
@@ -93,6 +96,39 @@ standard Lean axioms using smooth compactly supported phase-space profiles built
     `Papers.arxiv_2208_09208.kronecker_shift_repaired_sub`, and
     `Papers.arxiv_2208_09208.discreteSemiLocalOp_eq_kronecker_sum`.
 
+### Analytical Domain Hypotheses
+
+- **$\ell^1$-summable momentum slices (`LinearFieldIntegrals.lean`, `LinearFields.lean`)**:
+  `mathcalTLinear_eq_tauendRepaired`, `mathcalTLinearPrinted_eq_tauendPrinted`, and
+  `discreteLinearEMOp_eq_discreteLinearEMRHS` hold for any unconditionally ($\ell^1$-)summable
+  momentum slice (`Summable fun K : Mode2 ↦ fw K x`, and likewise for `dx_fw`, `dy_fw`), without
+  assuming finite momentum support.
+- **Bounded-domain force hypothesis for Eq. (27) (`VolterraScattering.lean`)**:
+  `isFreeVolterraSolutionOn_freeVolterraNeumannSolution`, `eq_of_isFreeVolterraSolutionOn`, and
+  `im_eq_zero_of_isComplexFreeVolterraSolutionOn` assume a globally bounded continuous force
+  `∀ M x i, |F M x i| ≤ M_F`. On unbounded $\mathbb{Z}^2 \times \mathbb{R}^2$, an untruncated
+  `linearLorentzForce2D` grows linearly in $(M, x)$ (and quadratically along free-streaming
+  characteristics when $B_1 \ne 0$), preventing global Neumann convergence for arbitrary $T > 0$.
+  This matches the bounded computational domain $\Omega$ and finite momentum mesh of the paper
+  (`main.tex:255-278, 1143-1146`; `not_bounded_linearLorentzForce2D` proves untruncated
+  `linearLorentzForce2D` is globally unbounded on $\mathbb{Z}^2 \times \mathbb{R}^2$ whenever
+  $e \ne 0$ and any field component is nonzero). `clampedLinearLorentzForce2D` models this cutoff
+  while agreeing identically with `linearLorentzForce2D` on any box
+  $[-R_P, R_P]^2 \times [-R_x, R_x]^2$ (`isFreeVolterraSolutionOn_clampedLinearLorentz`,
+  `eq_of_isFreeVolterraSolutionOn_clampedLinearLorentz`,
+  `im_eq_zero_of_isComplexFreeVolterraSolutionOn_clampedLinearLorentz`,
+  `exists_nontrivial_freeVolterraSolution_witness`,
+  `exists_nontrivial_complexFreeVolterraSolution_witness`).
+- **Spatially uniform specialization of `volterra_resolvent_bridge` (`VolterraScattering.lean`)**:
+  `PaperLib.Analysis.IntegralEquation.Volterra` requires operator-norm continuity in `E →L[ℝ] E`,
+  whereas free-streaming spatial translations `x ↦ x - (t - s) P_M / m` (and the relative stencil
+  shifts between neighboring momentum modes) are only strongly continuous on bounded continuous
+  function spaces (`‖T_h - T_{h'}‖ = 2` for `h ≠ h'`). Thus `volterra_resolvent_bridge` and
+  `volterraNeumannSolution_eq_isFreeVolterraSolutionOn` instantiate `PaperLib`'s Banach resolvent
+  API for spatially uniform data and force on `Mode2 →ᵇ ℝ`, while Section 1 of
+  `VolterraScattering.lean` proves global existence, uniqueness, and real-valuedness directly for
+  the full spatially non-local $B_1 \ne 0$ equation.
+
 ### Minor Typographical Notes (Non-Blocking Display Slips)
 
 The following minor typographical slips appear in `main.tex` and do
@@ -112,10 +148,10 @@ not affect the formalized statements:
 - **Title**: *Gauge-Invariant Semi-Discrete Wigner Theory*
 - **Author(s)**: Mihail Nedjalkov, Mauro Ballicchia, Robert Kosik, Josef Weinbub
 - **Copyright**: Copyright © 2022 Mihail Nedjalkov, Mauro Ballicchia, Robert Kosik, Josef Weinbub (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.09208 (`arXiv:2208.09208`); DOI: https://doi.org/10.1103/PhysRevA.106.052213; Phys. Rev. A 106, 052213 (2022)
+- **Source**: https://arxiv.org/abs/2208.09208 (`arXiv:2208.09208v3`); DOI: https://doi.org/10.1103/PhysRevA.106.052213; Phys. Rev. A 106, 052213 (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -156,6 +192,7 @@ Scope notes:
 | [LongCoherenceContinuum.lean](Papers/arxiv_2208_09208/LongCoherenceContinuum.lean) | Sec. III.B.2–3 (Eq. (25)), App. E (Eq. (E1)) | `tendsto_discreteSecondMagneticTerm2D`, `tendsto_discreteElectricTerm2D`, `continuousLinearEMEq_iff_lorentzForceWignerEq`, `lorentzForceWignerEq_homogeneousMagneticField_iff`, `exists_nontrivial_longCoherenceLimit_witness` |
 | [IntegralRepresentation.lean](Papers/arxiv_2208_09208/IntegralRepresentation.lean) | Sec. III.C (Eqs. (26)–(27)) | `tendsto_fdMomentumX`, `tendsto_fdThirdPyyX`, `tendsto_fdThirdPxPyY`, `erratum4_kronecker_shift_counterexample`, `discreteSemiLocalOp_eq_kronecker_sum`, `isFreeVolterraSolutionOn_iff_pde` |
 | [VolterraScattering.lean](Papers/arxiv_2208_09208/VolterraScattering.lean) | Sec. III.C.2 (after Eq. (27), Neumann series & scattering expectation) | `isFreeVolterraSolutionOn_freeVolterraNeumannSolution`, `eq_of_isFreeVolterraSolutionOn`, `im_eq_zero_of_isComplexFreeVolterraSolutionOn`, `volterra_resolvent_bridge`, `integral_scatteringDensity_eq_one_sub_dampingFactor`, `isFreeVolterraSolutionOn_iff_scattering_expectation` |
+| [LinearLorentzVolterra.lean](Papers/arxiv_2208_09208/LinearLorentzVolterra.lean) | Sec. III.C.2 (bounded-domain `Ω` cutoff for Eq. (27)) | `eq_freeVolterraNeumannSolution_of_isFreeVolterraSolutionOn`, `clampedLinearLorentzForce2D`, `clampedLinearLorentzForce2D_eq_linearLorentzForce2D`, `isFreeVolterraSolutionOn_clampedLinearLorentz`, `eq_of_isFreeVolterraSolutionOn_clampedLinearLorentz`, `im_eq_zero_of_isComplexFreeVolterraSolutionOn_clampedLinearLorentz`, `not_bounded_linearLorentzForce2D`, `exists_nontrivial_freeVolterraSolution_witness`, `exists_nontrivial_complexFreeVolterraSolution_witness` |
 | [AcceleratedTrajectories.lean](Papers/arxiv_2208_09208/AcceleratedTrajectories.lean) | Sec. IV (accelerated Newtonian trajectories & quantum-only Volterra form) | `eq_of_isAccelTrajectory`, `isAcceleratedVolterraSolutionOn_iff_pde`, `isAcceleratedVolterraSolutionOn_homogeneousMagnetic`, `isAccelTrajectory_cyclotron`, `cyclotron_speed_sq_preserved`, `exists_nontrivial_cyclotron_witness` |
 
 Upstream reusable infrastructure developed or reused under `PaperLib/`:

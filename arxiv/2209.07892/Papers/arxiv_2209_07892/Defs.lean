@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Manuel Mancini, "Biderivations of
-   low-dimensional Leibniz algebras", arXiv:2209.07892, https://arxiv.org/abs/2209.07892v1, DOI:
+   low-dimensional Leibniz algebras", arXiv:2209.07892, https://arxiv.org/abs/2209.07892v3, DOI:
    https://doi.org/10.1007/978-3-031-32707-0_8. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ This module defines the finite-dimensional structure-constant right Leibniz alge
 `TableLeibniz F n c`, the coordinate matrix predicates `IsDerMatrix`, `IsAntiDerMatrix`,
 `IsBiderCompatMatrix`, and `IsBiderMatrix`, the adjoint matrices `adMatrix` and `adLeftMatrix`,
 and the explicit structure-constant tables for `𝔡₁`, the 2D algebras `L₁, L₂`, and all thirteen
-3D right Leibniz algebras `L₁`–`L₁₅` in `arXiv:2209.07892v1`.
+3D right Leibniz algebras `L₁`–`L₁₅` in `arXiv:2209.07892v3`.
 -/
 
 public section

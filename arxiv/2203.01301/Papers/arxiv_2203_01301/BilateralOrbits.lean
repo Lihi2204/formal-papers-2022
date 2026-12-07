@@ -18,7 +18,7 @@ public import TauCeti.MeasureTheory.Function.Lp.Norm
 # Section 3 (Part 1): Bilateral Orbits, Doubly Invariant Subspaces, and Range Functions
 
 This module formalizes the first part of Section 3 of *Frames of iterations and vector-valued
-model spaces* by Carlos Cabrelli, Ursula Molter, and Daniel Suárez (`arXiv:2203.01301v1`):
+model spaces* by Carlos Cabrelli, Ursula Molter, and Daniel Suárez (`arXiv:2203.01301v3`):
 
 1. **Theorem 3.1 (`genedoubly`)**: characterization of bilateral orbit frames
    $\{T^n f_j : n \in \mathbb{Z}, j \in J\}$ of an invertible operator $T$ on a Hilbert space via

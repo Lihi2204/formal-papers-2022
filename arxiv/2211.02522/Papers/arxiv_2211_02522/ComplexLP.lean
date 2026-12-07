@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 /-!
 # Linear Programming in Complex Space
 
-This module formalizes Section 4 of `arXiv:2211.02522v1` under standard Lean axioms, applying conic
+This module formalizes Section 4 of `arXiv:2211.02522v2` under standard Lean axioms, applying conic
 linear duality to finite-dimensional complex spaces `Fin m → ℂ` and `Fin n → ℂ` as well as
 examining the infinite-dimensional sequence space $\ell^2(\mathbb{C})$.
 
@@ -58,13 +58,13 @@ examining the infinite-dimensional sequence space $\ell^2(\mathbb{C})$.
 
 ## Source correspondence
 
-- Section 4 pairing, sector cones, and dual cone formula (`arXiv:2211.02522v1`, `main.tex` lines
+- Section 4 pairing, sector cones, and dual cone formula (`arXiv:2211.02522v2`, `main.tex` lines
   374–417): `complexRePairing`, `complexMulVecLM`, `complexRePairing_mulVec_eq_conjTranspose`,
   `wedgeCone`, `sectorCone`, `posDualCone_sectorCone_eq`.
-- `Theorem 4.1` (Levinson 1966; `arXiv:2211.02522v1`, `main.tex` lines 418–421):
+- `Theorem 4.1` (Levinson 1966; `arXiv:2211.02522v2`, `main.tex` lines 418–421):
   `complex_lp_strong_duality`, `exists_complex_lp_witness`.
 - One-sided sector cone example, boundary characterizations, complex matrix-game cones, and
-  $\ell^2(\mathbb{C})$ discussion (`arXiv:2211.02522v1`, `main.tex` lines 424–448):
+  $\ell^2(\mathbb{C})$ discussion (`arXiv:2211.02522v2`, `main.tex` lines 424–448):
   `posArgSectorCone`, `negArgSectorCone`, `mem_interior_posArgSectorCone_iff`,
   `mem_interior_negArgSectorCone_iff`, `mem_frontier_posArgSectorCone_iff`,
   `mem_frontier_negArgSectorCone_iff`, `complex_oneSided_F1`, `complex_oneSided_F2_F3`,

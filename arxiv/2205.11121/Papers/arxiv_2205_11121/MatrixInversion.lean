@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Carette, "A normal approximation for
-   joint frequency estimatation under Local Differential Privacy", arXiv:2205.11121 (v1),
+   joint frequency estimatation under Local Differential Privacy", arXiv:2205.11121 (v2),
    https://arxiv.org/abs/2205.11121. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

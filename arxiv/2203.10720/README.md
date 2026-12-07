@@ -1,5 +1,7 @@
 # Linear Convergence of Generalized Proximal Point Algorithms for Monotone Inclusion Problems
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hui Ouyang, *Linear Convergence of Generalized Proximal Point Algorithms for Monotone Inclusion Problems*, `arXiv:2203.10720v1` (initial arXiv submission March 20, 2022; manuscript dated March 25, 2022).
 
 ## Formalization Notes
@@ -10,7 +12,7 @@ The notes below record four minor statement discrepancies encountered while form
 
 ### 1. Fact 2.7 (, `main.tex:350–352`) — Range of $A$ vs. Range of $\mathrm{Id} + A$
 
-- **Compiled source (`arXiv:2203.10720v1`, `main.tex:350–352`)**: Citing `[BC2017, Proposition 23.10]`, Fact 2.7 sets $D := \mathrm{ran}\, A$ and $T = J_A\rvert_D$, and states that $A$ is maximally monotone if and only if $T$ is firmly nonexpansive and $D = \mathcal{H}$.
+- **Compiled source (`arXiv:2203.10720v2`, `main.tex:350–352`)**: Citing `[BC2017, Proposition 23.10]`, Fact 2.7 sets $D := \mathrm{ran}\, A$ and $T = J_A\rvert_D$, and states that $A$ is maximally monotone if and only if $T$ is firmly nonexpansive and $D = \mathcal{H}$.
 - **Observation**: Because $J_A = (\mathrm{Id} + A)^{-1}$, the domain of $J_A$ is $\mathrm{ran}(\mathrm{Id} + A)$ rather than $\mathrm{ran}\, A$ (as in Minty's theorem and `[BC2017, Proposition 23.10]`). A maximally monotone operator with full domain and singleton zero set can have bounded proper range $\mathrm{ran}\, A \subsetneq \mathcal{H}$: for example, $A(x) = \{x / (1 + \lvert x \rvert)\}$ on $\mathbb{R}$ is maximally monotone with $\mathrm{dom}\, A = \mathbb{R}$, $\mathrm{zer}\, A = \{0\}$, and single-valued firmly nonexpansive resolvent, while $\mathrm{ran}\, A = (-1, 1) \neq \mathbb{R}$.
 - **Lean counterexamples & amended statements** (`Preliminaries.lean`):
   - Counterexamples: `Papers.arxiv_2203_10720.counterexample_fact_cAMaximallymonotone_range` (on $\mathbb{R}$ with singleton zero set) and `Papers.arxiv_2203_10720.counterexample_fact_cAMaximallymonotone_range_hilbert` (on any nontrivial real inner product space).
@@ -20,7 +22,7 @@ The notes below record four minor statement discrepancies encountered while form
 
 ### 2. Lemma 2.14(i) (, `main.tex:426–430`) — Boundary Case $\lambda = 0$ in the Equality Characterization
 
-- **Compiled source (`arXiv:2203.10720v1`, `main.tex:420–431`, citing `[GuYang2019, Theorem 3.1]`)**: For $u, v \in \mathcal{H}$, $t > 0$ with $\|v\| \le t \|u - v\|$, and $\lambda \in [0, 1]$, Lemma 2.14(i) proves
+- **Compiled source (`arXiv:2203.10720v2`, `main.tex:420–431`, citing `[GuYang2019, Theorem 3.1]`)**: For $u, v \in \mathcal{H}$, $t > 0$ with $\|v\| \le t \|u - v\|$, and $\lambda \in [0, 1]$, Lemma 2.14(i) proves
   $$\|(1 - \lambda) u + \lambda v\|^2 \le \left(1 - \frac{\lambda}{t + 1}\right)^2 \|u\|^2 + \lambda (t^2 + \lambda - 1) \left\|\frac{\sqrt{t}}{1 + t} u - \frac{1}{\sqrt{t}} v\right\|^2$$
   and states that equality holds if and only if $\|v\| = t \|u - v\|$.
 - **Observation**: In the proof (`main.tex:442–446`), the gap between the two sides equals $\zeta (t^2 \|u - v\|^2 - \|v\|^2)$ where $\zeta = \frac{\lambda(1 - \lambda)}{t} + \frac{\lambda^2}{1 + t}$. For $\lambda \in (0, 1]$, $\zeta > 0$, so equality indeed holds if and only if $\|v\| = t \|u - v\|$. At the endpoint $\lambda = 0$, however, $\zeta = 0$ and both sides reduce to $\|u\|^2$ for any $u, v$ satisfying $\|v\| \le t \|u - v\|$ (for instance $u \neq 0$, $v = 0$, $t = 1$, where $0 = \|v\| < t \|u - v\| = \|u\|$).
@@ -32,7 +34,7 @@ The notes below record four minor statement discrepancies encountered while form
 
 ### 3. Proposition 4.5(iii)(b) (, `main.tex:1281–1286`) & Corollary 4.6 (, `main.tex:1336–1381`) — Boundary Values $\rho = 0$ and $\beta_k > 1$
 
-- **Compiled source (`arXiv:2203.10720v1`, `main.tex:1281–1286` and `1336–1381`)**:
+- **Compiled source (`arXiv:2203.10720v2`, `main.tex:1281–1286` and `1336–1381`)**:
   1. In Proposition 4.5(iii)(b), under $\rho := \sup_{k \in \mathbb{N}} \rho_k < 1$, the statement writes $\mathrm{d}^2(x_{k+1}, C) \le \rho^k \left(\rho\,\mathrm{d}^2(x_0, C) + \sum_{i=0}^k \frac{\varepsilon_i}{\rho^i}\right)$ and $\sum_{k \in \mathbb{N}} \frac{\varepsilon_k}{\rho^k} < \infty$.
   2. In Corollary 4.6 (`e_k \equiv 0`, `\eta_k \equiv 0`, related to `[OuyangStabilityKMIterations2022, Theorem 4.9]`), the statement sets $\rho_k := 1 - \beta_k$ where $\beta_k = \frac{\lambda_k(1/\alpha_k - \lambda_k)}{\gamma_k^2}$ and asserts $\rho_k \in [0, 1]$ for all $k \in \mathbb{N}$; line `1365` deduces $1 - \beta_k \ge 0$ from $0 \le \mathrm{d}^2(x_{k+1}, C) \le (1 - \beta_k)\,\mathrm{d}^2(x_k, C)$.
 - **Observation**:
@@ -47,7 +49,7 @@ The notes below record four minor statement discrepancies encountered while form
 
 ### 4. Proposition 5.8(i) (, `main.tex:1674–1695`, proof line `1712`) — Limit Point in Non-Singleton $\mathrm{zer}\, A$
 
-- **Compiled source (`arXiv:2203.10720v1`, `main.tex:1674–1717`)**: Assuming $\mathcal{H} = \mathbb{R}^n$, $\bar{x} \in \mathrm{zer}\, A$, and metric subregularity of $A$ at $\bar{x}$ for $0 \in A\bar{x}$ with constant $\kappa > 0$, Proposition 5.8(i) asserts that under $\sum_{k \in \mathbb{N}} \eta_k \|e_k\| < \infty$, $\eta_k \varepsilon_k \to 0$, $\|e_k\| \le \varepsilon_k \|x_k - x_{k+1}\|$, $\liminf_{k \to \infty} c_k > 0$, and $0 < \liminf_{k \to \infty} \lambda_k \le \limsup_{k \to \infty} \lambda_k < 2$, the sequence eventually satisfies the linear contraction bound of Theorem 5.6(i) with modulus $\kappa$. In line `1712`, the proof invokes Corollary 5.5 to claim $x_k \to \bar{x}$.
+- **Compiled source (`arXiv:2203.10720v2`, `main.tex:1674–1717`)**: Assuming $\mathcal{H} = \mathbb{R}^n$, $\bar{x} \in \mathrm{zer}\, A$, and metric subregularity of $A$ at $\bar{x}$ for $0 \in A\bar{x}$ with constant $\kappa > 0$, Proposition 5.8(i) asserts that under $\sum_{k \in \mathbb{N}} \eta_k \|e_k\| < \infty$, $\eta_k \varepsilon_k \to 0$, $\|e_k\| \le \varepsilon_k \|x_k - x_{k+1}\|$, $\liminf_{k \to \infty} c_k > 0$, and $0 < \liminf_{k \to \infty} \lambda_k \le \limsup_{k \to \infty} \lambda_k < 2$, the sequence eventually satisfies the linear contraction bound of Theorem 5.6(i) with modulus $\kappa$. In line `1712`, the proof invokes Corollary 5.5 to claim $x_k \to \bar{x}$.
 - **Observation**: Corollary 5.5 guarantees convergence to *some* zero $x^* \in \mathrm{zer}\, A$, which coincides with $\bar{x}$ in Proposition 5.8(ii) (where $\mathrm{zer}\, A = \{\bar{x}\}$) but need not equal $\bar{x}$ when $\mathrm{zer}\, A$ has multiple points. On $\mathbb{R}$ (and on `EuclideanSpace ℝ (Fin 1)`), the continuous monotone map
   $$f(x) = \begin{cases} x - 1 & \text{if } x \ge 1, \\ 0 & \text{if } \lvert x \rvert < 1, \\ -(x + 1)^2 & \text{if } x \le -1 \end{cases}$$
   defines a maximally monotone operator $A(x) = \{f(x)\}$ with $\mathrm{zer}\, A = [-1, 1]$ that is metrically subregular at $\bar{x} = 1$ ($\kappa = 1$, $\delta = 1/2$), while exact PPA ($c_k \equiv 1$, $\lambda_k \equiv 1$, $e_k \equiv 0$, $\eta_k \equiv 0$) started at $x_0 = -2$ converges sublinearly to $-1 \in \mathrm{zer}\, A$ with
@@ -62,14 +64,14 @@ The notes below record four minor statement discrepancies encountered while form
 - **Title**: *Linear Convergence of Generalized Proximal Point Algorithms for Monotone Inclusion Problems*
 - **Author(s)**: Hui Ouyang
 - **Copyright**: Copyright © 2022 Hui Ouyang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.10720 (`arXiv:2203.10720v1`, submitted 2022-03-20, manuscript dated March 25, 2022); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2203.10720 (`arXiv:2203.10720v2`, submitted 2022-03-20, manuscript dated March 25, 2022); arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Foundations
 
-Every formalizable definition, fact, lemma, proposition, theorem, corollary, example, and rate-comparison remark in Sections 1–5 of `arXiv:2203.10720v1` is formalized under standard Lean axioms (`propext`, `Classical.choice`, and `Quot.sound` only, with no external megatheorems, open-conjecture hypotheses, or unformalized sections).
+Every formalizable definition, fact, lemma, proposition, theorem, corollary, example, and rate-comparison remark in Sections 1–5 of `arXiv:2203.10720v2` is formalized under standard Lean axioms (`propext`, `Classical.choice`, and `Quot.sound` only, with no external megatheorems, open-conjecture hypotheses, or unformalized sections).
 
 All results are formulated on general real inner product and Hilbert spaces `{H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]` (with finite-dimensional specializations strictly restricted to Proposition 5.8 and Example 3.9 where the source sets $\mathcal{H} = \mathbb{R}^n$ or $\mathbb{R}$) inside `namespace Papers.arxiv_2203_10720`. Section 6 of the manuscript summarizes the paper's results and records the open question (Question 3.8, formalized as the Hilbert-space equivalence reduction `isMetricallySubregularAt_iff_isInvLipschitzAtZeroPos_iff_imp`) of whether metric subregularity at a singleton zero implies Lipschitz continuity of the inverse at zero on general Hilbert spaces.
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anand Rangarajan, Pan He, Jaemoon Lee,
    Tania Banerjee, Sanjay Ranka, "Expressing linear equality constraints in feedforward neural
-   networks", arXiv:2211.04395 (v1), https://arxiv.org/abs/2211.04395. Original paper copyright
+   networks", arXiv:2211.04395 (v2), https://arxiv.org/abs/2211.04395. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # Multi-Class Logistic Regression Saddle-Point Lagrangian
 
-This module formalizes Section 3.1 of `arXiv:2211.04395v1` (Multi-Class Logistic Regression,
+This module formalizes Section 3.1 of `arXiv:2211.04395v2` (Multi-Class Logistic Regression,
 MC-LR), together with its saddle-point optimality, constrained KL Bregman projection, and strong
 duality characterizations:
 
@@ -68,7 +68,7 @@ All proofs rely exclusively on standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2211.04395v1`, Section 3.1:
+- `arXiv:2211.04395v2`, Section 3.1:
   - Eq. : `mcLrNll`.
   - Eq. , :
     `mcLrTotalLagrangian`, `mcLrLagrangian`, `mcLrLagrangian_eq_gensigLagrangian`.

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2203.07696v4`: Pólya's Conjecture for Euclidean Balls
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 of N. Filonov, M. Levitin, I. Polterovich, and D. A. Sher, *Pólya's conjecture for Euclidean
 balls* (`arXiv:2203.07696v4`, `polya_balls_journal_arXiv_v4.tex`).

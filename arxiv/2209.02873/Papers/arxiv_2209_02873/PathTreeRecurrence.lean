@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anindya Goswami, Kuldip Singh Patel,
    Pradeep Kumar Sahu, "A novel difference equation approach for the stability and robustness of
-   compact schemes for variable coefficient PDEs", arXiv:2209.02873 (v1),
+   compact schemes for variable coefficient PDEs", arXiv:2209.02873 (v3),
    https://arxiv.org/abs/2209.02873. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2209_02873.Defs
 
 Formalization of Remark 7 (`|\mathscr{A}_N| = F_{N+1}`), Lemma 2,
 Eqs. (29)–(30), base formulas (`N = 2, 3`), and three-term
-recurrences for `D_N^1` and `D_N^2` from Section 2.1 of `arXiv:2209.02873v1`.
+recurrences for `D_N^1` and `D_N^2` from Section 2.1 of `arXiv:2209.02873v3`.
 
 ## Main declarations (in `Papers.arxiv_2209_02873`)
 
@@ -33,7 +33,7 @@ recurrences for `D_N^1` and `D_N^2` from Section 2.1 of `arXiv:2209.02873v1`.
 
 ## Source correspondence
 
-* `revision_1.tex` (`arXiv:2209.02873v1`), Section 2.1:
+* `revision_1.tex` (`arXiv:2209.02873v3`), Section 2.1:
   - Remark 7 (lines 396–398) -> `card_compactPathSet`
   - Lemma 2 -> `prod_mul_last_eq_sum_compactPathSet`
   - Eq. (29), Eq. (30) -> `compactPolyD1`, `compactPolyD2`,

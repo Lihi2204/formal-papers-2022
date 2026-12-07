@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Measure.Prokhorov
 # CRR Chain Sequences and OPUC Measure Realization
 
 This module develops the chain-sequence parameters and general unit-circle OPUC realization
-machinery used for Theorem 3.4 of Ribeiro, Sri Ranga, and Lun (`arXiv:2212.02260v1`, Section 3):
+machinery used for Theorem 3.4 of Ribeiro, Sri Ranga, and Lun (`arXiv:2212.02260v3`, Section 3):
 
 1. **Minimal and maximal parameter sequences**: `crrMinParam` ($m_n^{(\lambda)}$) and
    `crrMaxParam` ($M_n^{(\lambda; k)}$) for the shifted positive chain sequence
@@ -50,7 +50,7 @@ machinery used for Theorem 3.4 of Ribeiro, Sri Ranga, and Lun (`arXiv:2212.02260
 
 ## Source correspondence
 
-* `OnZerosOfRomanovski_correcao_DEPOIS.tex` (`arXiv:2212.02260v1`):
+* `OnZerosOfRomanovski_correcao_DEPOIS.tex` (`arXiv:2212.02260v3`):
   - Section 3, Eqs. (3.5)–(3.6) and
     display L581–586: `crrMinParam`, `crrMaxParam`, `crrMinParam_le_of_chain`,
     `le_crrMaxParam_of_chain`.

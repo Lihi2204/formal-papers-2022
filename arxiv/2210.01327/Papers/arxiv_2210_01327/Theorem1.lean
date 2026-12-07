@@ -6,7 +6,7 @@ module
 
 /-
 Source paper attribution (adapted work): Deepak Bal, Alan Frieze, and Paweł Prałat,
-"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v1),
+"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v2),
 https://arxiv.org/abs/2210.01327. Copyright © 2022 Deepak Bal, Alan Frieze, and Paweł Prałat.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -39,7 +39,7 @@ import Mathlib.Tactic.Positivity
 
 This module assembles the complete proof of Theorem 1 and its sharpness results from
 Deepak Bal, Alan Frieze, and Paweł Prałat, *Rainbow spanning trees in randomly coloured $G_{k-out}$*
-(`arXiv:2210.01327v1`):
+(`arXiv:2210.01327v2`):
 
 - `theorem1`: for every fixed $k \ge 2$ and colour-count sequence $q(n) \ge n - 1$ (eventually),
   $G_{k, q(n)}(n)$ admits a rainbow spanning tree with high probability.

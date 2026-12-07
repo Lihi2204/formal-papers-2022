@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Burhan Wafai, Ankit Dubey, and Chinmoy Kundu, "Transmitter Selection for Secrecy Against
-Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v1),
+Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v3),
 https://arxiv.org/abs/2212.13931. Original paper copyright (c) 2023 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Relations
 /-!
 # Asymptotic Ergodic Secrecy Rate Analysis
 
-This module formalizes Section VII (`\label{section_asymptotic_ESR}`) of `arXiv:2212.13931v1`:
+This module formalizes Section VII (`\label{section_asymptotic_ESR}`) of `arXiv:2212.13931v3`:
 
 - High-SNR ($\lambda_{\mathrm{D}} \to 0^+$) asymptotic straight-line ESR characterizations
   $\mathcal{C}_{\mathrm{erg}} = S^\infty (\ln(1/\lambda_{\mathrm{D}}) - L^\infty) + o(1)$ for

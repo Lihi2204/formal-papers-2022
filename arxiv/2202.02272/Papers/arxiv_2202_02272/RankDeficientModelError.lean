@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eviatar Bach, Michael Ghil, "A multi-model
-   ensemble Kalman filter for data assimilation and forecasting", arXiv:2202.02272 (v1),
+   ensemble Kalman filter for data assimilation and forecasting", arXiv:2202.02272 (v2),
    https://arxiv.org/abs/2202.02272, DOI: https://doi.org/10.1029/2022MS003123. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.Probability.HasLawExists
 # Rank-Deficient Model Error Least Squares and Two-Model Joint Witness
 
 Section B.2 and joint intended-domain satisfiability for
-`arXiv:2202.02272v1`:
+`arXiv:2202.02272v2`:
 1. **Rank-deficient observation Frobenius least-squares estimation**: basis expansion
    `basisModelError`, observation residual `innovationResidualMat`, vectorized design matrix
    `rankDeficientDesignMat`, Moore–Penrose least-squares estimator
@@ -53,7 +53,7 @@ Section B.2 and joint intended-domain satisfiability for
 
 ## Source correspondence
 
-* `mmda_arxiv_final.tex` (`arXiv:2202.02272v1`, Section B.2,
+* `mmda_arxiv_final.tex` (`arXiv:2202.02272v2`, Section B.2,
   , , , lines 1067–1085).
 
 ## Formalization Notes

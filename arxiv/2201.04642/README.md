@@ -1,5 +1,7 @@
 # Consensus between Epistemic Agents is Difficult (`arXiv:2201.04642v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the information-theoretic definitions, coupled stochastic dynamics, Gaussian statistics, and epistemic non-consensus results from Damian R. Sowinski, Jonathan Carroll-Nellenback, Jeremy M. DeSilva, Adam Frank, Gourab Ghoshal, Marcelo Gleiser, and Hari Seldon, *Consensus between Epistemic Agents is Difficult*, `arXiv:2201.04642v1` (2022), published in *Entropy* **24**(10), 1378 (`DOI: 10.3390/e24101378`).
 
 ## Formalization Notes

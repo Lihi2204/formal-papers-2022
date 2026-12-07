@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jemal Rogava, Mikheil Tsiklauri, Zurab
    Vashakidze, "On stability and convergence of a three-layer semi-discrete scheme for an
-   abstract analogue of the Ball integro-differential equation", arXiv:2201.12345 (v1),
+   abstract analogue of the Ball integro-differential equation", arXiv:2201.12345 (v3),
    https://arxiv.org/abs/2201.12345, DOI: https://doi.org/10.1016/j.jmaa.2022.126664. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,7 +31,7 @@ import TauCeti.Analysis.Calculus.IteratedDeriv.Within
 Initial acceleration formula from the continuous Cauchy equation at $t = 0$, starting-step
 domain regularity, nonlinear discrete error perturbation bounds, and uniform $O(\tau^2)$
 convergence of the three-layer symmetric semi-discrete scheme for Rogava, Tsiklauri, and
-Vashakidze (`arXiv:2201.12345v1`,
+Vashakidze (`arXiv:2201.12345v3`,
 `Rogava_Tsiklauri_Vashakidze_-_Article_Ball_Eq._2022-Updt.tex`).
 All declarations are verified under standard Lean axioms.
 
@@ -58,13 +58,13 @@ All declarations are verified under standard Lean axioms.
 
 ## Formalization Notes
 
-* **Erratum 3b (`theorem5.1` & `theorem6.1`):** Because the error estimate invokes the nonlinear
+* **Note 3b (`theorem5.1` & `theorem6.1`):** Because the error estimate invokes the nonlinear
   perturbation stability bound, uniform $O(\tau^2)$ convergence holds for step sizes
   $\tau = \bar{t}/n \le \tau_0$ ($\tau_0 > 0$ independent of $n$ and $u_{\mathrm{disc}}$); the
   companion counterexample `not_perturbation_bound_without_small_step` in
   `Papers.arxiv_2201_12345.Stability` shows that omitting step-size smallness invalidates
   stability and uniqueness on $\ell^2(\mathbb{N}, \mathbb{R})$.
-* **Erratum 4 (`theorem6.1`, `eq_R`, `Th`):** Section 1 assumes only
+* **Note 4 (`theorem6.1`, `eq_R`, `Th`):** Section 1 assumes only
   $\psi_1, \psi_2, \psi_3 \in C^2([0, \infty))$ with $\psi_2$ monotone, under which
   `not_convergence_order_two_of_contDiffOn_two` in
   `Papers.arxiv_2201_12345.TruncationCounterexample` disproves $O(\tau^2)$ convergence on

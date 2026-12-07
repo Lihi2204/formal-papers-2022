@@ -1,14 +1,16 @@
 # A construction of Maximally Recoverable LRCs for small number of local groups
 
-Lean 4 formalization of Manik Dhar and Sivakanth Gopi, *"A construction of Maximally Recoverable LRCs for small number of local groups"* (`arXiv:2212.12123v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Manik Dhar and Sivakanth Gopi, *"A construction of Maximally Recoverable LRCs for small number of local groups"* (`arXiv:2212.12123v2`).
 
 ## Formalization Notes
 
-The notes below record statement discrepancies identified while formalizing Manik Dhar and Sivakanth Gopi, *"A construction of Maximally Recoverable LRCs for small number of local groups"* (`arXiv:2212.12123v1`, compiled source `MAIN.tex`).
+The notes below record statement discrepancies identified while formalizing Manik Dhar and Sivakanth Gopi, *"A construction of Maximally Recoverable LRCs for small number of local groups"* (`arXiv:2212.12123v2`, compiled source `MAIN.tex`).
 
 ### 1. Boundary Exponent Case $m = h + (g - 1)a - \lceil h / g \rceil = 0$
 
-- **Source location**: `MAIN.tex` (`arXiv:2212.12123v1`), Section 1, Theorem 1.4 (lines 283–285) and Section 2, line 408.
+- **Source location**: `MAIN.tex` (`arXiv:2212.12123v2`), Section 1, Theorem 1.4 (lines 283–285) and Section 2, line 408.
 - **Note**: Theorem 1.4 asserts without an explicit lower bound on the exponent that for $(n, r, h, a, g)$-MR-LRCs there exists an explicit construction over a field of size $O(n)^{h + (g - 1)a - \lceil h / g \rceil}$. In Section 2 (line 408), the proof sets $t = a + \lceil h / g \rceil$ and $m = h + g a - t = h + (g - 1)a - \lceil h / g \rceil$, and constructs the parity-check matrix over $\mathbb{F}_{q^m}$ of cardinality $q^m$.
   Whenever $m = 0$ — which occurs for all single-group codes ($g = 1$ with arbitrary $a, h \ge 0$, where $\lceil h / 1 \rceil = h$ yields $m = 0$) as well as whenever $a = 0$ and $h \in \{0, 1\}$ with any $g \ge 1$ — we have $O(n)^0 = 1$ and $q^0 = 1$. Since every field satisfies $0 \ne 1$ and therefore has cardinality at least $2$, $\mathbb{F}_{q^0}$ is not a field and no finite field of size at most $(C \cdot n)^0 = 1$ exists for any constant $C \in \mathbb{R}$, even though genuine $(n, r, h, a, g)$-MR-LRCs exist for these parameter tuples over fields of size $\ge 2$.
 - **Lean counterexamples (`Papers/arxiv_2212_12123/Errata.lean`)**:
@@ -24,14 +26,14 @@ The notes below record statement discrepancies identified while formalizing Mani
 - **Title**: *A construction of Maximally Recoverable LRCs for small number of local groups*
 - **Author(s)**: Manik Dhar, Sivakanth Gopi
 - **Copyright**: Copyright © 2022 Manik Dhar, Sivakanth Gopi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.12123 (`arXiv:2212.12123v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2212.12123 (`arXiv:2212.12123v2`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Formalization Scope
 
-This formalization covers all definitions, propositions, lemmas, and main results of `MAIN.tex` (`arXiv:2212.12123v1`), proven under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and no custom axioms or external oracle assumptions:
+This formalization covers all definitions, propositions, lemmas, and main results of `MAIN.tex` (`arXiv:2212.12123v2`), proven under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and no custom axioms or external oracle assumptions:
 
 - **Block-structured MR-LRCs and parity-check characterization**: models $(n, r, h, a, g)$-MR-LRCs directly via `TauCeti.LinearCode`, `CodingTheory.lrcParityCheckMatrix`, `CodingTheory.IsBlockMRLRC`, and `TauCeti.LinearCode.IsMRLRC`, formalizing Proposition 1.3 in `prop_parity`.
 - **Dhar–Gopi Vandermonde–Gabidulin construction**: defines $t = a + \lceil h / g \rceil$, $m = h + g a - t$, and $m' = \max(1, m)$, partitions $g r$ distinct evaluation points $\{x_{i, j}\}$ in a base finite field $K$, forms the $a \times r$ local Vandermonde matrices $A_i$, the extension-field elements $\beta_{i, j} = \sum_{u = 0}^{m - 1} x_{i, j}^{t + u} b_u \in L$ in a $K$-basis $b$ of $L / K$ ($[L : K] = m'$), the $(t - a) \times r$ Vandermonde blocks $V_i$, and the $(h + a - t) \times r$ Moore/Gabidulin blocks $G_i = M_{h + a - t}(\beta_i)$, assembling $B_i = [V_i ; G_i]$ and the parity-check matrix $H$.

@@ -1,10 +1,12 @@
-# Conjugate Bayesian Analysis of Compound-Symmetric Gaussian Models (`arXiv:2212.13612v1`)
+# Conjugate Bayesian Analysis of Compound-Symmetric Gaussian Models (`arXiv:2212.13612v2`)
 
-Lean 4 formalization of Zachary M. Pisano, *"Conjugate Bayesian analysis of compound-symmetric Gaussian models"* (`arXiv:2212.13612v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Zachary M. Pisano, *"Conjugate Bayesian analysis of compound-symmetric Gaussian models"* (`arXiv:2212.13612v2`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record mathematical inaccuracies and minor typographical discrepancies identified in the compiled source of Zachary M. Pisano, *"Conjugate Bayesian analysis of compound-symmetric Gaussian models"* (`arXiv:2212.13612v1`, `main.tex`) during formalization in Lean 4, together with the corrected formulations formalized in `Papers/arxiv_2212_13612/` and explicit machine-checked counterexamples in [`Papers/arxiv_2212_13612/Errata.lean`](Papers/arxiv_2212_13612/Errata.lean).
+The notes below record mathematical inaccuracies and minor typographical discrepancies identified in the compiled source of Zachary M. Pisano, *"Conjugate Bayesian analysis of compound-symmetric Gaussian models"* (`arXiv:2212.13612v2`, `main.tex`) during formalization in Lean 4, together with the corrected formulations formalized in `Papers/arxiv_2212_13612/` and explicit machine-checked counterexamples in [`Papers/arxiv_2212_13612/Errata.lean`](Papers/arxiv_2212_13612/Errata.lean).
 
 ---
 
@@ -79,14 +81,14 @@ The notes below record mathematical inaccuracies and minor typographical discrep
 - **Title**: *Conjugate Bayesian analysis of compound-symmetric Gaussian models*
 - **Author(s)**: Zachary M. Pisano
 - **Copyright**: Copyright © 2022 Zachary M. Pisano (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.13612 (`arXiv:2212.13612v1`); arXiv stat.ME (2022)
+- **Source**: https://arxiv.org/abs/2212.13612 (`arXiv:2212.13612v2`); arXiv stat.ME (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Mathematical Coverage
 
-This formalization covers all analytical definitions, matrix preliminaries, conjugate prior theorems, exponential-family submodel reductions, marginal/conditional decompositions, unknown-mean hierarchical priors, and random-intercept EM algorithm derivations in `main.tex` (`arXiv:2212.13612v1`, the latest and only version in `.source/arxiv_metadata.json`, metadata updated `2023-03-16`), proved unconditionally under standard Lean axioms:
+This formalization covers all analytical definitions, matrix preliminaries, conjugate prior theorems, exponential-family submodel reductions, marginal/conditional decompositions, unknown-mean hierarchical priors, and random-intercept EM algorithm derivations in `main.tex` (`arXiv:2212.13612v2`, the latest and only version in `.source/arxiv_metadata.json`, metadata updated `2023-03-16`), proved unconditionally under standard Lean axioms:
 
 - **Section 1 & Section 2 (Theorems 2.1 and 2.2)**: The $d$-dimensional compound-symmetric positive-definite cone $\mathcal{C}_d$, the linear isomorphism $\mathbf{C}_d : \mathbb{R}_{>0}^2 \to \mathcal{C}_d$, known-mean Gaussian likelihood factorizations, and conjugate prior updates for independent Gamma variables (precision) and independent inverse-Gamma variables (variance-covariance).
 - **Section 3.1 & Section 3.2**: Canonical $k$-rank exponential families, linearly nested rank-$\ell$ submodels, half-vectorization of symmetric $d \times d$ matrices, Wishart prior projection onto $\mathcal{C}_d$, and the closed-form normalizing constant $Z_d(m, \beta_1, \beta_2)$.
@@ -95,7 +97,7 @@ This formalization covers all analytical definitions, matrix preliminaries, conj
 - **Section 5 & Appendix D**: Random-intercept model parameterization, correlation positivity hypothesis test $H_0 : \sigma_\mu \le 0$ vs. $H_a : \sigma_\mu > 0$, positive-definiteness of the marginal block-diagonal covariance for all group sizes $1 \le d_j \le d_{\max}$ (including singleton groups $d_j = 1$), complete-data Gaussian augmentation to equal group size $d_{\max}$, conditional Gaussian distribution $\mathbf{Y}_{\cdot j} \mid \mathbf{X}_{\cdot j}$, E-step conditional sufficient statistics, and M-step maximum likelihood estimators.
 - **Appendix B (Lemmas B.1–B.5)**: Equivalence between $\mathcal{C}_d$ and the open rectangle $\mathcal{R}_d$, positive-definite trace inequality (Lemma B.1), Frobenius-optimal compound-symmetric projection (Lemma B.2), trace-product invariance (Lemma B.3), determinant formula (Lemma B.4), and Sherman–Morrison inverse formula (Lemma B.5).
 
-Regarding arXiv abstract metadata mentioning maximum a posteriori (MAP) estimation and the Rougier–Priebe (2019) flexibility penalty: `.source/main.tex` (`arXiv:2212.13612v1`) contains no Rougier–Priebe (2019) flexibility penalty (the `Rougier-2019` entry in `main.bib` is uncited in `main.tex`), and the Section 5 remark referring to "MAP estimates" (`main.tex` line 559) refers to the Appendix D EM algorithm, which explicitly assumes no prior (`main.tex` line 1102) and derives the Gaussian MLE updates formalized in [`RandomInterceptEM.lean`](Papers/arxiv_2212_13612/RandomInterceptEM.lean). Numerical Monte Carlo simulation outputs and empirical dataset plots in Section 5.1 (`Tables 1–2`, `Figures 2–5`) are illustrative computational examples rather than formal mathematical claims and are outside the theorem scope.
+Regarding arXiv abstract metadata mentioning maximum a posteriori (MAP) estimation and the Rougier–Priebe (2019) flexibility penalty: `.source/main.tex` (`arXiv:2212.13612v2`) contains no Rougier–Priebe (2019) flexibility penalty (the `Rougier-2019` entry in `main.bib` is uncited in `main.tex`), and the Section 5 remark referring to "MAP estimates" (`main.tex` line 559) refers to the Appendix D EM algorithm, which explicitly assumes no prior (`main.tex` line 1102) and derives the Gaussian MLE updates formalized in [`RandomInterceptEM.lean`](Papers/arxiv_2212_13612/RandomInterceptEM.lean). Numerical Monte Carlo simulation outputs and empirical dataset plots in Section 5.1 (`Tables 1–2`, `Figures 2–5`) are illustrative computational examples rather than formal mathematical claims and are outside the theorem scope.
 
 ## Module Map
 

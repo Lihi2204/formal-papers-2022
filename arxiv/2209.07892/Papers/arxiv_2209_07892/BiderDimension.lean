@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Manuel Mancini, "Biderivations of
-   low-dimensional Leibniz algebras", arXiv:2209.07892, https://arxiv.org/abs/2209.07892v1, DOI:
+   low-dimensional Leibniz algebras", arXiv:2209.07892, https://arxiv.org/abs/2209.07892v3, DOI:
    https://doi.org/10.1007/978-3-031-32707-0_8. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ This module computes the exact `F`-vector space dimension `Module.finrank` of
 algebra `𝔡₁`, the two non-isomorphic two-dimensional non-Lie right Leibniz algebras `L₁` and `L₂`,
 and all thirteen non-isomorphic three-dimensional right Leibniz algebras `L₁` through `L₁₅`
 (fourteen parameter branches, distinguishing `L₂(α)` for `α ≠ -1` and `α = -1`) from
-`arXiv:2209.07892v1`.
+`arXiv:2209.07892v3`.
 
 Each dimension is established via `bider_finrank_eq_of_linearEquiv` by constructing an explicit
 `F`-linear equivalence `(Fin k → F) ≃ₗ[F] biderMatrixSubmodule c`. In particular, the combined

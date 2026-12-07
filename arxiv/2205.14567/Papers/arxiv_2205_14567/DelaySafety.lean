@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tamas G. Molnar, Anil Alan,
    Adam K. Kiss, Aaron D. Ames, and Gábor Orosz, "Input-to-State Safety with Input Delay in
-   Longitudinal Vehicle Control", arXiv:2205.14567 (v1), https://arxiv.org/abs/2205.14567.
+   Longitudinal Vehicle Control", arXiv:2205.14567 (v2), https://arxiv.org/abs/2205.14567.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Normed.Module.Ball.Retraction
 /-!
 # Control Barrier Functions and Predictor Feedback with Input Delay
 
-Formalization of Section 3.2 of `arXiv:2205.14567v1` (*Input-to-State Safety with Input Delay in
+Formalization of Section 3.2 of `arXiv:2205.14567v2` (*Input-to-State Safety with Input Delay in
 Longitudinal Vehicle Control*):
 
 1. **Input History Space $\mathcal{B}$ (`InputHistory`)**:

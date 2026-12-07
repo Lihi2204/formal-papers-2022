@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2211.07948`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Ce Wang, *The uniform measure for
 quantum walk on hypercube: A quantum Bernoulli noises approach*, Journal of Mathematical Physics
 (2022), DOI `10.1063/5.0070451`, `arXiv:2211.07948v1` (`main.tex`).

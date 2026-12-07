@@ -46,14 +46,14 @@ dual multiplier update from Section II of He et al. (`arXiv:2201.08994v1`).
   line 10 (`arXiv:2201.08994v1`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_08994
 
 open Finset Matrix
 
 /-- Squared Euclidean norm `‖x‖₂² = ∑ i, (x i)^2` on `Fin d → ℝ`. -/
-def euclidSqNorm {d : ℕ} (x : Fin d → ℝ) : ℝ :=
+@[expose] def euclidSqNorm {d : ℕ} (x : Fin d → ℝ) : ℝ :=
   ∑ i : Fin d, (x i) ^ 2
 
 lemma euclidSqNorm_def {d : ℕ} (x : Fin d → ℝ) :
@@ -85,7 +85,7 @@ lemma dotProduct_comp_perm {d : ℕ} (σ : Equiv.Perm (Fin d)) (a x : Fin d → 
 
 /-- General Projection Onto Convex Sets (POCS) operator onto `{x : ℏ(x) ≤ ξ}` using first-order
 linearization with gradient `gradHbar`. -/
-noncomputable def pocsProj {d : ℕ} (hbar : (Fin d → ℝ) → ℝ)
+@[expose] noncomputable def pocsProj {d : ℕ} (hbar : (Fin d → ℝ) → ℝ)
     (gradHbar : (Fin d → ℝ) → (Fin d → ℝ)) (xi : ℝ) (x : Fin d → ℝ) : Fin d → ℝ :=
   if hbar x ≤ xi then x
   else fun i ↦ x i + (xi - hbar x) / euclidSqNorm (gradHbar x) * gradHbar x i
@@ -103,7 +103,7 @@ lemma pocsProj_of_gt {d : ℕ} {hbar : (Fin d → ℝ) → ℝ}
   ite_eq_right_iff.mpr fun hle ↦ absurd h (not_lt.mpr hle)
 
 /-- Exact Euclidean half-space POCS projection onto `{x : dotProduct a x ≤ xi}`. -/
-noncomputable def pocsHalfspaceProj {d : ℕ} (a : Fin d → ℝ) (xi : ℝ) (x : Fin d → ℝ) :
+@[expose] noncomputable def pocsHalfspaceProj {d : ℕ} (a : Fin d → ℝ) (xi : ℝ) (x : Fin d → ℝ) :
     Fin d → ℝ :=
   pocsProj (dotProduct a) (fun _ ↦ a) xi x
 
@@ -239,7 +239,7 @@ theorem pocsHalfspaceProj_perm_equivariant {d : ℕ} (σ : Equiv.Perm (Fin d))
     simp [hdot, hnorm]
 
 /-- Sequential composition of a list of POCS projection operators `Π_{C_{N_h}} ⋯ Π_{C_1}(x)`. -/
-def composePocs {d : ℕ} (projs : List ((Fin d → ℝ) → (Fin d → ℝ))) (x : Fin d → ℝ) :
+@[expose] def composePocs {d : ℕ} (projs : List ((Fin d → ℝ) → (Fin d → ℝ))) (x : Fin d → ℝ) :
     Fin d → ℝ :=
   projs.foldl (fun acc proj ↦ proj acc) x
 
@@ -270,7 +270,7 @@ theorem composePocs_perm_equivariant {d : ℕ} (σ : Equiv.Perm (Fin d))
 1. `xHat = x0 - eta * gradF x0`
 2. `xTilde = xHat + xBar`
 3. `xStar = composePocs projs xTilde`. -/
-def upgdNetStep {d : ℕ} (gradF : (Fin d → ℝ) → (Fin d → ℝ)) (eta : ℝ)
+@[expose] def upgdNetStep {d : ℕ} (gradF : (Fin d → ℝ) → (Fin d → ℝ)) (eta : ℝ)
     (xBar : Fin d → ℝ) (projs : List ((Fin d → ℝ) → (Fin d → ℝ)))
     (x0 : Fin d → ℝ) : Fin d → ℝ :=
   let xHat : Fin d → ℝ := fun i ↦ x0 i - eta * gradF x0 i
@@ -306,7 +306,7 @@ theorem upgdNetStep_perm_equivariant {d : ℕ} (σ : Equiv.Perm (Fin d))
 
 /-- Multi-task primal-dual loss function `\mathcal{L}^{(\ell)}` with learnable log-variance
 scale parameters `(s₁, s₂)`. -/
-noncomputable def multiTaskLoss (loss1 loss2 s1 s2 : ℝ) : ℝ :=
+@[expose] noncomputable def multiTaskLoss (loss1 loss2 s1 s2 : ℝ) : ℝ :=
   Real.exp (-(1 / 2 : ℝ) * s1) * loss1 + Real.exp (-(1 / 2 : ℝ) * s2) * loss2 +
     Real.exp ((1 / 2 : ℝ) * s1) + Real.exp ((1 / 2 : ℝ) * s2)
 
@@ -363,7 +363,7 @@ theorem multiTaskLoss_nonneg {loss1 loss2 : ℝ} (h1 : 0 ≤ loss1) (h2 : 0 ≤ 
 
 /-- Projected gradient-ascent dual multiplier update
 `λ_i^{(ℓ+1)} = λ_i^{(ℓ)} + ε_λ [𝔼_θ{g_i(x_ℓ; θ)}]⁺`. -/
-def dualMultiplierUpdate {Ng : ℕ} (lambda : Fin Ng → ℝ) (epsLambda : ℝ)
+@[expose] def dualMultiplierUpdate {Ng : ℕ} (lambda : Fin Ng → ℝ) (epsLambda : ℝ)
     (expectedViolation : Fin Ng → ℝ) : Fin Ng → ℝ :=
   fun i ↦ lambda i + epsLambda * max (expectedViolation i) 0
 

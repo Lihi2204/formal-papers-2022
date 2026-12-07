@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlo Janna, Andrea Franceschini,
    Jacob B. Schroder, and Luke Olson, "Parallel Energy-Minimization Prolongation for Algebraic
-   Multigrid", arXiv:2208.02995, https://arxiv.org/abs/2208.02995 (SIAM J. Sci. Comput.,
+   Multigrid", arXiv:2208.02995v1, https://arxiv.org/abs/2208.02995v1 (SIAM J. Sci. Comput.,
    2023-09-26, DOI: https://doi.org/10.1137/22m1513794). Original paper copyright (c) 2022-2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,9 +20,9 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 # Rowwise `(B, Q, Z)` Block Bases, Schur Complements, and Jacobi / Block-SGS Preconditioners
 
 Formalization of Section 3.4 (`EMIN.tex:583-909`) and Section 4 block-SGS (`Implement.tex:64-73`)
-from `arXiv:2208.02995`: rowwise `(B, Q, Z)` orthonormal bases, diagonal projection identities
-`\ref{thr:diagZKZ}` and `\ref{thr:nullZKQ}`, nonzero spectral equivalence, Schur complement inverse
-`\eqref{eq:invSch}`, Jacobi preconditioner `M₁⁻¹`, block-diagonal symmetric Gauss–Seidel
+from `arXiv:2208.02995v1`: rowwise `(B, Q, Z)` orthonormal bases, diagonal projection identities
+Theorem 3.1 and Corollary 3.2, nonzero spectral equivalence, Schur complement inverse
+Eq. (3.45), Jacobi preconditioner `M₁⁻¹`, block-diagonal symmetric Gauss–Seidel
 preconditioner `M₂⁻¹`, and Erratum 4 counterexample.
 
 ## Main declarations
@@ -53,13 +53,13 @@ preconditioner `M₂⁻¹`, and Erratum 4 counterexample.
   - `EMIN.tex:596-631`: `rowConstraintMatrix`, `blockQ`, `blockZ`, `rowBlock_sparsity_pattern`,
     `fromCols_blockQ_blockZ_orth`, `block_orth_bases_orthoProjB`,
     `exists_localConstraintBlock_orthBases`.
-  - `\ref{thr:diagZKZ}`, `\eqref{eq:diagZKZ}` (`EMIN.tex:645-679`):
+  - Theorem 3.1, Eq. (3.40) (`EMIN.tex:645-679`):
     `transpose_blockZ_mul_diagEnergy_mul_blockZ`,
     `blockDiag'_transpose_blockZ_mul_rowEnergy_mul_blockZ`,
     `diag_transpose_blockZ_mul_rowEnergy_mul_blockZ`.
-  - `\ref{thr:nullZKQ}`, `\eqref{eq:nullZKQ}` (`EMIN.tex:681-697`):
+  - Corollary 3.2, Eq. (3.42) (`EMIN.tex:681-697`):
     `transpose_blockZ_mul_diagEnergy_mul_blockQ`.
-  - `\eqref{eq:invSch}`, Jacobi `M₁⁻¹`, block-SGS `\eqref{eq:SGS_prec}` & `M₂⁻¹`
+  - Eq. (3.45), Jacobi `M₁⁻¹`, block-SGS Eq. (3.48) & `M₂⁻¹`
     (`EMIN.tex:829-908`, `Implement.tex:64-73`): `mem_spectrum_projEnergyOp_iff`,
     `inv_reducedEnergyOp_eq_schurComplement`, `jacobiPrecond_reduced_inv_eq`,
     `orthoProjB_mul_inv_diagEnergyMatrixRow_comm`, `colSGSPrecond_mulVec_apply`,
@@ -71,7 +71,7 @@ preconditioner `M₂⁻¹`, and Erratum 4 counterexample.
   witnessed by `Papers.arxiv_2208_02995.erratum_Z_ker_B_vs_ker_BT`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_02995
 
@@ -165,7 +165,7 @@ def rowEnergyMatrix [DecidableEq C] (A_ff : Matrix F F ℝ) (pat : Finset (F × 
 /-- Definitional expansion of `Papers.«arxiv-2208.02995».rowEnergyMatrix`. -/
 theorem rowEnergyMatrix_def [DecidableEq C] (A_ff : Matrix F F ℝ) (pat : Finset (F × C)) :
     rowEnergyMatrix A_ff pat = (energyMatrix A_ff pat).submatrix
-      (rowPartitionEquiv pat).symm (rowPartitionEquiv pat).symm := rfl
+      (rowPartitionEquiv pat).symm (rowPartitionEquiv pat).symm := by rfl
 @[simp, grind =] theorem rowEnergyMatrix_apply [DecidableEq C] (A_ff : Matrix F F ℝ)
     (pat : Finset (F × C)) (x y : Σ i : F, {c : C // (i, c) ∈ pat}) :
     rowEnergyMatrix A_ff pat x y = if x.2.1 = y.2.1 then A_ff x.1 y.1 else 0 := by
@@ -183,7 +183,7 @@ def diagEnergyMatrixRow [DecidableEq F] [DecidableEq C] (A_ff : Matrix F F ℝ)
 /-- Definitional expansion of `Papers.«arxiv-2208.02995».diagEnergyMatrixRow`. -/
 theorem diagEnergyMatrixRow_def [DecidableEq F] [DecidableEq C] (A_ff : Matrix F F ℝ)
     (pat : Finset (F × C)) :
-    diagEnergyMatrixRow A_ff pat = Matrix.diagonal (rowEnergyMatrix A_ff pat).diag := rfl
+    diagEnergyMatrixRow A_ff pat = Matrix.diagonal (rowEnergyMatrix A_ff pat).diag := by rfl
 @[simp, grind =] theorem diagEnergyMatrixRow_apply [DecidableEq F] [DecidableEq C]
     (A_ff : Matrix F F ℝ) (pat : Finset (F × C)) (x y : Σ i : F, {c : C // (i, c) ∈ pat}) :
     diagEnergyMatrixRow A_ff pat x y = if x = y then A_ff x.1 x.1 else 0 := by
@@ -216,7 +216,7 @@ def rowConstraintMatrix [DecidableEq F] (V_c : Matrix C K ℝ) (pat : Finset (F 
 /-- Definitional expansion of `Papers.«arxiv-2208.02995».rowConstraintMatrix`. -/
 theorem rowConstraintMatrix_def [DecidableEq F] (V_c : Matrix C K ℝ) (pat : Finset (F × C)) :
     rowConstraintMatrix V_c pat = (constraintMatrix V_c pat).submatrix
-      (rowPartitionEquiv pat).symm (Equiv.sigmaEquivProd F K) := rfl
+      (rowPartitionEquiv pat).symm (Equiv.sigmaEquivProd F K) := by rfl
 /-- `rowConstraintMatrix V_c pat` is block-diagonal with blocks `localConstraintBlock V_c pat i`. -/
 theorem rowConstraintMatrix_eq_blockDiagonal' [DecidableEq F] (V_c : Matrix C K ℝ)
     (pat : Finset (F × C)) :
@@ -235,11 +235,11 @@ def blockQ [DecidableEq F] {pat : Finset (F × C)} {qIdx : F → Type*}
 /-- Definitional expansion of `Papers.«arxiv-2208.02995».blockQ`. -/
 theorem blockQ_def [DecidableEq F] {pat : Finset (F × C)} {qIdx : F → Type*}
     (Q_i : ∀ i : F, Matrix {c : C // (i, c) ∈ pat} (qIdx i) ℝ) :
-    blockQ Q_i = Matrix.blockDiagonal' Q_i := rfl
+    blockQ Q_i = Matrix.blockDiagonal' Q_i := by rfl
 @[simp, grind =] theorem blockQ_apply [DecidableEq F] {pat : Finset (F × C)} {qIdx : F → Type*}
     (Q_i : ∀ i : F, Matrix {c : C // (i, c) ∈ pat} (qIdx i) ℝ)
     (x : Σ i : F, {c : C // (i, c) ∈ pat}) (y : Σ i : F, qIdx i) :
-    blockQ Q_i x y = Matrix.blockDiagonal' Q_i x y := rfl
+    blockQ Q_i x y = Matrix.blockDiagonal' Q_i x y := by rfl
 /-- Block-diagonal matrix `Z = Matrix.blockDiagonal' Z_i` of rowwise orthonormal nullspace bases. -/
 def blockZ [DecidableEq F] {pat : Finset (F × C)} {zIdx : F → Type*}
     (Z_i : ∀ i : F, Matrix {c : C // (i, c) ∈ pat} (zIdx i) ℝ) :
@@ -247,11 +247,11 @@ def blockZ [DecidableEq F] {pat : Finset (F × C)} {zIdx : F → Type*}
 /-- Definitional expansion of `Papers.«arxiv-2208.02995».blockZ`. -/
 theorem blockZ_def [DecidableEq F] {pat : Finset (F × C)} {zIdx : F → Type*}
     (Z_i : ∀ i : F, Matrix {c : C // (i, c) ∈ pat} (zIdx i) ℝ) :
-    blockZ Z_i = Matrix.blockDiagonal' Z_i := rfl
+    blockZ Z_i = Matrix.blockDiagonal' Z_i := by rfl
 @[simp, grind =] theorem blockZ_apply [DecidableEq F] {pat : Finset (F × C)} {zIdx : F → Type*}
     (Z_i : ∀ i : F, Matrix {c : C // (i, c) ∈ pat} (zIdx i) ℝ)
     (x : Σ i : F, {c : C // (i, c) ∈ pat}) (y : Σ i : F, zIdx i) :
-    blockZ Z_i x y = Matrix.blockDiagonal' Z_i x y := rfl
+    blockZ Z_i x y = Matrix.blockDiagonal' Z_i x y := by rfl
 /-- Block-sparsity pattern: off-block entries vanish in `rowConstraintMatrix`, `blockQ`, `blockZ`,
 `constraintMatrix`, and the column-ordered basis matrices `colQ` and `colZ`. -/
 theorem rowBlock_sparsity_pattern [DecidableEq F] (V_c : Matrix C K ℝ) (pat : Finset (F × C))
@@ -918,7 +918,7 @@ theorem localSGSPrecond_def (A_ff : Matrix F F ℝ) (pat : Finset (F × C)) (c :
     localSGSPrecond A_ff pat c =
       let e := Fintype.equivFin {i : F // (i, c) ∈ pat}
       ((localEnergyBlock A_ff pat c).submatrix e.symm e.symm).symmGaussSeidelPrecond.submatrix
-        e e := rfl
+        e e := by rfl
 /-- Columnwise block-diagonal symmetric Gauss–Seidel preconditioner `M_SGS⁻¹`. -/
 noncomputable def colSGSPrecond (A_ff : Matrix F F ℝ) (pat : Finset (F × C)) :
     Matrix (PatternIdx pat) (PatternIdx pat) ℝ :=
@@ -927,7 +927,7 @@ noncomputable def colSGSPrecond (A_ff : Matrix F F ℝ) (pat : Finset (F × C)) 
 /-- Definitional expansion of `Papers.«arxiv-2208.02995».colSGSPrecond`. -/
 theorem colSGSPrecond_def (A_ff : Matrix F F ℝ) (pat : Finset (F × C)) :
     colSGSPrecond A_ff pat = (Matrix.blockDiagonal' (localSGSPrecond A_ff pat)).submatrix
-      (colPartitionEquiv pat) (colPartitionEquiv pat) := rfl
+      (colPartitionEquiv pat) (colPartitionEquiv pat) := by rfl
 /-- Under `colPartitionEquiv pat`, `colSGSPrecond` is block-diagonal. -/
 theorem colSGSPrecond_submatrix_colPartitionEquiv (A_ff : Matrix F F ℝ) (pat : Finset (F × C)) :
     (colSGSPrecond A_ff pat).submatrix (colPartitionEquiv pat).symm (colPartitionEquiv pat).symm =
@@ -940,7 +940,7 @@ noncomputable def rowSGSPrecond (A_ff : Matrix F F ℝ) (pat : Finset (F × C)) 
 /-- Definitional expansion of `Papers.«arxiv-2208.02995».rowSGSPrecond`. -/
 theorem rowSGSPrecond_def (A_ff : Matrix F F ℝ) (pat : Finset (F × C)) :
     rowSGSPrecond A_ff pat = (colSGSPrecond A_ff pat).submatrix
-      (rowPartitionEquiv pat).symm (rowPartitionEquiv pat).symm := rfl
+      (rowPartitionEquiv pat).symm (rowPartitionEquiv pat).symm := by rfl
 /-- **Block-diagonal SGS decoupling**: `colSGSPrecond A_ff pat *ᵥ w` acts independently on each
 coarse column block `c : C`. -/
 theorem colSGSPrecond_mulVec_apply (A_ff : Matrix F F ℝ) (pat : Finset (F × C))

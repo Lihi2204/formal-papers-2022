@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edward Pearce-Crump, "Brauer's Group
-   Equivariant Neural Networks", arXiv:2212.08630 (v1), https://arxiv.org/abs/2212.08630.
+   Equivariant Neural Networks", arXiv:2212.08630 (v2), https://arxiv.org/abs/2212.08630.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Data.Fintype.BigOperators
 This module formalizes the foundational definitions of group-equivariant and group-invariant
 maps, group-equivariant neural networks, the classical groups $O(n)$, $SO(n)$, and $Sp(2m)$ with
 their invariant bilinear forms, and tensor-power representations from Sections 3–5 of Edward
-Pearce-Crump, *"Brauer's Group Equivariant Neural Networks"* (`arXiv:2212.08630v1`).
+Pearce-Crump, *"Brauer's Group Equivariant Neural Networks"* (`arXiv:2212.08630v2`).
 
 ## Main declarations
 
@@ -54,15 +54,15 @@ Pearce-Crump, *"Brauer's Group Equivariant Neural Networks"* (`arXiv:2212.08630v
 
 ## Source correspondence
 
-* Section 3 (Definitions 3.1–3.3, Eqs. (2)–(5), Remarks 3.4–3.5) of `arXiv:2212.08630v1`:
+* Section 3 (Definitions 3.1–3.3, Eqs. (2)–(5), Remarks 3.4–3.5) of `arXiv:2212.08630v2`:
   `IsEquivariantMap`, `endSubalgebra`, `IsInvariantMap`, `EquivariantLayer`,
   `EquivariantNeuralNetwork`, `EquivariantNeuralNetwork.isEquivariantMap_eval`,
   `EquivariantNeuralNetwork.isInvariantMap_of_equiv_trivial`.
-* Section 4 (Eqs. (6)–(14)) of `arXiv:2212.08630v1`:
+* Section 4 (Eqs. (6)–(14)) of `arXiv:2212.08630v2`:
   `mem_orthogonalGroup_iff_dotProduct`,
   `mem_specialOrthogonalGroup_iff_orthogonal_and_specialLinear`,
   `symplecticEpsilon`, `skewProduct`, `mem_symplecticGroup_iff_skewProduct`.
-* Section 5 (Eqs. (15)–(17), Remark 5.1) of `arXiv:2212.08630v1`:
+* Section 5 (Eqs. (15)–(17), Remark 5.1) of `arXiv:2212.08630v2`:
   `orthogonalTensorRep`, `specialOrthogonalTensorRep`, `symplecticTensorRep`,
   `orthogonalTensorBilinForm`, `symplecticTensorBilinForm`, `intertwiningMapTensorPowerZeroEquiv`.
 -/

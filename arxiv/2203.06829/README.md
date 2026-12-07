@@ -1,18 +1,20 @@
 # Formalization of `arxiv-2203.06829`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Stabilized Exponential-SAV Schemes Preserving Energy Dissipation Law and Maximum Bound Principle for The Allen–Cahn Type Equations*
 - **Author(s)**: Lili Ju, Xiao Li, Zhonghua Qiao
 - **Copyright**: Copyright © 2022 Lili Ju, Xiao Li, Zhonghua Qiao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.06829 (`arXiv:2203.06829v2`); DOI: https://doi.org/10.1007/s10915-022-01921-9; Journal of Scientific Computing
+- **Source**: https://arxiv.org/abs/2203.06829 (`arXiv:2203.06829v1`); DOI: https://doi.org/10.1007/s10915-022-01921-9; Journal of Scientific Computing
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This directory contains a complete Lean 4 formalization of the mathematical theory in `sESAV_MBP_rev1.tex` (`arXiv:2203.06829v2`), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms.
+This directory contains a complete Lean 4 formalization of the mathematical theory in `sESAV_MBP_rev1.tex` (`arXiv:2203.06829v1`), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms.
 
 - **Value-domain generality**: All PDE, semidiscrete, stability, and convergence results are proved in convex open-domain versions (`U ⊆ ℝ` convex and open with `[-β, β] ⊆ U`, covering singular potentials such as the Flory–Huggins logarithmic potential on `(-1, 1)`) as well as global `C^2` versions on `ℝ`.
 - **Second-order CFL threshold note**: In Theorem 3.5 (Eq. (3.36)), the source paper states the 1D CFL coefficient `τ ≤ (κ G^* / 2 + ε² / h²)⁻¹` for the 2D five-point periodic mesh. `SecondOrderErratum.lean` proves a counterexample (`not_sESAV2_mbp_under_unamended_cfl`) on `ZMod 3 × ZMod 3`, and the second-order MBP, stability, and error analysis use the repaired 2D periodic threshold `sESAV2TimeStepBound` (`(κ G^* / 2 + 2 ε² / h²)⁻¹`); see [Formalization Notes](#formalization-notes).
@@ -83,7 +85,7 @@ lake exe axioms --root Papers
 
 ## Formalization Notes
 
-Source: Lili Ju, Xiao Li, and Zhonghua Qiao, *"Stabilized Exponential-SAV Schemes Preserving Energy Dissipation Law and Maximum Bound Principle for The Allen–Cahn Type Equations"*, `arXiv:2203.06829v2`, compiled source `sESAV_MBP_rev1.tex`.
+Source: Lili Ju, Xiao Li, and Zhonghua Qiao, *"Stabilized Exponential-SAV Schemes Preserving Energy Dissipation Law and Maximum Bound Principle for The Allen–Cahn Type Equations"*, `arXiv:2203.06829v1`, compiled source `sESAV_MBP_rev1.tex`.
 
 ### 1. Statement Discrepancy: 1D vs. 2D CFL Coefficient in the `sESAV2` MBP Condition
 

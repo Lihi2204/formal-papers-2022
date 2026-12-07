@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Sinha, S. P. Nandanoori,
    D. A. Barajas-Solano, "Online Real-time Learning of Dynamical Systems from Noisy Streaming
-   Data: A Koopman Operator Approach", arXiv:2212.05259 (v1), https://arxiv.org/abs/2212.05259.
+   Data: A Koopman Operator Approach", arXiv:2212.05259 (v2), https://arxiv.org/abs/2212.05259.
    Dedicated to the public domain (2022) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Matrix.Frobenius
 
 This module formalizes Section 3 (`\label{sec_robust_koopman}`, lines 246–312) of S. Sinha,
 S. P. Nandanoori, and D. A. Barajas-Solano, *"Online Real-time Learning of Dynamical Systems from
-Noisy Streaming Data: A Koopman Operator Approach"*, `arXiv:2212.05259v1`, under standard Lean
+Noisy Streaming Data: A Koopman Operator Approach"*, `arXiv:2212.05259v2`, under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Extended Dynamic Mode Decomposition (`EDMD`, Section 3.1, lines 251–269)**:
@@ -97,7 +97,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`):
 ## Source correspondence
 
 Formalizes Section 3.1 and Section 3.2 through Proposition 4 (`\label{sec_robust_koopman}`,
-lines 246–312) of `arXiv:2212.05259v1`:
+lines 246–312) of `arXiv:2212.05259v2`:
 
 - Section 3.1 observable dictionary & Eq. (2) (`\label{G_and_A_formula}`, lines 252–262):
   `memLp_edmdObservables_iff`, `memLp_discreteKoopmanOp_edmdObservables`, `edmdDataMatrix`,

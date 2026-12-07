@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shanfa Lai, Guolin Qin, and Weicheng Zhan, "Existence and Stability of the Lamb Dipoles for the
-Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v1),
+Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v2),
 https://arxiv.org/abs/2206.02174. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 Elliptic regularity bootstrap on the upper half-plane $\Pi = \{x \in \mathbb{R}^2 \mid 0 < x_2\}$
 and uniqueness of positive solutions to $-\Delta \psi + \psi = \lambda (\psi - W x_2)_+$ on $\Pi$
 (Section 4 / `\label{sect3}`, Lemma `4.4` / `\label{lm3.4}` of Shanfa Lai, Guolin Qin, and Weicheng
-Zhan, `main.tex`, `arXiv:2206.02174v1`), proved under standard Lean
+Zhan, `main.tex`, `arXiv:2206.02174v2`), proved under standard Lean
 axioms:
 
 1. **Half-plane $BUC^{2,\alpha}(\overline{\Pi})$ regularity and $C_b^{2,\alpha}$ bootstrap**
@@ -61,7 +61,7 @@ axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.02174v1`, Section 4 / `\label{sect3}`):
+* `main.tex` (`arXiv:2206.02174v2`, Section 4 / `\label{sect3}`):
   - Line 886 and Lemma `4.3` (`\label{lm3.3}`, lines 887–912):
     `IsHalfPlaneBUC2Holder`, `exists_ckHolderSpace_eq_besselPotentialHalfPlane`,
     `tendsto_div_second_cocompact`.

@@ -1,10 +1,12 @@
-# Quasi Yamabe Solitons on 3-Dimensional Contact Metric Manifolds with $Q\varphi=\varphi Q$ (`arXiv:2206.04898v1`)
+# Quasi Yamabe Solitons on 3-Dimensional Contact Metric Manifolds with $Q\varphi=\varphi Q$ (`arXiv:2206.04898v2`)
 
-Lean 4 formalization of every definition, identity, lemma, and main theorem in V. Venkatesha and H. Aruna Kumara, *Quasi Yamabe Solitons on 3-Dimensional Contact Metric Manifolds with $Q\varphi=\varphi Q$*, `arXiv:2206.04898v1` (Communications in Mathematics 30 (2022), no. 1, DOI `10.46298/cm.9695`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external axiomatized theorems or conjectures.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of every definition, identity, lemma, and main theorem in V. Venkatesha and H. Aruna Kumara, *Quasi Yamabe Solitons on 3-Dimensional Contact Metric Manifolds with $Q\varphi=\varphi Q$*, `arXiv:2206.04898v2` (Communications in Mathematics 30 (2022), no. 1, DOI `10.46298/cm.9695`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external axiomatized theorems or conjectures.
 
 ## Formalization Notes
 
-The items below document statement discrepancies and proof subtleties in `484.tex` (`arXiv:2206.04898v1`, DOI `10.46298/cm.9695`) discovered during formalization, each backed by a formal counterexample and/or adjusted formulation in `Papers/arxiv_2206_04898/` proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+The items below document statement discrepancies and proof subtleties in `484.tex` (`arXiv:2206.04898v2`, DOI `10.46298/cm.9695`) discovered during formalization, each backed by a formal counterexample and/or adjusted formulation in `Papers/arxiv_2206_04898/` proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Constant-Scalar Remark (`Remark 3.3`, `484.tex:231-233`) Fails for Finite $m$
 
@@ -47,7 +49,7 @@ The items below document statement discrepancies and proof subtleties in `484.te
 - **Title**: *Quasi Yamabe Solitons on 3-Dimensional Contact Metric Manifolds with $Q\varphi=\varphi Q$*
 - **Author(s)**: V. Venkatesha, H. Aruna Kumara
 - **Copyright**: Copyright © 2022 V. Venkatesha, H. Aruna Kumara (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.04898 (`arXiv:2206.04898v1`); DOI: https://doi.org/10.46298/cm.9695; Communications in Mathematics, Volume 30 (2022), Issue 1 (September 19, 2022) cm:9695
+- **Source**: https://arxiv.org/abs/2206.04898 (`arXiv:2206.04898v2`); DOI: https://doi.org/10.46298/cm.9695; Communications in Mathematics, Volume 30 (2022), Issue 1 (September 19, 2022) cm:9695
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

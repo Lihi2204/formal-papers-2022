@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aman Timalsina, Matthew G. Knepley,
-   "Tetrahedralization of a Hexahedral Mesh", arXiv:2208.07128 (v1),
+   "Tetrahedralization of a Hexahedral Mesh", arXiv:2208.07128 (v2),
    https://arxiv.org/abs/2208.07128. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.NormNum
 
 This module defines the combinatorial and Euclidean cube/hexahedron carriers and tetrahedral
 decomposition structures for Timalsina and Knepley, *Tetrahedralization of a Hexahedral Mesh*
-(`arXiv:2208.07128v1`), under standard Lean axioms:
+(`arXiv:2208.07128v2`), under standard Lean axioms:
 
 1. **Unit Cube / Hexahedron Geometry, Parity, and Cuts (`CubeVertex`, `CubeFace`)**:
    - `CubeVertex := Fin 3 → Bool`, `cubeEmbed` into `Euclid3`, `stdPrismToCube`, `unitCubeSet`,

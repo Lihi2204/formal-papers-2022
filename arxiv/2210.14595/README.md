@@ -1,5 +1,7 @@
 # Lean 4 Formalization of *Safe and Efficient Switching Mechanism Design for Uncertified Linear Controller* (`arXiv:2210.14595v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 formalization of Yiwen Lu and Yilin Mo, *"Safe and Efficient Switching Mechanism Design for Uncertified Linear Controller"* (`arXiv:2210.14595v1`), including all mathematical definitions, safety and performance-gap theorems under both Gaussian and heavy-tailed noise, asymptotic decay corollaries, non-degenerate intended-domain witnesses, and concrete counterexample proofs plus sharp repairs for minor prefactor and matrix-norm discrepancies in the source preprint.
 
 ## Source & Attribution

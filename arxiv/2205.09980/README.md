@@ -1,5 +1,7 @@
 # Input Estimation from Discrete Workload Observations in a Lévy-Driven Storage System (`arXiv:2205.09980v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Dennis Nieman, Michel Mandjes, and Liron Ravner, *"Input estimation from discrete workload observations in a Lévy-driven storage system"* (`arXiv:2205.09980v3`, DOI [`10.1016/j.spl.2024.110250`](https://doi.org/10.1016/j.spl.2024.110250)).
 
 All definitions, intermediate identities, and main theorems (Theorem 4.1 and Theorem 5.1), as well as the Section 6 superposition, compound-Poisson truncation, and resampling variance-reduction analysis, are formalized in full inside `namespace Papers.«arxiv-2205.09980»` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or unresolved hypotheses. Source discrepancies and proof/parameter notes are documented with formal disproof theorems and repairs in [Formalization Notes](#formalization-notes).

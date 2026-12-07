@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A.C. Alvarez, J. Bruining, D. Marchesin,
-   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v1),
+   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v2),
    https://arxiv.org/abs/2207.05625, DOI: https://doi.org/10.1016/j.jde.2022.12.034. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 # Darcy Velocity Jump Ratio and Buckley–Leverett Saturation Branch
 
 Formalization of the second part of Section 5 of A. C. Alvarez, J. Bruining, and
-D. Marchesin, *Nonlinear wave interactions in geochemical modeling* (`arXiv:2207.05625v1`),
+D. Marchesin, *Nonlinear wave interactions in geochemical modeling* (`arXiv:2207.05625v2`),
 establishing the post-shock Darcy velocity elimination and ratio formula across Rankine–Hugoniot
 discontinuities, the Buckley–Leverett saturation branch of the projected Hugoniot locus together
 with its shock-speed characterization, and concrete `IsParamSShapedFlow` geochemical witnesses
@@ -50,19 +50,19 @@ and counterexamples at physical porosity `0 < φ < 1`, proved under standard Lea
 
 ## Source correspondence
 
-- Equation `\eqref{key1}` (`Surfacecomplexx1.tex`, lines 715–720):
+- Equation Eq. (62) (`Surfacecomplexx1.tex`, lines 715–720):
   `rankineHugoniot_darcyVelocity_mul_eq`, `rankineHugoniot_darcyVelocity_eq`,
   `rankineHugoniot_darcyVelocity_div_eq`.
-- Saturation branch Lemma (`Surfacecomplexx1.tex`, lines 724–728):
+- Saturation branch Lemma 7 (`Surfacecomplexx1.tex`, lines 724–728):
   `saturationBranch_mem_hugoniotLocus`, `rankineHugoniot_saturationBranch`,
   `rankineHugoniot_saturationBranch_converse`, `rankineHugoniotEq_saturationBranch_iff`.
-- Equation `\eqref{rank1}` errata counterexample and Section 5 Hugoniot locus witnesses
+- Equation Eq. (59) discrepancy counterexample and Section 5 Hugoniot locus witnesses
   (`Surfacecomplexx1.tex`, lines 688–720): `exists_paper_rhVector_zero_mismatch`,
   `exists_nontrivial_compositional_shock`, `exists_not_mem_hugoniotLocus`.
 
 ## Formalization Notes
 
-- In line 693 of `Surfacecomplexx1.tex` (`arXiv:2207.05625v1`), the displayed component formula
+- In line 693 of `Surfacecomplexx1.tex` (`arXiv:2207.05625v2`), the displayed component formula
   `Φ_{i1} = s^+(ρ_{wi}^+ - ρ_{oi}^+) + ρ_{oi}^+ - (s^-(ρ_{wi}^- - ρ_{oi}^-) + ρ_{oi}^-) +
   (ρ_{ri}^+ - ρ_{ri}^+)` omits the porosity weights `φ` and `1 - φ` and writes `ρ_{ri}^+ -
   ρ_{ri}^+` (`= 0`) in place of `ρ_{ri}^+ - ρ_{ri}^-`. Theorem
@@ -71,7 +71,7 @@ and counterexamples at physical porosity `0 < φ < 1`, proved under standard Lea
   which the literal line-693 vector has nonzero inner product with `![σ, uR, uL]`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace Papers.arxiv_2207_05625
 

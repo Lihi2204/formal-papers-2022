@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shun Watanabe, "On Sub-optimality of Random
-   Binning for Distributed Hypothesis Testing", arXiv:2201.13005 (v1),
+   Binning for Distributed Hypothesis Testing", arXiv:2201.13005 (v2),
    https://arxiv.org/abs/2201.13005. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Binary Symmetric Double Source (BSDS)
 
 This module formalizes Section IV ("Binary Symmetric Double Source (BSDS)") of Shun Watanabe, *"On
-Sub-optimality of Random Binning for Distributed Hypothesis Testing"* (`arXiv:2201.13005v1`),
+Sub-optimality of Random Binning for Distributed Hypothesis Testing"* (`arXiv:2201.13005v2`),
 under standard Lean axioms:
 
 1. **BSDS joint distribution (`bsdsPMF`)**: the doubly symmetric binary source on `Fin 2 × Fin 2`
@@ -72,7 +72,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-Formalizes `isit2022hypo.tex` (`arXiv:2201.13005v1`), Section IV,
+Formalizes `isit2022hypo.tex` (`arXiv:2201.13005v2`), Section IV,
 eqs. (7)–(8).
 
 ## Formalization Notes

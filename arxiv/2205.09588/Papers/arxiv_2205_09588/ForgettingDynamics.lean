@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Itay Evron, Edward Moroshko, Rachel Ward,
    Nati Srebro, Daniel Soudry, "How catastrophic can catastrophic forgetting be in linear
-   regression?", arXiv:2205.09588 (v1), https://arxiv.org/abs/2205.09588. Original paper
+   regression?", arXiv:2205.09588 (v2), https://arxiv.org/abs/2205.09588. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import TauCeti.Analysis.InnerProductSpace.SingularValues
 
 This module formalizes Section 3 (`03_forgetting.tex`), Appendix A.2 (`lem:square_ineq` and the SVD
 projection corollary of `90_supplement.tex`), and Appendix A.3.1 (`90c_forgetting.tex`) of
-`arXiv:2205.09588v1`, together with the rank-one SGD form of the update rule and the exact
+`arXiv:2205.09588v2`, together with the rank-one SGD form of the update rule and the exact
 vector-supremum repair for Eq. (`eq:forgetting-projection`).
 
 ## Main declarations

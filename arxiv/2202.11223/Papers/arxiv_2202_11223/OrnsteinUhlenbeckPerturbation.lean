@@ -44,8 +44,7 @@ process"* (`arXiv:2202.11223v1`), proved in Lean with standard axioms.
 
 ## Source correspondence
 
-- Section 4 (, `MomentClosure.tex` lines 259–297, Equations (13)–(15)
-   and Equation (17)):
+- Section 4 (`MomentClosure.tex` lines 259–297, Equations (13)–(17)):
   `integral_ouHermiteOp_mul_self_exp_neg_sq`, `ouHermiteOp_eq_zero_iff_eq_eval_zero`,
   `ouHermiteOp_id`, `ouHermiteOp_hermiteTwo`, `ouAsymptoticAnsatz`,
   `ouPerturbation_hierarchy_satisfied`, `ouGaussianProjected_residual_isBigO`,
@@ -56,7 +55,7 @@ process"* (`arXiv:2202.11223v1`), proved in Lean with standard axioms.
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -287,7 +286,7 @@ theorem ouHermiteOp_hermiteTwo (z : ℝ) :
 /-- First-order perturbation coefficient
 $\psi_1(\mathbf{x}, z, t) = -g z (\mathbf{v}(\mathbf{x}, t) \cdot \nabla\psi_0(\mathbf{x}, t)) +
 F(\mathbf{x}, t)$. -/
-def ouFirstOrderTerm {d : ℕ}
+@[expose] def ouFirstOrderTerm {d : ℕ}
     (ψ₀ F : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
     (v : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (g : ℝ) (x : EuclideanSpace ℝ (Fin d)) (z t : ℝ) : ℝ :=
@@ -296,7 +295,7 @@ def ouFirstOrderTerm {d : ℕ}
 /-- Second-order perturbation coefficient
 $\psi_2(\mathbf{x}, z, t) = (4 z^2 - 2) F_2(\mathbf{x}, t) + F_0(\mathbf{x}, t) -
 g z (\mathbf{v}(\mathbf{x}, t) \cdot \nabla F(\mathbf{x}, t))$. -/
-def ouSecondOrderTerm {d : ℕ}
+@[expose] def ouSecondOrderTerm {d : ℕ}
     (F F₀ F₂ : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
     (v : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (g : ℝ) (x : EuclideanSpace ℝ (Fin d)) (z t : ℝ) : ℝ :=
@@ -308,7 +307,7 @@ $\psi(\mathbf{x}, z, t) = \psi_0(\mathbf{x}, t) +
 \frac{-g z \mathbf{v}(\mathbf{x}, t)\cdot\nabla\psi_0 + F(\mathbf{x}, t)}{\sqrt{\gamma}} +
 \frac{(4z^2 - 2)F_2(\mathbf{x}, t) + F_0(\mathbf{x}, t) -
 g z \mathbf{v}(\mathbf{x}, t)\cdot\nabla F}{\gamma}$. -/
-def ouAsymptoticAnsatz {d : ℕ}
+@[expose] def ouAsymptoticAnsatz {d : ℕ}
     (ψ₀ F F₀ F₂ : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
     (v : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (g γ : ℝ) (x : EuclideanSpace ℝ (Fin d)) (z t : ℝ) : ℝ :=

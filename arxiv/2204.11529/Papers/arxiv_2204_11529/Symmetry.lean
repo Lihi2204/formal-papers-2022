@@ -7,8 +7,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob Führer, "Filling space with
-   hypercubes of two sizes -- The pythagorean tiling in higher dimensions", arXiv:2204.11529,
-   https://arxiv.org/abs/2204.11529, DOI: https://doi.org/10.1112/mtk.12152. Original paper
+   hypercubes of two sizes -- The pythagorean tiling in higher dimensions", arXiv:2204.11529v2,
+   https://arxiv.org/abs/2204.11529v2, DOI: https://doi.org/10.1112/mtk.12152. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Data.Set.Card
 
 Formalizes under standard Lean axioms the symmetry part of Section 3 of Jakob Führer, *Filling
 space with hypercubes of two sizes -- The pythagorean tiling in higher dimensions*
-(`arXiv:2204.11529`):
+(`arXiv:2204.11529v2`):
 
 **Theorem 3** (stabilizer in the hyperoctahedral group `B'_n`):
 `IsNegacyclicToeplitz` characterizes the signed-permutation matrices `S ∈ B'_n` that stabilize
@@ -53,7 +53,7 @@ precisely the `2 n` matrices `± J^k` (`k : Fin n`), where `J = negacyclicShift 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -66,7 +66,7 @@ open scoped Matrix Pointwise
 
 /-- A real `n × n` matrix `S` is *negacyclic-Toeplitz* if it is constant along diagonals and
 negates upon wrapping across the last row or column, with `S (n - 1) (n - 1) = S 0 0`. -/
-def IsNegacyclicToeplitz {n : ℕ} (S : Matrix (Fin n) (Fin n) ℝ) : Prop :=
+@[expose] def IsNegacyclicToeplitz {n : ℕ} (S : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   (∀ (i j : Fin n) (hi : i.val + 1 < n) (hj : j.val + 1 < n),
     S i j = S ⟨i.val + 1, hi⟩ ⟨j.val + 1, hj⟩) ∧
   (∀ (i : Fin n) (hi : i.val + 1 < n),

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2211.16162v3`: Scalable Hierarchical Over-the-Air Federated Learning
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 formalization of the mathematical system model, over-the-air estimation and interference analysis, hierarchical federated optimization algorithm (`MultiAirFed`), convergence theorem (Theorem 1), single- and large-cluster corollaries (Corollaries 1 and 2), and Section V design remarks (Remarks 1–7 and 9–12, with `v3` Remark 8 noted below) from `arXiv:2211.16162v3` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

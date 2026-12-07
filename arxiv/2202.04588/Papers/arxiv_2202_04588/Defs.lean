@@ -19,10 +19,10 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.Tactic.Ring
 
 /-!
-# Definitions and Elementary Structural Facts (`arXiv:2202.04588v1`, Sections 1–2)
+# Definitions and Elementary Structural Facts (`arXiv:2202.04588v2`, Sections 1–2)
 
 Formalizes the foundational design-theoretic and finite abelian group predicates of Marco Buratti
-and Anamari Nakić, *"Super-regular Steiner 2-designs"* (`arXiv:2202.04588v1`), together with all
+and Anamari Nakić, *"Super-regular Steiner 2-designs"* (`arXiv:2202.04588v2`), together with all
 Section 2 elementary necessary conditions under standard Lean axioms.
 
 ## Main declarations
@@ -47,7 +47,7 @@ Section 2 elementary necessary conditions under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.04588v1`):
+- `main.tex` (`arXiv:2202.04588v2`):
   - Section 1 (`L77-L206`): design definitions, additivity, strict/almost-strict/strong additivity,
     super-regularity, and `AG(n, q)` super-regularity.
   - Section 2 (`L274-L363`): , , , ,

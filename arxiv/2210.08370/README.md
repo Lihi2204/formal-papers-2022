@@ -1,5 +1,7 @@
 # Formalization: *A Proof of the $(n,k,t)$ Conjectures* (`arXiv:2210.08370v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The items below document a minor omitted hypothesis in Lemma 3.3 and a minor proof-text note in Observation 2.5 of Stacie Baumann and Joseph Briggs, *A Proof of the $(n,k,t)$ Conjectures* (`main.tex`, `arXiv:2210.08370v3`). Neither affects Theorem 3.6 or Theorem 1.4.

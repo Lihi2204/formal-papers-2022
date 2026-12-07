@@ -1,5 +1,7 @@
 # Streaming Complexity of CSPs with Randomly Ordered Constraints (`arXiv:2207.07158`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *"Streaming complexity of CSPs with randomly ordered constraints"* by
 Raghuvansh R. Saxena, Noah Singer, Madhu Sudan, and Santhoshini Velusamy (`arXiv:2207.07158v1`,
 Proceedings of the 2023 Annual ACM–SIAM Symposium on Discrete Algorithms, pp. 4083–4115,

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neelkamal Bhuyan, Sharayu Moharir, Gauri
-   Joshi, "Multi-Model Federated Learning with Provable Guarantees", arXiv:2207.04330 (v1),
+   Joshi, "Multi-Model Federated Learning with Provable Guarantees", arXiv:2207.04330 (v6),
    https://arxiv.org/abs/2207.04330. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ Frame-constant decaying stepsize schedule, single-frame expected norm contractio
 inductive `O(1 / (l + γ))` frame-boundary convergence (`eqn32`–`eqn45`), Theorem 2 (`thm2`,
 `eqn46`–`eqn51`), full-gradient specialization Corollary 1 (`corr1`), and the strong-convexity
 FedCluster `O(1 / T ^ (1/4))` rate comparison Remark (`samplepaper.tex:372-395`) for Bhuyan,
-Moharir, and Joshi (`arXiv:2207.04330v1`, Section 4 and Appendix A.3), formalized under standard
+Moharir, and Joshi (`arXiv:2207.04330v6`, Section 4 and Appendix A.3), formalized under standard
 Lean axioms.
 
 ## Main declarations
@@ -39,7 +39,7 @@ Lean axioms.
 
 ## Source correspondence
 
-* `samplepaper.tex` (`arXiv:2207.04330v1`), Section 4 (`thm2`, `corr1`, Remark line 372) and
+* `samplepaper.tex` (`arXiv:2207.04330v6`), Section 4 (`thm2`, `corr1`, Remark line 372) and
   Appendix A.3 (`eqn29`–`eqn51`, line 955).
 
 ## Formalization Notes

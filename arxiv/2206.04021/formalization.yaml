@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2206.04021"
-  description: "Lean 4 formalization of \"Arithmetic functions and fixed points of powers of permutations\" (arXiv:2206.04021v2)."
+  description: "Lean 4 formalization of \"Arithmetic functions and fixed points of powers of permutations\" (arXiv:2206.04021v5)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -19,10 +19,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2022
-    url: "https://arxiv.org/abs/2206.04021v2"
+    url: "https://arxiv.org/abs/2206.04021v5"
     source_category: "arxiv"
     arxiv: "2206.04021"
-    arxiv_version: "v2"
+    arxiv_version: "v5"
     submitted_date: "2022-06-08"
     updated_date: "2023-03-07"
     doi: "10.1007/s00013-023-01855-0"

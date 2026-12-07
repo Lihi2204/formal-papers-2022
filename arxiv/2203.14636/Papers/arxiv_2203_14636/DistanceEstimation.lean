@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yaoshen Cui, Haifan Yin, Li Tan, Marco Di
    Renzo, "A 3D Positioning-based Channel Estimation Method for RIS-aided mmWave
-   Communications", arXiv:2203.14636 (v1), https://arxiv.org/abs/2203.14636v1. Original paper
+   Communications", arXiv:2203.14636 (v3), https://arxiv.org/abs/2203.14636v3. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ This module formalizes the wideband multi-subband signal model, the Matrix Penci
 estimator, the conventional sub-band minimum mean squared error (MMSE) channel estimator, the
 proposed Joint MMSE (JMMSE) wideband channel and delay/distance estimator, the JMMSE channel
 estimation error decomposition, and the wideband performance metrics from *A 3D Positioning-based
-Channel Estimation Method for RIS-aided mmWave Communications* (`arXiv:2203.14636v1`), proved under
+Channel Estimation Method for RIS-aided mmWave Communications* (`arXiv:2203.14636v3`), proved under
 standard Lean axioms.
 
 ## Main declarations

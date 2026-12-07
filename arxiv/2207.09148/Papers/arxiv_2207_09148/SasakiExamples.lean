@@ -23,19 +23,19 @@ orthomodular spaces by Sasaki maps* (`arXiv:2207.09148`, *Int J Theor Phys* 62, 
 DOI `10.1007/s10773-022-05261-0`):
 
 - Section 1: orthoset rank (`orthoset_rank_char`, `orthoset_rank_eq_iSup_enatCard`), projective
-  orthosets `Projective h han` (`\label{ex:hilbert space orthoset}`), punctured orthoposets
-  `NonZero P` (`\label{ex:OMP orthoset}`), Vetterlein's correspondence
-  (`\label{lem:pointclosed-completeatomistic}`), graph-theoretic irreducibility
-  (`isIrreducible_iff_isNonPerpConnected`), and the core definitions `NonPerp`, `IsSasakiMap`,
-  `IsSasakiSpace` together with orthoset isomorphism invariance.
-- Section 2: projective Sasaki spaces of orthomodular spaces via orthogonal projections, sufficient
-  Sasaki-map existence criteria (`\label{lem:sasakimap}`), `CompleteGraph α`, `Cycle4`,
-  `TwoEdges4`, Foulis's Sasaki projection facts (`\label{def:Sasaki projection}`,
-  `\label{lem:Sasaki projection facts}`), and complete orthomodular lattices on `NonZero L`
-  (`\label{prop:OMLinducesSasakispace}`).
+  orthosets `Projective h han` (Example 1.2), punctured orthoposets
+  `NonZero P` (Example 1.3), Vetterlein's correspondence
+  (Lemma 1.4), graph-theoretic irreducibility
+  (`isIrreducible_iff_isNonPerpConnected`, Lemma 1.7), and the core definitions `NonPerp`,
+  `IsSasakiMap`, `IsSasakiSpace` (Definition 1.5) together with orthoset isomorphism invariance.
+- Section 2: projective Sasaki spaces of orthomodular spaces via orthogonal projections
+  (Proposition 2.1), sufficient Sasaki-map existence criteria (Lemma 2.2), `CompleteGraph α`
+  (Example 2.3), `Cycle4` (Example 2.4), `TwoEdges4` (Example 2.5), Foulis's Sasaki projection
+  facts (Definition 2.6, Lemma 2.7), and complete orthomodular lattices on `NonZero L`
+  (Proposition 2.8).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_09148
 
@@ -138,13 +138,13 @@ theorem atomistic_to_pointClosed_correspondence (L : Type*) [CompleteOrtholattic
     fun p x ↦ mem_orthoLatticeIsoOrthoClosedAtomOrthoset_iff p x⟩
 
 /-- A finite path in the non-orthogonality graph `(X, ¬⊥)` from `x` to `y`. -/
-def HasNonPerpPath {X : Type*} [Orthoset X] (x y : X) : Prop :=
+@[expose] def HasNonPerpPath {X : Type*} [Orthoset X] (x y : X) : Prop :=
   ∃ (n : ℕ) (v : Fin (n + 1) → X),
     v 0 = x ∧ v (Fin.last n) = y ∧ ∀ i : Fin n, ¬ v i.castSucc ⊥ₒ v i.succ
 
 /-- The non-orthogonality graph `(X, ¬⊥)` is connected if every pair of elements of `X` is
 joined by a finite path in `(X, ¬⊥)`. -/
-def IsNonPerpConnected (X : Type*) [Orthoset X] : Prop :=
+@[expose] def IsNonPerpConnected (X : Type*) [Orthoset X] : Prop :=
   ∀ x y : X, HasNonPerpPath x y
 
 /-- **Lemma 1.7**: an orthoset `(X, ⊥)` is irreducible if and only if its non-orthogonality
@@ -209,7 +209,7 @@ section SasakiDefinitions
 variable {X : Type*} [Orthoset X]
 
 /-- Domain `∁ A^⊥` of any Sasaki map to `A : OrthoClosed X`. -/
-def NonPerp (A : OrthoClosed X) : Set X := ((Aᶜ : OrthoClosed X) : Set X)ᶜ
+@[expose] def NonPerp (A : OrthoClosed X) : Set X := ((Aᶜ : OrthoClosed X) : Set X)ᶜ
 
 lemma nonPerp_def (A : OrthoClosed X) : NonPerp A = ((Aᶜ : OrthoClosed X) : Set X)ᶜ := rfl
 @[simp, grind =] theorem mem_nonPerp_iff {A : OrthoClosed X} {x : X} :
@@ -233,7 +233,7 @@ theorem mem_nonPerp_of_mem {A : OrthoClosed X} {a : X} (ha : a ∈ A) : a ∈ No
 
 /-- A map `φ : NonPerp A → A` is a *Sasaki map* to `A` if it fixes `A` pointwise (`(S1)`) and is
 self-adjoint with respect to `⊥ₒ` (`(S2)`). -/
-def IsSasakiMap (A : OrthoClosed X) (φ : NonPerp A → A) : Prop :=
+@[expose] def IsSasakiMap (A : OrthoClosed X) (φ : NonPerp A → A) : Prop :=
   (∀ e : NonPerp A, (e : X) ∈ A → (φ e : X) = e) ∧
   (∀ e f : NonPerp A, (φ e : X) ⊥ₒ (f : X) ↔ (e : X) ⊥ₒ (φ f : X))
 
@@ -259,7 +259,7 @@ theorem IsSasakiMap.perp_iff {A : OrthoClosed X} {φ : NonPerp A → A}
 end SasakiDefinitions
 
 /-- An orthoset `X` is a *Sasaki space* if every orthoclosed subset admits a Sasaki map. -/
-def IsSasakiSpace (X : Type*) [Orthoset X] : Prop :=
+@[expose] def IsSasakiSpace (X : Type*) [Orthoset X] : Prop :=
   ∀ A : OrthoClosed X, ∃ φ : NonPerp A → A, IsSasakiMap A φ
 
 lemma isSasakiSpace_def {X : Type*} [Orthoset X] :
@@ -278,7 +278,7 @@ theorem mem_nonPerp_congr_iff (e : X ≃⊥ₒ Y) {A : OrthoClosed X} {y : Y} :
     OrthoClosed.mem_congr_iff]
 
 /-- Transport a Sasaki map across an orthoset isomorphism `e : X ≃⊥ₒ Y`. -/
-def mapSasakiMap (e : X ≃⊥ₒ Y) {A : OrthoClosed X} (φ : NonPerp A → A) :
+@[expose] def mapSasakiMap (e : X ≃⊥ₒ Y) {A : OrthoClosed X} (φ : NonPerp A → A) :
     NonPerp (OrthoClosed.congr e A) → ↥(OrthoClosed.congr e A) := fun y ↦
   ⟨e (φ ⟨e.symm y.1, (mem_nonPerp_congr_iff e).mp y.2⟩), by
     rw [OrthoClosed.mem_congr_iff, e.symm_apply_apply]
@@ -567,12 +567,12 @@ private lemma perpSet_bd :
   ext y; simp only [mem_perpSet_iff, Set.mem_ofPred_eq, perp_iff]; cases y <;> decide
 
 /-- The orthoclosed subset `{a, c}` of `Cycle4`. -/
-def acClosed : OrthoClosed Cycle4 where
+@[expose] def acClosed : OrthoClosed Cycle4 where
   carrier := {x : Cycle4 | x = .a ∨ x = .c}
   isOrthoClosed' := by rw [isOrthoClosed_iff, perpSet_ac, perpSet_bd]
 
 /-- The orthoclosed subset `{b, d}` of `Cycle4`. -/
-def bdClosed : OrthoClosed Cycle4 where
+@[expose] def bdClosed : OrthoClosed Cycle4 where
   carrier := {x : Cycle4 | x = .b ∨ x = .d}
   isOrthoClosed' := by rw [isOrthoClosed_iff, perpSet_bd, perpSet_ac]
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr O. Smirnov, Aleksandra A.
    Caplieva, "The vector form of Kundu-Eckhaus equation and its simplest solutions",
-   arXiv:2211.12895 (v1), https://arxiv.org/abs/2211.12895, DOI:
+   arXiv:2211.12895 (v2), https://arxiv.org/abs/2211.12895, DOI:
    https://doi.org/10.13108/2023-15-3-148. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -34,7 +34,7 @@ import Mathlib.Tactic.Ring
 
 Develops the general genus-two Schrödinger spectral curve, first integrals $C_3$ and $C_4$,
 Ermakov–Pinney / Baker–Akhiezer eigenfunction formulas, stationary component reconstruction, and
-boundedness criterion on $\mathbb{R}$ for two-gap potentials in `arXiv:2211.12895v1`, proved under
+boundedness criterion on $\mathbb{R}$ for two-gap potentials in `arXiv:2211.12895v2`, proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -62,7 +62,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `manres.tex` (`arXiv:2211.12895v1`), Section 3.3
+* `manres.tex` (`arXiv:2211.12895v2`), Section 3.3
   (`\label{op.Sch}`–`\label{eq.whp.g2}`, lines 772–845):
   * `\eqref{op.Sch}`: `IsSchrodingerEigenfunction`.
   * `\eqref{sol.Sch}` and $\Psi, \gamma_1, \gamma_2$: `twoGapPsi`, `twoGapPsiReal`,

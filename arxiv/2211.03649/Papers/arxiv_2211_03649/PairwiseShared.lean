@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Charpenay, Maël le Treust, Aline
    Roumy, "Optimal Zero-Error Coding for Computing under Pairwise Shared Side Information",
-   arXiv:2211.03649 (v1), https://arxiv.org/abs/2211.03649. Original paper copyright (c) 2022
+   arXiv:2211.03649 (v2), https://arxiv.org/abs/2211.03649. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Pairwise Shared Side Information and Single-Letter Optimal Rate
 
-Sections 4 and 6 of Charpenay–le Treust–Roumy (`arXiv:2211.03649v1`): the pairwise shared side
+Sections 4 and 6 of Charpenay–le Treust–Roumy (`arXiv:2211.03649v2`): the pairwise shared side
 information condition (`PairwiseSharedSI` and its support-restricted variant
 `PairwiseSharedSIOnPos`), the auxiliary graphs $G^f_z$ (`auxGraph`, `auxGraphPMF`), the
 disjoint-union-of-OR-products decomposition of $G_{[n]}$, empirical-type prefix colorings
@@ -48,7 +48,7 @@ and the full-support refinement lives in `Papers.arxiv_2211_03649.FullSupport`.)
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2211.03649v1`), Sections 4 and 6:
+Corresponds to `main.tex` (`arXiv:2211.03649v2`), Sections 4 and 6:
 - `\label{section:PSside information}`, `\label{eq:HypA}`: `PairwiseSharedSI`, `auxGraph`,
   `auxGraphPMF`.
 - `\label{def:ORAND}`, `\label{prop:wheee}`: imported from

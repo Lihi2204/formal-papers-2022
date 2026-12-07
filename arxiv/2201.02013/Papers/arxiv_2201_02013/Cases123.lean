@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Wentu Song, Kui Cai, and Tuan Thanh Nguyen, "List-decodable Codes for Single-deletion
-Single-substitution with List-size Two", arXiv:2201.02013 (v1), https://arxiv.org/abs/2201.02013.
+Single-substitution with List-size Two", arXiv:2201.02013 (v2), https://arxiv.org/abs/2201.02013.
 Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the universal tail-weight-difference bounds, piecewise tail-weight
 formulas, sign-block claims (Claims 1–3), and codeword equality theorems for Cases (i), (ii),
 and (iii) in Section IV of Wentu Song, Kui Cai, and Tuan Thanh Nguyen, *List-decodable Codes
-for Single-deletion Single-substitution with List-size Two* (`arXiv:2201.02013v1`).
+for Single-deletion Single-substitution with List-size Two* (`arXiv:2201.02013v2`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ for Single-deletion Single-substitution with List-size Two* (`arXiv:2201.02013v1
 
 ## Source correspondence
 
-* Compiled TeX source of `arXiv:2201.02013v1`
+* Compiled TeX source of `arXiv:2201.02013v2`
   (`List-decodable_Codes_for_Single-deletion_Single-substitution_with_List-size_Two_-_Full.tex`):
   * Section IV-A (Equation (9), Claim 1, lines 439–573):
     `Papers.arxiv_2201_02013.case1_tailWeightDiff_eq`, `Papers.arxiv_2201_02013.claim1_case1`,
@@ -254,7 +254,7 @@ theorem case1_tailWeightDiff_eq {m : ℕ} {x x' : Fin (m + 1) → ZMod 2}
     rw [h3 i hi]
     simp only [hnot1, hnot2, ↓reduceIte, sub_self, zero_mul]
 
-/-- **Claim 1** (Section IV-A, `arXiv:2201.02013v1`, lines 541–544): in Case (i)
+/-- **Claim 1** (Section IV-A, `arXiv:2201.02013v2`, lines 541–544): in Case (i)
 ($e_1 < d_1 \le d_2$ and $e_2 < d_1 \le d_2$), setting $p_1 = \max\{e_1, e_2\} + 1$ ($0$-based),
 $u_i(x, x')$ has constant sign on $\{i < p_1\}$ and on $\{p_1 \le i\}$, and
 $\lvert u_i(x, x') \rvert \le 1$ for all $i$. -/
@@ -361,7 +361,7 @@ theorem claim1_case1 {m : ℕ} {x x' : Fin (m + 1) → ZMod 2}
           split_ifs <;> rw [abs_le] <;> omega
   exact ⟨hp1_le, hb1, hb2, habs⟩
 
-/-- **Case (i)** (Section IV-A, `arXiv:2201.02013v1`, lines 439–573): if $x, x' \in
+/-- **Case (i)** (Section IV-A, `arXiv:2201.02013v2`, lines 439–573): if $x, x' \in
 \mathscr{C}_n(c_0, c_1, c_2)$ satisfy $E(x, d_1, e_1) = E(x', d_2, e_2)$ with $d_1 \le d_2$,
 $e_1 < d_1$, and $e_2 < d_1$, then $x = x'$. -/
 theorem eq_of_songCaiNguyenCode_case1 {n : ℕ}
@@ -502,7 +502,7 @@ theorem case2_tailWeightDiff_eq {m : ℕ} {x x' : Fin (m + 1) → ZMod 2}
       rw [u3 i hi]
       simp only [hnot1, hnot2, ↓reduceIte, sub_self, zero_mul]
 
-/-- **Claim 2** (Section IV-B, `arXiv:2201.02013v1`, lines 667–670): in Case (ii), setting
+/-- **Claim 2** (Section IV-B, `arXiv:2201.02013v2`, lines 667–670): in Case (ii), setting
 $p_1 = e_2 + 1$ when $e_1 < d_1 \le e_2 < d_2$ and $p_1 = e_1$ when $e_2 < d_1 < e_1 \le d_2$
 ($0$-based), $u_i(x, x')$ has constant sign on $\{i < p_1\}$ and on $\{p_1 \le i\}$, and
 $\lvert u_i(x, x') \rvert \le 2$ for all $i$. -/
@@ -645,7 +645,7 @@ theorem claim2_case2 {m : ℕ} {x x' : Fin (m + 1) → ZMod 2}
             zero_mul, le_refl]
     exact ⟨hp1_le, hb1, hb2, hub⟩
 
-/-- **Case (ii)** (Section IV-B, `arXiv:2201.02013v1`, lines 620–725): if $x, x' \in
+/-- **Case (ii)** (Section IV-B, `arXiv:2201.02013v2`, lines 620–725): if $x, x' \in
 \mathscr{C}_n(c_0, c_1, c_2)$ satisfy $E(x, d_1, e_1) = E(x', d_2, e_2)$ with
 $e_1 < d_1 \le e_2 < d_2$ or $e_2 < d_1 < e_1 \le d_2$, then $x = x'$. -/
 theorem eq_of_songCaiNguyenCode_case2 {n : ℕ}
@@ -749,7 +749,7 @@ theorem case3_tailWeightDiff_eq {m : ℕ} {x x' : Fin (m + 1) → ZMod 2}
       rw [u3 i (he1.trans hi)]
       simp only [hnot1, hnot2, ↓reduceIte, sub_self, zero_mul]
 
-/-- **Claim 3** (Section IV-C, `arXiv:2201.02013v1`, lines 819–820): in Case (iii)
+/-- **Claim 3** (Section IV-C, `arXiv:2201.02013v2`, lines 819–820): in Case (iii)
 ($e_1 < d_1 \le d_2 < e_2$ or $e_2 < d_1 \le d_2 < e_1$), $u_i(x, x')$ has constant sign
 across all coordinates $i$, and $\lvert u_i(x, x') \rvert \le 2$ for all $i$. -/
 theorem claim3_case3 {m : ℕ} {x x' : Fin (m + 1) → ZMod 2}
@@ -826,7 +826,7 @@ theorem claim3_case3 {m : ℕ} {x x' : Fin (m + 1) → ZMod 2}
           simp only [not_le_of_gt ((he2.le.trans hd).trans_lt hd2i), ↓reduceIte]
           split_ifs <;> omega
 
-/-- **Case (iii)** (Section IV-C, `arXiv:2201.02013v1`, lines 774–874): if $x, x' \in
+/-- **Case (iii)** (Section IV-C, `arXiv:2201.02013v2`, lines 774–874): if $x, x' \in
 \mathscr{C}_n(c_0, c_1, c_2)$ satisfy $E(x, d_1, e_1) = E(x', d_2, e_2)$ with
 $e_1 < d_1 \le d_2 < e_2$ or $e_2 < d_1 \le d_2 < e_1$, then $x = x'$. -/
 theorem eq_of_songCaiNguyenCode_case3 {n : ℕ}

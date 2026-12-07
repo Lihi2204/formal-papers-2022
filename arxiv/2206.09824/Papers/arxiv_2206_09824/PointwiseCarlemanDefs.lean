@@ -13,17 +13,17 @@ module
 
 public import Papers.arxiv_2206_09824.Basic
 public import PaperLib.Analysis.NonlinearParabolicRegularity.SmoothDomainGreen
-public import PaperLib.Analysis.NonlinearParabolicRegularity.SmoothDomainCharts
 
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import PaperLib.Analysis.NonlinearParabolicRegularity.SmoothDomainCharts
 import TauCeti.Analysis.Calculus.Gradient
 
 /-!
 # Pointwise Carleman Estimate for Divergence-Form Elliptic Operators
 
-Formalizes Section 3, Theorem 3.1 (`\label{thmCarpointwise}`, `\eqref{CarEst}`–
-`\eqref{divU}`) of `arXiv:2206.09824`:
+Formalizes Section 3, Theorem 3.1 (Eqs. (3.3)–(3.4), `main.tex` lines 478–497) of
+`arXiv:2206.09824v1`:
 
 * `EllipticMatrixField`, `ellipticMatrixField_id`: symmetric uniformly elliptic $C^2$ matrix
   fields on $\overline{\Omega}$.
@@ -36,8 +36,8 @@ Formalizes Section 3, Theorem 3.1 (`\label{thmCarpointwise}`, `\eqref{CarEst}`�
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2206.09824v1`), Section 3
-(`\label{sec_Car}`, `\eqref{ellipic_matrix}`, and Steps 1–2 of the proof of Theorem 3.1
-`\label{thmCarpointwise}`).
+(Eq. (3.1), `main.tex` lines 456–470, and Steps 1–2 of the proof of Theorem 3.1,
+`main.tex` lines 500–695).
 
 ## Formalization Notes
 
@@ -79,7 +79,7 @@ theorem ellipticMatrixField_def (Ω : Set (EuclideanSpace ℝ (Fin d))) (Λ : �
   rw [EllipticMatrixField]
 
 /-- Equivalence characterization of `EllipticMatrixField`. -/
-@[simp, grind =]
+@[grind =]
 theorem ellipticMatrixField_iff {Ω : Set (EuclideanSpace ℝ (Fin d))} {Λ : ℝ}
     {A : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)} :
     EllipticMatrixField Ω Λ A ↔

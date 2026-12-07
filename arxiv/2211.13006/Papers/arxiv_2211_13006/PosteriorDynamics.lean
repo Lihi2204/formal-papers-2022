@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiangming Meng, Yoshiyuki Kabashima,
-   "Quantized Compressed Sensing with Score-based Generative Models", arXiv:2211.13006 (v1),
+   "Quantized Compressed Sensing with Score-based Generative Models", arXiv:2211.13006 (v4),
    https://arxiv.org/abs/2211.13006. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -51,16 +51,16 @@ This module formalizes Section 3 and Algorithm 1 of Meng and Kabashima (2022):
 
 ## Source correspondence
 
-* `iclr2023_conference.tex` (`arXiv:2211.13006v1`):
+* `iclr2023_conference.tex` (`arXiv:2211.13006v4`):
   Section 2.2 (eqs. (6)–(8)), Section 3 (eq. (10)), Section 3.2 (Algorithm 1,
-  `\ref{posterior-sampling-algorithm}`), and Appendix A (geometric annealing schedule).
+  `iclr2023_conference.tex:281-300`), and Appendix A (geometric annealing schedule).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Real Matrix
 open scoped ENNReal NNReal RealInnerProductSpace
@@ -78,7 +78,7 @@ def bayesPosteriorUnnorm {N : Type*} (prior lik : EuclideanSpace ℝ N → ℝ)
 /-- Unfolding lemma for `bayesPosteriorUnnorm`. -/
 theorem bayesPosteriorUnnorm_def {N : Type*} (prior lik : EuclideanSpace ℝ N → ℝ)
     (x : EuclideanSpace ℝ N) :
-    bayesPosteriorUnnorm prior lik x = prior x * lik x :=
+    bayesPosteriorUnnorm prior lik x = prior x * lik x := by
   rfl
 
 /-- **Bayesian score decomposition**:
@@ -127,8 +127,7 @@ theorem bayes_score_decomposition_normalized {N : Type*} [Fintype N]
     refine hnear.mono fun u ⟨hp, hl⟩ ↦ ?_
     have hprod_pos : 0 < bayesPosteriorUnnorm prior lik u := mul_pos hp hl
     have hdiv : bayesPosteriorDensity lik prior u = bayesPosteriorUnnorm prior lik u / Z := by
-      rw [bayesPosteriorUnnorm_def, mul_comm]
-      rfl
+      rw [bayesPosteriorDensity_def, bayesPosteriorUnnorm_def, mul_comm]
     change Real.log (bayesPosteriorDensity lik prior u) =
       Real.log (bayesPosteriorUnnorm prior lik u) - Real.log Z
     rw [hdiv, Real.log_div hprod_pos.ne' hnorm.ne']
@@ -156,8 +155,10 @@ theorem qcs_posterior_score_approx {M N : Type*} [Fintype M] [Fintype N] [Decida
         (quantizedPseudoLikelihood β σ l u A) x)) xTilde =
       gradient (fun x ↦ Real.log (pBeta x)) xTilde +
         Aᵀ.toEuclideanLin (quantizedScoreVec β σ l u A xTilde) := by
-  have hlik_pos_all : ∀ x : EuclideanSpace ℝ N, 0 < quantizedPseudoLikelihood β σ l u A x :=
-    fun x ↦ Finset.prod_pos fun m _ ↦ quantizedBinProb_pos β (hlu m) (rowVec A m) (hvar m) x
+  have hlik_pos_all : ∀ x : EuclideanSpace ℝ N, 0 < quantizedPseudoLikelihood β σ l u A x := by
+    intro x
+    rw [quantizedPseudoLikelihood_def]
+    exact Finset.prod_pos fun m _ ↦ quantizedBinProb_pos β (hlu m) (rowVec A m) (hvar m) x
   have hlik_diff : DifferentiableAt ℝ (quantizedPseudoLikelihood β σ l u A) xTilde := by
     have hgrad := hasGradientAt_log_quantizedPseudoLikelihood β hlu A hvar xTilde
     have hexp := (hgrad.hasFDerivAt.exp).differentiableAt
@@ -225,9 +226,7 @@ theorem qcs_posterior_score_approx_1bit {Ω M N : Type*} {mΩ : MeasurableSpace 
         Aᵀ.toEuclideanLin (oneBitScoreVec β σ y A xTilde) := by
   have hlu : ∀ m : M, signQuantizer.lower (y m) < signQuantizer.upper (y m) := by
     intro m
-    cases y m
-    · exact EReal.bot_lt_coe _
-    · exact EReal.coe_lt_top _
+    cases y m <;> simp
   have hset : ∀ x' : EuclideanSpace ℝ N,
       {ω | signQuantizer.quantizesVec (A.toEuclideanLin (perturbedSignal x' β w ω) + n ω) y} =
         {ω | ∀ m, signQuantizer.lower (y m) ≤
@@ -241,6 +240,7 @@ theorem qcs_posterior_score_approx_1bit {Ω M N : Type*} {mΩ : MeasurableSpace 
   rw [qcs_posterior_score_approx_of_jointProb β hlu hA hvar hw hn hindep hp_pos hp_diff]
   congr 2
   ext m
+  simp only [quantizedScoreVec_apply, oneBitScoreVec_apply]
   exact quantizedScoreCoord_signQuantizer_eq β (y m) (rowVec A m) (hvar m) xTilde
 
 /-- Noise-perturbed posterior score approximation (unquantized linear measurements):
@@ -258,8 +258,10 @@ theorem qcs_posterior_score_approx_linear {M N : Type*} [Fintype M] [Fintype N]
       gradient (fun x ↦ Real.log (pBeta x)) xTilde +
         Aᵀ.toEuclideanLin
           ((effectiveNoiseCov β σ A)⁻¹.toEuclideanLin (y - A.toEuclideanLin xTilde)) := by
-  have hlik_pos : ∀ x : EuclideanSpace ℝ N, 0 < linearPseudoLikelihood β σ y A x :=
-    fun x ↦ TauCeti.Probability.multivariateGaussianPDFReal_pos hcov.det_pos _ _
+  have hlik_pos : ∀ x : EuclideanSpace ℝ N, 0 < linearPseudoLikelihood β σ y A x := by
+    intro x
+    rw [linearPseudoLikelihood_def]
+    exact TauCeti.Probability.multivariateGaussianPDFReal_pos hcov.det_pos _ _
   have hlik_diff : DifferentiableAt ℝ (linearPseudoLikelihood β σ y A) xTilde := by
     have hfun : linearPseudoLikelihood β σ y A =
         fun x ↦ (2 * π) ^ (-(Fintype.card M : ℝ) / 2) *
@@ -299,7 +301,7 @@ noncomputable def geometricNoiseSchedule (βMax βMin : ℝ) (T : ℕ) (t : Fin 
 /-- Unfolding lemma for `geometricNoiseSchedule`. -/
 theorem geometricNoiseSchedule_def (βMax βMin : ℝ) (T : ℕ) (t : Fin T) :
     geometricNoiseSchedule βMax βMin T t =
-      βMax * (βMin / βMax) ^ ((t.1 : ℝ) / ((T - 1 : ℕ) : ℝ)) :=
+      βMax * (βMin / βMax) ^ ((t.1 : ℝ) / ((T - 1 : ℕ) : ℝ)) := by
   rfl
 
 /-- At `t = 0` (`t' = 1`), `geometricNoiseSchedule` starts at `β_max`. -/
@@ -349,7 +351,7 @@ noncomputable def qcsSgmStepSize (ε β βT : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `qcsSgmStepSize`. -/
 theorem qcsSgmStepSize_def (ε β βT : ℝ) :
-    qcsSgmStepSize ε β βT = ε * β ^ 2 / βT ^ 2 :=
+    qcsSgmStepSize ε β βT = ε * β ^ 2 / βT ^ 2 := by
   rfl
 
 /-- Positivity of the step size `α_t` whenever `ε > 0`, `β ≠ 0`, and `β_T ≠ 0`. -/
@@ -379,7 +381,7 @@ theorem qcsSgmDrift_def {M N : Type*} [Fintype M] [Fintype N] [DecidableEq M]
     (β σ : ℝ) (l u : M → EReal) (A : Matrix M N ℝ)
     (xTilde : EuclideanSpace ℝ N) :
     qcsSgmDrift scoreNet β σ l u A xTilde =
-      scoreNet xTilde β + Aᵀ.toEuclideanLin (quantizedScoreVec β σ l u A xTilde) :=
+      scoreNet xTilde β + Aᵀ.toEuclideanLin (quantizedScoreVec β σ l u A xTilde) := by
   rfl
 
 /-- Exact-score consistency: when `scoreNet x β` matches the noise-perturbed prior score
@@ -413,6 +415,7 @@ theorem qcsSgmDrift_signQuantizer_eq {M N : Type*} [Fintype M] [Fintype N] [Deci
   rw [qcsSgmDrift_def]
   congr 2
   ext m
+  simp only [quantizedScoreVec_apply, oneBitScoreVec_apply]
   exact quantizedScoreCoord_signQuantizer_eq β (y m) (rowVec A m) (hvar m) xTilde
 
 /-- Single annealed Langevin transition update:
@@ -431,7 +434,7 @@ theorem qcsSgmStep_def {M N : Type*} [Fintype M] [Fintype N] [DecidableEq M]
     (x z : EuclideanSpace ℝ N) :
     qcsSgmStep scoreNet β βT ε σ l u A x z =
       x + qcsSgmStepSize ε β βT • qcsSgmDrift scoreNet β σ l u A x +
-        Real.sqrt (2 * qcsSgmStepSize ε β βT) • z :=
+        Real.sqrt (2 * qcsSgmStepSize ε β βT) • z := by
   rfl
 
 /-- Inner Langevin loop of `K` steps at fixed noise scale `β`, consuming Gaussian innovations
@@ -451,7 +454,7 @@ theorem qcsSgmInnerLoop_zero {M N : Type*} [Fintype M] [Fintype N] [DecidableEq 
     (scoreNet : EuclideanSpace ℝ N → ℝ → EuclideanSpace ℝ N)
     (β βT ε σ : ℝ) (l u : M → EReal) (A : Matrix M N ℝ)
     (x0 : EuclideanSpace ℝ N) (z : Fin 0 → EuclideanSpace ℝ N) :
-    qcsSgmInnerLoop scoreNet β βT ε σ l u A 0 x0 z = x0 :=
+    qcsSgmInnerLoop scoreNet β βT ε σ l u A 0 x0 z = x0 := by
   rfl
 
 /-- Unfolding recurrence for `qcsSgmInnerLoop` at `K + 1` steps. -/
@@ -462,7 +465,7 @@ theorem qcsSgmInnerLoop_succ {M N : Type*} [Fintype M] [Fintype N] [DecidableEq 
     qcsSgmInnerLoop scoreNet β βT ε σ l u A (K + 1) x0 z =
       qcsSgmStep scoreNet β βT ε σ l u A
         (qcsSgmInnerLoop scoreNet β βT ε σ l u A K x0 (fun k ↦ z k.castSucc))
-        (z (Fin.last K)) :=
+        (z (Fin.last K)) := by
   rfl
 
 /-- Full outer annealed loop across `T` scheduled noise scales with state handoff
@@ -511,19 +514,16 @@ theorem example_qcsSgm_joint_nonvacuity :
   · exact example_compressedSensingMatrix_isRowOrthogonal.1
   · exact geometricNoiseSchedule_strictAnti (by norm_num) (by norm_num) (by omega)
   · intro m
-    fin_cases m
-    · exact EReal.coe_lt_top 0
-    · exact EReal.bot_lt_coe 0
+    fin_cases m <;> simp [y]
   · intro x
     dsimp only [pPrior]
     rw [TauCeti.Probability.multivariateGaussianPDFReal_def, Matrix.det_one]
     positivity
   · intro t x
+    rw [quantizedPseudoLikelihood_def]
     refine Finset.prod_pos fun m _ ↦ ?_
     refine quantizedBinProb_pos (sched t) ?_ (rowVec A m) (hvar_half t m) x
-    fin_cases m
-    · exact EReal.coe_lt_top 0
-    · exact EReal.bot_lt_coe 0
+    fin_cases m <;> simp [y]
   · intro t m
     refine effectiveNoiseVar_pos_of_row_ne_zero (hsched_pos t).ne' 0 ?_
     intro h0

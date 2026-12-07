@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2204.09350v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zhongyu Wang, Tiejun Lv, Jie Zeng, and Wei Ni, *"Placement and Resource Allocation of Wireless-Powered Multiantenna UAV for Energy-Efficient Multiuser NOMA"* (`arXiv:2204.09350v1`, `IEEE_TWC_Final.tex`).
 
 All paper modules sit inside `namespace Papers.arxiv_2204_09350` and are proved exclusively under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), building on reusable order-theoretic and game-theoretic infrastructure promoted to `PaperLib.Optimization.GameTheory.*`.

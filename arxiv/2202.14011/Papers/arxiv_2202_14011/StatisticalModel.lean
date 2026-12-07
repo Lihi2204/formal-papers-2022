@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Måns Karlsson, Ola Hössjer, "Classification
-   Under Partial Reject Options", arXiv:2202.14011, https://arxiv.org/abs/2202.14011. Original
+   Under Partial Reject Options", arXiv:2202.14011v1, https://arxiv.org/abs/2202.14011. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 # Statistical Model, Ordered Posteriors, and Optimal Classifiers
 
 Formalization of Section 2 of Karlsson and Hössjer, *Classification
-Under Partial Reject Options* (`arXiv:2202.14011`), establishing the Bayesian finite-class model,
+Under Partial Reject Options* (`arXiv:2202.14011v1`), establishing the Bayesian finite-class model,
 simplex bounds for Bayes posterior probabilities, ascending and descending order statistics of
 posteriors, conditional value functions, global expected rewards, pointwise and global Bayes
 optimality, and optimality and error-dominance properties of the Maximum Aposteriori (MAP)
@@ -67,20 +67,20 @@ Reuses `ProbabilityTheory.bayesDiscriminant`, `ProbabilityTheory.bayesMarginalDe
 
 ## Source correspondence
 
-From `Class_part_reject_6.tex`, Section 2:
+From `Class_part_reject_6.tex`, Section 2 (lines 75--144):
 
-* Equations `(\ref{Hi})`, `(\ref{pi})`: `bayesMarginalDensity_nonneg`, `bayesPosterior_nonneg`,
+* Equations (1), (2): `bayesMarginalDensity_nonneg`, `bayesPosterior_nonneg`,
   `bayesPosterior_le_one`, `bayesMarginalDensity_mul_bayesPosterior` (with
   `ProbabilityTheory.bayesPosterior`, `ProbabilityTheory.bayesMarginalDensity`, and
   `ProbabilityTheory.sum_bayesPosterior_eq_one`).
-* Equation `(\ref{pOrdered})`: `orderedAsc`, `orderedDesc`, `monotone_orderedAsc`,
+* Equation (3): `orderedAsc`, `orderedDesc`, `monotone_orderedAsc`,
   `antitone_orderedDesc`, `orderedAsc_rev_eq_orderedDesc`, `orderedDesc_zero_eq_sup'`,
   `le_orderedDesc_zero`, `orderedDesc_nonneg`, `orderedDesc_le_sum`, `sum_orderedDesc_eq_sum`,
   `inv_nat_le_orderedDesc_zero`, `orderedDesc_zero_pos`.
-* Equations `(\ref{V})`, `(\ref{Vz})`: `condValue`, `expectedReward`,
+* Equations (6), (8): `condValue`, `expectedReward`,
   `expectedReward_eq_integral_bayesMarginalDensity_mul_condValue`, `IsBayesOptimalAt`,
   `expectedReward_le_of_isBayesOptimalAt`.
-* Equations `(\ref{hIMAP})`, `(\ref{hISizeOne})`, `(\ref{RMAP})`: `mapReward`, `mapSingleton`,
+* Equations (4), (5), (7): `mapReward`, `mapSingleton`,
   `card_mapSingleton`, `isMAPClass_sortDesc_zero`, `condValue_mapReward_singleton`,
   `condValue_mapReward_eq_zero_of_card_ne_one`, `condValue_mapReward_le_orderedDesc_zero`,
   `isBayesOptimalAt_mapReward_mapSingleton`, `isBayesOptimalAt_mapReward_mapClassify`,
@@ -92,7 +92,7 @@ From `Class_part_reject_6.tex`, Section 2:
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 
@@ -166,22 +166,22 @@ variable {N : ℕ}
 noncomputable def orderedAsc (p : Fin N → ℝ) : Fin N → ℝ :=
   p ∘ Tuple.sort p
 
-lemma orderedAsc_def (p : Fin N → ℝ) : orderedAsc p = p ∘ Tuple.sort p := rfl
+lemma orderedAsc_def (p : Fin N → ℝ) : orderedAsc p = p ∘ Tuple.sort p := by rfl
 
 @[simp, grind =]
 lemma orderedAsc_apply (p : Fin N → ℝ) (k : Fin N) :
-    orderedAsc p k = p (Tuple.sort p k) := rfl
+    orderedAsc p k = p (Tuple.sort p k) := by rfl
 
 /-- Descending rearrangement $p_{(N)} \ge \dots \ge p_{(1)}$ of a finite family $p : \mathrm{Fin}\,N
 \to \mathbb{R}$. -/
 noncomputable def orderedDesc (p : Fin N → ℝ) : Fin N → ℝ :=
   p ∘ Tuple.sortDesc p
 
-lemma orderedDesc_def (p : Fin N → ℝ) : orderedDesc p = p ∘ Tuple.sortDesc p := rfl
+lemma orderedDesc_def (p : Fin N → ℝ) : orderedDesc p = p ∘ Tuple.sortDesc p := by rfl
 
 @[simp, grind =]
 lemma orderedDesc_apply (p : Fin N → ℝ) (k : Fin N) :
-    orderedDesc p k = p (Tuple.sortDesc p k) := rfl
+    orderedDesc p k = p (Tuple.sortDesc p k) := by rfl
 
 /-- The ascending rearrangement `orderedAsc p` is monotone. -/
 lemma monotone_orderedAsc (p : Fin N → ℝ) : Monotone (orderedAsc p) :=
@@ -268,11 +268,11 @@ def condValue (R : Finset κ → κ → ℝ) (p : κ → ℝ) (I : Finset κ) : 
   ∑ i : κ, R I i * p i
 
 lemma condValue_def (R : Finset κ → κ → ℝ) (p : κ → ℝ) :
-    condValue R p = fun I ↦ ∑ i : κ, R I i * p i := rfl
+    condValue R p = fun I ↦ ∑ i : κ, R I i * p i := by rfl
 
 @[simp, grind =]
 lemma condValue_apply (R : Finset κ → κ → ℝ) (p : κ → ℝ) (I : Finset κ) :
-    condValue R p I = ∑ i : κ, R I i * p i := rfl
+    condValue R p I = ∑ i : κ, R I i * p i := by rfl
 
 /-- Global expected reward $\bar{V} = \sum_i \pi_i \int_{\mathcal{Z}} R(\hat{I}(z), i)
 f_i(z)\,\mathrm{d}\nu(z)$ of a set-valued classifier $\hat{I}$ with respect to prior $\pi$,
@@ -283,12 +283,12 @@ noncomputable def expectedReward [MeasurableSpace Z] (R : Finset κ → κ → �
 
 lemma expectedReward_def [MeasurableSpace Z] (R : Finset κ → κ → ℝ) (π : κ → ℝ)
     (f : κ → Z → ℝ) (Ihat : Z → Finset κ) :
-    expectedReward R π f Ihat = fun ν ↦ ∑ i : κ, π i * ∫ z, R (Ihat z) i * f i z ∂ν := rfl
+    expectedReward R π f Ihat = fun ν ↦ ∑ i : κ, π i * ∫ z, R (Ihat z) i * f i z ∂ν := by rfl
 
 @[simp, grind =]
 lemma expectedReward_apply [MeasurableSpace Z] (R : Finset κ → κ → ℝ) (π : κ → ℝ)
     (f : κ → Z → ℝ) (Ihat : Z → Finset κ) (ν : Measure Z) :
-    expectedReward R π f Ihat ν = ∑ i : κ, π i * ∫ z, R (Ihat z) i * f i z ∂ν := rfl
+    expectedReward R π f Ihat ν = ∑ i : κ, π i * ∫ z, R (Ihat z) i * f i z ∂ν := by rfl
 
 /-- Pointwise algebraic identity relating the marginal-posterior integrand to the sum of prior-
 weighted class rewards. -/
@@ -330,16 +330,16 @@ theorem expectedReward_eq_integral_bayesMarginalDensity_mul_condValue [Measurabl
 
 /-- Predicate stating that subset `Istar` maximizes the conditional value function `condValue R p`
 among all subsets of `κ`. -/
-def IsBayesOptimalAt (R : Finset κ → κ → ℝ) (p : κ → ℝ) (Istar : Finset κ) : Prop :=
+@[expose] def IsBayesOptimalAt (R : Finset κ → κ → ℝ) (p : κ → ℝ) (Istar : Finset κ) : Prop :=
   ∀ I : Finset κ, condValue R p I ≤ condValue R p Istar
 
 lemma isBayesOptimalAt_def (R : Finset κ → κ → ℝ) (p : κ → ℝ) (Istar : Finset κ) :
-    IsBayesOptimalAt R p Istar = ∀ I : Finset κ, condValue R p I ≤ condValue R p Istar := rfl
+    IsBayesOptimalAt R p Istar = ∀ I : Finset κ, condValue R p I ≤ condValue R p Istar := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isBayesOptimalAt_iff (R : Finset κ → κ → ℝ) (p : κ → ℝ) (Istar : Finset κ) :
     IsBayesOptimalAt R p Istar ↔ ∀ I : Finset κ, condValue R p I ≤ condValue R p Istar :=
-  Iff.rfl
+  by rfl
 
 /-- Pointwise maximization of the conditional value function implies global maximization of the
 expected reward $\bar{V}$. -/
@@ -386,11 +386,11 @@ def mapReward {κ : Type*} [DecidableEq κ] (I : Finset κ) (i : κ) : ℝ :=
   if I = {i} then 1 else 0
 
 lemma mapReward_def {κ : Type*} [DecidableEq κ] (I : Finset κ) :
-    mapReward I = fun i ↦ if I = {i} then 1 else 0 := rfl
+    mapReward I = fun i ↦ if I = {i} then 1 else 0 := by rfl
 
 @[simp, grind =]
 lemma mapReward_apply {κ : Type*} [DecidableEq κ] (I : Finset κ) (i : κ) :
-    mapReward I i = if I = {i} then 1 else 0 := rfl
+    mapReward I i = if I = {i} then 1 else 0 := by rfl
 
 /-- Canonical singleton MAP classifier $\hat{I} = \{(N)\}$ selecting an index attaining the maximum
 posterior probability `orderedDesc p 0`. -/
@@ -398,7 +398,7 @@ noncomputable def mapSingleton {N : ℕ} [NeZero N] (p : Fin N → ℝ) : Finset
   {Tuple.sortDesc p 0}
 
 lemma mapSingleton_def {N : ℕ} [NeZero N] (p : Fin N → ℝ) :
-    mapSingleton p = {Tuple.sortDesc p 0} := rfl
+    mapSingleton p = {Tuple.sortDesc p 0} := by rfl
 
 /-- The MAP classifier always returns a set of cardinality $1$. -/
 lemma card_mapSingleton {N : ℕ} [NeZero N] (p : Fin N → ℝ) :

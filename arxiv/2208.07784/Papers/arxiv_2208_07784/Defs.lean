@@ -39,7 +39,7 @@ Gauss sums for the finite-field flat disk $\mathcal{F} \subseteq F^{2d}$.
 ## Source correspondence
 
 From Doowon Koh, *Restriction estimates for the flat disks over finite fields*
-(`arXiv:2208.07784v1`, `main.tex`):
+(`arXiv:2208.07784v2`, `main.tex`):
 
 - Sec. 1 (`\eqref{DefFlat}`, `\eqref{defFeq}`, $d\sigma$, `\eqref{Duality}`): `flatDisk`,
   `mem_flatDisk_iff`, `flatDiskMeasure`, `flatDiskSurfaceDensity_integral`, `flatDiskExt`,

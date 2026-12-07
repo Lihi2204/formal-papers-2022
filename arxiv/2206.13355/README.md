@@ -1,18 +1,20 @@
-# Formalization of `arXiv:2206.13355v1`
+# Formalization of `arXiv:2206.13355v2`
 
-Lean 4 formalization of **Tung Nguyen, Sang T. Truong, and Jeffrey Uhlmann**, *"A Simple and Scalable Tensor Completion Algorithm via Latent Invariant Constraint for Recommendation System"*, [`arXiv:2206.13355v1`](https://arxiv.org/abs/2206.13355).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Tung Nguyen, Sang T. Truong, and Jeffrey Uhlmann**, *"A Simple and Scalable Tensor Completion Algorithm via Latent Invariant Constraint for Recommendation System"*, [`arXiv:2206.13355v2`](https://arxiv.org/abs/2206.13355).
 
 ## Scope
 
-All mathematical definitions, algorithms, theorems, and corollaries in Sections 3 and 4 of `arXiv:2206.13355v1` are formalized in Lean 4 with zero `sorry`s. Section 5 of the paper reports empirical experiments and benchmark comparisons (`MovieLens10M`, `MovieLens1M`, `Jester-2` RMSE/MAE plots), which contain no mathematical theorems and are out of scope.
+All mathematical definitions, algorithms, theorems, and corollaries in Sections 3 and 4 of `arXiv:2206.13355v2` are formalized in Lean 4 with zero `sorry`s. Section 5 of the paper reports empirical experiments and benchmark comparisons (`MovieLens10M`, `MovieLens1M`, `Jester-2` RMSE/MAE plots), which contain no mathematical theorems and are out of scope.
 
 Following the paper's primary convention (Section 3.1 `main.tex:123` sentence 2, Example $D = 3, k = 1$ in Eq. (4) at `main.tex:130–135`, Theorem 4 with $k = D - 1$, Definition 3, Corollaries 1 and 3 with $D = 3, k = 2$, and Section 5.2), `SubtensorIdx I k` indexes $k$-dimensional subtensors having $k$ free (`none`) modes and $D - k$ fixed (`some`) modes (note that `main.tex:123` sentence 1 and `main.tex:272` accidentally write "$k$ non-null" in prose).
 
-One mathematical discrepancy in Section 3.3.3 (`Theorem 4`) and Section 4 (`Corollaries 1–3`) of `arXiv:2206.13355v1` — the necessity of slice-wide consensus support (`IsSliceConsensusOrdered`) — is resolved with a machine-checked counterexample, universal disproofs (`theorem4_unguarded_false` and `corollary2_unguarded_false`), and repaired statements documented under [`## Formalization Notes`](#formalization-notes) below.
+One mathematical discrepancy in Section 3.3.3 (`Theorem 4`) and Section 4 (`Corollaries 1–3`) of `arXiv:2206.13355v2` — the necessity of slice-wide consensus support (`IsSliceConsensusOrdered`) — is resolved with a machine-checked counterexample, universal disproofs (`theorem4_unguarded_false` and `corollary2_unguarded_false`), and repaired statements documented under [`## Formalization Notes`](#formalization-notes) below.
 
 ## Formalization Notes
 
-1. **Slice-Wide Consensus Support in Theorem 4 and Corollaries 1–3 (`main.tex:324–407`, `arXiv:2206.13355v1`)**:
+1. **Slice-Wide Consensus Support in Theorem 4 and Corollaries 1–3 (`main.tex:324–407`, `arXiv:2206.13355v2`)**:
    - **Original statement**: Theorem 4 (`main.tex:324–351`) and Corollaries 1–3 (`main.tex:362–407`) assume only that $A$ is strictly positive on observed entries, fully supported, and that the set $I_\gamma^{\mathrm{obs}}$ of observed slices strictly ordered according to $\gamma$ is nonempty, concluding that every unobserved slice $i \in I_\gamma^{\mathrm{unobs}}$ satisfies $\tilde{A}[i, \gamma_{d_a}] < \tilde{A}[i, \gamma_{d_b}]$ for $a < b$ under $\tilde{A} = \mathrm{TCA}(A, D - 1)$. (In Corollary 1, `main.tex:363` writes $[u, p] \in I_{\gamma_f}^{\mathrm{obs}}$ as a notation slip for $I_{\gamma_f}^{\mathrm{unobs}}$ when applying Theorem 4; we formalize both the observed case `rs3D_obs_feature_ordering` and the unobserved case `rs3D_unobs_feature_ordering`.)
    - **Why the extra hypothesis is needed**: In the proof (Eq. (23), `main.tex:341–344`), the subtensor normalization constraint
      $$\prod_{[i, \gamma_{d_l}] \in A[\emptyset, \gamma_{d_l}]^{\mathrm{obs}}} A'[i, \gamma_{d_l}] = 1$$
@@ -58,9 +60,9 @@ One mathematical discrepancy in Section 3.3.3 (`Theorem 4`) and Section 4 (`Coro
 
 - **Title**: *A Simple and Scalable Tensor Completion Algorithm via Latent Invariant Constraint for Recommendation System*
 - **Authors / Creators**: Tung Nguyen, Sang T. Truong, Jeffrey Uhlmann
-- **Source Preprint**: [`arXiv:2206.13355v1`](https://arxiv.org/abs/2206.13355) (`cs.IR`, submitted 27 June 2022, updated 3 July 2022)
+- **Source Preprint**: [`arXiv:2206.13355v2`](https://arxiv.org/abs/2206.13355) (`cs.IR`, submitted 27 June 2022, updated 3 July 2022)
 - **Copyright Notice**: Copyright © 2022 Tung Nguyen, Sang T. Truong, Jeffrey Uhlmann
 - **License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([Legal Code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Pursuant to Section 5 of the CC BY 4.0 license, the original work and this adapted formalization are provided "as-is" without warranties or representations of any kind.
-- **Adaptation & Modification Notice**: This directory contains an AI-generated Lean 4 formalization and accompanying documentation adapted from `arXiv:2206.13355v1`. Mathematical statements and proofs from Sections 3–4 were translated into Lean 4, with the slice-consensus refinement for Theorem 4 and Corollaries 1–3 documented under Formalization Notes above.
+- **Adaptation & Modification Notice**: This directory contains an AI-generated Lean 4 formalization and accompanying documentation adapted from `arXiv:2206.13355v2`. Mathematical statements and proofs from Sections 3–4 were translated into Lean 4, with the slice-consensus refinement for Theorem 4 and Corollaries 1–3 documented under Formalization Notes above.
 - **Non-Endorsement**: No endorsement of this formalization by Tung Nguyen, Sang T. Truong, Jeffrey Uhlmann, or arXiv is implied.

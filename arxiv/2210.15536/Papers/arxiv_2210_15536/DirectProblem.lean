@@ -59,22 +59,21 @@ constructs the symmetric Weyl matrix $\mathbf{M}(\rho^2)$.
 
 ## Source correspondence
 
-* `Weyl3.tex` (`\section{Solution of the direct problem}`,
-  ): `directSystemMatrix`, `directRhs`,
+* `Weyl3.tex` (`\section{Solution of the direct problem}`): `directSystemMatrix`, `directRhs`,
   `mulVec_directSystemMatrix_of_lt`, `mulVec_directSystemMatrix_last`,
   `isWeylMatrixAt_iff_directSystem`, `edgeSin_end_ne_zero_of_sq_im_ne_zero`,
   `mulVec_directSystemMatrix_eq_zero_iff`, `isUnit_directSystemMatrix`,
   `isUnit_det_directSystemMatrix`, `weylMatrix`, `directSystemMatrix_mulVec_weylMatrix_row`,
   `isWeylMatrixAt_weylMatrix`, `eq_weylMatrix_of_isWeylMatrixAt`, `isSymm_weylMatrix`,
   `dirichletToNeumann_weylMatrix_canonical`, `dirichletToNeumann_of_isGraphSolution_canonical`.
-* `Weyl3.tex` (`\eqref{AM1}`, first-row linear system):
+* `Weyl3.tex` (Eq. (5.1), first-row linear system):
   `directRhs_first_row_zero`, `directRhs_first_row_mid`, `directRhs_first_row_last`,
   `directRhs_first_row_eq`, `directSystem_first_row`.
-* `Weyl3.tex` (`\eqref{AMi}`, interior-row linear systems):
+* `Weyl3.tex` (Eq. (5.2), interior-row linear systems):
   `directRhs_interior_row_pred`, `directRhs_interior_row_sub_one`,
   `directRhs_interior_row_self`, `directRhs_interior_row_other`,
   `directRhs_interior_row_last`, `directRhs_interior_row_eq`, `directSystem_interior_row`.
-* `Weyl3.tex` (`\eqref{AMM}`, last-row linear system):
+* `Weyl3.tex` (Eq. (5.3), last-row linear system):
   `directRhs_last_row_penult`, `directRhs_last_row_lt`, `directRhs_last_row_last`,
   `directRhs_last_row_eq`, `directSystem_last_row`.
 
@@ -115,8 +114,7 @@ theorem directSystemMatrix_def {M : ℕ} (G : StarGraphData M) (ρ : ℂ) :
         else if j.val = r.val + 1 then -edgeSin G j ρ (G.L j)
         else 0
       else
-        edgeSinDeriv G j ρ (G.L j) := by
-  rfl
+        edgeSinDeriv G j ρ (G.L j) := by rfl
 
 /-- Entry $(r, j)$ of the direct-problem system matrix $\mathbf{A}(\rho)$. -/
 @[simp] theorem directSystemMatrix_apply {M : ℕ} (G : StarGraphData M) (ρ : ℂ) (r j : Fin M) :
@@ -126,8 +124,7 @@ theorem directSystemMatrix_def {M : ℕ} (G : StarGraphData M) (ρ : ℂ) :
         else if j.val = r.val + 1 then -edgeSin G j ρ (G.L j)
         else 0
       else
-        edgeSinDeriv G j ρ (G.L j) := by
-  rfl
+        edgeSinDeriv G j ρ (G.L j) := by rfl
 
 /-- Entry of $\mathbf{A}(\rho)$ in a continuity row $r$ ($r + 1 < M$). -/
 theorem directSystemMatrix_apply_of_lt {M : ℕ} (G : StarGraphData M) (ρ : ℂ) {r : Fin M}
@@ -136,13 +133,13 @@ theorem directSystemMatrix_apply_of_lt {M : ℕ} (G : StarGraphData M) (ρ : ℂ
       if j = r then edgeSin G r ρ (G.L r)
       else if j.val = r.val + 1 then -edgeSin G j ρ (G.L j)
       else 0 := by
-  simp [hr]
+  rw [directSystemMatrix_apply G ρ]; simp [hr]
 
 /-- Diagonal entry $S_r(\rho, L_r)$ of $\mathbf{A}(\rho)$ in row $r$ ($r + 1 < M$). -/
 theorem directSystemMatrix_apply_diag {M : ℕ} (G : StarGraphData M) (ρ : ℂ) {r : Fin M}
     (hr : r.val + 1 < M) :
     directSystemMatrix G ρ r r = edgeSin G r ρ (G.L r) := by
-  simp [hr]
+  rw [directSystemMatrix_apply G ρ]; simp [hr]
 
 /-- Superdiagonal entry $-S_{r+1}(\rho, L_{r+1})$ of $\mathbf{A}(\rho)$ in row $r$ ($r + 1 < M$). -/
 theorem directSystemMatrix_apply_superdiag {M : ℕ} (G : StarGraphData M) (ρ : ℂ) {r : Fin M}
@@ -158,7 +155,7 @@ theorem directSystemMatrix_apply_superdiag {M : ℕ} (G : StarGraphData M) (ρ :
 theorem directSystemMatrix_apply_eq_zero {M : ℕ} (G : StarGraphData M) (ρ : ℂ) {r j : Fin M}
     (hr : r.val + 1 < M) (hjr : j ≠ r) (hsucc : j.val ≠ r.val + 1) :
     directSystemMatrix G ρ r j = 0 := by
-  simp [hr, hjr, hsucc]
+  rw [directSystemMatrix_apply G ρ]; simp [hr, hjr, hsucc]
 
 /-- Entry $S'_j(\rho, L_j)$ of $\mathbf{A}(\rho)$ in the final Kirchhoff–Neumann row
 ($r + 1 = M$). -/
@@ -166,7 +163,7 @@ theorem directSystemMatrix_apply_last {M : ℕ} (G : StarGraphData M) (ρ : ℂ)
     (hr : r.val + 1 = M) (j : Fin M) :
     directSystemMatrix G ρ r j = edgeSinDeriv G j ρ (G.L j) := by
   have hnot : ¬ (r.val + 1 < M) := by omega
-  simp [hnot]
+  rw [directSystemMatrix_apply G ρ]; simp [hnot]
 
 /-- Action of a continuity row $r$ ($r + 1 < M$) of $\mathbf{A}(\rho)$ on a vector $c$:
 $(\mathbf{A}(\rho) c)_r = S_r(\rho, L_r) c_r - S_{r+1}(\rho, L_{r+1}) c_{r+1}$. -/
@@ -219,8 +216,7 @@ theorem directRhs_def {M : ℕ} (G : StarGraphData M) (ρ : ℂ) (i : Fin M) :
         (if r.val + 1 = i.val then edgePhi G i ρ (G.L i) else 0) -
           (if r = i then edgePhi G i ρ (G.L i) else 0)
       else
-        -edgePhiDeriv G i ρ (G.L i) := by
-  rfl
+        -edgePhiDeriv G i ρ (G.L i) := by rfl
 
 /-- Entry $r$ of the right-hand side vector $\mathbf{b}_i(\rho)$. -/
 @[simp] theorem directRhs_apply {M : ℕ} (G : StarGraphData M) (ρ : ℂ) (i r : Fin M) :
@@ -229,8 +225,7 @@ theorem directRhs_def {M : ℕ} (G : StarGraphData M) (ρ : ℂ) (i : Fin M) :
         (if r.val + 1 = i.val then edgePhi G i ρ (G.L i) else 0) -
           (if r = i then edgePhi G i ρ (G.L i) else 0)
       else
-        -edgePhiDeriv G i ρ (G.L i) := by
-  rfl
+        -edgePhiDeriv G i ρ (G.L i) := by rfl
 
 /-- Continuity-row entry ($r + 1 < M$) of $\mathbf{b}_i(\rho)$. -/
 theorem directRhs_apply_of_lt {M : ℕ} (G : StarGraphData M) (ρ : ℂ) (i : Fin M) {r : Fin M}
@@ -238,7 +233,7 @@ theorem directRhs_apply_of_lt {M : ℕ} (G : StarGraphData M) (ρ : ℂ) (i : Fi
     directRhs G ρ i r =
       (if r.val + 1 = i.val then edgePhi G i ρ (G.L i) else 0) -
         (if r = i then edgePhi G i ρ (G.L i) else 0) := by
-  simp [hr]
+  rw [directRhs_apply G ρ]; simp [hr]
 
 /-- Final Kirchhoff–Neumann entry ($r + 1 = M$) of $\mathbf{b}_i(\rho)$, equal to
 $-\varphi'_i(\rho, L_i)$. -/
@@ -246,7 +241,7 @@ theorem directRhs_apply_last {M : ℕ} (G : StarGraphData M) (ρ : ℂ) (i : Fin
     (hr : r.val + 1 = M) :
     directRhs G ρ i r = -edgePhiDeriv G i ρ (G.L i) := by
   have hnot : ¬ (r.val + 1 < M) := by omega
-  simp [hnot]
+  rw [directRhs_apply G ρ]; simp [hnot]
 
 /-- First entry $-\varphi_1(\rho, L_1)$ of the first-row right-hand side $\mathbf{b}_1(\rho)$ when
 $M \ge 2$. -/
@@ -316,14 +311,14 @@ theorem directRhs_interior_row_self {M : ℕ} (G : StarGraphData M) (ρ : ℂ) {
     (hiM : i.val + 1 < M) :
     directRhs G ρ i i = -edgePhi G i ρ (G.L i) := by
   have hsucc : i.val + 1 ≠ i.val := by omega
-  simp only [directRhs_apply, hiM, hsucc, ↓reduceIte, zero_sub]
+  simp only [directRhs_apply G ρ, hiM, hsucc, ↓reduceIte, zero_sub]
 
 /-- Vanishing of continuity entries of an interior-row right-hand side $\mathbf{b}_i(\rho)$ away
 from positions $i - 1$ and $i$. -/
 theorem directRhs_interior_row_other {M : ℕ} (G : StarGraphData M) (ρ : ℂ) {i r : Fin M}
     (hrM : r.val + 1 < M) (hri : r.val + 1 ≠ i.val) (hne : r ≠ i) :
     directRhs G ρ i r = 0 := by
-  simp [hrM, hri, hne]
+  rw [directRhs_apply G ρ]; simp [hrM, hri, hne]
 
 /-- Final entry $-\varphi'_i(\rho, L_i)$ of an interior-row right-hand side $\mathbf{b}_i(\rho)$. -/
 theorem directRhs_interior_row_last {M : ℕ} (G : StarGraphData M) (ρ : ℂ) (i : Fin M) :
@@ -640,18 +635,16 @@ def weylMatrix {M : ℕ} (G : StarGraphData M) (ρ : ℂ) : Matrix (Fin M) (Fin 
 /-- Explicit matrix formula for `weylMatrix`. -/
 theorem weylMatrix_def {M : ℕ} (G : StarGraphData M) (ρ : ℂ) :
     weylMatrix G ρ =
-      Matrix.of fun i j ↦ ((directSystemMatrix G ρ)⁻¹.mulVec (directRhs G ρ i)) j := by
-  rfl
+      Matrix.of fun i j ↦ ((directSystemMatrix G ρ)⁻¹.mulVec (directRhs G ρ i)) j := by rfl
 
 /-- Entry $(i, j)$ of the Weyl matrix $\mathbf{M}(\rho^2)$. -/
 @[simp] theorem weylMatrix_apply {M : ℕ} (G : StarGraphData M) (ρ : ℂ) (i j : Fin M) :
-    weylMatrix G ρ i j = ((directSystemMatrix G ρ)⁻¹.mulVec (directRhs G ρ i)) j := by
-  rfl
+    weylMatrix G ρ i j = ((directSystemMatrix G ρ)⁻¹.mulVec (directRhs G ρ i)) j := by rfl
 
 /-- Row $i$ of `weylMatrix G ρ` equals $\mathbf{A}(\rho)^{-1} \mathbf{b}_i(\rho)$. -/
 theorem weylMatrix_row {M : ℕ} (G : StarGraphData M) (ρ : ℂ) (i : Fin M) :
     weylMatrix G ρ i = (directSystemMatrix G ρ)⁻¹.mulVec (directRhs G ρ i) := by
-  ext j; rfl
+  ext j; exact weylMatrix_apply G ρ i j
 
 /-- For $\rho^2 \notin \mathbb{R}$, each row of `weylMatrix G ρ` solves the direct-problem linear
 system $\mathbf{A}(\rho) \overrightarrow{\mathbf{M}}_i(\rho^2) = \mathbf{b}_i(\rho)$. -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. Panayotaros, R. M. Vargas-Magaña, "Water
-   wave problem with inclined walls", arXiv:2205.01585 (v1), https://arxiv.org/abs/2205.01585,
+   wave problem with inclined walls", arXiv:2205.01585 (v2), https://arxiv.org/abs/2205.01585,
    DOI: https://doi.org/10.1016/j.euromechflu.2022.07.008. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -27,7 +27,7 @@ Single-mode spectral truncation and complete $O(\epsilon^{-1})$ fixed-point clas
 self-interaction identities and proof of four distinct equilibria for mode $n = 2$, exact gravity
 rescaling symmetry for the finite-mode spectral ODE system, and truncated Euler free-surface graph
 and wall-avoidance properties, $O(\epsilon^2)$ volume conservation, and wave run-up for
-Panayotaros and Vargas-Magaña, *Water wave problem with inclined walls* (`arXiv:2205.01585v1`),
+Panayotaros and Vargas-Magaña, *Water wave problem with inclined walls* (`arXiv:2205.01585v2`),
 §3.1 and §3.2, proved under standard Lean axioms.
 
 ## Main declarations
@@ -69,7 +69,7 @@ Panayotaros and Vargas-Magaña, *Water wave problem with inclined walls* (`arXiv
 
 ## Formalization Notes
 
-- `Beach-Model-1-May19-2022-Text.tex`, §3.1 (lines 1710--1712, `arXiv:2205.01585v1`): the text
+- `Beach-Model-1-May19-2022-Text.tex`, §3.1 (lines 1710--1712, `arXiv:2205.01585v2`): the text
   claims that solutions of `(3.2)`--`(3.5)` for general `g` are obtained by dividing `t` and `V`
   by `√g` ("i.e. the value of `g`"). While `b(t) = b₁(√g t) / √g`, `a(t) = a₁(√g t)` rescales
   the linearized (`ε = 0`) system, `gravity_rescaling_divide_V_disproof` proves that it fails the

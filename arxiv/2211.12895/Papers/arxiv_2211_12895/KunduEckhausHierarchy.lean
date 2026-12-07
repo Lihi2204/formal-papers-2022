@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr O. Smirnov, Aleksandra A.
    Caplieva, "The vector form of Kundu-Eckhaus equation and its simplest solutions",
-   arXiv:2211.12895 (v1), https://arxiv.org/abs/2211.12895, DOI:
+   arXiv:2211.12895 (v2), https://arxiv.org/abs/2211.12895, DOI:
    https://doi.org/10.13108/2023-15-3-148. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -33,7 +33,7 @@ and trace conservation laws `\partial_z F_1 = \partial_t F_{k+1}` and
 `\partial_z (\mathrm{Tr}\, F_1) = \partial_t (\mathrm{Tr}\, F_{k+1})`, existence of conservation
 potentials `\Phi` and `\widetilde{\phi}`, the Kundu–Eckhaus hierarchy specialization
 `r = \alpha \mathrm{Tr}\, F_1`, `r_k = \alpha \mathrm{Tr}\, F_{k+1}`, and the diagonal
-Kundu–Eckhaus and Manakov reductions for `arXiv:2211.12895v1` under standard Lean axioms.
+Kundu–Eckhaus and Manakov reductions for `arXiv:2211.12895v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ Kundu–Eckhaus and Manakov reductions for `arXiv:2211.12895v1` under standard L
 
 ## Source correspondence
 
-* `manres.tex` (`arXiv:2211.12895v1`):
+* `manres.tex` (`arXiv:2211.12895v2`):
   * Introduction (`\label{eq.Man}`, lines 162–170): `isManakovSolution_isotropic_iff`.
   * Section 2 (`\label{eq.man}`–`\label{eq.mkdv}`, lines 362–383):
     `isHierarchyEquation_one_iff`, `isHierarchyEquation_two_iff`.

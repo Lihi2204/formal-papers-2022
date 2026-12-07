@@ -16,7 +16,7 @@ import Mathlib.Tactic.Ring
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Caroline Namanya, "Pure braid group
-   presentations via longest elements", arXiv:2208.02120v1, https://arxiv.org/abs/2208.02120,
+   presentations via longest elements", arXiv:2208.02120v3, https://arxiv.org/abs/2208.02120,
    DOI: https://doi.org/10.1016/j.jalgebra.2023.02.033. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 # Dihedral Coxeter Types and Non-Generation by Wall Monodromy
 
 This module formalizes Section 3.3 (*Other Coxeter Types*) of Caroline Namanya,
-*Pure braid group presentations via longest elements* (`arXiv:2208.02120v1`), under standard Lean
+*Pure braid group presentations via longest elements* (`arXiv:2208.02120v3`), under standard Lean
 axioms:
 
 1. The dihedral Coxeter matrix `I_n` (`n ≥ 2`), its Artin braid group `B_{I_n}`, its Weyl group

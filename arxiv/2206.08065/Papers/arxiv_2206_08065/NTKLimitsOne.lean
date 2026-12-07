@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stefano Favaro, Sandra Fortini, Stefano
    Peluchetti, "Large-width asymptotics for ReLU neural networks with $\alpha$-Stable
-   initializations", arXiv:2206.08065 (v1), https://arxiv.org/abs/2206.08065. Original paper
+   initializations", arXiv:2206.08065 (v3), https://arxiv.org/abs/2206.08065. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

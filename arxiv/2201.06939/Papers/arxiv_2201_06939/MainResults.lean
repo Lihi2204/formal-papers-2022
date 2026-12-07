@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sai Teja Somu, Vidyanshu Mishra, "On Power
-   Values of Sum of Divisors function in Arithmetic Progressions", arXiv:2201.06939 (v1),
+   Values of Sum of Divisors function in Arithmetic Progressions", arXiv:2201.06939 (v2),
    https://arxiv.org/abs/2201.06939. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import Papers.arxiv_2201_06939.SmoothPowerProducts
 # Power Values of the Sum-of-Divisors Function in Arithmetic Progressions
 
 This module completes the formalization of Sections 1–3 of Sai Teja Somu and Vidyanshu Mishra,
-*"On Power Values of Sum of Divisors function in Arithmetic Progressions"* (`arXiv:2201.06939v1`),
+*"On Power Values of Sum of Divisors function in Arithmetic Progressions"* (`arXiv:2201.06939v2`),
 under standard Lean axioms.
 
 Combining the unconditional Bombieri–Vinogradov lower bound for shifted-smooth primes in arithmetic
@@ -108,7 +108,7 @@ evaluations at $x = 100$.
 
 ## Formalization Notes
 
-In `arXiv:2201.06939v1` (`main.tex`):
+In `arXiv:2201.06939v2` (`main.tex`):
 - Line 179 defines $N(x; a, b, k)$ with the typographical transposition $n \equiv a \bmod b$
   while restricting $0 \le b \le a - 1$ (including $b = 0$ in Table 1 at $(a, b, k) = (7, 0, 2)$);
   `sigmaPowerProgSet` and `sigmaPowerProgCount` formalize the intended congruence

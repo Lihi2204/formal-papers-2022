@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lassi Paunonen, Jukka-Pekka Humaloja, "On
-   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v1),
-   https://arxiv.org/abs/2203.09871v1, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
+   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v2),
+   https://arxiv.org/abs/2203.09871v2, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ injection operators `heatFeedback1D` and `heatOutputInjection1D`, unipotent simi
 `heatStateFeedbackEquiv1D` and `heatOutputInjectionEquiv1D`, stabilized scalar transfer function
 `heatScalarPK1D`, and all Weiss well-posedness and regularity properties of the output-injection
 stabilized system `(A + L C_Λ, B, C_Λ, 0)` on `HeatState1D = lp (fun _ : ℕ ↦ ℂ) 2` for Section 5
-(`lines 785–787, 799–800`) of Paunonen and Humaloja (2022) (`arXiv:2203.09871v1`).
+(`lines 785–787, 799–800`) of Paunonen and Humaloja (2022) (`arXiv:2203.09871v2`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ stabilized system `(A + L C_Λ, B, C_Λ, 0)` on `HeatState1D = lp (fun _ : ℕ �
 
 ## Source correspondence
 
-Compiled source `PauHumCDC22-arXiv-ver2.tex` (`arXiv:2203.09871v1`):
+Compiled source `PauHumCDC22-arXiv-ver2.tex` (`arXiv:2203.09871v2`):
 - Section 5 (`lines 785–787, 799–800`): bounded state-feedback and output-injection stabilization
   and regularity of the 1D Neumann heat equation on $(a, b)$.
 
@@ -48,7 +48,7 @@ Compiled source `PauHumCDC22-arXiv-ver2.tex` (`arXiv:2203.09871v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -61,13 +61,11 @@ private def scalarProj0 : EuclideanSpace ℂ (Fin 1) →L[ℂ] ℂ :=
   EuclideanSpace.proj (𝕜 := ℂ) (0 : Fin 1)
 
 private theorem norm_scalarOne : ‖scalarOne‖ = 1 := by
-  rw [PiLp.norm_eq_of_L2, Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton]
-  simp
+  rw [PiLp.norm_eq_of_L2, Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton]; simp
 
 private theorem integrableOn_Ioc_const {E : Type*} [NormedAddCommGroup E] (T : ℝ) (c : E) :
     IntegrableOn (fun _ : ℝ ↦ c) (Ioc 0 T) volume :=
-  (continuousOn_const.integrableOn_compact isCompact_Icc).mono_set
-    (Ioc_subset_Icc_self : Ioc (0 : ℝ) T ⊆ Icc 0 T)
+  (continuousOn_const.integrableOn_compact isCompact_Icc).mono_set Ioc_subset_Icc_self
 
 private theorem finset_lintegral (s : Finset ℕ) {μ : Measure ℝ} {f : ℕ → ℝ → ℝ≥0∞}
     (hf : ∀ i ∈ s, AEMeasurable (f i) μ) :
@@ -75,11 +73,9 @@ private theorem finset_lintegral (s : Finset ℕ) {μ : Measure ℝ} {f : ℕ �
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih =>
-    have hfa := hf a (Finset.mem_insert_self a s)
-    have hfs : ∀ i ∈ s, AEMeasurable (f i) μ :=
-      fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)
     simp_rw [Finset.sum_insert ha]
-    rw [lintegral_add_left' hfa, ih hfs]
+    rw [lintegral_add_left' (hf a (Finset.mem_insert_self a s)),
+      ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
 
 private theorem finset_aestronglyMeasurable {E : Type*} [NormedAddCommGroup E] (s : Finset ℕ)
     {μ : Measure ℝ} {f : ℕ → ℝ → E} (hf : ∀ i ∈ s, AEStronglyMeasurable (f i) μ) :
@@ -88,8 +84,7 @@ private theorem finset_aestronglyMeasurable {E : Type*} [NormedAddCommGroup E] (
   | empty => simpa using aestronglyMeasurable_const
   | insert a s ha ih =>
     simp_rw [Finset.sum_insert ha]
-    exact (hf a (Finset.mem_insert_self a s)).add
-      (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+    exact (hf a (Finset.mem_insert_self a s)).add (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
 
 /-! ### 1. Shifted Multipliers, Rank-One Gains, and Unipotent Similarity Isomorphisms -/
 
@@ -99,10 +94,11 @@ def shiftedHeatMultiplier (a b : ℝ) (α : ℝ) (hα : 0 < α) (k : ℕ) : ℝ�
 
 theorem shiftedHeatMultiplier_def (a b α : ℝ) (hα : 0 < α) (k : ℕ) :
     shiftedHeatMultiplier a b α hα k =
-      if k = 0 then ⟨α, hα.le⟩ else neumannMultiplier a b k := rfl
+      if k = 0 then ⟨α, hα.le⟩ else neumannMultiplier a b k := by
+  unfold shiftedHeatMultiplier; rfl
 
 @[simp] theorem shiftedHeatMultiplier_zero (a b α : ℝ) (hα : 0 < α) :
-    (shiftedHeatMultiplier a b α hα 0 : ℝ) = α := rfl
+    (shiftedHeatMultiplier a b α hα 0 : ℝ) = α := by unfold shiftedHeatMultiplier; rfl
 
 theorem shiftedHeatMultiplier_ge_alpha {a b α : ℝ} (hα : 0 < α)
     (hα_lt : α < (Real.pi / (b - a)) ^ 2) (k : ℕ) :
@@ -151,10 +147,11 @@ theorem heatModeReal_def (a b wa wb α : ℝ) (k : ℕ) :
     heatModeReal a b wa wb α k =
       if k = 0 then 0
       else -((α * neumannControlWeight a b wa wb k) /
-        (neumannControlWeight a b wa wb 0 * ((neumannMultiplier a b k : ℝ) - α))) := rfl
+        (neumannControlWeight a b wa wb 0 * ((neumannMultiplier a b k : ℝ) - α))) := by
+  unfold heatModeReal; rfl
 
 @[simp] theorem heatModeReal_zero (a b wa wb α : ℝ) :
-    heatModeReal a b wa wb α 0 = 0 := rfl
+    heatModeReal a b wa wb α 0 = 0 := by unfold heatModeReal; rfl
 
 /-- Eigenvector profile $v \in \ell^2(\mathbb{N}; \mathbb{C})$ diagonalizing $A + B K_0$:
 $v_0 = 0$ and $v_k = -\frac{\alpha \beta_k}{\beta_0 (m_k - \alpha)}$ for $k \ge 1$. -/
@@ -196,9 +193,10 @@ def heatStateFeedbackMode (a b : ℝ) (hab : a < b) (ba bb α : ℝ) (hα : 0 < 
 
 @[simp] theorem heatStateFeedbackMode_apply (a b : ℝ) (hab : a < b) (ba bb α : ℝ) (hα : 0 < α)
     (hα_lt : α < (Real.pi / (b - a)) ^ 2) (k : ℕ) :
-    heatStateFeedbackMode a b hab ba bb α hα hα_lt k = (heatModeReal a b ba bb α k : ℂ) := rfl
+    heatStateFeedbackMode a b hab ba bb α hα hα_lt k = (heatModeReal a b ba bb α k : ℂ) := by
+  unfold heatStateFeedbackMode; rfl
 
-@[simp] theorem heatStateFeedbackMode_zero (a b : ℝ) (hab : a < b) (ba bb α : ℝ) (hα : 0 < α)
+theorem heatStateFeedbackMode_zero (a b : ℝ) (hab : a < b) (ba bb α : ℝ) (hα : 0 < α)
     (hα_lt : α < (Real.pi / (b - a)) ^ 2) :
     heatStateFeedbackMode a b hab ba bb α hα hα_lt 0 = 0 := by simp
 
@@ -240,7 +238,8 @@ def heatOutputInjectionFunctional (a b : ℝ) (hab : a < b) (ca cb α : ℝ) (h�
 theorem heatOutputInjectionFunctional_def (a b : ℝ) (hab : a < b) (ca cb α : ℝ) (hα : 0 < α)
     (hα_lt : α < (Real.pi / (b - a)) ^ 2) :
     heatOutputInjectionFunctional a b hab ca cb α hα hα_lt =
-      innerSL ℂ (heatStateFeedbackMode a b hab ca cb α hα hα_lt) := rfl
+      innerSL ℂ (heatStateFeedbackMode a b hab ca cb α hα hα_lt) := by
+  unfold heatOutputInjectionFunctional; rfl
 
 /-- Bounded similarity isomorphism $S_{\mathrm{sim}} : X \simeqL[\mathbb{C}] X$
 ($S_{\mathrm{sim}} x = x + \Phi(x) e_0$). -/
@@ -252,12 +251,16 @@ def heatOutputInjectionEquiv1D (a b : ℝ) (hab : a < b) (ca cb α : ℝ) (hα :
 @[simp] theorem heatOutputInjectionEquiv1D_apply (a b : ℝ) (hab : a < b) (ca cb α : ℝ) (hα : 0 < α)
     (hα_lt : α < (Real.pi / (b - a)) ^ 2) (x : HeatState1D) (k : ℕ) :
     heatOutputInjectionEquiv1D a b hab ca cb α hα hα_lt x k =
-      x k + heatOutputInjectionFunctional a b hab ca cb α hα hα_lt x * heatBasis1D 0 k := rfl
+      x k + heatOutputInjectionFunctional a b hab ca cb α hα hα_lt x * heatBasis1D 0 k := by
+  rw [heatOutputInjectionEquiv1D, rankOnePerturbEquiv_apply, lp.coeFn_add, lp.coeFn_smul]
+  simp [heatOutputInjectionFunctional]
 
 @[simp] theorem heatOutputInjectionEquiv1D_symm_apply (a b : ℝ) (hab : a < b) (ca cb α : ℝ)
     (hα : 0 < α) (hα_lt : α < (Real.pi / (b - a)) ^ 2) (y : HeatState1D) (k : ℕ) :
     (heatOutputInjectionEquiv1D a b hab ca cb α hα hα_lt).symm y k =
-      y k - heatOutputInjectionFunctional a b hab ca cb α hα hα_lt y * heatBasis1D 0 k := rfl
+      y k - heatOutputInjectionFunctional a b hab ca cb α hα hα_lt y * heatBasis1D 0 k := by
+  rw [heatOutputInjectionEquiv1D, rankOnePerturbEquiv_symm_apply, lp.coeFn_sub, lp.coeFn_smul]
+  simp [heatOutputInjectionFunctional]
 
 theorem mem_shiftedHeatGenerator_domain_iff (a b α : ℝ) (hα : 0 < α) (x : HeatState1D) :
     x ∈ (lpDiagGenerator (shiftedHeatMultiplier a b α hα)).domain ↔
@@ -343,7 +346,8 @@ theorem heatScalarPK1D_def (a b ba bb ca cb α : ℝ) (lambda : ℂ) :
           ∑' k : ℕ, if k = 0 then 0
             else (dirichletObsWeight a b ca cb k : ℂ) *
               ((neumannControlWeight a b ba bb k : ℂ) *
-                (lambda + (neumannMultiplier a b k : ℂ))⁻¹) := rfl
+                (lambda + (neumannMultiplier a b k : ℂ))⁻¹) := by
+  unfold heatScalarPK1D; rfl
 
 /-! ### 2. Observation and Algebraic Identities for the Output-Injection Similarity -/
 
@@ -358,7 +362,8 @@ theorem heatModeReal_shifted_rel {a b ca cb α : ℝ} (hab : a < b) (hca : ca + 
       (if k = 0 then -α else 0) +
         (shiftedHeatMultiplier a b α hα k : ℝ) * heatModeReal a b ca cb α k := by
   have hγ0 : dirichletObsWeight a b ca cb 0 ≠ 0 := dirichletObsWeight_zero_ne_zero hab hca
-  have hw_eq (j : ℕ) : neumannControlWeight a b ca cb j = dirichletObsWeight a b ca cb j := rfl
+  have hw_eq (j : ℕ) : neumannControlWeight a b ca cb j = dirichletObsWeight a b ca cb j :=
+    (neumannControlWeight_def a b ca cb j).trans (dirichletObsWeight_def a b ca cb j).symm
   by_cases hk : k = 0
   · subst hk
     simp only [heatModeReal_zero, mul_zero, add_zero, ↓reduceIte]
@@ -406,7 +411,7 @@ theorem heatObsLambda1D_eL_eq (a b : ℝ) (hab : a < b) (ca cb α : ℝ) (hα : 
             heatOutputInjectionFunctional a b hab ca cb α hα hα_lt z) • scalarOne := by
   let eL := (heatOutputInjectionEquiv1D a b hab ca cb α hα hα_lt).symm
   let phiL := heatOutputInjectionFunctional a b hab ca cb α hα hα_lt
-  have hval : eL z = z - phiL z • heatBasis1D 0 := rfl
+  have hval : eL z = z - phiL z • heatBasis1D 0 := rankOnePerturbEquiv_symm_apply _ _ _ z
   have hze : eL z ∈ (heatObsLambda1D a b hab ca cb).domain := by
     rw [hval]
     exact (heatObsLambda1D a b hab ca cb).domain.sub_mem hz
@@ -415,7 +420,7 @@ theorem heatObsLambda1D_eL_eq (a b : ℝ) (hab : a < b) (ca cb α : ℝ) (hα : 
   refine ⟨hze, ?_⟩
   have hsub : (⟨eL z, hze⟩ : (heatObsLambda1D a b hab ca cb).domain) =
       ⟨z, hz⟩ - phiL z • ⟨heatBasis1D 0, heatBasis1D_zero_mem_obsLambda_domain a b hab ca cb⟩ :=
-    Subtype.ext rfl
+    Subtype.ext hval
   rw [hsub, (heatObsLambda1D a b hab ca cb).map_sub, (heatObsLambda1D a b hab ca cb).map_smul,
     heatObsLambda1D_heatBasis1D_zero, smul_smul, mul_comm]
 
@@ -706,7 +711,8 @@ theorem heatOutputInjectionInputMap1D_def (a b : ℝ) (hab : a < b) (ba bb ca cb
     (u : ℝ → EuclideanSpace ℂ (Fin 1)) :
     heatOutputInjectionInputMap1D a b hab ba bb ca cb α hα hα_lt t u =
       (heatOutputInjectionEquiv1D a b hab ca cb α hα hα_lt).symm
-        ((heatOutputInjectionDiagChannel1D a b hab ba bb ca cb α hα).inputMap t u) := rfl
+        ((heatOutputInjectionDiagChannel1D a b hab ba bb ca cb α hα).inputMap t u) := by
+  unfold heatOutputInjectionInputMap1D; rfl
 
 /-- Output $L^2_{\mathrm{loc}}$ regularity, unit-interval $L^2$ admissibility, and weak PDE
 integral identity against $\phi \in D(A^*)$ for `heatOutputInjectionInputMap1D`. -/
@@ -959,18 +965,19 @@ theorem heatOutputInjectionInputMap_obs_weak (a b : ℝ) (hab : a < b) (ba bb ca
         dsimp only [U1]; ring
     have hphiL_weak : starRingEnd ℂ (phiL (z t)) =
         ∫ s in Ioc 0 t, ∑' k : ℕ, G_k k s := by
-      have hconj_phi : starRingEnd ℂ (phiL (z t)) = ∑' k : ℕ, starRingEnd ℂ (z t k) * (vR k : ℂ) :=
-        by
-          change starRingEnd ℂ ⟪heatStateFeedbackMode a b hab ca cb α hα hα_lt, z t⟫_ℂ = _
-          rw [inner_conj_symm, lp.inner_eq_tsum]
-          refine tsum_congr fun k ↦ ?_
-          rw [RCLike.inner_apply, heatStateFeedbackMode_apply, mul_comm]
+      have hconj_phi : starRingEnd ℂ (phiL (z t)) =
+          ∑' k : ℕ, starRingEnd ℂ (z t k) * (vR k : ℂ) := by
+        change starRingEnd ℂ ⟪heatStateFeedbackMode a b hab ca cb α hα hα_lt, z t⟫_ℂ = _
+        rw [inner_conj_symm, lp.inner_eq_tsum]
+        refine tsum_congr fun k ↦ ?_
+        rw [RCLike.inner_apply, heatStateFeedbackMode_apply, mul_comm]
       rw [hconj_phi, tsum_congr hmode_weak]
       exact integral_tsum_of_summable_integral_norm hGk_int hGk_sum
     have h_lhs_split : ⟪PhiL t u, (phi : HeatState1D)⟫_ℂ =
         ⟪z t, (phi : HeatState1D)⟫_ℂ - starRingEnd ℂ (phiL (z t)) * (phi : HeatState1D) 0 := by
-      change ⟪z t - phiL (z t) • heatBasis1D 0, (phi : HeatState1D)⟫_ℂ = _
-      rw [inner_sub_left, inner_smul_left, inner_heatBasis1D_left]
+      have hsub : PhiL t u = z t - phiL (z t) • heatBasis1D 0 :=
+        rankOnePerturbEquiv_symm_apply _ _ _ (z t)
+      rw [hsub, inner_sub_left, inner_smul_left, inner_heatBasis1D_left]
     rw [h_lhs_split, hw_diag, hphiL_weak, ← integral_mul_const]
     have hi_diag : IntegrableOn
         (fun s ↦ ⟪z s, ((lpDiagSemigroup mK).complexGenerator
@@ -1066,8 +1073,10 @@ theorem heatOutputInjectionInputMap_obs_weak (a b : ℝ) (hab : a < b) (ba bb ca
         neumannMultiplier_zero, NNReal.coe_zero, Complex.ofReal_zero, neg_zero, zero_mul]
     have hPhi_adj : ⟪PhiL s u, sys.generator.adjoint phi⟫_ℂ =
         ⟪z s, sys.generator.adjoint phi⟫_ℂ := by
-      change ⟪z s - phiL (z s) • heatBasis1D 0, sys.generator.adjoint phi⟫_ℂ = _
-      rw [inner_sub_left, inner_smul_left, inner_heatBasis1D_left, hadj_zero, mul_zero, sub_zero]
+      have hsub : PhiL s u = z s - phiL (z s) • heatBasis1D 0 :=
+        rankOnePerturbEquiv_symm_apply _ _ _ (z s)
+      rw [hsub, inner_sub_left, inner_smul_left, inner_heatBasis1D_left, hadj_zero, mul_zero,
+        sub_zero]
     have h1 : ⟪z s, ((lpDiagSemigroup mK).complexGenerator
         (lpDiagSemigroup_isComplexLinear mK)).adjoint phiK⟫_ℂ =
         ⟪PhiL s u, sys.generator.adjoint phi⟫_ℂ -
@@ -1395,14 +1404,10 @@ theorem heatTransferFunPL1D_spec (a b : ℝ) (hab : a < b) (ba bb ca cb α : ℝ
         (lambda + (neumannMultiplier a b k : ℂ))⁻¹ * u0 0 := by
     have hk0 := hmode k
     simp only [hk, ↓reduceIte, add_zero] at hk0
-    calc x_lam k
-        = (lambda + (neumannMultiplier a b k : ℂ))⁻¹ *
-            ((lambda + (neumannMultiplier a b k : ℂ)) * x_lam k) :=
-          (inv_mul_cancel_left₀ (hne_k k hk) _).symm
-      _ = (lambda + (neumannMultiplier a b k : ℂ))⁻¹ *
-            ((neumannControlWeight a b ba bb k : ℂ) * u0 0) := by rw [hk0]
-      _ = (neumannControlWeight a b ba bb k : ℂ) *
-            (lambda + (neumannMultiplier a b k : ℂ))⁻¹ * u0 0 := by ring
+    have h1 : x_lam k = (lambda + (neumannMultiplier a b k : ℂ))⁻¹ *
+        ((lambda + (neumannMultiplier a b k : ℂ)) * x_lam k) :=
+      (inv_mul_cancel_left₀ (hne_k k hk) _).symm
+    rw [h1, hk0]; ring
   let S_tail : ℂ := ∑' k : ℕ, if k = 0 then 0
     else (dirichletObsWeight a b ca cb k : ℂ) *
       ((neumannControlWeight a b ba bb k : ℂ) * (lambda + (neumannMultiplier a b k : ℂ))⁻¹)
@@ -1420,8 +1425,7 @@ theorem heatTransferFunPL1D_spec (a b : ℝ) (hab : a < b) (ba bb ca cb α : ℝ
   have hy_decomp : y_lam 0 = (dirichletObsWeight a b ca cb 0 : ℂ) * x_lam 0 + S_tail * u0 0 := by
     dsimp only [y_lam]
     rw [heatObsLambda1D_apply_zero, (summable_dirichletObsWeight_mul hab ca cb hx).tsum_eq_zero_add]
-    congr 1
-    dsimp only [S_tail]
+    congr 1; dsimp only [S_tail]
     rw [hsum_tail.tsum_eq_zero_add]
     simp only [↓reduceIte, zero_add, ← tsum_mul_right]
     exact tsum_congr fun k ↦ by
@@ -1438,11 +1442,9 @@ theorem heatTransferFunPL1D_spec (a b : ℝ) (hab : a < b) (ba bb ca cb α : ℝ
       _ = (((dirichletObsWeight a b ca cb 0 * neumannControlWeight a b ba bb 0 : ℝ) : ℂ) +
             lambda * S_tail) * u0 0 := by rw [hx0_eq]; ring
   have hylam_val : y_lam 0 = heatScalarPK1D a b ba bb ca cb α lambda * u0 0 := by
-    calc y_lam 0
-        = (lambda + (α : ℂ))⁻¹ * ((lambda + (α : ℂ)) * y_lam 0) :=
-          (inv_mul_cancel_left₀ hne_alpha _).symm
-      _ = heatScalarPK1D a b ba bb ca cb α lambda * u0 0 := by
-          rw [hmul_ylam]; dsimp only [heatScalarPK1D, S_tail]; ring
+    have h1 := congrArg ((lambda + (α : ℂ))⁻¹ * ·) hmul_ylam
+    rw [inv_mul_cancel_left₀ hne_alpha] at h1
+    rw [h1]; dsimp only [heatScalarPK1D, S_tail]; ring
   refine PiLp.ext fun i ↦ ?_
   rw [Fin.eq_zero i]
   have hf0 : (heatRegularSystem1D a b hab ba bb ca cb).feedthrough u0 = 0 := rfl
@@ -1489,10 +1491,8 @@ theorem heatScalarPK1D_tendsto_zero (a b : ℝ) (hab : a < b) (ba bb ca cb α : 
       (neumannControlWeight a b ba bb) (by have hlen := sub_pos.mpr hab; positivity)
       (abs_neumannControlWeight_le hab ba bb)).congr fun r ↦ tsum_congr fun k ↦ ?_
     by_cases hk : k = 0 <;> simp [γ_tail, hk]
-  let c0_pk : ℂ :=
-    ((dirichletObsWeight a b ca cb 0 * neumannControlWeight a b ba bb 0 : ℝ) : ℂ)
+  let c0_pk : ℂ := ((dirichletObsWeight a b ca cb 0 * neumannControlWeight a b ba bb 0 : ℝ) : ℂ)
   have htot := ((tendsto_const_nhds (x := c0_pk)).mul hinv).add (hratio.mul htsum)
-  dsimp only [heatScalarPK1D]
-  simpa only [c0_pk, mul_zero, one_mul, add_zero] using htot
+  dsimp only [heatScalarPK1D]; simpa only [c0_pk, mul_zero, one_mul, add_zero] using htot
 
 end Papers.arxiv_2203_09871

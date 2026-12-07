@@ -1,5 +1,7 @@
 # An error estimate for the Gauss-Jacobi-Lobatto quadrature rule
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Concetta Laurita, *"An error estimate for the Gauss-Jacobi-Lobatto quadrature rule"* (`arXiv:2201.08454v1`).
 
 All definitions, intermediate inequalities, node–weight comparisons, quadrature error estimates, and sharpness counterexamples in this formalization are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero unproved axioms.

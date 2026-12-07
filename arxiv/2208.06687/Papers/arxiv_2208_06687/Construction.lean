@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tillmann Miltzow, Miloš Stojaković,
-   "Avoider-Enforcer Game is NP-hard", arXiv:2208.06687 (v1), https://arxiv.org/abs/2208.06687.
+   "Avoider-Enforcer Game is NP-hard", arXiv:2208.06687 (v2), https://arxiv.org/abs/2208.06687.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -58,7 +58,7 @@ Formalizes the polynomial-time reduction construction and intra-box precedence r
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2208.06687v1`), Section `\label{sec:NP}`
+- `main.tex` (`arXiv:2208.06687v2`), Section `\label{sec:NP}`
   (Construction and Lemma `\label{lem:validStrategies}`, lines 218–287).
 
 ## Formalization Notes

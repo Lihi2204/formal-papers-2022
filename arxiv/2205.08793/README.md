@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2205.08793v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tipaluck Krityakierne and Thotsaporn Aek Thanatipanonda, *"No Feedback? No Worries! The art of guessing the right card"* (`arXiv:2205.08793v1`, compiled source `card2.tex`), isolated inside `namespace Papers.arxiv_2205_08793` and exported via `Papers/arxiv_2205_08793.lean`.
 
 ## Formalization Notes

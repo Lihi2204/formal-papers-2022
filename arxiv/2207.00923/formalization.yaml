@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2207.00923"
     source_category: "arxiv"
     arxiv: "2207.00923"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.1142/S1793042123500665"
     venue: "international journal of number theory 2023"
 

@@ -17,7 +17,7 @@ import Mathlib.Tactic.Ring
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Caroline Namanya, "Pure braid group
-   presentations via longest elements", arXiv:2208.02120v1, https://arxiv.org/abs/2208.02120,
+   presentations via longest elements", arXiv:2208.02120v3, https://arxiv.org/abs/2208.02120,
    DOI: https://doi.org/10.1016/j.jalgebra.2023.02.033. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Double-Index Reindexing Presentation and Literal-Statement Disproof
 
 This module formalizes Corollary `\ref{07 of 15 may 2022}` of Caroline Namanya, *Pure braid group
-presentations via longest elements* (`arXiv:2208.02120v1`):
+presentations via longest elements* (`arXiv:2208.02120v3`):
 
 1. **Sharp Repair (`DoubleIndexGroup n`)**:
    Reindexing connected subgraphs `[i, j - 1]` by pairs `1 ≤ i < j ≤ n + 1` with the repaired

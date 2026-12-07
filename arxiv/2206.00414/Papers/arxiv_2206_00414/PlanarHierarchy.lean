@@ -51,14 +51,14 @@ Within `Papers.arxiv_2206_00414`:
 
 ## Source correspondence (`arXiv:2206.00414v2`, `arxiv-2.tex`)
 
-* `\label{Pnms1}`–`\label{Pnms5}`, `\label{P1mc}`.
+* Eqs. (B.23)–(B.29), Eq. (B.12).
 
 ## Formalization Notes
 
-* `\label{Pnms2}` (`arxiv-2.tex:868–886`): literal exponent `a = \frac{m(n-1)-1}{m(n+1)-1}` for
+* Eq. (B.24) (`arxiv-2.tex:868–886`): literal exponent `a = \frac{m(n-1)-1}{m(n+1)-1}` for
   `B = \nabla^2 u` is false (`not_planar_interp_exponent_literal`); exact exponent is
-  `a = \frac{m(n-1)-1}{m(N-2)}` (`planar_interp_exponent_exact`), recovering `\label{Pnms5}`/`P2g`.
-* `\label{P2d1}`, `\label{P1mc}` (`arxiv-2.tex:373,799`): the `m \to \infty` `H^2`-based derivation
+  `a = \frac{m(n-1)-1}{m(N-2)}` (`planar_interp_exponent_exact`), recovering Eqs. (B.29) and (6.10).
+* Eqs. (6.6) and (B.12) (`arxiv-2.tex:373,799`): the `m \to \infty` `H^2`-based derivation
   fails (`not_exists_unitSupNorm_grad_le_h2_planar`), but 2D Agmon on `\nabla u` yields
   `\|\nabla u\|_\infty \le C P_{3,1}^{3/4} P_{1,1}^{1/4}` and the parameter-only bounds below.
 -/
@@ -201,10 +201,10 @@ private lemma tendsto_add_rpow_atTop {a e : ℝ} (ha : 0 < a) {g : ℝ → ℝ}
   ((Real.continuousAt_rpow_const a e (Or.inl ha.ne')).tendsto).comp
     (by simpa only [add_zero] using tendsto_const_nhds.add hg)
 private lemma tendsto_l4_init_rpow (P : DimensionlessITT) (c e : ℝ) :
-    Tendsto (fun T : ℝ ↦ (P.activityParam ^ 2 + c / (P.Re_β * T)) ^ e)
+    Tendsto (fun T : ℝ ↦ (P.activityParam ^ 2 + c / (P.Reβ * T)) ^ e)
       atTop (𝓝 ((P.activityParam ^ 2) ^ e)) :=
   tendsto_add_rpow_atTop (sq_pos_of_pos P.activityParam_pos)
-    (by simpa only [div_div] using tendsto_div_atTop_zero (c / P.Re_β))
+    (by simpa only [div_div] using tendsto_div_atTop_zero (c / P.Reβ))
 private lemma limsup_timeAvg_le_of_tendsto {F B : ℝ → ℝ} {L : ℝ}
     (hnn : ∀ {T : ℝ}, 0 < T → 0 ≤ F T) (hle : ∀ {T : ℝ}, 0 < T → F T ≤ B T)
     (hlim : Tendsto B atTop (𝓝 L)) : limsup F atTop ≤ L :=
@@ -293,7 +293,7 @@ private lemma continuousOn_planarNormP {P : DimensionlessITT} {U : Set ℝ} (hU 
 /-! ### 2. Erratum Disproof and Exact Gagliardo–Nirenberg Exponent -/
 
 /-- Counterexample refuting the literal printed exponent `a = \frac{m(n-1)-1}{m(n+1)-1}` in
-`\label{Pnms2}` (`arxiv-2.tex:868–886`) at `n = 2, m = 2, N = 3`, where `16 / 19 \ne 1`. -/
+Eq. (B.24) (`arxiv-2.tex:868–886`) at `n = 2, m = 2, N = 3`, where `16 / 19 \ne 1`. -/
 theorem not_planar_interp_exponent_literal :
     ∃ (n m N : ℕ), 2 ≤ n ∧ 1 ≤ m ∧ ((N : ℝ) > n + 1 - 1 / m) ∧
       let a_lit : ℝ := ((m : ℝ) * (n - 1) - 1) / (m * (n + 1) - 1)
@@ -303,7 +303,7 @@ theorem not_planar_interp_exponent_literal :
 
 /-- Exact Gagliardo–Nirenberg interpolation exponent for `\nabla^{n-2}(\nabla^2 u)` between
 `\nabla^{N-2}(\nabla^2 u)` and `\nabla^2 u` (`N > n + 1 - 1/m`), restoring the unit exponent on
-`P_{2,1}` in `\label{Pnms4}`. -/
+`P_{2,1}` in Eqs. (B.26)–(B.28). -/
 theorem planar_interp_exponent_exact {n m N : ℕ} (hn : 2 ≤ n) (hm : 1 ≤ m)
     (hN : (n : ℝ) + 1 - 1 / m < N) :
     let a : ℝ := ((m : ℝ) * (n - 1) - 1) / (m * (N - 2))
@@ -331,7 +331,7 @@ theorem planar_interp_exponent_exact {n m N : ℕ} (hn : 2 ≤ n) (hm : 1 ≤ m)
     h1a_pos, ?_⟩
   rw [hnum, div_self h1a_pos.ne']
 
-/-! ### 3. Pointwise `P_{n,m}` Interpolation (`n \ge 2`, `\label{Pnms1}`–`\label{Pnms4}`) -/
+/-! ### 3. Pointwise `P_{n,m}` Interpolation (`n \ge 2`, Eqs. (B.23)–(B.28)) -/
 
 /-- Pointwise 2D `L^{2m}` interpolation for `\|\nabla^n u\|_{2m}` (`n \ge 2`,
 `m \ge 1`) between `H_{n+1}` and `H_2`. -/
@@ -519,7 +519,7 @@ private lemma planarNormP_higher_le_aux {n m : ℕ} (hn : 2 ≤ n) (hm : 1 ≤ m
   rw [he1, he2, ← mul_assoc]
 
 /-- Pointwise `P_{n,m}` interpolation bound
-(`n \ge 2`, `m \ge 2`, `\label{Pnms3}`–`\label{Pnms4}`). -/
+(`n \ge 2`, `m \ge 2`, Eqs. (B.25)–(B.28)). -/
 theorem exists_planarNormP_higher_le {n m : ℕ} (hn : 2 ≤ n) (hm : 2 ≤ m) :
     ∃ C > 0, ∀ u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2),
       IsSpatiallyPeriodic 1 u → ContDiff ℝ (n + 1) u →
@@ -531,7 +531,7 @@ theorem exists_planarNormP_higher_le {n m : ℕ} (hn : 2 ≤ n) (hm : 2 ≤ m) :
   planarNormP_higher_le_aux hn (by omega)
 
 /-! ### 4. Time-Averaged `P_{n,m}` Hierarchy (`n \ge 2`, `m \ge 1`)
-`\label{Pnms5}`, `\label{P2g}`. -/
+Eqs. (B.29) and (6.10). -/
 
 private lemma planar_higher_holder_exponents {n m : ℕ} (hn : 2 ≤ n) (hm : 1 ≤ m) :
     let a : ℝ := ((m : ℝ) * (n - 1) - 1) / (m * (n - 1))
@@ -659,10 +659,10 @@ private lemma timeAvg_planarNormP_two_one_transient_sharp {P : DimensionlessITT}
     {p : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ} (hsol : IsPeriodicITTSolutionOn 2 P U u p) :
     ∃ K ≥ 0, ∀ {T : ℝ}, 0 < T → Set.Icc 0 T ⊆ U →
       timeAvg T (fun t ↦ planarNormP 2 1 (u t)) ≤
-        P.α₀ * P.Re_ν * Real.sqrt P.activityParam + K * (T ^ (-(1 / 2 : ℝ)) + T ^ (-1 : ℝ)) := by
-  let K₀ := P.α₀ * P.Re_ν ^ 2 * sobolevH 0 (u 0) + P.Re_ν * sobolevH 1 (u 0) / 2
+        P.α₀ * P.Reν * Real.sqrt P.activityParam + K * (T ^ (-(1 / 2 : ℝ)) + T ^ (-1 : ℝ)) := by
+  let K₀ := P.α₀ * P.Reν ^ 2 * sobolevH 0 (u 0) + P.Reν * sobolevH 1 (u 0) / 2
   have hK₀ : 0 ≤ K₀ := by
-    have := P.α₀_pos; have := P.Re_ν_pos; have := sobolevH_nonneg 0 (u 0)
+    have := P.α₀_pos; have := P.Reν_pos; have := sobolevH_nonneg 0 (u 0)
     have := sobolevH_nonneg 1 (u 0); positivity
   refine ⟨Real.sqrt K₀, Real.sqrt_nonneg _, fun {T} hT hsub ↦ ?_⟩
   have h2 := hsol.timeAvg_planarNormP_two_one_le_sharp hU hT hsub
@@ -674,23 +674,23 @@ private lemma timeAvg_planarNormP_two_one_transient_sharp {P : DimensionlessITT}
   linarith
 
 private lemma timeAvg_planarNormP_two_one_transient_of_one_le {P : DimensionlessITT} {U : Set ℝ}
-    (hU : IsOpen U) (hRe : 1 ≤ P.α₀ * P.Re_ν)
+    (hU : IsOpen U) (hRe : 1 ≤ P.α₀ * P.Reν)
     {u : ℝ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
     {p : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ} (hsol : IsPeriodicITTSolutionOn 2 P U u p) :
     ∃ K ≥ 0, ∀ {T : ℝ}, 0 < T → Set.Icc 0 T ⊆ U →
       timeAvg T (fun t ↦ planarNormP 2 1 (u t)) ≤
-        P.α₀ * (P.α₀ * P.activityParam * P.Re_ν ^ 3) ^ (1 / 2 : ℝ) +
+        P.α₀ * (P.α₀ * P.activityParam * P.Reν ^ 3) ^ (1 / 2 : ℝ) +
           K * (T ^ (-(1 / 2 : ℝ)) + T ^ (-1 : ℝ)) := by
   obtain ⟨K, hK, hbd⟩ := timeAvg_planarNormP_two_one_transient_sharp hU hsol
   refine ⟨K, hK, fun {T} hT hsub ↦ ?_⟩
-  have hα := P.α₀_pos; have hν := P.Re_ν_pos; have hA := P.activityParam_pos
-  have hpow : P.α₀ * P.Re_ν ≤ (P.α₀ * P.Re_ν) ^ (3 / 2 : ℝ) := by
+  have hα := P.α₀_pos; have hν := P.Reν_pos; have hA := P.activityParam_pos
+  have hpow : P.α₀ * P.Reν ≤ (P.α₀ * P.Reν) ^ (3 / 2 : ℝ) := by
     simpa only [Real.rpow_one] using
       Real.rpow_le_rpow_of_exponent_le hRe (by norm_num : (1 : ℝ) ≤ 3 / 2)
-  have heq : Real.sqrt P.activityParam * (P.α₀ * P.Re_ν) ^ (3 / 2 : ℝ) =
-      P.α₀ * (P.α₀ * P.activityParam * P.Re_ν ^ 3) ^ (1 / 2 : ℝ) := by
+  have heq : Real.sqrt P.activityParam * (P.α₀ * P.Reν) ^ (3 / 2 : ℝ) =
+      P.α₀ * (P.α₀ * P.activityParam * P.Reν ^ 3) ^ (1 / 2 : ℝ) := by
     rw [Real.sqrt_eq_rpow, Real.mul_rpow (mul_pos hα hA).le (pow_nonneg hν.le 3),
-      Real.mul_rpow hα.le hA.le, ← Real.rpow_natCast P.Re_ν 3, ← Real.rpow_mul hν.le,
+      Real.mul_rpow hα.le hA.le, ← Real.rpow_natCast P.Reν 3, ← Real.rpow_mul hν.le,
       Real.mul_rpow hα.le hν.le,
       show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add hα, Real.rpow_one,
       show (↑(3 : ℕ) : ℝ) * (1 / 2 : ℝ) = 1 + 1 / 2 by norm_num]
@@ -703,13 +703,13 @@ private lemma timeAvg_planarNormP_two_one_transient_of_one_le {P : Dimensionless
 `1 \le \alpha_0 \mathrm{Re}_\nu` and `\mathrm{Re}_\beta \le \mathrm{Re}_\nu`. -/
 theorem exists_timeAvg_planarNormP_higher_le_of_dominant {n m : ℕ} (hn : 2 ≤ n) (hm : 1 ≤ m) :
     ∃ C > 0, ∃ e > (0 : ℝ), ∃ S : ℝ, 1 ≤ S ∧ ∀ {P : DimensionlessITT} {U : Set ℝ}, IsOpen U →
-      1 ≤ P.α₀ * P.Re_ν → P.Re_β ≤ P.Re_ν →
+      1 ≤ P.α₀ * P.Reν → P.Reβ ≤ P.Reν →
       ∀ {u : ℝ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
         {p : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ},
         IsPeriodicITTSolutionOn 2 P U u p → ∃ K ≥ 0, ∀ {T : ℝ}, 0 < T → Set.Icc 0 T ⊆ U →
           timeAvg T (fun t ↦ planarNormP n m (u t)) ≤
             C * P.α₀ ^ (2 * (m : ℝ) / (m * (n + 1) - 1)) *
-              (P.α₀ * P.activityParam * P.Re_ν ^ 3) ^ (((m : ℝ) * n - 1) / (m * (n + 1) - 1)) +
+              (P.α₀ * P.activityParam * P.Reν ^ 3) ^ (((m : ℝ) * n - 1) / (m * (n + 1) - 1)) +
               K * (T ^ (-e) + T ^ (-S)) := by
   by_cases h21 : n = 2 ∧ m = 1
   · rcases h21 with ⟨rfl, rfl⟩
@@ -720,15 +720,15 @@ theorem exists_timeAvg_planarNormP_higher_le_of_dominant {n m : ℕ} (hn : 2 ≤
     norm_num
   · obtain ⟨C₁, hC₁_pos, e₁, he₁, S₁, hS₁, hbd₁⟩ :=
       exists_timeAvg_planarNormP_one_succ_le_of_dominant (by omega : 2 ≤ n + 1)
-    let Q := fun P : DimensionlessITT ↦ 1 ≤ P.α₀ * P.Re_ν ∧ P.Re_β ≤ P.Re_ν
+    let Q := fun P : DimensionlessITT ↦ 1 ≤ P.α₀ * P.Reν ∧ P.Reβ ≤ P.Reν
     let M₁ : DimensionlessITT → ℝ := fun P ↦ C₁ * P.α₀ ^ (2 / ((n : ℝ) + 1)) *
-      (P.α₀ * P.activityParam * P.Re_ν ^ 3) ^ ((n : ℝ) / ((n : ℝ) + 1))
+      (P.α₀ * P.activityParam * P.Reν ^ 3) ^ ((n : ℝ) / ((n : ℝ) + 1))
     let M₂ : DimensionlessITT → ℝ := fun P ↦
-      P.α₀ * (P.α₀ * P.activityParam * P.Re_ν ^ 3) ^ (1 / 2 : ℝ)
+      P.α₀ * (P.α₀ * P.activityParam * P.Reν ^ 3) ^ (1 / 2 : ℝ)
     have hM₁ : ∀ P, 0 < M₁ P := fun P ↦ by
-      have := P.α₀_pos; have := P.activityParam_pos; have := P.Re_ν_pos; dsimp [M₁]; positivity
+      have := P.α₀_pos; have := P.activityParam_pos; have := P.Reν_pos; dsimp [M₁]; positivity
     have hM₂ : ∀ P, 0 < M₂ P := fun P ↦ by
-      have := P.α₀_pos; have := P.activityParam_pos; have := P.Re_ν_pos; dsimp [M₂]; positivity
+      have := P.α₀_pos; have := P.activityParam_pos; have := P.Reν_pos; dsimp [M₂]; positivity
     have h1 : ∀ {P : DimensionlessITT} {U : Set ℝ}, IsOpen U → Q P →
         ∀ {u : ℝ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
           {p : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ},
@@ -737,27 +737,27 @@ theorem exists_timeAvg_planarNormP_higher_le_of_dominant {n m : ℕ} (hn : 2 ≤
               M₁ P + K * (T ^ (-e₁) + T ^ (-S₁)) := fun {P U} hU hQ {u p} hsol ↦ by
       obtain ⟨K, hK, hbd⟩ := hbd₁ hU hQ.1 hQ.2 hsol
       refine ⟨K, hK, fun {T} hT hsub ↦ (hbd hT hsub).trans_eq ?_⟩
-      have hα := P.α₀_pos; have hA := P.activityParam_pos; have hν := P.Re_ν_pos
+      have hα := P.α₀_pos; have hA := P.activityParam_pos; have hν := P.Reν_pos
       have hn1 : (n : ℝ) + 1 ≠ 0 := by positivity
       dsimp [M₁]
       rw [Real.mul_rpow (mul_pos hα hA).le (pow_nonneg hν.le 3), Real.mul_rpow hα.le hA.le,
-        ← Real.rpow_natCast P.Re_ν 3, ← Real.rpow_mul hν.le]
+        ← Real.rpow_natCast P.Reν 3, ← Real.rpow_mul hν.le]
       have eα : P.α₀ ^ (2 / ((n : ℝ) + 1)) * P.α₀ ^ ((n : ℝ) / ((n : ℝ) + 1)) =
           P.α₀ ^ ((((n + 1 : ℕ) : ℝ) + 1) / ((n + 1 : ℕ) : ℝ)) := by
         rw [← Real.rpow_add hα]; congr 1; push_cast; field_simp; ring
       have eA : P.activityParam ^ ((n : ℝ) / ((n : ℝ) + 1)) =
           P.activityParam ^ ((((n + 1 : ℕ) : ℝ) - 1) / ((n + 1 : ℕ) : ℝ)) := by
         congr 1; push_cast; ring
-      have eν : P.Re_ν ^ (((3 : ℕ) : ℝ) * ((n : ℝ) / ((n : ℝ) + 1))) =
-          P.Re_ν ^ (3 * (((n + 1 : ℕ) : ℝ) - 1) / ((n + 1 : ℕ) : ℝ)) := by
+      have eν : P.Reν ^ (((3 : ℕ) : ℝ) * ((n : ℝ) / ((n : ℝ) + 1))) =
+          P.Reν ^ (3 * (((n + 1 : ℕ) : ℝ) - 1) / ((n + 1 : ℕ) : ℝ)) := by
         congr 1; push_cast; ring
       calc C₁ * P.α₀ ^ ((((n + 1 : ℕ) : ℝ) + 1) / ((n + 1 : ℕ) : ℝ)) *
             P.activityParam ^ ((((n + 1 : ℕ) : ℝ) - 1) / ((n + 1 : ℕ) : ℝ)) *
-            P.Re_ν ^ (3 * (((n + 1 : ℕ) : ℝ) - 1) / ((n + 1 : ℕ) : ℝ)) +
+            P.Reν ^ (3 * (((n + 1 : ℕ) : ℝ) - 1) / ((n + 1 : ℕ) : ℝ)) +
             K * (T ^ (-e₁) + T ^ (-S₁))
           = C₁ * (P.α₀ ^ (2 / ((n : ℝ) + 1)) * P.α₀ ^ ((n : ℝ) / ((n : ℝ) + 1))) *
             P.activityParam ^ ((n : ℝ) / ((n : ℝ) + 1)) *
-            P.Re_ν ^ (((3 : ℕ) : ℝ) * ((n : ℝ) / ((n : ℝ) + 1))) +
+            P.Reν ^ (((3 : ℕ) : ℝ) * ((n : ℝ) / ((n : ℝ) + 1))) +
             K * (T ^ (-e₁) + T ^ (-S₁)) := by rw [eα, eA, eν]
         _ = _ := by ring
     obtain ⟨C, hC_pos, e, he, S, hS, hstep⟩ := timeAvg_planarNormP_higher_step hn hm h21 Q
@@ -769,8 +769,8 @@ theorem exists_timeAvg_planarNormP_higher_le_of_dominant {n m : ℕ} (hn : 2 ≤
     refine ⟨C * C₁ ^ p, by positivity, e, he, S, hS, fun {P U} hU hRe hβν {u p'} hsol ↦ ?_⟩
     obtain ⟨K, hK, hbd⟩ := hstep hU ⟨hRe, hβν⟩ hsol
     refine ⟨K, hK, fun {T} hT hsub ↦ (hbd hT hsub).trans_eq ?_⟩
-    have hα := P.α₀_pos; have hA := P.activityParam_pos; have hν := P.Re_ν_pos
-    have hgrp : 0 < P.α₀ * P.activityParam * P.Re_ν ^ 3 := by positivity
+    have hα := P.α₀_pos; have hA := P.activityParam_pos; have hν := P.Reν_pos
+    have hgrp : 0 < P.α₀ * P.activityParam * P.Reν ^ 3 := by positivity
     have hm_pos : (0 : ℝ) < m := by positivity
     have hn1_pos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
     have hnm1 : (0 : ℝ) < (n : ℝ) - 1 := by
@@ -783,9 +783,9 @@ theorem exists_timeAvg_planarNormP_higher_le_of_dominant {n m : ℕ} (hn : 2 ≤
         P.α₀ ^ (2 * (m : ℝ) / (m * (n + 1) - 1)) := by
       rw [← Real.rpow_add hα]; congr 1
       dsimp [p, q, a, α]; rw [scalingExponent_two]; field_simp; ring
-    have egrp : (P.α₀ * P.activityParam * P.Re_ν ^ 3) ^ ((n : ℝ) / ((n : ℝ) + 1) * p) *
-        (P.α₀ * P.activityParam * P.Re_ν ^ 3) ^ (1 / 2 * q) =
-        (P.α₀ * P.activityParam * P.Re_ν ^ 3) ^ (((m : ℝ) * n - 1) / (m * (n + 1) - 1)) := by
+    have egrp : (P.α₀ * P.activityParam * P.Reν ^ 3) ^ ((n : ℝ) / ((n : ℝ) + 1) * p) *
+        (P.α₀ * P.activityParam * P.Reν ^ 3) ^ (1 / 2 * q) =
+        (P.α₀ * P.activityParam * P.Reν ^ 3) ^ (((m : ℝ) * n - 1) / (m * (n + 1) - 1)) := by
       rw [← Real.rpow_add hgrp]; congr 1
       dsimp [p, q, a, α]; rw [scalingExponent_two]; field_simp; ring
     dsimp [M₁, M₂]
@@ -793,12 +793,12 @@ theorem exists_timeAvg_planarNormP_higher_le_of_dominant {n m : ℕ} (hn : 2 ≤
       Real.mul_rpow hα.le (by positivity), ← Real.rpow_mul hα.le, ← Real.rpow_mul hgrp.le,
       ← Real.rpow_mul hgrp.le]
     calc C * (C₁ ^ p * P.α₀ ^ (2 / ((n : ℝ) + 1) * p) *
-            (P.α₀ * P.activityParam * P.Re_ν ^ 3) ^ ((n : ℝ) / ((n : ℝ) + 1) * p)) *
-          (P.α₀ ^ q * (P.α₀ * P.activityParam * P.Re_ν ^ 3) ^ (1 / 2 * q)) +
+            (P.α₀ * P.activityParam * P.Reν ^ 3) ^ ((n : ℝ) / ((n : ℝ) + 1) * p)) *
+          (P.α₀ ^ q * (P.α₀ * P.activityParam * P.Reν ^ 3) ^ (1 / 2 * q)) +
           K * (T ^ (-e) + T ^ (-S))
         = (C * C₁ ^ p) * (P.α₀ ^ (2 / ((n : ℝ) + 1) * p) * P.α₀ ^ q) *
-          ((P.α₀ * P.activityParam * P.Re_ν ^ 3) ^ ((n : ℝ) / ((n : ℝ) + 1) * p) *
-            (P.α₀ * P.activityParam * P.Re_ν ^ 3) ^ (1 / 2 * q)) +
+          ((P.α₀ * P.activityParam * P.Reν ^ 3) ^ ((n : ℝ) / ((n : ℝ) + 1) * p) *
+            (P.α₀ * P.activityParam * P.Reν ^ 3) ^ (1 / 2 * q)) +
           K * (T ^ (-e) + T ^ (-S)) := by ring
       _ = _ := by rw [eα, egrp]
 
@@ -806,9 +806,9 @@ private lemma tendsto_timeAvg_planarNormP_higher_zero_of_lt {n m : ℕ} (hn : 2 
     {P : DimensionlessITT} {U : Set ℝ} (hU : IsOpen U)
     {u : ℝ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
     {p : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ} (hsol : IsPeriodicITTSolutionOn 2 P U u p)
-    (hsub : Set.Ici (0 : ℝ) ⊆ U) (hlt : P.α₀ * P.Re_ν < (2 * Real.pi) ^ 2) :
+    (hsub : Set.Ici (0 : ℝ) ⊆ U) (hlt : P.α₀ * P.Reν < (2 * Real.pi) ^ 2) :
     Tendsto (fun T ↦ timeAvg T (fun t ↦ planarNormP n m (u t))) atTop (𝓝 0) := by
-  let Ksub := P.Re_ν * sobolevH 1 (u 0) / (2 * (1 - P.α₀ * P.Re_ν / (2 * Real.pi) ^ 2))
+  let Ksub := P.Reν * sobolevH 1 (u 0) / (2 * (1 - P.α₀ * P.Reν / (2 * Real.pi) ^ 2))
   have hK_lim : Tendsto (fun T : ℝ ↦ Real.sqrt (Ksub / T)) atTop (𝓝 0) :=
     tendsto_sqrt_div_atTop_zero Ksub
   by_cases h21 : n = 2 ∧ m = 1
@@ -869,7 +869,7 @@ theorem exists_limsup_timeAvg_planarNormP_higher_eq_zero_of_lt {n m : ℕ} (hn :
     {u : ℝ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
     {p : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ}
     (hsol : IsPeriodicITTSolutionOn 2 P U u p) (hsub : Set.Ici (0 : ℝ) ⊆ U)
-    (hlt : P.α₀ * P.Re_ν < (2 * Real.pi) ^ 2) :
+    (hlt : P.α₀ * P.Reν < (2 * Real.pi) ^ 2) :
     Filter.limsup (fun T ↦ timeAvg T (fun t ↦ planarNormP n m (u t))) Filter.atTop = 0 :=
   (tendsto_timeAvg_planarNormP_higher_zero_of_lt hn hm hU hsol hsub hlt).limsup_eq
 
@@ -877,19 +877,19 @@ theorem exists_limsup_timeAvg_planarNormP_higher_eq_zero_of_lt {n m : ℕ} (hn :
 assuming only `\mathrm{Re}_\beta \le \mathrm{Re}_\nu`. -/
 theorem exists_limsup_timeAvg_planarNormP_higher_le_of_dominant {n m : ℕ}
     (hn : 2 ≤ n) (hm : 1 ≤ m) :
-    ∃ C > 0, ∀ {P : DimensionlessITT} {U : Set ℝ}, IsOpen U → P.Re_β ≤ P.Re_ν →
+    ∃ C > 0, ∀ {P : DimensionlessITT} {U : Set ℝ}, IsOpen U → P.Reβ ≤ P.Reν →
       ∀ {u : ℝ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
         {p : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ},
         IsPeriodicITTSolutionOn 2 P U u p → Set.Ici (0 : ℝ) ⊆ U →
           Filter.limsup (fun T ↦ timeAvg T (fun t ↦ planarNormP n m (u t))) Filter.atTop ≤
             C * P.α₀ ^ (2 * (m : ℝ) / (m * (n + 1) - 1)) *
-              (P.α₀ * P.activityParam * P.Re_ν ^ 3) ^
+              (P.α₀ * P.activityParam * P.Reν ^ 3) ^
                 (((m : ℝ) * n - 1) / (m * (n + 1) - 1)) := by
   obtain ⟨C, hC_pos, e, he, S, hS, hbd⟩ := exists_timeAvg_planarNormP_higher_le_of_dominant hn hm
   refine ⟨C, hC_pos, fun {P U} hU hβν {u p} hsol hsub ↦ ?_⟩
-  rcases lt_or_ge (P.α₀ * P.Re_ν) ((2 * Real.pi) ^ 2) with hlt | hge
+  rcases lt_or_ge (P.α₀ * P.Reν) ((2 * Real.pi) ^ 2) with hlt | hge
   · rw [exists_limsup_timeAvg_planarNormP_higher_eq_zero_of_lt hn hm hU hsol hsub hlt]
-    have := P.α₀_pos; have := P.activityParam_pos; have := P.Re_ν_pos; positivity
+    have := P.α₀_pos; have := P.activityParam_pos; have := P.Reν_pos; positivity
   · obtain ⟨K, _, hK⟩ := hbd hU (by nlinarith [Real.two_le_pi]) hβν hsol
     exact limsup_timeAvg_rpow_transient
       (fun hT ↦ timeAvg_nonneg hT fun _ _ ↦ planarNormP_nonneg n m _)
@@ -906,15 +906,15 @@ theorem exists_timeAvg_planarNormP_higher_le {n m : ℕ} (hn : 2 ≤ n) (hm : 1 
   by_cases h21 : n = 2 ∧ m = 1
   · rcases h21 with ⟨rfl, rfl⟩
     simp only [Nat.cast_one]
-    refine ⟨fun P ↦ P.α₀ * P.Re_ν * Real.sqrt P.activityParam,
-      fun P ↦ mul_pos (mul_pos P.α₀_pos P.Re_ν_pos) (Real.sqrt_pos.mpr P.activityParam_pos),
+    refine ⟨fun P ↦ P.α₀ * P.Reν * Real.sqrt P.activityParam,
+      fun P ↦ mul_pos (mul_pos P.α₀_pos P.Reν_pos) (Real.sqrt_pos.mpr P.activityParam_pos),
       1 / 2, by norm_num, 1, le_rfl, fun {P U} hU {u p} hsol ↦
         timeAvg_planarNormP_two_one_transient_sharp hU hsol⟩
   · obtain ⟨M₁, hM₁, e₁, he₁, S₁, hS₁, hbd₁⟩ :=
       exists_timeAvg_planarNormP_one_succ_le (by omega : 2 ≤ n + 1)
-    let M₂ : DimensionlessITT → ℝ := fun P ↦ P.α₀ * P.Re_ν * Real.sqrt P.activityParam
+    let M₂ : DimensionlessITT → ℝ := fun P ↦ P.α₀ * P.Reν * Real.sqrt P.activityParam
     have hM₂ : ∀ P, 0 < M₂ P := fun P ↦ by
-      have := P.α₀_pos; have := P.Re_ν_pos; have := P.activityParam_pos; dsimp [M₂]; positivity
+      have := P.α₀_pos; have := P.Reν_pos; have := P.activityParam_pos; dsimp [M₂]; positivity
     obtain ⟨C, hC_pos, e, he, S, hS, hstep⟩ := timeAvg_planarNormP_higher_step hn hm h21
       (fun _ ↦ True) hM₁ hM₂ he₁ (zero_lt_one.trans_le hS₁) (by norm_num : (0 : ℝ) < 1 / 2)
       zero_lt_one (fun {P U} hU _ {u p} hsol ↦ hbd₁ hU hsol)
@@ -948,26 +948,26 @@ private lemma limsup_invLengthScale_two_of_tendsto {n : ℕ} {P : DimensionlessI
     {B : ℝ → ℝ} {L : ℝ}
     (hB : ∀ {T : ℝ}, 0 < T → timeAvg T (fun t ↦ planarNormP n m (u t)) ≤ B T)
     (hlim : Tendsto B atTop (𝓝 L)) :
-    Filter.limsup (fun T ↦ timeAvg T (fun t ↦ invLengthScale 1 P.Re_ν⁻¹ n m (u t)))
+    Filter.limsup (fun T ↦ timeAvg T (fun t ↦ invLengthScale 1 P.Reν⁻¹ n m (u t)))
       Filter.atTop ≤
-      P.Re_ν ^ (1 / ((n : ℝ) + 1)) * L ^ (1 / (2 * ((n : ℝ) + 1) * scalingExponent n m 2)) := by
+      P.Reν ^ (1 / ((n : ℝ) + 1)) * L ^ (1 / (2 * ((n : ℝ) + 1) * scalingExponent n m 2)) := by
   have hden2 : ((2 : ℕ) : ℝ) < 2 * m * ((n : ℝ) + 1) := by push_cast; linarith
   let r : ℝ := 1 / (2 * ((n : ℝ) + 1) * scalingExponent n m 2)
   have hr_pos : 0 < r := one_div_pos.mpr (mul_pos (by positivity) (scalingExponent_pos hm hden2))
-  have hB_lim : Tendsto (fun T ↦ P.Re_ν ^ (1 / ((n : ℝ) + 1)) * B T ^ r)
-      atTop (𝓝 (P.Re_ν ^ (1 / ((n : ℝ) + 1)) * L ^ r)) :=
+  have hB_lim : Tendsto (fun T ↦ P.Reν ^ (1 / ((n : ℝ) + 1)) * B T ^ r)
+      atTop (𝓝 (P.Reν ^ (1 / ((n : ℝ) + 1)) * L ^ r)) :=
     ((Real.continuousAt_rpow_const L r (Or.inr hr_pos.le)).tendsto.comp hlim).const_mul _
   refine limsup_timeAvg_le_of_tendsto (fun hT ↦ timeAvg_nonneg hT fun _ _ ↦ by
     rw [invLengthScale_apply]
     exact mul_nonneg (inv_nonneg.mpr zero_le_one)
-      (Real.rpow_nonneg (dimlessNormF_nonneg zero_le_one (inv_nonneg.mpr P.Re_ν_pos.le) _ _ _) _))
+      (Real.rpow_nonneg (dimlessNormF_nonneg zero_le_one (inv_nonneg.mpr P.Reν_pos.le) _ _ _) _))
     (fun {T} hT ↦ ?_) hB_lim
-  have hinv := timeAvg_invLengthScale_two_le (inv_pos.mpr P.Re_ν_pos) hT hm hden
+  have hinv := timeAvg_invLengthScale_two_le (inv_pos.mpr P.Reν_pos) hT hm hden
     (continuousOn_unitLpNorm_iteratedGradHSNorm hU hsol hm (fun _ hτ ↦ hsub hτ.1) n)
   rw [inv_inv] at hinv
   exact hinv.trans (mul_le_mul_of_nonneg_left
     (Real.rpow_le_rpow (timeAvg_nonneg hT fun _ _ ↦ planarNormP_nonneg n m _) (hB hT) hr_pos.le)
-    (Real.rpow_nonneg P.Re_ν_pos.le _))
+    (Real.rpow_nonneg P.Reν_pos.le _))
 
 /-- Asymptotic 2D inverse length-scale bound at `n = 1`, `m \ge 1`:
 `\limsup_{T \to \infty} \langle \ell_{1,m,2}^{-1} \rangle_T \le
@@ -977,9 +977,9 @@ theorem exists_limsup_timeAvg_invLengthScale_two_one_le {m : ℕ} (hm : 1 ≤ m)
       ∀ {u : ℝ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
         {p : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ},
         IsPeriodicITTSolutionOn 2 P U u p → Set.Ici (0 : ℝ) ⊆ U →
-          Filter.limsup (fun T ↦ timeAvg T (fun t ↦ invLengthScale 1 P.Re_ν⁻¹ 1 m (u t)))
+          Filter.limsup (fun T ↦ timeAvg T (fun t ↦ invLengthScale 1 P.Reν⁻¹ 1 m (u t)))
             Filter.atTop ≤
-            C * P.Re_ν ^ ((4 * (m : ℝ) - 1) / (4 * m)) * P.α₀ ^ ((2 * (m : ℝ) - 1) / (4 * m)) *
+            C * P.Reν ^ ((4 * (m : ℝ) - 1) / (4 * m)) * P.α₀ ^ ((2 * (m : ℝ) - 1) / (4 * m)) *
               P.activityParam ^ (1 / 4 : ℝ) := by
   obtain ⟨C₀, hC₀_pos, hC₀⟩ := exists_timeAvg_planarNormP_one_le hm
   have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
@@ -991,24 +991,24 @@ theorem exists_limsup_timeAvg_invLengthScale_two_one_le {m : ℕ} (hm : 1 ≤ m)
     dsimp [r]; rw [scalingExponent_two]; push_cast; field_simp; ring
   refine ⟨C₀ ^ ((2 * (m : ℝ) - 1) / (4 * m)), Real.rpow_pos_of_pos hC₀_pos _,
     fun {P U} hU {u p} hsol hsub ↦ ?_⟩
-  have hα := P.α₀_pos; have hν := P.Re_ν_pos; have hA := P.activityParam_pos
-  let K₀ := P.α₀ * P.Re_ν ^ 2 * sobolevH 0 (u 0) + P.Re_ν * sobolevH 1 (u 0) / 2
-  let K₁ := P.Re_ν * sobolevH 0 (u 0)
+  have hα := P.α₀_pos; have hν := P.Reν_pos; have hA := P.activityParam_pos
+  let K₀ := P.α₀ * P.Reν ^ 2 * sobolevH 0 (u 0) + P.Reν * sobolevH 1 (u 0) / 2
+  let K₁ := P.Reν * sobolevH 0 (u 0)
   let B : ℝ → ℝ := fun T ↦
-    C₀ * (P.α₀ * P.Re_ν * Real.sqrt P.activityParam + Real.sqrt (K₀ / T)) ^
+    C₀ * (P.α₀ * P.Reν * Real.sqrt P.activityParam + Real.sqrt (K₀ / T)) ^
         (2 * ((m : ℝ) - 1) / (2 * m - 1)) *
-      (P.α₀ * P.activityParam * P.Re_ν + K₁ / T) ^ (1 / (2 * (m : ℝ) - 1))
-  let L : ℝ := C₀ * (P.α₀ * P.Re_ν) * P.activityParam ^ ((m : ℝ) / (2 * m - 1))
-  have hL_eq : C₀ * (P.α₀ * P.Re_ν * Real.sqrt P.activityParam) ^
+      (P.α₀ * P.activityParam * P.Reν + K₁ / T) ^ (1 / (2 * (m : ℝ) - 1))
+  let L : ℝ := C₀ * (P.α₀ * P.Reν) * P.activityParam ^ ((m : ℝ) / (2 * m - 1))
+  have hL_eq : C₀ * (P.α₀ * P.Reν * Real.sqrt P.activityParam) ^
         (2 * ((m : ℝ) - 1) / (2 * m - 1)) *
-      (P.α₀ * P.activityParam * P.Re_ν) ^ (1 / (2 * (m : ℝ) - 1)) = L := by
+      (P.α₀ * P.activityParam * P.Reν) ^ (1 / (2 * (m : ℝ) - 1)) = L := by
     have h2m1 : 2 * (m : ℝ) - 1 ≠ 0 := by linarith
     rw [Real.mul_rpow (mul_pos hα hν).le (Real.sqrt_nonneg _), Real.sqrt_eq_rpow,
-      ← Real.rpow_mul hA.le, show P.α₀ * P.activityParam * P.Re_ν =
-        (P.α₀ * P.Re_ν) * P.activityParam by ring,
+      ← Real.rpow_mul hA.le, show P.α₀ * P.activityParam * P.Reν =
+        (P.α₀ * P.Reν) * P.activityParam by ring,
       Real.mul_rpow (mul_pos hα hν).le hA.le]
-    calc _ = C₀ * ((P.α₀ * P.Re_ν) ^ (2 * ((m : ℝ) - 1) / (2 * m - 1)) *
-          (P.α₀ * P.Re_ν) ^ (1 / (2 * (m : ℝ) - 1))) *
+    calc _ = C₀ * ((P.α₀ * P.Reν) ^ (2 * ((m : ℝ) - 1) / (2 * m - 1)) *
+          (P.α₀ * P.Reν) ^ (1 / (2 * (m : ℝ) - 1))) *
         (P.activityParam ^ (1 / 2 * (2 * ((m : ℝ) - 1) / (2 * m - 1))) *
           P.activityParam ^ (1 / (2 * (m : ℝ) - 1))) := by ring
       _ = L := by
@@ -1024,20 +1024,20 @@ theorem exists_limsup_timeAvg_invLengthScale_two_one_le {m : ℕ} (hm : 1 ≤ m)
   refine (limsup_invLengthScale_two_of_tendsto hU hsol hsub hm_pos hden
     (fun {T} hT ↦ hC₀ hU hsol hT (fun _ hτ ↦ hsub hτ.1)) hlimB).trans_eq ?_
   dsimp [L]
-  change P.Re_ν ^ (1 / (((1 : ℕ) : ℝ) + 1)) *
-      (C₀ * (P.α₀ * P.Re_ν) * P.activityParam ^ ((m : ℝ) / (2 * m - 1))) ^ r = _
+  change P.Reν ^ (1 / (((1 : ℕ) : ℝ) + 1)) *
+      (C₀ * (P.α₀ * P.Reν) * P.activityParam ^ ((m : ℝ) / (2 * m - 1))) ^ r = _
   rw [hr_eq, Real.mul_rpow (by positivity) (Real.rpow_nonneg hA.le _),
     Real.mul_rpow hC₀_pos.le (mul_pos hα hν).le, Real.mul_rpow hα.le hν.le,
     ← Real.rpow_mul hA.le]
   have h2m1 : 0 < 2 * (m : ℝ) - 1 := by linarith
-  have eν : P.Re_ν ^ (1 / (((1 : ℕ) : ℝ) + 1)) * P.Re_ν ^ ((2 * (m : ℝ) - 1) / (4 * m)) =
-      P.Re_ν ^ ((4 * (m : ℝ) - 1) / (4 * m)) := by
+  have eν : P.Reν ^ (1 / (((1 : ℕ) : ℝ) + 1)) * P.Reν ^ ((2 * (m : ℝ) - 1) / (4 * m)) =
+      P.Reν ^ ((4 * (m : ℝ) - 1) / (4 * m)) := by
     rw [← Real.rpow_add hν]; congr 1; push_cast; field_simp; ring
   have eA : P.activityParam ^ ((m : ℝ) / (2 * m - 1) * ((2 * (m : ℝ) - 1) / (4 * m))) =
       P.activityParam ^ (1 / 4 : ℝ) := by
     congr 1; rw [div_mul_div_cancel₀ h2m1.ne', div_eq_div_iff (by positivity) (by norm_num)]; ring
   calc _ = C₀ ^ ((2 * (m : ℝ) - 1) / (4 * m)) *
-        (P.Re_ν ^ (1 / (((1 : ℕ) : ℝ) + 1)) * P.Re_ν ^ ((2 * (m : ℝ) - 1) / (4 * m))) *
+        (P.Reν ^ (1 / (((1 : ℕ) : ℝ) + 1)) * P.Reν ^ ((2 * (m : ℝ) - 1) / (4 * m))) *
         P.α₀ ^ ((2 * (m : ℝ) - 1) / (4 * m)) *
         P.activityParam ^ ((m : ℝ) / (2 * m - 1) * ((2 * (m : ℝ) - 1) / (4 * m))) := by ring
     _ = _ := by rw [eν, eA]
@@ -1046,14 +1046,14 @@ theorem exists_limsup_timeAvg_invLengthScale_two_one_le {m : ℕ} (hm : 1 ≤ m)
 under `\mathrm{Re}_\beta \le \mathrm{Re}_\nu`. -/
 theorem exists_limsup_timeAvg_invLengthScale_two_higher_le_of_dominant {n m : ℕ} (hn : 2 ≤ n)
     (hm : 1 ≤ m) :
-    ∃ C > 0, ∀ {P : DimensionlessITT} {U : Set ℝ}, IsOpen U → P.Re_β ≤ P.Re_ν →
+    ∃ C > 0, ∀ {P : DimensionlessITT} {U : Set ℝ}, IsOpen U → P.Reβ ≤ P.Reν →
       ∀ {u : ℝ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
         {p : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ},
         IsPeriodicITTSolutionOn 2 P U u p → Set.Ici (0 : ℝ) ⊆ U →
-          Filter.limsup (fun T ↦ timeAvg T (fun t ↦ invLengthScale 1 P.Re_ν⁻¹ n m (u t)))
+          Filter.limsup (fun T ↦ timeAvg T (fun t ↦ invLengthScale 1 P.Reν⁻¹ n m (u t)))
             Filter.atTop ≤
-            C * (P.α₀ * P.Re_ν) ^ (1 / ((n : ℝ) + 1)) *
-              (P.α₀ * P.activityParam * P.Re_ν ^ 3) ^
+            C * (P.α₀ * P.Reν) ^ (1 / ((n : ℝ) + 1)) *
+              (P.α₀ * P.activityParam * P.Reν ^ 3) ^
                 (((m : ℝ) * n - 1) / (2 * m * ((n : ℝ) + 1))) := by
   obtain ⟨C₀, hC₀_pos, e, he, S, hS, hbd⟩ := exists_timeAvg_planarNormP_higher_le_of_dominant hn hm
   have hm_pos : (0 : ℝ) < m := by positivity
@@ -1066,25 +1066,25 @@ theorem exists_limsup_timeAvg_invLengthScale_two_higher_le_of_dominant {n m : �
     have hn1 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
     dsimp [r]; rw [scalingExponent_two]; field_simp
   refine ⟨C₀ ^ r, Real.rpow_pos_of_pos hC₀_pos _, fun {P U} hU hβν {u p} hsol hsub ↦ ?_⟩
-  have hα := P.α₀_pos; have hν := P.Re_ν_pos; have hA := P.activityParam_pos
-  rcases lt_or_ge (P.α₀ * P.Re_ν) ((2 * Real.pi) ^ 2) with hlt | hge
+  have hα := P.α₀_pos; have hν := P.Reν_pos; have hA := P.activityParam_pos
+  rcases lt_or_ge (P.α₀ * P.Reν) ((2 * Real.pi) ^ 2) with hlt | hge
   · have hlim0 := tendsto_timeAvg_planarNormP_higher_zero_of_lt hn hm hU hsol hsub hlt
     have hr_pos : 0 < r := by rw [hr_eq]; exact div_pos (sub_pos.mpr hden) (by positivity)
     have hls := limsup_invLengthScale_two_of_tendsto hU hsol hsub hm_pos hden
       (fun {T} _ ↦ le_rfl) hlim0
-    change Filter.limsup _ Filter.atTop ≤ P.Re_ν ^ (1 / ((n : ℝ) + 1)) * (0 : ℝ) ^ r at hls
+    change Filter.limsup _ Filter.atTop ≤ P.Reν ^ (1 / ((n : ℝ) + 1)) * (0 : ℝ) ^ r at hls
     rw [Real.zero_rpow hr_pos.ne', mul_zero] at hls
     exact hls.trans (by positivity)
   · obtain ⟨K, _, hK⟩ := hbd hU (by nlinarith [Real.two_le_pi]) hβν hsol
     let L : ℝ := C₀ * P.α₀ ^ (2 * (m : ℝ) / (m * (n + 1) - 1)) *
-      (P.α₀ * P.activityParam * P.Re_ν ^ 3) ^ (((m : ℝ) * n - 1) / (m * (n + 1) - 1))
+      (P.α₀ * P.activityParam * P.Reν ^ 3) ^ (((m : ℝ) * n - 1) / (m * (n + 1) - 1))
     have hlimL : Tendsto (fun T : ℝ ↦ L + K * (T ^ (-e) + T ^ (-S))) atTop (𝓝 L) := by
       simpa only [mul_zero, add_zero] using tendsto_const_nhds.add
         (((tendsto_rpow_neg_atTop he).add
           (tendsto_rpow_neg_atTop (zero_lt_one.trans_le hS))).const_mul K)
     refine (limsup_invLengthScale_two_of_tendsto hU hsol hsub hm_pos hden
       (fun {T} hT ↦ hK hT fun _ hτ ↦ hsub hτ.1) hlimL).trans_eq ?_
-    have hgrp : 0 < P.α₀ * P.activityParam * P.Re_ν ^ 3 := by positivity
+    have hgrp : 0 < P.α₀ * P.activityParam * P.Reν ^ 3 := by positivity
     have hden1 : (0 : ℝ) < m * ((n : ℝ) + 1) - 1 := sub_pos.mpr hden
     have hn1 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
     have eα : 2 * (m : ℝ) / (m * (n + 1) - 1) * r = 1 / ((n : ℝ) + 1) := by
@@ -1093,8 +1093,8 @@ theorem exists_limsup_timeAvg_invLengthScale_two_higher_le_of_dominant {n m : �
         ((m : ℝ) * n - 1) / (2 * m * ((n : ℝ) + 1)) := by
       rw [hr_eq]; field_simp
     dsimp [L]
-    change P.Re_ν ^ (1 / ((n : ℝ) + 1)) * (C₀ * P.α₀ ^ (2 * (m : ℝ) / (m * (n + 1) - 1)) *
-        (P.α₀ * P.activityParam * P.Re_ν ^ 3) ^ (((m : ℝ) * n - 1) / (m * (n + 1) - 1))) ^ r = _
+    change P.Reν ^ (1 / ((n : ℝ) + 1)) * (C₀ * P.α₀ ^ (2 * (m : ℝ) / (m * (n + 1) - 1)) *
+        (P.α₀ * P.activityParam * P.Reν ^ 3) ^ (((m : ℝ) * n - 1) / (m * (n + 1) - 1))) ^ r = _
     rw [Real.mul_rpow (by positivity) (Real.rpow_nonneg hgrp.le _),
       Real.mul_rpow hC₀_pos.le (Real.rpow_nonneg hα.le _), ← Real.rpow_mul hα.le,
       ← Real.rpow_mul hgrp.le, eα, egrp, Real.mul_rpow hα.le hν.le]
@@ -1108,7 +1108,7 @@ theorem exists_limsup_timeAvg_invLengthScale_two_higher_le {n m : ℕ} (hn : 2 �
         ∀ {u : ℝ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
           {p : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ},
           IsPeriodicITTSolutionOn 2 P U u p → Set.Ici (0 : ℝ) ⊆ U →
-            Filter.limsup (fun T ↦ timeAvg T (fun t ↦ invLengthScale 1 P.Re_ν⁻¹ n m (u t)))
+            Filter.limsup (fun T ↦ timeAvg T (fun t ↦ invLengthScale 1 P.Reν⁻¹ n m (u t)))
               Filter.atTop ≤ M P := by
   obtain ⟨M₀, hM₀, e, he, S, hS, hbd⟩ := exists_timeAvg_planarNormP_higher_le hn hm
   have hm_pos : (0 : ℝ) < m := by positivity
@@ -1116,8 +1116,8 @@ theorem exists_limsup_timeAvg_invLengthScale_two_higher_le {n m : ℕ} (hn : 2 �
   have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hden : 1 < (m : ℝ) * ((n : ℝ) + 1) := by nlinarith
   let r : ℝ := 1 / (2 * ((n : ℝ) + 1) * scalingExponent n m 2)
-  refine ⟨fun P ↦ P.Re_ν ^ (1 / ((n : ℝ) + 1)) * (M₀ P) ^ r,
-    fun P ↦ mul_pos (Real.rpow_pos_of_pos P.Re_ν_pos _) (Real.rpow_pos_of_pos (hM₀ P) _),
+  refine ⟨fun P ↦ P.Reν ^ (1 / ((n : ℝ) + 1)) * (M₀ P) ^ r,
+    fun P ↦ mul_pos (Real.rpow_pos_of_pos P.Reν_pos _) (Real.rpow_pos_of_pos (hM₀ P) _),
     fun {P U} hU {u p} hsol hsub ↦ ?_⟩
   obtain ⟨K, _, hK⟩ := hbd hU hsol
   have hlim : Tendsto (fun T : ℝ ↦ M₀ P + K * (T ^ (-e) + T ^ (-S))) atTop (𝓝 (M₀ P)) := by
@@ -1135,10 +1135,10 @@ theorem exists_limsup_timeAvg_invLengthScale_two_zero_le {m : ℝ} (hm : 2 < m) 
       ∀ {u : ℝ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
         {p : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ},
         IsPeriodicITTSolutionOn 2 P U u p → Set.Ici (0 : ℝ) ⊆ U →
-          Filter.limsup (fun T ↦ timeAvg T (fun t ↦ invLengthScale 1 P.Re_ν⁻¹ 0 m (u t)))
+          Filter.limsup (fun T ↦ timeAvg T (fun t ↦ invLengthScale 1 P.Reν⁻¹ 0 m (u t)))
             Filter.atTop ≤
-            C * P.Re_ν * Real.sqrt P.activityParam *
-              max ((P.α₀ * P.Re_ν) ^ ((m - 2) / (2 * m))) 1 := by
+            C * P.Reν * Real.sqrt P.activityParam *
+              max ((P.α₀ * P.Reν) ^ ((m - 2) / (2 * m))) 1 := by
   obtain ⟨C₀, hC₀_pos, hC₀⟩ := exists_timeAvg_planarNormP_zero_le
   have hm_pos : 0 < m := by linarith
   have hm1 : 0 < m - 1 := by linarith
@@ -1148,13 +1148,13 @@ theorem exists_limsup_timeAvg_invLengthScale_two_zero_le {m : ℝ} (hm : 2 < m) 
     dsimp [r]; rw [scalingExponent_two]; push_cast; field_simp; ring
   have hr_pos : 0 < r := by rw [hr_eq]; positivity
   refine ⟨(2 * C₀) ^ r, Real.rpow_pos_of_pos (by positivity) _, fun {P U} hU {u p} hsol hsub ↦ ?_⟩
-  have hα := P.α₀_pos; have hν := P.Re_ν_pos; have hA := P.activityParam_pos
-  let K₀ := P.α₀ * P.Re_ν ^ 2 * sobolevH 0 (u 0) + P.Re_ν * sobolevH 1 (u 0) / 2
-  let B : ℝ → ℝ := fun T ↦ C₀ * ((P.α₀ * P.Re_ν * Real.sqrt P.activityParam +
+  have hα := P.α₀_pos; have hν := P.Reν_pos; have hA := P.activityParam_pos
+  let K₀ := P.α₀ * P.Reν ^ 2 * sobolevH 0 (u 0) + P.Reν * sobolevH 1 (u 0) / 2
+  let B : ℝ → ℝ := fun T ↦ C₀ * ((P.α₀ * P.Reν * Real.sqrt P.activityParam +
       Real.sqrt (K₀ / T)) ^ (2 * (m - 2) / (3 * (m - 1))) *
-      (P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Re_β * T)) ^ ((m + 1) / (3 * (m - 1))) +
-    (P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Re_β * T)) ^ (m / (2 * (m - 1))))
-  let L : ℝ := C₀ * ((P.α₀ * P.Re_ν * Real.sqrt P.activityParam) ^ (2 * (m - 2) / (3 * (m - 1))) *
+      (P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Reβ * T)) ^ ((m + 1) / (3 * (m - 1))) +
+    (P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Reβ * T)) ^ (m / (2 * (m - 1))))
+  let L : ℝ := C₀ * ((P.α₀ * P.Reν * Real.sqrt P.activityParam) ^ (2 * (m - 2) / (3 * (m - 1))) *
       (P.activityParam ^ 2) ^ ((m + 1) / (3 * (m - 1))) +
     (P.activityParam ^ 2) ^ (m / (2 * (m - 1))))
   have hlimB : Tendsto B atTop (𝓝 L) := (tendsto_const_nhds (x := C₀)).mul
@@ -1162,9 +1162,9 @@ theorem exists_limsup_timeAvg_invLengthScale_two_zero_le {m : ℝ} (hm : 2 < m) 
       (tendsto_l4_init_rpow P (sobolevH 0 (u 0)) _))).add
       (tendsto_l4_init_rpow P (sobolevH 0 (u 0)) _))
   have hL_le : L ≤ 2 * C₀ * P.activityParam ^ (m / (m - 1)) *
-      max ((P.α₀ * P.Re_ν) ^ ((m - 2) / (m - 1))) 1 := by
+      max ((P.α₀ * P.Reν) ^ ((m - 2) / (m - 1))) 1 := by
     have hL_eq : L = C₀ * P.activityParam ^ (m / (m - 1)) *
-        ((P.α₀ * P.Re_ν) ^ (2 * (m - 2) / (3 * (m - 1))) + 1) := by
+        ((P.α₀ * P.Reν) ^ (2 * (m - 2) / (3 * (m - 1))) + 1) := by
       dsimp [L]
       rw [Real.mul_rpow (mul_pos hα hν).le (Real.sqrt_nonneg _), Real.sqrt_eq_rpow,
         ← Real.rpow_mul hA.le, ← Real.rpow_natCast P.activityParam 2, ← Real.rpow_mul hA.le,
@@ -1179,30 +1179,30 @@ theorem exists_limsup_timeAvg_invLengthScale_two_zero_le {m : ℝ} (hm : 2 < m) 
     have hexp_le : 2 * (m - 2) / (3 * (m - 1)) ≤ (m - 2) / (m - 1) :=
       (div_le_div_iff₀ (by positivity) hm1).mpr (by nlinarith)
     calc L = C₀ * P.activityParam ^ (m / (m - 1)) *
-          ((P.α₀ * P.Re_ν) ^ (2 * (m - 2) / (3 * (m - 1))) + 1) := hL_eq
+          ((P.α₀ * P.Reν) ^ (2 * (m - 2) / (3 * (m - 1))) + 1) := hL_eq
       _ ≤ C₀ * P.activityParam ^ (m / (m - 1)) *
-          (2 * max ((P.α₀ * P.Re_ν) ^ ((m - 2) / (m - 1))) 1) :=
+          (2 * max ((P.α₀ * P.Reν) ^ ((m - 2) / (m - 1))) 1) :=
         mul_le_mul_of_nonneg_left
           (rpow_add_one_le_max (p := 2 * (m - 2) / (3 * (m - 1))) (q := (m - 2) / (m - 1))
             (mul_pos hα hν) (div_pos (by linarith) (by positivity)) hexp_le)
           (mul_nonneg hC₀_pos.le (Real.rpow_nonneg hA.le (m / (m - 1))))
       _ = 2 * C₀ * P.activityParam ^ (m / (m - 1)) *
-          max ((P.α₀ * P.Re_ν) ^ ((m - 2) / (m - 1))) 1 := by ring
+          max ((P.α₀ * P.Reν) ^ ((m - 2) / (m - 1))) 1 := by ring
   have hls := limsup_invLengthScale_two_of_tendsto hU hsol hsub hm_pos hden
     (fun {T} hT ↦ hC₀ hm hU hsol hT (fun _ hτ ↦ hsub hτ.1)) hlimB
-  have hmax_r : max ((P.α₀ * P.Re_ν) ^ ((m - 2) / (m - 1))) 1 ^ r ≤
-      max ((P.α₀ * P.Re_ν) ^ ((m - 2) / (2 * m))) 1 := by
-    have hsub_r : ((P.α₀ * P.Re_ν) ^ ((m - 2) / (m - 1))) ^ r =
-        (P.α₀ * P.Re_ν) ^ ((m - 2) / (2 * m)) := by
+  have hmax_r : max ((P.α₀ * P.Reν) ^ ((m - 2) / (m - 1))) 1 ^ r ≤
+      max ((P.α₀ * P.Reν) ^ ((m - 2) / (2 * m))) 1 := by
+    have hsub_r : ((P.α₀ * P.Reν) ^ ((m - 2) / (m - 1))) ^ r =
+        (P.α₀ * P.Reν) ^ ((m - 2) / (2 * m)) := by
       rw [← Real.rpow_mul (mul_pos hα hν).le, hr_eq]; congr 1; field_simp
-    rcases le_total ((P.α₀ * P.Re_ν) ^ ((m - 2) / (m - 1))) 1 with h | h
+    rcases le_total ((P.α₀ * P.Reν) ^ ((m - 2) / (m - 1))) 1 with h | h
     · rw [max_eq_right h, Real.one_rpow]; exact le_max_right _ _
     · rw [max_eq_left h, hsub_r]; exact le_max_left _ _
-  have hν_eq : P.Re_ν ^ (1 / (((0 : ℕ) : ℝ) + 1)) = P.Re_ν := by norm_num
+  have hν_eq : P.Reν ^ (1 / (((0 : ℕ) : ℝ) + 1)) = P.Reν := by norm_num
   have hA_eq : (P.activityParam ^ (m / (m - 1))) ^ r = Real.sqrt P.activityParam := by
     rw [← Real.rpow_mul hA.le, hr_eq, Real.sqrt_eq_rpow]; congr 1; field_simp
   have hpowL : L ^ r ≤ (2 * C₀) ^ r * Real.sqrt P.activityParam *
-      max ((P.α₀ * P.Re_ν) ^ ((m - 2) / (2 * m))) 1 := by
+      max ((P.α₀ * P.Reν) ^ ((m - 2) / (2 * m))) 1 := by
     have hLr := (Real.rpow_le_rpow (by dsimp [L]; positivity) hL_le hr_pos.le)
     rw [Real.mul_rpow (by positivity) (le_trans zero_le_one (le_max_right _ _)),
       Real.mul_rpow (by positivity) (Real.rpow_nonneg hA.le _), hA_eq] at hLr
@@ -1329,25 +1329,25 @@ private lemma timeAvg_planarNormPInfty_one_step (Q : DimensionlessITT → Prop)
         {p : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ},
         IsPeriodicITTSolutionOn 2 P U u p → ∃ K ≥ 0, ∀ {T : ℝ}, 0 < T → Set.Icc 0 T ⊆ U →
           timeAvg T (fun t ↦ planarNormPInfty 1 (u t)) ≤
-            C * M₁ P ^ (3 / 4 : ℝ) * (P.α₀ * P.activityParam * P.Re_ν) ^ (1 / 4 : ℝ) +
+            C * M₁ P ^ (3 / 4 : ℝ) * (P.α₀ * P.activityParam * P.Reν) ^ (1 / 4 : ℝ) +
               K * (T ^ (-e) + T ^ (-S)) := by
   obtain ⟨C₀, hC₀_pos, hmul⟩ := exists_timeAvg_planarNormPInfty_one_le_mul
   refine ⟨C₀, hC₀_pos, min (min (3 / 4 * e₁) (3 / 4 * S₁)) (min (1 / 4 * 1) (1 / 4 * 1)),
     by positivity, max 1 (max (3 / 4 * e₁) (3 / 4 * S₁) + max (1 / 4 * 1) (1 / 4 * 1)),
     le_max_left _ _, fun {P U} hU hQ {u p} hsol ↦ ?_⟩
   obtain ⟨K₁, hK₁, hbd₁⟩ := h1 hU hQ hsol
-  let A₂ : ℝ := P.α₀ * P.activityParam * P.Re_ν; let K₂ : ℝ := P.Re_ν * sobolevH 0 (u 0)
-  have hA₂ : 0 < A₂ := mul_pos (mul_pos P.α₀_pos P.activityParam_pos) P.Re_ν_pos
-  have hK₂ : 0 ≤ K₂ := mul_nonneg P.Re_ν_pos.le (sobolevH_nonneg 0 (u 0))
+  let A₂ : ℝ := P.α₀ * P.activityParam * P.Reν; let K₂ : ℝ := P.Reν * sobolevH 0 (u 0)
+  have hA₂ : 0 < A₂ := mul_pos (mul_pos P.α₀_pos P.activityParam_pos) P.Reν_pos
+  have hK₂ : 0 ≤ K₂ := mul_nonneg P.Reν_pos.le (sobolevH_nonneg 0 (u 0))
   refine ⟨C₀ * (4 * (M₁ P ^ (3 / 4 : ℝ) * K₂ ^ (1 / 4 : ℝ) + K₁ ^ (3 / 4 : ℝ) * A₂ ^ (1 / 4 : ℝ) +
       K₁ ^ (3 / 4 : ℝ) * K₂ ^ (1 / 4 : ℝ))), by have := hM₁ P; positivity, fun {T} hT hsub ↦ ?_⟩
   have hbd₂ : timeAvg T (fun t ↦ planarNormP 1 1 (u t)) ≤ A₂ + K₂ * (T ^ (-1 : ℝ) + T ^ (-1 : ℝ)) :=
     by
-      have hdiv : P.Re_ν * max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / T ≤ K₂ * T ^ (-1 : ℝ) := by
+      have hdiv : P.Reν * max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / T ≤ K₂ * T ^ (-1 : ℝ) := by
         rw [Real.rpow_neg_one, ← div_eq_mul_inv]
         exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
           (max_le (by linarith [sobolevH_nonneg 0 (u T)]) (sobolevH_nonneg 0 (u 0)))
-          P.Re_ν_pos.le) hT.le
+          P.Reν_pos.le) hT.le
       linarith [hsol.timeAvg_planarNormP_one_one_le hU hT hsub,
         mul_nonneg hK₂ (Real.rpow_nonneg hT.le (-1))]
   exact (((hmul hU hsol hT hsub).trans_eq (mul_assoc _ _ _)).trans
@@ -1363,27 +1363,27 @@ under `1 \le \alpha_0 \mathrm{Re}_\nu` and
 `\mathrm{Re}_\beta \le \mathrm{Re}_\nu`. -/
 theorem exists_timeAvg_planarNormPInfty_one_le_of_dominant :
     ∃ C > 0, ∃ e > (0 : ℝ), ∃ S : ℝ, 1 ≤ S ∧ ∀ {P : DimensionlessITT} {U : Set ℝ}, IsOpen U →
-      1 ≤ P.α₀ * P.Re_ν → P.Re_β ≤ P.Re_ν →
+      1 ≤ P.α₀ * P.Reν → P.Reβ ≤ P.Reν →
       ∀ {u : ℝ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
         {p : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ},
         IsPeriodicITTSolutionOn 2 P U u p → ∃ K ≥ 0, ∀ {T : ℝ}, 0 < T → Set.Icc 0 T ⊆ U →
           timeAvg T (fun t ↦ planarNormPInfty 1 (u t)) ≤
-            C * P.α₀ ^ (5 / 4 : ℝ) * P.activityParam ^ (3 / 4 : ℝ) * P.Re_ν ^ (7 / 4 : ℝ) +
+            C * P.α₀ ^ (5 / 4 : ℝ) * P.activityParam ^ (3 / 4 : ℝ) * P.Reν ^ (7 / 4 : ℝ) +
               K * (T ^ (-e) + T ^ (-S)) := by
   obtain ⟨C₁, hC₁_pos, e₁, he₁, S₁, hS₁, hbd₁⟩ :=
     exists_timeAvg_planarNormP_one_succ_le_of_dominant (n := 3) (by omega)
   let M₁ : DimensionlessITT → ℝ := fun P ↦ C₁ * P.α₀ ^ (((3 : ℕ) + 1 : ℝ) / 3) *
-    P.activityParam ^ (((3 : ℕ) - 1 : ℝ) / 3) * P.Re_ν ^ (3 * ((3 : ℕ) - 1 : ℝ) / 3)
+    P.activityParam ^ (((3 : ℕ) - 1 : ℝ) / 3) * P.Reν ^ (3 * ((3 : ℕ) - 1 : ℝ) / 3)
   obtain ⟨C₀, hC₀_pos, e, he, S, hS, hstep⟩ := timeAvg_planarNormPInfty_one_step
-    (fun P ↦ 1 ≤ P.α₀ * P.Re_ν ∧ P.Re_β ≤ P.Re_ν)
-    (fun P ↦ by have := P.α₀_pos; have := P.activityParam_pos; have := P.Re_ν_pos
+    (fun P ↦ 1 ≤ P.α₀ * P.Reν ∧ P.Reβ ≤ P.Reν)
+    (fun P ↦ by have := P.α₀_pos; have := P.activityParam_pos; have := P.Reν_pos
                 dsimp [M₁]; positivity)
     he₁ hS₁ (fun {P U} hU hQ {u p} hsol ↦ hbd₁ hU hQ.1 hQ.2 hsol)
   refine ⟨C₀ * C₁ ^ (3 / 4 : ℝ), by positivity, e, he, S, hS,
     fun {P U} hU hRe hβν {u p} hsol ↦ ?_⟩
   obtain ⟨K, hK, hbd⟩ := hstep hU ⟨hRe, hβν⟩ hsol
   refine ⟨K, hK, fun {T} hT hsub ↦ (hbd hT hsub).trans_eq ?_⟩
-  have hα := P.α₀_pos; have hA := P.activityParam_pos; have hν := P.Re_ν_pos; dsimp [M₁]
+  have hα := P.α₀_pos; have hA := P.activityParam_pos; have hν := P.Reν_pos; dsimp [M₁]
   rw [Real.mul_rpow (by positivity) (Real.rpow_nonneg hν.le _),
     Real.mul_rpow (by positivity) (Real.rpow_nonneg hA.le _),
     Real.mul_rpow hC₁_pos.le (Real.rpow_nonneg hα.le _),
@@ -1393,8 +1393,8 @@ theorem exists_timeAvg_planarNormPInfty_one_le_of_dominant :
       P.α₀ ^ (5 / 4 : ℝ) := by rw [← Real.rpow_add hα]; norm_num
   have eA : P.activityParam ^ ((((3 : ℕ) : ℝ) - 1) / 3 * (3 / 4)) * P.activityParam ^ (1 / 4 : ℝ) =
       P.activityParam ^ (3 / 4 : ℝ) := by rw [← Real.rpow_add hA]; norm_num
-  have eν : P.Re_ν ^ (3 * (((3 : ℕ) : ℝ) - 1) / 3 * (3 / 4)) * P.Re_ν ^ (1 / 4 : ℝ) =
-      P.Re_ν ^ (7 / 4 : ℝ) := by rw [← Real.rpow_add hν]; norm_num
+  have eν : P.Reν ^ (3 * (((3 : ℕ) : ℝ) - 1) / 3 * (3 / 4)) * P.Reν ^ (1 / 4 : ℝ) =
+      P.Reν ^ (7 / 4 : ℝ) := by rw [← Real.rpow_add hν]; norm_num
   rw [← eα, ← eA, ← eν]; ring
 
 /-- Subcritical zero asymptotic limit for `\langle \|\nabla u\|_\infty \rangle_T` when
@@ -1402,7 +1402,7 @@ theorem exists_timeAvg_planarNormPInfty_one_le_of_dominant :
 theorem exists_limsup_timeAvg_planarNormPInfty_one_eq_zero_of_lt {P : DimensionlessITT} {U : Set ℝ}
     (hU : IsOpen U) {u : ℝ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
     {p : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ} (hsol : IsPeriodicITTSolutionOn 2 P U u p)
-    (hsub : Set.Ici (0 : ℝ) ⊆ U) (hlt : P.α₀ * P.Re_ν < (2 * Real.pi) ^ 2) :
+    (hsub : Set.Ici (0 : ℝ) ⊆ U) (hlt : P.α₀ * P.Reν < (2 * Real.pi) ^ 2) :
     Filter.limsup (fun T ↦ timeAvg T (fun t ↦ planarNormPInfty 1 (u t))) Filter.atTop = 0 := by
   obtain ⟨C, hC_pos, hmul⟩ := exists_timeAvg_planarNormPInfty_one_le_mul
   have hlim3p : Tendsto (fun T ↦ timeAvg T (fun t ↦ planarNormP 3 1 (u t)) ^ (3 / 4 : ℝ))
@@ -1412,10 +1412,10 @@ theorem exists_limsup_timeAvg_planarNormPInfty_one_eq_zero_of_lt {P : Dimensionl
         (tendsto_timeAvg_planarNormP_higher_zero_of_lt (n := 3) (m := 1)
           (by omega) le_rfl hU hsol hsub hlt)
   have hB_lim : Tendsto (fun T ↦ C * timeAvg T (fun t ↦ planarNormP 3 1 (u t)) ^ (3 / 4 : ℝ) *
-      (P.α₀ * P.activityParam * P.Re_ν + P.Re_ν * sobolevH 0 (u 0) / T) ^ (1 / 4 : ℝ))
+      (P.α₀ * P.activityParam * P.Reν + P.Reν * sobolevH 0 (u 0) / T) ^ (1 / 4 : ℝ))
       atTop (𝓝 0) := by
     simpa only [mul_zero, zero_mul] using ((tendsto_const_nhds (x := C)).mul hlim3p).mul
-      (tendsto_add_rpow_atTop (mul_pos (mul_pos P.α₀_pos P.activityParam_pos) P.Re_ν_pos)
+      (tendsto_add_rpow_atTop (mul_pos (mul_pos P.α₀_pos P.activityParam_pos) P.Reν_pos)
         (tendsto_div_atTop_zero _))
   refine (tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hB_lim
     ((eventually_gt_atTop (0 : ℝ)).mono fun _ hT ↦ timeAvg_nonneg hT fun _ _ ↦ by
@@ -1425,24 +1425,24 @@ theorem exists_limsup_timeAvg_planarNormPInfty_one_eq_zero_of_lt {P : Dimensionl
         planarNormP_nonneg 1 1 _) ((hsol.timeAvg_planarNormP_one_one_le hU hT fun _ hτ ↦
           hsub hτ.1).trans (add_le_add_right (div_le_div_of_nonneg_right
             (mul_le_mul_of_nonneg_left (max_le (by linarith [sobolevH_nonneg 0 (u T)])
-              (sobolevH_nonneg 0 (u 0))) P.Re_ν_pos.le) hT.le) _)) (by norm_num))
+              (sobolevH_nonneg 0 (u 0))) P.Reν_pos.le) hT.le) _)) (by norm_num))
         (mul_nonneg hC_pos.le (Real.rpow_nonneg (timeAvg_nonneg hT fun _ _ ↦
           planarNormP_nonneg 3 1 _) _))))).limsup_eq
 
 /-- Repaired asymptotic dominant-regime bound on `\langle \|\nabla u\|_\infty \rangle_T` under
 `\mathrm{Re}_\beta \le \mathrm{Re}_\nu`. -/
 theorem exists_limsup_timeAvg_planarNormPInfty_one_le_of_reBeta_le :
-    ∃ C > 0, ∀ {P : DimensionlessITT} {U : Set ℝ}, IsOpen U → P.Re_β ≤ P.Re_ν →
+    ∃ C > 0, ∀ {P : DimensionlessITT} {U : Set ℝ}, IsOpen U → P.Reβ ≤ P.Reν →
       ∀ {u : ℝ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
         {p : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ},
         IsPeriodicITTSolutionOn 2 P U u p → Set.Ici (0 : ℝ) ⊆ U →
           Filter.limsup (fun T ↦ timeAvg T (fun t ↦ planarNormPInfty 1 (u t))) Filter.atTop ≤
-            C * P.α₀ ^ (5 / 4 : ℝ) * P.activityParam ^ (3 / 4 : ℝ) * P.Re_ν ^ (7 / 4 : ℝ) := by
+            C * P.α₀ ^ (5 / 4 : ℝ) * P.activityParam ^ (3 / 4 : ℝ) * P.Reν ^ (7 / 4 : ℝ) := by
   obtain ⟨C, hC_pos, e, he, S, hS, hbd⟩ := exists_timeAvg_planarNormPInfty_one_le_of_dominant
   refine ⟨C, hC_pos, fun {P U} hU hβν {u p} hsol hsub ↦ ?_⟩
-  rcases lt_or_ge (P.α₀ * P.Re_ν) ((2 * Real.pi) ^ 2) with hlt | hge
+  rcases lt_or_ge (P.α₀ * P.Reν) ((2 * Real.pi) ^ 2) with hlt | hge
   · rw [exists_limsup_timeAvg_planarNormPInfty_one_eq_zero_of_lt hU hsol hsub hlt]
-    have := P.α₀_pos; have := P.activityParam_pos; have := P.Re_ν_pos; positivity
+    have := P.α₀_pos; have := P.activityParam_pos; have := P.Reν_pos; positivity
   · obtain ⟨K, _, hK⟩ := hbd hU (by nlinarith [Real.two_le_pi]) hβν hsol
     exact limsup_timeAvg_rpow_transient (fun hT ↦ timeAvg_nonneg hT fun _ _ ↦ by
       rw [planarNormPInfty_one]; exact unitSupNorm_nonneg _)
@@ -1460,8 +1460,8 @@ theorem exists_timeAvg_planarNormPInfty_one_le :
     exists_timeAvg_planarNormP_one_succ_le (n := 3) (by omega)
   obtain ⟨C₀, hC₀_pos, e, he, S, hS, hstep⟩ := timeAvg_planarNormPInfty_one_step (fun _ ↦ True)
     hM₁ he₁ hS₁ (fun {P U} hU _ {u p} hsol ↦ hbd₁ hU hsol)
-  refine ⟨fun P ↦ C₀ * M₁ P ^ (3 / 4 : ℝ) * (P.α₀ * P.activityParam * P.Re_ν) ^ (1 / 4 : ℝ),
-    fun P ↦ by have := hM₁ P; have := P.α₀_pos; have := P.activityParam_pos; have := P.Re_ν_pos
+  refine ⟨fun P ↦ C₀ * M₁ P ^ (3 / 4 : ℝ) * (P.α₀ * P.activityParam * P.Reν) ^ (1 / 4 : ℝ),
+    fun P ↦ by have := hM₁ P; have := P.α₀_pos; have := P.activityParam_pos; have := P.Reν_pos
                positivity, e, he, S, hS, fun {P U} hU {u p} hsol ↦ hstep hU trivial hsol⟩
 
 /-- Unconditional asymptotic bound on `\langle \|\nabla u\|_\infty \rangle_T`. -/

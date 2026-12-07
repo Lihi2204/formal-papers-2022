@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yufei Bo, Yiheng Duan, Shuo Shao, Meixia
    Tao, "Learning Based Joint Coding-Modulation for Digital Semantic Communication Systems",
-   arXiv:2208.05704 (v1), https://arxiv.org/abs/2208.05704. Original paper copyright (c) 2022
+   arXiv:2208.05704 (v2), https://arxiv.org/abs/2208.05704. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Probability.Kernel.CondDistrib
 # Digital Semantic Communication System Model and Information-Theoretic Objectives
 
 This module defines the mathematical model of the BPSK digital semantic communication system
-from Section II and Section III-A of Bo, Duan, Shao, and Tao (`arXiv:2208.05704v1`):
+from Section II and Section III-A of Bo, Duan, Shao, and Tao (`arXiv:2208.05704v2`):
 
 - The BPSK constellation `{-1, +1}^n` (`bpskVal`, `bpskVec`) and the Bernoulli product encoder
   probability mass function `bpskEncoderPMF` (`bpskCoordFactor`, matching Eq. (9)).

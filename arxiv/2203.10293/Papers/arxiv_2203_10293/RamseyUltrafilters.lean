@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: N. L. Polyakov, "A note on the Canonical
-   Ramsey Theorem and Ramsey ultrafilters", arXiv:2203.10293 (v1),
+   Ramsey Theorem and Ramsey ultrafilters", arXiv:2203.10293 (v2),
    https://arxiv.org/abs/2203.10293. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.TFAE
 # Ramsey Ultrafilters, Selectively Upward Injective Maps, and Ultrafilter Extensions
 
 This module completes the formalization of Section 2 of N. L. Polyakov, *"A note on the Canonical
-Ramsey Theorem and Ramsey ultrafilters"* (`arXiv:2203.10293v1`), under standard Lean axioms:
+Ramsey Theorem and Ramsey ultrafilters"* (`arXiv:2203.10293v2`), under standard Lean axioms:
 
 1. **Selectively upward injective and upward constant maps**: `IsSelectivelyUpwardInjWrt`,
    `IsSelectivelyUpwardInj`, `IsUpwardConst`, their `_def`/`_iff` characterizations, downward
@@ -61,7 +61,7 @@ Ramsey Theorem and Ramsey ultrafilters"* (`arXiv:2203.10293v1`), under standard 
 
 ## Source correspondence
 
-Corresponds to Section 2 of `main.tex` (`arXiv:2203.10293v1`,
+Corresponds to Section 2 of `main.tex` (`arXiv:2203.10293v2`,
 lines 584 and 623–743):
 - Continuum Hypothesis remark (line 584): `exists_isRamsey_of_continuumHypothesis`.
 - Definition 5 (lines 623–635): `IsSelectivelyUpwardInjWrt`, `IsSelectivelyUpwardInj`,

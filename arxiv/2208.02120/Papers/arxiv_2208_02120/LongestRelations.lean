@@ -7,7 +7,7 @@ import Mathlib.Tactic.Group
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Caroline Namanya, "Pure braid group
-   presentations via longest elements", arXiv:2208.02120v1, https://arxiv.org/abs/2208.02120,
+   presentations via longest elements", arXiv:2208.02120v3, https://arxiv.org/abs/2208.02120,
    DOI: https://doi.org/10.1016/j.jalgebra.2023.02.033. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Group
 # Longest-Element Braid Identities, Commutator Relations, and Box Relations
 
 This module formalizes Sections 2.2 and 3.1 of Caroline Namanya, *Pure braid group presentations
-via longest elements* (`arXiv:2208.02120v1`):
+via longest elements* (`arXiv:2208.02120v3`):
 
 1. **Longest-element factorizations and Artin pure generators (§2.2)**:
    - Lemma (`\ref{09 july 2021}`): ascending/descending factorizations and `braidRev` invariance

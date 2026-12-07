@@ -18,7 +18,7 @@ public import PaperLib.Probability.ConvexOrder.MultidimStrassen
 # Properties of Optimal Plans (Section 3)
 
 This module formalizes Section 3 (`\label{sec:prop-an-optim}`) of Kramkov and SÃ®rbu
-(`arXiv:2209.04664v1`):
+(`arXiv:2209.04664v3`):
 
 - **Minimal support characterization (`sForwardGraph_eq_iUnion_support`)**:
   Theorem 2 (`\label{th:2}`): $\mathrm{graph}(Q_G) = \bigcup_{\gamma \in \Gamma_f(G)}
@@ -43,7 +43,7 @@ This module formalizes Section 3 (`\label{sec:prop-an-optim}`) of Kramkov and SÃ
 
 ## Source correspondence
 
-Corresponds to `bmt-plan.tex` (`arXiv:2209.04664v1`), Section 3
+Corresponds to `bmt-plan.tex` (`arXiv:2209.04664v3`), Section 3
 (`\label{sec:prop-an-optim}`): Theorem 2 (`\label{th:2}`), Theorem 3 (`\label{th:3}`,
 `\eqref{eq:15}`), Remark 2 (`\label{rem:2}`), Theorem 4 (`\label{th:4}`), and Theorem 5
 (`\label{th:5}`).

@@ -21,7 +21,7 @@ public import Mathlib.Data.Set.Pairwise.Basic
 # Section 5 (Part 1a): The Groupoid $\mathcal{G}_{G, \Lambda}$ of a Self-Similar $k$-Graph
 
 This module formalizes the algebraic groupoid structure in Section 5 (`main.tex:433-489`) of
-Hossein Larki, *Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v1`):
+Hossein Larki, *Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v2`):
 
 * The tail group $Q(\mathbb{N}^k, G) = C(\mathbb{N}^k, G)/\!\sim$, shift automorphisms
   $\mathcal{T}_z \in \mathrm{Aut}(Q(\mathbb{N}^k, G))$ ($z \in \mathbb{Z}^k$), and the semidirect

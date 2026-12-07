@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Manuel Berkemeier, Sebastian Peitz, "Multi-Objective Trust-Region Filter Method for Nonlinear
-Constraints using Inexact Gradients", arXiv:2208.12094 (v1, 2022-08-25),
+Constraints using Inexact Gradients", arXiv:2208.12094 (v2, 2023-04-19),
 https://arxiv.org/abs/2208.12094. Copyright © 2022 Manuel Berkemeier, Sebastian Peitz.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -21,7 +21,7 @@ Formalization of surrogate normal-step decrease, sufficient decrease under bound
 ratio-test success, model-decrease test success, filter acceptance under small radius and
 infeasibility, non-restoration guarantee, and shared subsequence/limit utilities from Manuel
 Berkemeier and Sebastian Peitz, *Multi-Objective Trust-Region Filter Method for Nonlinear
-Constraints using Inexact Gradients* (`arXiv:2208.12094v1`).
+Constraints using Inexact Gradients* (`arXiv:2208.12094v2`).
 
 - `normal_step_decrease_ub`.
 - `deltaM`, `deltaM_pos`, `sufficient_decrease_when_crit_bounded`, and
@@ -37,16 +37,15 @@ Constraints using Inexact Gradients* (`arXiv:2208.12094v1`).
 
 ## Formalization Notes
 
-1. **Surrogate Hessian domain (`\label{ass:hess_norm_bounded}` vs.
-   `\label{thm:normal_step_decrease_ub}`)**: the source restricts the Hessian bound to
-   `L̂_k(x^k) ∩ B_k`, whereas the normal-step Taylor bound integrates along `[x^k, x_n^k]`, which
-   leaves `L̂_k(x^k)` whenever `x^k` is infeasible; `normal_step_decrease_ub` uses
-   `AssHessNormBounded` over the full trust-region ball `B_k`.
-2. **Threshold `δ_m`**: the source omits the norm-equivalence
+1. **Surrogate Hessian domain (Assumption 7, `.tex:1252-1264` vs. Lemma 9, `.tex:2366-2393`)**:
+   the source restricts the Hessian bound to `L̂_k(x^k) ∩ B_k`, whereas the normal-step Taylor bound
+   integrates along `[x^k, x_n^k]`, which leaves `L̂_k(x^k)` whenever `x^k` is infeasible;
+   `normal_step_decrease_ub` uses `AssHessNormBounded` over the full trust-region ball `B_k`.
+2. **Threshold `δ_m` (Lemma 10, `.tex:2486-2543`)**: the source omits the norm-equivalence
    constant `c` when bounding `‖n^k‖₂ ≤ c ‖n^k‖_{tr,k}` and writes exponent `1 / (1 + μ)` instead
    of `1 / μ` on the third term of `δ_m`. We use the repaired threshold `deltaM` and exhibit
    `deltaM_exponent_counterexample` refuting the literal `1 / (1 + μ)` exponent even for `c = 1`.
-3. **Non-restoration predecessor bound**: applying the ratio
+3. **Non-restoration predecessor bound (Lemma 14, `.tex:2845-2891`)**: applying the ratio
    and filter-acceptance lemmas to an unsuccessful predecessor `m = k - 1` requires the criticality
    lower bound `(LB)` at `m` (`m ∉ acceptIndices → ε < χ_{2,m}`) because surrogate models may
    change across rejected steps.
@@ -183,9 +182,10 @@ theorem normal_step_decrease_ub [NeZero K] {prob : MultiobjectiveProblem n K M P
           add_le_add le_rfl (mul_le_mul_of_nonneg_right (hgrad l) (norm_nonneg _))
       _ = cUbj * ‖run.nSeq k‖ + (1 / 2) * H * ‖run.nSeq k‖ ^ 2 := by ring
   rw [run.ΦModel_def, run.ΦModel_def]
-  exact abs_maxScalar_sub_maxScalar_le (n := n)
+  have hmax := abs_maxScalar_sub_maxScalar_le (n := n)
     (f := fun l _ ↦ run.mf k l (run.xSeq k)) (m := fun l _ ↦ run.mf k l (run.xN k))
     (ξ := (0 : EuclideanSpace ℝ (Fin n))) hcomp
+  simpa only [maxScalar_def] using hmax
 
 end NormalStepDecreaseUB
 
@@ -195,11 +195,11 @@ section SufficientDecreaseWhenCritBounded
 
 variable {n K M P : ℕ}
 
-/-- Radius threshold `δ_m` (`\label{thm:sufficient_decrease_when_crit_bounded}`, repaired
-`\label{eqn:pentanolFice}`). The source equation omits the norm-equivalence constant `c` when
-bounding `‖n^k‖₂ ≤ c ‖n^k‖_{tr,k}` and writes exponent `1 / (1 + μ)` instead of `1 / μ` on the
-third term; see `deltaM_exponent_counterexample` for a refutation of the literal `1 / (1 + μ)`
-exponent even when `c = 1`. -/
+/-- Radius threshold `δ_m` (Lemma 10, `.tex:2486-2543`, repaired Eq. `(4.15)`, `.tex:2507`).
+The source equation omits the norm-equivalence constant `c` when bounding `‖n^k‖₂ ≤ c ‖n^k‖_{tr,k}`
+and writes exponent `1 / (1 + μ)` instead of `1 / μ` on the third term; see
+`deltaM_exponent_counterexample` for a refutation of the literal `1 / (1 + μ)` exponent even when
+`c = 1`. -/
 noncomputable def deltaM (C : AlgorithmConstants) (c cUbj H ε : ℝ) : ℝ :=
   min (ε / C.W)
     (min ((2 * cUbj / (H * c * C.cDelta * C.cMu)) ^ (1 / (1 + C.μ)))
@@ -272,7 +272,7 @@ theorem sufficient_decrease_when_crit_bounded [NeZero K] {prob : MultiobjectiveP
       hΔ_pos.le).trans htang_raw
   have hΔ_pow : Δ * Δ ^ C.μ = Δ ^ (1 + C.μ) := by rw [Real.rpow_add hΔ_pos, Real.rpow_one]
   have hn_norm : ‖run.nSeq k‖ ≤ A * Δ ^ (1 + C.μ) := by
-    have hcomp := (run.normalStep_compatible_Δ hkR).trans
+    have hcomp := ((isCompatibleNormalStep_iff ..).mp (run.normalStep_compatible_Δ hkR)).trans
       (mul_le_mul_of_nonneg_left (min_le_right 1 _) (mul_nonneg C.hcDelta_pos.le hΔ_pos.le))
     calc ‖run.nSeq k‖ ≤ c * run.νTr k (run.nSeq k) := (hnorms.tr k).norm_le_mul (run.nSeq k)
       _ ≤ c * (C.cDelta * Δ * (C.cMu * Δ ^ C.μ)) := mul_le_mul_of_nonneg_left hcomp hc_pos.le
@@ -309,7 +309,7 @@ theorem sufficient_decrease_when_crit_bounded [NeZero K] {prob : MultiobjectiveP
 /-- Concrete counterexample on `ℝ²` (`K = 1, M = 0, P = 1`, exact affine models, Euclidean norm
 `c = 1`, `cUbj = 1`, `H = 1`, `cDelta = 1/2`, `cMu = 1`, `μ = 1/2`, `cSd = 1/2`, `W = 1`,
 `ε = 1/2`, `Δ = 1/4`) refuting the literal exponent `1 / (1 + μ)` on the third term of
-`\label{eqn:pentanolFice}`: every hypothesis holds (normal-step optimality and compatibility,
+Eq. `(4.15)` (`.tex:2507`): every hypothesis holds (normal-step optimality and compatibility,
 tangential minimality, `ε < χ₂`, feasibility and trust-region membership of `x + s`, and exact
 sufficient decrease), yet
 `Φ(x) - Φ(x + s) = 1 / 40 < 1 / 32 = (1 / 2) * cSd * ε * Δ`. -/
@@ -376,6 +376,7 @@ theorem deltaM_exponent_counterexample :
     exact ⟨fun h ↦ by linarith [hg0 ▸ h.2 0], fun hy ↦ ⟨fun i ↦ Fin.elim0 i, fun j ↦ by
       rw [Subsingleton.elim j 0, hg0]; linarith⟩⟩
   have hnormStep : IsNormalStep prob.eqCon prob.ineqCon x nStep := by
+    rw [isNormalStep_iff]
     refine ⟨(hL_iff _).mpr (by simp [x, nStep]), fun v hv ↦ ?_⟩
     have hv0 : (1 / 16 : ℝ) ≤ v 0 := by simpa [x] using (hL_iff (x + v)).mp hv
     rw [hn_norm, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
@@ -400,21 +401,23 @@ theorem deltaM_exponent_counterexample :
           (4 / 5 : ℝ) * v 0 + (3 / 5 : ℝ) * v 1 := fun v ↦ by
       simp only [hfin, Finset.sup'_singleton, hgrad_f, hinner_u]
     have hmem : (-3 / 5 : ℝ) ∈ S :=
-      ⟨d, (hL_iff _).mpr (by simp [x, nStep, d]), by simp [hd_norm], by
+      ⟨d, (hL_iff _).mpr (by simp [x, nStep, d]), by rw [normTwoSeminorm_apply, hd_norm], by
         rw [hsup1 d]; simp [d]; norm_num⟩
     have hlb : ∀ val ∈ S, (-3 / 5 : ℝ) ≤ val := by
       rintro val ⟨v, hvL, hvN, rfl⟩; rw [hsup1 v]
       have hv0 : 0 ≤ v 0 := by
         have h := (hL_iff _).mp hvL
         simp only [PiLp.add_apply, x, nStep, Matrix.cons_val_zero, zero_add] at h; linarith
-      have hv1 : -1 ≤ v 1 :=
-        (abs_le.mp (by simpa [Real.norm_eq_abs, normTwoSeminorm_apply] using
+      have hv1 : -1 ≤ v 1 := by
+        rw [normTwoSeminorm_apply] at hvN
+        exact (abs_le.mp (by simpa [Real.norm_eq_abs] using
           (PiLp.norm_apply_le v 1).trans hvN)).1
       linarith
     rw [le_antisymm (csInf_le ⟨-3 / 5, hlb⟩ hmem) (le_csInf ⟨-3 / 5, hmem⟩ hlb)]; norm_num
   have htangMin : IsTangentialMinimizer prob.obj (x + nStep)
       (approxLinearizedFeasibleSet prob.eqCon prob.ineqCon x) (normTwoSeminorm 2) d := by
-    refine ⟨(hL_iff _).mpr (by simp [x, nStep, d]), by simp [hd_norm], ?_⟩
+    rw [isTangentialMinimizer_iff]
+    refine ⟨(hL_iff _).mpr (by simp [x, nStep, d]), by rw [normTwoSeminorm_apply, hd_norm], ?_⟩
     rw [hcrit]
     simp only [hfin, Finset.sup'_singleton, hgrad_f, hinner_u, d, Matrix.cons_val_zero,
       Matrix.cons_val_one]
@@ -483,7 +486,9 @@ theorem deltaRho_pos {C : AlgorithmConstants} {c cUbj H ef ε : ℝ}
 
 /-- `deltaRho` is bounded above by `deltaM`. -/
 theorem deltaRho_le_deltaM (C : AlgorithmConstants) (c cUbj H ef ε : ℝ) :
-    deltaRho C c cUbj H ef ε ≤ deltaM C c cUbj H ε := min_le_left _ _
+    deltaRho C c cUbj H ef ε ≤ deltaM C c cUbj H ε := by
+  rw [deltaRho_def C c cUbj H ef ε]
+  exact min_le_left _ _
 
 /-- **Ratio test succeeds when criticality bounded**: on a non-restoration iteration `k ∉
 run.restoreIndices` with
@@ -514,8 +519,8 @@ theorem success_when_crit_bounded [NeZero K] {prob : MultiobjectiveProblem n K M
     sufficient_decrease_when_crit_bounded run hnorms hhess hsd hgrad hcUbj hε hkR hLB
       (hΔ.trans (deltaRho_le_deltaM C c cUbj H ef ε))
   have hD_pos : 0 < D := lt_of_lt_of_le (by positivity [C.hcSd_pos]) hdec
-  rcases hfl.2.2.2 k with ⟨hmf, -, -, hint_f, -, -⟩
-  have hef_pos : 0 < ef := hmf.1
+  rcases ((isFullyLinearProblemModels_def ..).mp hfl).2.2.2 k with ⟨hmf, -, -, hint_f, -, -⟩
+  have hef_pos : 0 < ef := ((isFullyLinearVecOn_def ..).mp hmf).1
   have hinterp : run.ΦModel k (run.xSeq k) = run.Φ k := by
     rw [run.ΦModel_def, run.Φ_def, prob.maxScalar_def, ← maxScalar_def]
     exact maxScalar_eq_of_interpolating hint_f
@@ -576,11 +581,15 @@ theorem deltaF_pos {C : AlgorithmConstants} {c cUbj H cUbθ ε : ℝ}
 
 /-- `deltaF` is bounded above by `deltaM`. -/
 theorem deltaF_le_deltaM (C : AlgorithmConstants) (c cUbj H cUbθ ε : ℝ) :
-    deltaF C c cUbj H cUbθ ε ≤ deltaM C c cUbj H ε := min_le_left _ _
+    deltaF C c cUbj H cUbθ ε ≤ deltaM C c cUbj H ε := by
+  rw [deltaF_def C c cUbj H cUbθ ε]
+  exact min_le_left _ _
 
 /-- `deltaF` is bounded above by `1`. -/
 theorem deltaF_le_one (C : AlgorithmConstants) (c cUbj H cUbθ ε : ℝ) :
-    deltaF C c cUbj H cUbθ ε ≤ 1 := (min_le_right _ _).trans (min_le_left _ _)
+    deltaF C c cUbj H cUbθ ε ≤ 1 := by
+  rw [deltaF_def C c cUbj H cUbθ ε]
+  exact (min_le_right _ _).trans (min_le_left _ _)
 
 /-- **Model decrease test succeeds**: on a non-restoration iteration `k ∉ run.restoreIndices`
 with `ε < χ_{2,k}` and `Δ_k ≤ deltaF`, the switching condition
@@ -606,8 +615,10 @@ theorem model_dec_test_succeeds [NeZero K] {prob : MultiobjectiveProblem n K M P
   set cUbθ := cUbθConst C c Lg Lh edotG edotH cUbj
   have hΔ_pos : 0 < Δ := run.hΔ_pos k
   have hθ_nn : 0 ≤ run.θ k := by rw [run.θ_def]; exact prob.infeasibility_nonneg (run.xSeq k)
+  have hedG_pos : 0 < edotG := ((isFullyLinearVecOn_def ..).mp
+    (((isFullyLinearProblemModels_def ..).mp hfl).2.2.2 k).2.1).2.1
   have hcUbθ_pos : 0 < cUbθ := cUbθConst_pos (hnorms.tr k).pos
-    (lt_of_lt_of_le (hfl.2.2.2 k).2.1.2.1 (le_max_left edotG edotH)) hcUbj.le
+    (lt_of_lt_of_le hedG_pos (le_max_left edotG edotH)) hcUbj.le
   have hdec := sufficient_decrease_when_crit_bounded run hnorms hhess hsd hgrad_f hcUbj hε hkR hLB
     (hΔ.trans (deltaF_le_deltaM C c cUbj H cUbθ ε))
   have hθ_bd := bound_on_constraint_violation2_finCrit run hnorms hfl hcUbj.le hkR hgrad_h hgrad_g
@@ -706,8 +717,10 @@ theorem small_radius_small_constraint_ensure_filter_acceptance [NeZero K]
   have hΔ_pos : 0 < Δ := run.hΔ_pos k
   have hθ_nn : 0 ≤ θ := by
     change 0 ≤ run.θ k; rw [run.θ_def]; exact prob.infeasibility_nonneg (run.xSeq k)
+  have hedG_pos : 0 < edotG := ((isFullyLinearVecOn_def ..).mp
+    (((isFullyLinearProblemModels_def ..).mp hfl).2.2.2 k).2.1).2.1
   have hcUbθ_pos : 0 < cUbθ := cUbθConst_pos (hnorms.tr k).pos
-    (lt_of_lt_of_le (hfl.2.2.2 k).2.1.2.1 (le_max_left edotG edotH)) hcUbj.le
+    (lt_of_lt_of_le hedG_pos (le_max_left edotG edotH)) hcUbj.le
   have hB_pos : 0 < B :=
     div_pos (mul_pos (mul_pos C.hν₀_pos C.hcSd_pos) hε) (mul_pos zero_lt_two C.hγθ_pos)
   have hact : C.γθ * (B * Δ) ≤ run.Φ k - prob.maxScalar (run.xTrial k) := by
@@ -774,9 +787,11 @@ theorem infeasibility_gt_of_not_acceptable_insert {γθ θ₀ f₀ θ₁ f₁ : 
     (hnot : ¬ IsAcceptablePair γθ (insert (θ₀, f₀) F) θ₁ f₁) (hf : γθ * θ₀ ≤ f₀ - f₁) :
     (1 - γθ) * θ₀ < θ₁ := by
   by_contra hle; push Not at hle; apply hnot; rw [isAcceptablePair_insert_iff]
-  refine ⟨Or.inl hle, fun p hp ↦ ?_⟩
+  refine ⟨Or.inl hle, ?_⟩
+  rw [isAcceptablePair_def]
+  intro p hp
   have hγθ0 : 0 ≤ γθ * θ₀ := mul_nonneg hγ hθ₀
-  rcases hacc₀ p hp with hθp | hfp
+  rcases (isAcceptablePair_def ..).mp hacc₀ p hp with hθp | hfp
   · exact Or.inl (by linarith)
   · exact Or.inr (by linarith)
 
@@ -815,7 +830,9 @@ theorem deltaRestore_pos {C : AlgorithmConstants} {c cUbj H ef cUbθ ε : ℝ}
 
 /-- `deltaRestore` is bounded above by `C.γ₀ * deltaRho`. -/
 theorem deltaRestore_le_mul_deltaRho (C : AlgorithmConstants) (c cUbj H ef cUbθ ε : ℝ) :
-    deltaRestore C c cUbj H ef cUbθ ε ≤ C.γ₀ * deltaRho C c cUbj H ef ε := min_le_left _ _
+    deltaRestore C c cUbj H ef cUbθ ε ≤ C.γ₀ * deltaRho C c cUbj H ef ε := by
+  rw [deltaRestore_def C c cUbj H ef cUbθ ε]
+  exact min_le_left _ _
 
 /-- **Non-restoration guarantee**: for any iteration `k = m + 1 > 0` with
 `Δ_{m+1} ≤ deltaRestore` and `θ_{m+1} ≤ min deltaTheta δ_n`, and with `ε < χ_{2,m}` whenever
@@ -848,8 +865,10 @@ theorem non_restore_iteration [NeZero K] {prob : MultiobjectiveProblem n K M P}
   have hΔ_pos : 0 < Δ := run.hΔ_pos (m + 1)
   have hθ_nn : ∀ j : ℕ, 0 ≤ run.θ j := fun j ↦ by
     rw [run.θ_def]; exact prob.infeasibility_nonneg (run.xSeq j)
+  have hedG_pos : 0 < edotG := ((isFullyLinearVecOn_def ..).mp
+    (((isFullyLinearProblemModels_def ..).mp hfl).2.2.2 m).2.1).2.1
   have hcUbθ_pos : 0 < cUbθ := cUbθConst_pos (hnorms.tr m).pos
-    (lt_of_lt_of_le (hfl.2.2.2 m).2.1.2.1 (le_max_left edotG edotH)) hcUbj.le
+    (lt_of_lt_of_le hedG_pos (le_max_left edotG edotH)) hcUbj.le
   have hΔ1 : Δ ≤ C.γ₀ * deltaRho C c cUbj H ef ε :=
     hΔ.trans (deltaRestore_le_mul_deltaRho C c cUbj H ef cUbθ ε)
   have hrest1 := run.hrestore_step (m + 1) hm1R

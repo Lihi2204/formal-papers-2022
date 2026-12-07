@@ -15,7 +15,7 @@ public import Papers.arxiv_2203_01301.Defs
 # Section 2: Unilateral Orbits and Vector-Valued Model Space Representations
 
 This module formalizes Section 2 (lines 235–330) of *Frames of iterations and vector-valued model
-spaces* by Carlos Cabrelli, Ursula Molter, and Daniel Suárez (`arXiv:2203.01301v1`):
+spaces* by Carlos Cabrelli, Ursula Molter, and Daniel Suárez (`arXiv:2203.01301v3`):
 
 1. **Power-series norm identity `(2.1)` (`writes-as`) and orthonormal shift basis**:
    - `vecHardy_norm_sq_eq_tsum_taylorCoeff`: for every $g \in H^2(\mathbb{T}, \ell^2(J))$,

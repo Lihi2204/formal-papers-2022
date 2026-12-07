@@ -1,16 +1,28 @@
 module
 
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
+/-
+Source paper attribution (adapted work):
+  Adapted (AI-generated Lean 4 formalization) from: Yuusuke Sugiyama, "Formation of
+  singularities for a family of 1D quasilinear wave equations", arXiv:2203.04807 (v1),
+  https://arxiv.org/abs/2203.04807. Public domain dedication under CC0 1.0
+  (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+  https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+  Lean 4; no endorsement by the original authors is implied.
+-/
+
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Papers.arxiv_2203_04807.Basic
-public import Papers.arxiv_2203_04807.LpIdentity
 
+import Mathlib.Analysis.Calculus.ContDiff.Defs
+import Papers.arxiv_2203_04807.LpIdentity
+import Papers.arxiv_2203_04807.LpContinuity
 import PaperLib.MeasureTheory.Integral.MovingBoundaryLeibniz
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.Bochner.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # $L^{2/\lambda}$ Energy Estimates, Conservation Identities, and Characteristic Triangle Bounds
@@ -18,41 +30,41 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 This module proves the pointwise flux-divergence identities for $|R|^p$ and $|S|^p$
 ($p = 2/\lambda$), the exponential $L^{2/\lambda}$ energy bound of Lemma 2.2,
 and the characteristic triangle $\triangle_\varepsilon$ integral identity and estimate
-(, eq. (3.8)) for classical solutions to the 1D quasilinear wave equation
+(Section 3.1, eq. (3.8)) for classical solutions to the 1D quasilinear wave equation
 $$u_{tt} = c(u)^2 u_{xx} + \lambda c(u) c'(u) (u_x)^2.$$
 
 ## Main declarations
 
 * `Papers.arxiv_2203_04807.dt_abs_rpow_riemannR_sub_dx_flux`,
   `Papers.arxiv_2203_04807.dt_abs_rpow_riemannS_add_dx_flux`: pointwise flux-divergence
-  identities (eqs. (2.9) and (2.10)) for $|R|^p$ and $|S|^p$ when $p \ge 2$.
+  identities (eqs. (2.11) and (2.12)) for $|R|^p$ and $|S|^p$ when $p \ge 2$.
 * `Papers.arxiv_2203_04807.flux_sum_conservation`,
   `Papers.arxiv_2203_04807.flux_diff_conservation`: summed and subtracted conservation-type
-  identities (eqs. (2.11) and (4.3) / ) for $p = 2 / \lambda$ ($0 < \lambda \le 1$).
+  identities (eqs. (2.13) and (4.1)) for $p = 2 / \lambda$ ($0 < \lambda \le 1$).
 * `Papers.arxiv_2203_04807.riemannLpEnergy`,
   `Papers.arxiv_2203_04807.riemannLpEnergy_le_exp`: spatial $L^{2/\lambda}$ energy functional
   $\int_{\mathbb{R}} (|R(t, x)|^{2/\lambda} + |S(t, x)|^{2/\lambda})\,dx$ and the Grönwall-type
   bound of Lemma 2.2.
 * `Papers.arxiv_2203_04807.charTriangle_lp_identity`: exact flux identity on a characteristic
-  triangle $\triangle_\varepsilon$ (eq. (3.8), ).
+  triangle $\triangle_\varepsilon$ (eq. (3.8)).
 
 ## Source correspondence
 
-- – (eqs. (2.9)–(2.11)):
+- Eqs. (2.11)–(2.13):
   `dt_abs_rpow_riemannR_sub_dx_flux`, `dt_abs_rpow_riemannS_add_dx_flux`, `flux_sum_conservation`.
--  (Lemma 2.2, eq. (2.12)): `riemannLpEnergy`, `riemannLpEnergy_le_exp`.
--  (eq. (3.8)): `charTriangle_lp_identity`.
--  (eq. (4.3)): `flux_diff_conservation`.
+- Lemma 2.2 (eq. (2.8)): `riemannLpEnergy`, `riemannLpEnergy_le_exp`.
+- Eq. (3.8): `charTriangle_lp_identity`.
+- Eq. (4.1): `flux_diff_conservation`.
 
 ## Formalization Notes
 
-- In Section 4.1 (line 674 of `main.tex`), eq. `\eqref{zz-in}` prints an extraneous integral sign
+- In Section 4.1 (line 674 of `main.tex`), eq. (4.1) prints an extraneous integral sign
   $\int_{\mathbb{R}}$ on the right-hand side of the differential identity before integrating over
   $[t_1, t_2] \times (-\infty, x]$; `flux_diff_conservation` formalizes the pointwise identity
-  obtained by subtracting eq. (2.9) from eq. (2.10).
+  obtained by subtracting eq. (2.11) from eq. (2.12).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -121,7 +133,7 @@ private lemma hasDerivAt_flux_riemannS_space {c : ℝ → ℝ} {lam : ℝ} {I : 
           riemannS c u t x * dx (riemannS c u) t x)) x :=
   (hasDerivAt_c_space hsol ht x).mul (hasDerivAt_abs_rpow_riemannS_space hp hsol ht x)
 
-/-- Pointwise flux-divergence identity for `|R|^p` (eq. (2.9), ) when `p ≥ 2` and
+/-- Pointwise flux-divergence identity for `|R|^p` (eq. (2.11)) when `p ≥ 2` and
 `c(u(t, x)) ≠ 0`. -/
 theorem dt_abs_rpow_riemannR_sub_dx_flux {c : ℝ → ℝ} {lam : ℝ} {I : Set ℝ}
     {u : ℝ → ℝ → ℝ} {p t x : ℝ} (hp : 2 ≤ p) (hsol : IsClassicalWaveSol c lam I u)
@@ -158,7 +170,7 @@ theorem dt_abs_rpow_riemannR_sub_dx_flux {c : ℝ → ℝ} {lam : ℝ} {I : Set 
   field_simp [hp0, hc]
   ring
 
-/-- Pointwise flux-divergence identity for `|S|^p` (eq. (2.10), ) when `p ≥ 2` and
+/-- Pointwise flux-divergence identity for `|S|^p` (eq. (2.12)) when `p ≥ 2` and
 `c(u(t, x)) ≠ 0`. -/
 theorem dt_abs_rpow_riemannS_add_dx_flux {c : ℝ → ℝ} {lam : ℝ} {I : Set ℝ}
     {u : ℝ → ℝ → ℝ} {p t x : ℝ} (hp : 2 ≤ p) (hsol : IsClassicalWaveSol c lam I u)
@@ -200,7 +212,7 @@ lemma two_le_two_div {lam : ℝ} (hlam0 : 0 < lam) (hlam1 : lam ≤ 1) :
   rw [le_div_iff₀ hlam0]
   linarith
 
-/-- Summed conservation-type identity (eq. (2.11)) for `p = 2 / λ` (`0 < λ ≤ 1`). -/
+/-- Summed conservation-type identity (eq. (2.13)) for `p = 2 / λ` (`0 < λ ≤ 1`). -/
 theorem flux_sum_conservation {c : ℝ → ℝ} {lam : ℝ} {I : Set ℝ}
     {u : ℝ → ℝ → ℝ} {t x : ℝ} (hlam0 : 0 < lam) (hlam1 : lam ≤ 1)
     (hsol : IsClassicalWaveSol c lam I u) (ht : t ∈ I) (hc : c (u t x) ≠ 0) :
@@ -255,8 +267,7 @@ theorem flux_sum_conservation {c : ℝ → ℝ} {lam : ℝ} {I : Set ℝ}
     flux_sum_direct_identity (riemannR c u t x) (riemannS c u t x) hlam0]
   ring
 
-/-- Subtracted conservation-type identity (eq. (4.3), ) for `p = 2 / λ`
-(`0 < λ ≤ 1`). -/
+/-- Subtracted conservation-type identity (eq. (4.1)) for `p = 2 / λ` (`0 < λ ≤ 1`). -/
 theorem flux_diff_conservation {c : ℝ → ℝ} {lam : ℝ} {I : Set ℝ}
     {u : ℝ → ℝ → ℝ} {t x : ℝ} (hlam0 : 0 < lam) (hlam1 : lam ≤ 1)
     (hsol : IsClassicalWaveSol c lam I u) (ht : t ∈ I) (hc : c (u t x) ≠ 0) :
@@ -342,246 +353,6 @@ lemma continuousOn_deriv_c_comp {c : ℝ → ℝ} {lam : ℝ} {I : Set ℝ}
     rwa [hfun] at happ
   exact (hc_cont.comp (hsol.contDiffAt_u p.1 hp.1 p.2).continuousAt).continuousWithinAt
 
-private lemma continuousOn_snd_fderiv_eval {f : ℝ → ℝ → ℝ} {I : Set ℝ}
-    (hf : ∀ t ∈ I, ∀ x : ℝ, ContDiffAt ℝ 2 (uncurry f) (t, x)) (v w : ℝ × ℝ) :
-    ContinuousOn (fun p : ℝ × ℝ ↦ fderiv ℝ (fderiv ℝ (uncurry f)) p v w) (I ×ˢ univ) := by
-  intro p hp
-  have h2 : ContinuousAt (fderiv ℝ (fderiv ℝ (uncurry f))) p :=
-    (((hf p.1 hp.1 p.2).fderiv_right (m := 1) (by norm_num)).fderiv_right (m := 0)
-      (by norm_num)).continuousAt
-  have hv : ContinuousAt (fun q : ℝ × ℝ ↦ fderiv ℝ (fderiv ℝ (uncurry f)) q v) p :=
-    ((ContinuousLinearMap.apply ℝ (ℝ × ℝ →L[ℝ] ℝ) v).continuous.continuousAt).comp h2
-  exact (((ContinuousLinearMap.apply ℝ ℝ w).continuous.continuousAt).comp hv).continuousWithinAt
-
-private lemma continuousOn_dtt_of_contDiffAt {f : ℝ → ℝ → ℝ} {I : Set ℝ}
-    (hf : ∀ t ∈ I, ∀ x : ℝ, ContDiffAt ℝ 2 (uncurry f) (t, x)) :
-    ContinuousOn (uncurry (dtt f)) (I ×ˢ univ) := by
-  refine (continuousOn_snd_fderiv_eval hf (1, 0) (1, 0)).congr fun p hp ↦ ?_
-  have hfp := hf p.1 hp.1 p.2
-  have hfd_diff : DifferentiableAt ℝ (fderiv ℝ (uncurry f)) p :=
-    (hfp.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-  have hev : ∀ᶠ q in 𝓝 p, ContDiffAt ℝ 2 (uncurry f) q := hfp.eventually (by norm_num)
-  have hA : HasFDerivAt (fun q : ℝ × ℝ ↦ fderiv ℝ (uncurry f) q (1, 0))
-      ((ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : ℝ))).comp
-        (fderiv ℝ (fderiv ℝ (uncurry f)) p)) p :=
-    ((ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : ℝ))).hasFDerivAt).comp p hfd_diff.hasFDerivAt
-  have h1 : HasDerivAt (fun s ↦ dt f s p.2)
-      (fderiv ℝ (fderiv ℝ (uncurry f)) p (1, 0) (1, 0)) p.1 := by
-    have hcomp : HasDerivAt (fun s ↦ fderiv ℝ (uncurry f) (s, p.2) (1, 0))
-        (fderiv ℝ (fderiv ℝ (uncurry f)) p (1, 0) (1, 0)) p.1 := by
-      convert (hA.comp p.1
-        ((hasDerivAt_id' p.1).hasFDerivAt.prodMk
-          (hasDerivAt_const p.1 p.2).hasFDerivAt)).hasDerivAt using 1
-      · rfl
-      · simp
-    refine hcomp.congr_of_eventuallyEq ?_
-    have hcont : ContinuousAt (fun s : ℝ ↦ (s, p.2)) p.1 := by fun_prop
-    filter_upwards [hcont.preimage_mem_nhds hev] with s hs
-    have hs' : ContDiffAt ℝ 2 (uncurry f) (s, p.2) := hs
-    have hd := hs'.differentiableAt (by norm_num)
-    have ht := (hd.hasFDerivAt.comp s
-      ((hasDerivAt_id' s).hasFDerivAt.prodMk
-        (hasDerivAt_const s p.2).hasFDerivAt)).hasDerivAt
-    exact ht.deriv.trans (by simp)
-  change dt (dt f) p.1 p.2 = _
-  rw [dt_apply, h1.deriv]
-
-private lemma continuousOn_dtx_of_contDiffAt {f : ℝ → ℝ → ℝ} {I : Set ℝ}
-    (hf : ∀ t ∈ I, ∀ x : ℝ, ContDiffAt ℝ 2 (uncurry f) (t, x)) :
-    ContinuousOn (uncurry (dtx f)) (I ×ˢ univ) := by
-  refine (continuousOn_snd_fderiv_eval hf (1, 0) (0, 1)).congr fun p hp ↦ ?_
-  have hfp := hf p.1 hp.1 p.2
-  have hfd_diff : DifferentiableAt ℝ (fderiv ℝ (uncurry f)) p :=
-    (hfp.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-  have hev : ∀ᶠ q in 𝓝 p, ContDiffAt ℝ 2 (uncurry f) q := hfp.eventually (by norm_num)
-  have hA : HasFDerivAt (fun q : ℝ × ℝ ↦ fderiv ℝ (uncurry f) q (0, 1))
-      ((ContinuousLinearMap.apply ℝ ℝ ((0 : ℝ), (1 : ℝ))).comp
-        (fderiv ℝ (fderiv ℝ (uncurry f)) p)) p :=
-    ((ContinuousLinearMap.apply ℝ ℝ ((0 : ℝ), (1 : ℝ))).hasFDerivAt).comp p hfd_diff.hasFDerivAt
-  have h1 : HasDerivAt (fun s ↦ dx f s p.2)
-      (fderiv ℝ (fderiv ℝ (uncurry f)) p (1, 0) (0, 1)) p.1 := by
-    have hcomp : HasDerivAt (fun s ↦ fderiv ℝ (uncurry f) (s, p.2) (0, 1))
-        (fderiv ℝ (fderiv ℝ (uncurry f)) p (1, 0) (0, 1)) p.1 := by
-      convert (hA.comp p.1
-        ((hasDerivAt_id' p.1).hasFDerivAt.prodMk
-          (hasDerivAt_const p.1 p.2).hasFDerivAt)).hasDerivAt using 1
-      · rfl
-      · simp
-    refine hcomp.congr_of_eventuallyEq ?_
-    have hcont : ContinuousAt (fun s : ℝ ↦ (s, p.2)) p.1 := by fun_prop
-    filter_upwards [hcont.preimage_mem_nhds hev] with s hs
-    have hs' : ContDiffAt ℝ 2 (uncurry f) (s, p.2) := hs
-    have hd := hs'.differentiableAt (by norm_num)
-    have hx := (hd.hasFDerivAt.comp p.2
-      ((hasDerivAt_const p.2 s).hasFDerivAt.prodMk
-        (hasDerivAt_id' p.2).hasFDerivAt)).hasDerivAt
-    exact hx.deriv.trans (by simp)
-  change dt (dx f) p.1 p.2 = _
-  rw [dt_apply, h1.deriv]
-
-private lemma continuousOn_dxt_of_contDiffAt {f : ℝ → ℝ → ℝ} {I : Set ℝ}
-    (hf : ∀ t ∈ I, ∀ x : ℝ, ContDiffAt ℝ 2 (uncurry f) (t, x)) :
-    ContinuousOn (uncurry (dxt f)) (I ×ˢ univ) := by
-  refine (continuousOn_dtx_of_contDiffAt hf).congr fun p hp ↦ ?_
-  exact (dtx_eq_dxt (hf p.1 hp.1 p.2)).symm
-
-private lemma continuousOn_dxx_of_contDiffAt {f : ℝ → ℝ → ℝ} {I : Set ℝ}
-    (hf : ∀ t ∈ I, ∀ x : ℝ, ContDiffAt ℝ 2 (uncurry f) (t, x)) :
-    ContinuousOn (uncurry (dxx f)) (I ×ˢ univ) := by
-  refine (continuousOn_snd_fderiv_eval hf (0, 1) (0, 1)).congr fun p hp ↦ ?_
-  have hfp := hf p.1 hp.1 p.2
-  have hfd_diff : DifferentiableAt ℝ (fderiv ℝ (uncurry f)) p :=
-    (hfp.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-  have hev : ∀ᶠ q in 𝓝 p, ContDiffAt ℝ 2 (uncurry f) q := hfp.eventually (by norm_num)
-  have hA : HasFDerivAt (fun q : ℝ × ℝ ↦ fderiv ℝ (uncurry f) q (0, 1))
-      ((ContinuousLinearMap.apply ℝ ℝ ((0 : ℝ), (1 : ℝ))).comp
-        (fderiv ℝ (fderiv ℝ (uncurry f)) p)) p :=
-    ((ContinuousLinearMap.apply ℝ ℝ ((0 : ℝ), (1 : ℝ))).hasFDerivAt).comp p hfd_diff.hasFDerivAt
-  have h1 : HasDerivAt (fun y ↦ dx f p.1 y)
-      (fderiv ℝ (fderiv ℝ (uncurry f)) p (0, 1) (0, 1)) p.2 := by
-    have hcomp : HasDerivAt (fun y ↦ fderiv ℝ (uncurry f) (p.1, y) (0, 1))
-        (fderiv ℝ (fderiv ℝ (uncurry f)) p (0, 1) (0, 1)) p.2 := by
-      convert (hA.comp p.2
-        ((hasDerivAt_const p.2 p.1).hasFDerivAt.prodMk
-          (hasDerivAt_id' p.2).hasFDerivAt)).hasDerivAt using 1
-      · rfl
-      · simp
-    refine hcomp.congr_of_eventuallyEq ?_
-    have hcont : ContinuousAt (fun y : ℝ ↦ (p.1, y)) p.2 := by fun_prop
-    filter_upwards [hcont.preimage_mem_nhds hev] with y hy
-    have hy' : ContDiffAt ℝ 2 (uncurry f) (p.1, y) := hy
-    have hd := hy'.differentiableAt (by norm_num)
-    have hx := (hd.hasFDerivAt.comp y
-      ((hasDerivAt_const y p.1).hasFDerivAt.prodMk
-        (hasDerivAt_id' y).hasFDerivAt)).hasDerivAt
-    exact hx.deriv.trans (by simp)
-  change dx (dx f) p.1 p.2 = _
-  rw [dx_apply, h1.deriv]
-
-private lemma hasDerivAt_add_deriv {f g : ℝ → ℝ} {f' g' x : ℝ}
-    (hf : HasDerivAt f f' x) (hg : HasDerivAt g g' x) :
-    HasDerivAt (fun t ↦ f t + g t) (deriv (fun t ↦ f t + g t) x) x := by
-  have h : HasDerivAt (fun t ↦ f t + g t) (f' + g') x := by convert hf.add hg
-  rwa [h.deriv]
-
-private lemma hasDerivAt_sub_deriv {f g : ℝ → ℝ} {f' g' x : ℝ}
-    (hf : HasDerivAt f f' x) (hg : HasDerivAt g g' x) :
-    HasDerivAt (fun t ↦ f t - g t) (deriv (fun t ↦ f t - g t) x) x := by
-  have h : HasDerivAt (fun t ↦ f t - g t) (f' - g') x := by convert hf.sub hg
-  rwa [h.deriv]
-
-private lemma deriv_add_eq {f g : ℝ → ℝ} {f' g' x : ℝ}
-    (hf : HasDerivAt f f' x) (hg : HasDerivAt g g' x) :
-    deriv (fun t ↦ f t + g t) x = f' + g' :=
-  (hf.add hg).deriv
-
-private lemma deriv_sub_eq {f g : ℝ → ℝ} {f' g' x : ℝ}
-    (hf : HasDerivAt f f' x) (hg : HasDerivAt g g' x) :
-    deriv (fun t ↦ f t - g t) x = f' - g' :=
-  (hf.sub hg).deriv
-
-private lemma continuousOn_dt_riemannR_of_sol {c : ℝ → ℝ} {lam : ℝ} {I : Set ℝ}
-    {u : ℝ → ℝ → ℝ} (hsol : IsClassicalWaveSol c lam I u) :
-    ContinuousOn (uncurry (dt (riemannR c u))) (I ×ˢ univ) := by
-  have hdtt := continuousOn_dtt_of_contDiffAt hsol.contDiffAt_u
-  have hdtx := continuousOn_dtx_of_contDiffAt hsol.contDiffAt_u
-  have hdtu := continuousOn_uncurry_dt_of_contDiffAt hsol.contDiffAt_u
-  have hdxu := continuousOn_uncurry_dx_of_contDiffAt hsol.contDiffAt_u
-  have hc' := continuousOn_deriv_c_comp hsol
-  have hc := hsol.continuousOn_c_comp
-  refine ((hdtt.add ((hc'.mul hdtu).mul hdxu)).add (hc.mul hdtx)).congr fun p hp ↦ ?_
-  have hu := hsol.contDiffAt_u p.1 hp.1 p.2
-  have hcc := hsol.contDiffAt_c p.1 hp.1 p.2
-  have h1 := hasDerivAt_dtt_of_contDiffAt hu
-  have h2 :
-      HasDerivAt (fun s ↦ c (u s p.2) * dx u s p.2)
-        (deriv c (u p.1 p.2) * dt u p.1 p.2 * dx u p.1 p.2 + c (u p.1 p.2) * dtx u p.1 p.2)
-        p.1 :=
-    ((hcc.differentiableAt (by norm_num)).hasDerivAt.comp p.1
-      (hasDerivAt_dt_of_contDiffAt (hu.of_le (by norm_num)))).mul
-      (hasDerivAt_dtx_of_contDiffAt hu)
-  dsimp only [uncurry, Pi.add_apply, Pi.mul_apply]
-  rw [dt_apply]
-  simp only [riemannR_apply]
-  rw [deriv_add_eq h1 h2]
-  ring
-
-private lemma continuousOn_dt_riemannS_of_sol {c : ℝ → ℝ} {lam : ℝ} {I : Set ℝ}
-    {u : ℝ → ℝ → ℝ} (hsol : IsClassicalWaveSol c lam I u) :
-    ContinuousOn (uncurry (dt (riemannS c u))) (I ×ˢ univ) := by
-  have hdtt := continuousOn_dtt_of_contDiffAt hsol.contDiffAt_u
-  have hdtx := continuousOn_dtx_of_contDiffAt hsol.contDiffAt_u
-  have hdtu := continuousOn_uncurry_dt_of_contDiffAt hsol.contDiffAt_u
-  have hdxu := continuousOn_uncurry_dx_of_contDiffAt hsol.contDiffAt_u
-  have hc' := continuousOn_deriv_c_comp hsol
-  have hc := hsol.continuousOn_c_comp
-  refine ((hdtt.sub ((hc'.mul hdtu).mul hdxu)).sub (hc.mul hdtx)).congr fun p hp ↦ ?_
-  have hu := hsol.contDiffAt_u p.1 hp.1 p.2
-  have hcc := hsol.contDiffAt_c p.1 hp.1 p.2
-  have h1 := hasDerivAt_dtt_of_contDiffAt hu
-  have h2 :
-      HasDerivAt (fun s ↦ c (u s p.2) * dx u s p.2)
-        (deriv c (u p.1 p.2) * dt u p.1 p.2 * dx u p.1 p.2 + c (u p.1 p.2) * dtx u p.1 p.2)
-        p.1 :=
-    ((hcc.differentiableAt (by norm_num)).hasDerivAt.comp p.1
-      (hasDerivAt_dt_of_contDiffAt (hu.of_le (by norm_num)))).mul
-      (hasDerivAt_dtx_of_contDiffAt hu)
-  dsimp only [uncurry, Pi.sub_apply, Pi.mul_apply]
-  rw [dt_apply]
-  simp only [riemannS_apply]
-  rw [deriv_sub_eq h1 h2]
-  ring
-
-private lemma continuousOn_dx_riemannR_of_sol {c : ℝ → ℝ} {lam : ℝ} {I : Set ℝ}
-    {u : ℝ → ℝ → ℝ} (hsol : IsClassicalWaveSol c lam I u) :
-    ContinuousOn (uncurry (dx (riemannR c u))) (I ×ˢ univ) := by
-  have hdxt := continuousOn_dxt_of_contDiffAt hsol.contDiffAt_u
-  have hdxx := continuousOn_dxx_of_contDiffAt hsol.contDiffAt_u
-  have hdxu := continuousOn_uncurry_dx_of_contDiffAt hsol.contDiffAt_u
-  have hc' := continuousOn_deriv_c_comp hsol
-  have hc := hsol.continuousOn_c_comp
-  refine ((hdxt.add ((hc'.mul hdxu).mul hdxu)).add (hc.mul hdxx)).congr fun p hp ↦ ?_
-  have hu := hsol.contDiffAt_u p.1 hp.1 p.2
-  have hcc := hsol.contDiffAt_c p.1 hp.1 p.2
-  have h1 := hasDerivAt_dxt_of_contDiffAt hu
-  have h2 :
-      HasDerivAt (fun y ↦ c (u p.1 y) * dx u p.1 y)
-        (deriv c (u p.1 p.2) * dx u p.1 p.2 * dx u p.1 p.2 + c (u p.1 p.2) * dxx u p.1 p.2)
-        p.2 :=
-    ((hcc.differentiableAt (by norm_num)).hasDerivAt.comp p.2
-      (hasDerivAt_dx_of_contDiffAt (hu.of_le (by norm_num)))).mul
-      (hasDerivAt_dxx_of_contDiffAt hu)
-  dsimp only [uncurry, Pi.add_apply, Pi.mul_apply, Pi.pow_apply]
-  rw [dx_apply]
-  simp only [riemannR_apply]
-  rw [deriv_add_eq h1 h2]
-  ring
-
-private lemma continuousOn_dx_riemannS_of_sol {c : ℝ → ℝ} {lam : ℝ} {I : Set ℝ}
-    {u : ℝ → ℝ → ℝ} (hsol : IsClassicalWaveSol c lam I u) :
-    ContinuousOn (uncurry (dx (riemannS c u))) (I ×ˢ univ) := by
-  have hdxt := continuousOn_dxt_of_contDiffAt hsol.contDiffAt_u
-  have hdxx := continuousOn_dxx_of_contDiffAt hsol.contDiffAt_u
-  have hdxu := continuousOn_uncurry_dx_of_contDiffAt hsol.contDiffAt_u
-  have hc' := continuousOn_deriv_c_comp hsol
-  have hc := hsol.continuousOn_c_comp
-  refine ((hdxt.sub ((hc'.mul hdxu).mul hdxu)).sub (hc.mul hdxx)).congr fun p hp ↦ ?_
-  have hu := hsol.contDiffAt_u p.1 hp.1 p.2
-  have hcc := hsol.contDiffAt_c p.1 hp.1 p.2
-  have h1 := hasDerivAt_dxt_of_contDiffAt hu
-  have h2 :
-      HasDerivAt (fun y ↦ c (u p.1 y) * dx u p.1 y)
-        (deriv c (u p.1 p.2) * dx u p.1 p.2 * dx u p.1 p.2 + c (u p.1 p.2) * dxx u p.1 p.2)
-        p.2 :=
-    ((hcc.differentiableAt (by norm_num)).hasDerivAt.comp p.2
-      (hasDerivAt_dx_of_contDiffAt (hu.of_le (by norm_num)))).mul
-      (hasDerivAt_dxx_of_contDiffAt hu)
-  dsimp only [uncurry, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply]
-  rw [dx_apply]
-  simp only [riemannS_apply]
-  rw [deriv_sub_eq h1 h2]
-  ring
-
 /-- Joint continuity of `(x, t) ↦ |R(t, x)|^p + |S(t, x)|^p` on `ℝ × [0, T']` for `p ≥ 2`. -/
 lemma continuousOn_abs_rpow_sum_swap {c : ℝ → ℝ} {lam T' p : ℝ} {u : ℝ → ℝ → ℝ}
     (hp : 2 ≤ p) (hsol : IsClassicalWaveSol c lam (Icc 0 T') u) :
@@ -615,10 +386,11 @@ lemma continuousOn_dt_abs_rpow_sum_swap {c : ℝ → ℝ} {lam T' p : ℝ} {u : 
     (continuousOn_riemannR_of_sol hsol).comp hswap.continuousOn hmaps
   have hS : ContinuousOn (fun q : ℝ × ℝ ↦ riemannS c u q.2 q.1) (univ ×ˢ Icc 0 T') :=
     (continuousOn_riemannS_of_sol hsol).comp hswap.continuousOn hmaps
+  have hc' := continuousOn_deriv_c_comp hsol
   have hdtR : ContinuousOn (fun q : ℝ × ℝ ↦ dt (riemannR c u) q.2 q.1) (univ ×ˢ Icc 0 T') :=
-    (continuousOn_dt_riemannR_of_sol hsol).comp hswap.continuousOn hmaps
+    (continuousOn_dt_riemannR_of_sol hsol hc').comp hswap.continuousOn hmaps
   have hdtS : ContinuousOn (fun q : ℝ × ℝ ↦ dt (riemannS c u) q.2 q.1) (univ ×ˢ Icc 0 T') :=
-    (continuousOn_dt_riemannS_of_sol hsol).comp hswap.continuousOn hmaps
+    (continuousOn_dt_riemannS_of_sol hsol hc').comp hswap.continuousOn hmaps
   have hpowR :
       ContinuousOn (fun q : ℝ × ℝ ↦ |riemannR c u q.2 q.1| ^ (p - 2) * riemannR c u q.2 q.1)
         (univ ×ˢ Icc 0 T') :=
@@ -650,11 +422,12 @@ private lemma continuousOn_dx_flux_diff_swap {c : ℝ → ℝ} {lam T' p : ℝ} 
     fun q hq ↦ ⟨hq.2, mem_univ _⟩
   have hR := (continuousOn_riemannR_of_sol hsol).comp hswap.continuousOn hmaps
   have hS := (continuousOn_riemannS_of_sol hsol).comp hswap.continuousOn hmaps
-  have hdxR := (continuousOn_dx_riemannR_of_sol hsol).comp hswap.continuousOn hmaps
-  have hdxS := (continuousOn_dx_riemannS_of_sol hsol).comp hswap.continuousOn hmaps
+  have hc'0 := continuousOn_deriv_c_comp hsol
+  have hdxR := (continuousOn_dx_riemannR_of_sol hsol hc'0).comp hswap.continuousOn hmaps
+  have hdxS := (continuousOn_dx_riemannS_of_sol hsol hc'0).comp hswap.continuousOn hmaps
   have hdxu := (continuousOn_uncurry_dx_of_contDiffAt hsol.contDiffAt_u).comp
     hswap.continuousOn hmaps
-  have hc' := (continuousOn_deriv_c_comp hsol).comp hswap.continuousOn hmaps
+  have hc' := hc'0.comp hswap.continuousOn hmaps
   have hc := hsol.continuousOn_c_comp.comp hswap.continuousOn hmaps
   have hpowR := (continuous_abs_rpow_mul_self hp).comp_continuousOn hR
   have hpowS := (continuous_abs_rpow_mul_self hp).comp_continuousOn hS
@@ -681,13 +454,45 @@ def riemannLpEnergy (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (p t : ℝ) : �
   ∫ x : ℝ, (|riemannR c u t x| ^ p + |riemannS c u t x| ^ p)
 
 theorem riemannLpEnergy_def (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (p t : ℝ) :
-    riemannLpEnergy c u p t = ∫ x : ℝ, (|riemannR c u t x| ^ p + |riemannS c u t x| ^ p) := rfl
+    riemannLpEnergy c u p t = ∫ x : ℝ, (|riemannR c u t x| ^ p + |riemannS c u t x| ^ p) := by rfl
 
 /-- `riemannLpEnergy` is always nonnegative. -/
 theorem riemannLpEnergy_nonneg (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (p t : ℝ) :
     0 ≤ riemannLpEnergy c u p t :=
   integral_nonneg fun _ ↦
     add_nonneg (Real.rpow_nonneg (abs_nonneg _) _) (Real.rpow_nonneg (abs_nonneg _) _)
+
+/-- Pointwise domination bound for `riemannLpEnergy`. -/
+theorem riemannLpEnergy_le_integral_of_le {c : ℝ → ℝ} {u : ℝ → ℝ → ℝ} {p t : ℝ} {g : ℝ → ℝ}
+    (hg : Integrable g volume)
+    (hle : ∀ x : ℝ, |riemannR c u t x| ^ p + |riemannS c u t x| ^ p ≤ g x) :
+    riemannLpEnergy c u p t ≤ ∫ x : ℝ, g x :=
+  integral_mono_of_nonneg
+    (Eventually.of_forall fun _ ↦
+      add_nonneg (Real.rpow_nonneg (abs_nonneg _) _) (Real.rpow_nonneg (abs_nonneg _) _))
+    hg (Eventually.of_forall hle)
+
+/-- Any interval integral of `|R|^p + |S|^p` (`a ≤ b`) is bounded above by `riemannLpEnergy`. -/
+theorem intervalIntegral_rpow_sum_le_riemannLpEnergy {c : ℝ → ℝ} {u : ℝ → ℝ → ℝ} {p t a b : ℝ}
+    (hab : a ≤ b)
+    (hint : Integrable (fun y : ℝ ↦ |riemannR c u t y| ^ p + |riemannS c u t y| ^ p) volume) :
+    (∫ y in a..b, (|riemannR c u t y| ^ p + |riemannS c u t y| ^ p)) ≤
+      riemannLpEnergy c u p t := by
+  dsimp only [riemannLpEnergy]
+  rw [intervalIntegral.integral_of_le hab]
+  exact setIntegral_le_integral hint
+    (Eventually.of_forall fun _ ↦
+      add_nonneg (Real.rpow_nonneg (abs_nonneg _) _) (Real.rpow_nonneg (abs_nonneg _) _))
+
+/-- Integral comparison against a constant multiple of `riemannLpEnergy`. -/
+theorem integral_le_mul_riemannLpEnergy {c : ℝ → ℝ} {u : ℝ → ℝ → ℝ} {p t C : ℝ} {f : ℝ → ℝ}
+    (hf : Integrable f volume)
+    (hint : Integrable (fun x : ℝ ↦ |riemannR c u t x| ^ p + |riemannS c u t x| ^ p) volume)
+    (hpt : ∀ x : ℝ, f x ≤ C * (|riemannR c u t x| ^ p + |riemannS c u t x| ^ p)) :
+    (∫ x : ℝ, f x) ≤ C * riemannLpEnergy c u p t := by
+  dsimp only [riemannLpEnergy]
+  rw [← integral_const_mul]
+  exact integral_mono hf (hint.const_mul _) hpt
 
 /-- If `u(s, y) = 0` for all `s ∈ [0, T']` (`T' > 0`) and `|y| ≥ M` (`M > 0`), then at any
 `t ∈ [0, T']` both `R(t, y)` and `S(t, y)` vanish for `|y| > M`. -/
@@ -725,8 +530,9 @@ lemma riemann_vanish_of_abs_ge {c : ℝ → ℝ} {lam T' M t y : ℝ} {u : ℝ �
           filter_upwards [self_mem_nhdsWithin] with z hz
           have hzgt : y < z := hz
           exact hsupp t ht z (le_abs.mpr (Or.inl (by linarith)))
-        have h1 : HasDerivWithinAt (fun z ↦ u t z) (dx u t y) (Ioi y) y :=
-          hdiff.hasDerivAt.hasDerivWithinAt
+        have h1 : HasDerivWithinAt (fun z ↦ u t z) (dx u t y) (Ioi y) y := by
+          rw [dx_apply]
+          exact hdiff.hasDerivAt.hasDerivWithinAt
         have h2 : HasDerivWithinAt (fun z ↦ u t z) 0 (Ioi y) y :=
           (hasDerivWithinAt_const y (Ioi y) (0 : ℝ)).congr_of_eventuallyEq hev (hsupp t ht y hy)
         exact (uniqueDiffWithinAt_Ioi y).eq_deriv _ h1 h2
@@ -734,8 +540,9 @@ lemma riemann_vanish_of_abs_ge {c : ℝ → ℝ} {lam T' M t y : ℝ} {u : ℝ �
           filter_upwards [self_mem_nhdsWithin] with z hz
           have hzlt : z < -M := hz
           exact hsupp t ht z (le_abs.mpr (Or.inr (by linarith)))
-        have h1 : HasDerivWithinAt (fun z ↦ u t z) (dx u t (-M)) (Iio (-M)) (-M) :=
-          hdiff.hasDerivAt.hasDerivWithinAt
+        have h1 : HasDerivWithinAt (fun z ↦ u t z) (dx u t (-M)) (Iio (-M)) (-M) := by
+          rw [dx_apply]
+          exact hdiff.hasDerivAt.hasDerivWithinAt
         have h2 : HasDerivWithinAt (fun z ↦ u t z) 0 (Iio (-M)) (-M) :=
           (hasDerivWithinAt_const (-M) (Iio (-M)) (0 : ℝ)).congr_of_eventuallyEq hev
             (hsupp t ht (-M) hy)
@@ -762,36 +569,29 @@ lemma riemannLpEnergy_eq_intervalIntegral {c : ℝ → ℝ} {lam T' M p t : ℝ}
         exact le_abs.mpr (Or.inl h2.le)
     obtain ⟨hR0, hS0⟩ := riemann_vanish_of_abs_ge hsol hsupp hT' ht hge
     rw [hR0, hS0, abs_zero, Real.zero_rpow hp.ne', add_zero]
-  rw [riemannLpEnergy_def, intervalIntegral.integral_of_le (by linarith),
+  dsimp only [riemannLpEnergy]
+  rw [intervalIntegral.integral_of_le (by linarith),
     ← integral_indicator measurableSet_Ioc]
   congr 1 with x
   by_cases hx : x ∈ Ioc (-M) M
   · simp [hx]
   · rw [Set.indicator_of_notMem hx, hvan x hx]
 
-/-- **Lemma 2.2 (, eq. (2.12)) on `[0, T']`**: closed-interval version for
-`t ∈ [0, T']`. -/
-theorem riemannLpEnergy_le_exp_on_Icc {c : ℝ → ℝ} {lam T' t M_R M_c : ℝ} {u : ℝ → ℝ → ℝ}
-    (hlam0 : 0 < lam) (hlam1 : lam ≤ 1)
-    (hsol : IsClassicalWaveSol c lam (Icc 0 T') u)
-    (hsupp : ∃ M : ℝ, 0 < M ∧ ∀ s ∈ Icc 0 T', ∀ x : ℝ, M ≤ |x| → u s x = 0)
-    (ht : t ∈ Icc 0 T')
+private lemma riemannLpEnergy_interval_bound_on_Icc {c : ℝ → ℝ} {lam t M_R M_c M : ℝ}
+    {u : ℝ → ℝ → ℝ} (hlam0 : 0 < lam) (hlam1 : lam ≤ 1)
+    (hsol_t : IsClassicalWaveSol c lam (Icc 0 t) u) (ht_pos : 0 < t) (hMpos : 0 < M)
     (hMR : 0 ≤ M_R) (hMc : 0 ≤ M_c)
     (hcpos : ∀ s ∈ Icc 0 t, ∀ x : ℝ, 0 < c (u s x))
     (hR_bdd : ∀ s ∈ Icc 0 t, ∀ x : ℝ, |riemannR c u s x| ≤ M_R)
     (hc_bdd : ∀ s ∈ Icc 0 t, ∀ x : ℝ, |deriv c (u s x) / c (u s x)| ≤ M_c) :
-    riemannLpEnergy c u (2 / lam) t ≤
-      riemannLpEnergy c u (2 / lam) 0 *
-        Real.exp ((2 / lam) * (2 - lam) * M_R * M_c * t) := by
-  rcases eq_or_lt_of_le ht.1 with rfl | ht_pos
-  · simp
-  have hsub : Icc 0 t ⊆ Icc 0 T' := Icc_subset_Icc_right ht.2
-  have hsol_t : IsClassicalWaveSol c lam (Icc 0 t) u := hsol.mono hsub
-  obtain ⟨M₀, hM₀pos, hM₀⟩ := hsupp
-  let M : ℝ := M₀ + 1
-  have hMpos : 0 < M := by linarith
-  have hM : ∀ s ∈ Icc 0 t, ∀ x : ℝ, M ≤ |x| → u s x = 0 := fun s hs x hx ↦
-    hM₀ s (hsub hs) x (by linarith)
+    (∫ x in (-M)..M, (|riemannR c u t x| ^ (2 / lam) + |riemannS c u t x| ^ (2 / lam))) ≤
+      (∫ x in (-M)..M, (|riemannR c u 0 x| ^ (2 / lam) + |riemannS c u 0 x| ^ (2 / lam))) *
+        Real.exp ((2 / lam) * (2 - lam) * M_R * M_c * t) +
+      Real.exp ((2 / lam) * (2 - lam) * M_R * M_c * t) *
+        ∫ s in (0 : ℝ)..t, Real.exp (-((2 / lam) * (2 - lam) * M_R * M_c) * s) *
+          (c (u s M) * (|riemannR c u s M| ^ (2 / lam) - |riemannS c u s M| ^ (2 / lam)) -
+            c (u s (-M)) *
+              (|riemannR c u s (-M)| ^ (2 / lam) - |riemannS c u s (-M)| ^ (2 / lam))) := by
   have hp : 2 ≤ 2 / lam := two_le_two_div hlam0 hlam1
   have hp0 : 0 < 2 / lam := by linarith
   let E : ℝ → ℝ := fun s ↦
@@ -799,6 +599,9 @@ theorem riemannLpEnergy_le_exp_on_Icc {c : ℝ → ℝ} {lam T' t M_R M_c : ℝ}
   let E' : ℝ → ℝ := fun s ↦
     ∫ x in (-M)..M,
       dt (fun r y ↦ |riemannR c u r y| ^ (2 / lam) + |riemannS c u r y| ^ (2 / lam)) s x
+  let bdry : ℝ → ℝ := fun s ↦
+    c (u s M) * (|riemannR c u s M| ^ (2 / lam) - |riemannS c u s M| ^ (2 / lam)) -
+      c (u s (-M)) * (|riemannR c u s (-M)| ^ (2 / lam) - |riemannS c u s (-M)| ^ (2 / lam))
   have hF_cont := (continuousOn_abs_rpow_sum_swap hp hsol_t).mono
     (prod_mono_left (subset_univ (Icc (-M) M)))
   have hFt_cont := (continuousOn_dt_abs_rpow_sum_swap hp hsol_t).mono
@@ -813,6 +616,7 @@ theorem riemannLpEnergy_le_exp_on_Icc {c : ℝ → ℝ} {lam T' t M_R M_c : ℝ}
     intro x _ s hs
     have hR := hasDerivAt_abs_rpow_riemannR_time hp hsol_t hs x
     have hS := hasDerivAt_abs_rpow_riemannS_time hp hsol_t hs x
+    rw [dt_apply]
     exact (hasDerivAt_add_deriv hR hS).hasDerivWithinAt
   have hE_deriv : ∀ s ∈ Icc 0 t, HasDerivWithinAt E (E' s) (Icc 0 t) s := by
     intro s hs
@@ -824,9 +628,9 @@ theorem riemannLpEnergy_le_exp_on_Icc {c : ℝ → ℝ} {lam T' t M_R M_c : ℝ}
     simpa only [mul_zero, sub_zero, zero_add] using hleib
   let Cstar : ℝ := (2 / lam) * (2 - lam) * M_R * M_c
   have hCstar : 0 ≤ Cstar := by
-    have : 0 ≤ 2 - lam := by linarith
-    positivity
-  have hE_ineq : ∀ s ∈ Icc 0 t, E' s ≤ Cstar * E s := by
+    have h2lam : 0 ≤ 2 - lam := by linarith
+    dsimp [Cstar]; positivity
+  have hE_ineq : ∀ s ∈ Icc 0 t, E' s ≤ Cstar * E s + bdry s := by
     intro s hs
     let flux : ℝ → ℝ := fun x ↦
       c (u s x) * (|riemannR c u s x| ^ (2 / lam) - |riemannS c u s x| ^ (2 / lam))
@@ -837,185 +641,393 @@ theorem riemannLpEnergy_le_exp_on_Icc {c : ℝ → ℝ} {lam T' t M_R M_c : ℝ}
     have hflux_deriv : ∀ x ∈ uIcc (-M) M, HasDerivAt flux (dx (fun r y ↦
         c (u r y) * (|riemannR c u r y| ^ (2 / lam) - |riemannS c u r y| ^ (2 / lam))) s x) x := by
       intro x _
-      have hR := hasDerivAt_flux_riemannR_space hp hsol_t hs x
-      have hS := hasDerivAt_flux_riemannS_space hp hsol_t hs x
-      have hfun :
-          flux = fun y ↦
-            c (u s y) * |riemannR c u s y| ^ (2 / lam) -
-              c (u s y) * |riemannS c u s y| ^ (2 / lam) := by
-        ext y; dsimp [flux]; ring
+      have hfun : flux = fun y ↦
+          c (u s y) * |riemannR c u s y| ^ (2 / lam) -
+            c (u s y) * |riemannS c u s y| ^ (2 / lam) := by ext y; dsimp [flux]; ring
+      rw [dx_apply]
       change HasDerivAt flux (deriv flux x) x
       rw [hfun]
-      exact hasDerivAt_sub_deriv hR hS
+      exact hasDerivAt_sub_deriv (hasDerivAt_flux_riemannR_space hp hsol_t hs x)
+        (hasDerivAt_flux_riemannS_space hp hsol_t hs x)
     have hflux_int : IntervalIntegrable (fun x ↦ dx (fun r y ↦
         c (u r y) * (|riemannR c u r y| ^ (2 / lam) - |riemannS c u r y| ^ (2 / lam))) s x)
         volume (-M) M :=
       (intervalIntegral.continuousOn_slice_left hFlux_cont hs).intervalIntegrable_of_Icc
         (by linarith)
     have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hflux_deriv hflux_int
-    obtain ⟨hRM, hSM⟩ := riemann_vanish_of_abs_ge hsol_t hM ht_pos hs (y := M)
-      (by rw [abs_of_pos hMpos])
-    obtain ⟨hRmM, hSmM⟩ := riemann_vanish_of_abs_ge hsol_t hM ht_pos hs (y := -M)
-      (by rw [abs_neg, abs_of_pos hMpos])
-    have hflux0 : flux M - flux (-M) = 0 := by
-      simp only [flux, hRM, hSM, hRmM, hSmM, abs_zero, Real.zero_rpow hp0.ne']
-      ring
     have hdt_int : IntervalIntegrable (fun x ↦ dt (fun r y ↦
         |riemannR c u r y| ^ (2 / lam) + |riemannS c u r y| ^ (2 / lam)) s x)
         volume (-M) M :=
       (intervalIntegral.continuousOn_slice_left hFt_cont hs).intervalIntegrable_of_Icc (by linarith)
-    have hrhs_int : IntervalIntegrable rhs volume (-M) M := by
-      refine (hdt_int.sub hflux_int).congr fun x _ ↦ ?_
-      have hcons := flux_sum_conservation hlam0 hlam1 hsol_t hs (hcpos s hs x).ne'
+    have hpt_id : ∀ x : ℝ, dt (fun r y ↦
+          |riemannR c u r y| ^ (2 / lam) + |riemannS c u r y| ^ (2 / lam)) s x =
+        dx (fun r y ↦
+          c (u r y) * (|riemannR c u r y| ^ (2 / lam) - |riemannS c u r y| ^ (2 / lam))) s x +
+        rhs x := fun x ↦ by
+      have hcons := congrArg ((2 / lam) * ·)
+        (flux_sum_conservation hlam0 hlam1 hsol_t hs (hcpos s hs x).ne')
       dsimp only [rhs]
-      calc dt (fun r y ↦ |riemannR c u r y| ^ (2 / lam) + |riemannS c u r y| ^ (2 / lam)) s x -
-              dx (fun r y ↦
-                c (u r y) * (|riemannR c u r y| ^ (2 / lam) - |riemannS c u r y| ^ (2 / lam))) s x
-          = ((2 / lam) * (1 / (2 / lam))) *
-              (dt (fun r y ↦ |riemannR c u r y| ^ (2 / lam) + |riemannS c u r y| ^ (2 / lam)) s x -
-                dx (fun r y ↦
-                  c (u r y) *
-                    (|riemannR c u r y| ^ (2 / lam) - |riemannS c u r y| ^ (2 / lam))) s x) := by
-            rw [mul_one_div_cancel hp0.ne', one_mul]
-        _ = _ := by rw [mul_assoc, hcons]; ring
-    have hE'_eq : E' s = ∫ x in (-M)..M, rhs x := by
-      have hsum :
-          E' s =
-            (∫ x in (-M)..M,
-              dx (fun r y ↦
-                c (u r y) *
-                  (|riemannR c u r y| ^ (2 / lam) - |riemannS c u r y| ^ (2 / lam))) s x) +
-              ∫ x in (-M)..M, rhs x := by
+      field_simp [hlam0.ne'] at hcons ⊢
+      linarith
+    have hrhs_int : IntervalIntegrable rhs volume (-M) M :=
+      (hdt_int.sub hflux_int).congr fun x _ ↦ by rw [hpt_id x]; ring
+    have hE'_eq : E' s = bdry s + ∫ x in (-M)..M, rhs x := by
+      have hsum : E' s = (∫ x in (-M)..M, dx (fun r y ↦ c (u r y) *
+          (|riemannR c u r y| ^ (2 / lam) - |riemannS c u r y| ^ (2 / lam))) s x) +
+          ∫ x in (-M)..M, rhs x := by
         rw [← intervalIntegral.integral_add hflux_int hrhs_int]
-        refine intervalIntegral.integral_congr fun x _ ↦ ?_
-        have hcons := flux_sum_conservation hlam0 hlam1 hsol_t hs (hcpos s hs x).ne'
-        dsimp only [rhs]
-        have hpne : (2 / lam) ≠ 0 := hp0.ne'
-        calc dt (fun r y ↦ |riemannR c u r y| ^ (2 / lam) + |riemannS c u r y| ^ (2 / lam)) s x
-            = dx (fun r y ↦
-                c (u r y) * (|riemannR c u r y| ^ (2 / lam) - |riemannS c u r y| ^ (2 / lam))) s x +
-              ((2 / lam) * (1 / (2 / lam))) *
-                (dt (fun r y ↦
-                    |riemannR c u r y| ^ (2 / lam) + |riemannS c u r y| ^ (2 / lam)) s x -
-                  dx (fun r y ↦
-                    c (u r y) *
-                      (|riemannR c u r y| ^ (2 / lam) - |riemannS c u r y| ^ (2 / lam))) s x) := by
-              rw [mul_one_div_cancel hpne]; ring
-          _ = _ := by rw [mul_assoc, hcons]; ring
-      rw [hsum, hftc, hflux0, zero_add]
-    rw [hE'_eq]
+        exact intervalIntegral.integral_congr fun x _ ↦ hpt_id x
+      rw [hsum, hftc]
     have hrhs_le : ∀ x ∈ Icc (-M) M,
         rhs x ≤ Cstar * (|riemannR c u s x| ^ (2 / lam) + |riemannS c u s x| ^ (2 / lam)) := by
       intro x _
-      dsimp [rhs, Cstar]
-      have h1 :
-          (2 / lam) * (1 / 2 - lam / 4) * (deriv c (u s x) / c (u s x)) *
-              riemannR c u s x * riemannS c u s x * (riemannR c u s x - riemannS c u s x) *
-              (|riemannR c u s x| ^ (2 / lam - 2) - |riemannS c u s x| ^ (2 / lam - 2)) ≤
-            |(2 / lam) * (1 / 2 - lam / 4) * (deriv c (u s x) / c (u s x)) *
-              (riemannR c u s x * riemannS c u s x * (riemannR c u s x - riemannS c u s x) *
-                (|riemannR c u s x| ^ (2 / lam - 2) - |riemannS c u s x| ^ (2 / lam - 2)))| := by
-        convert le_abs_self _ using 2; ring
       have h2 : 0 ≤ (2 / lam) * (1 / 2 - lam / 4) := by
         have : 0 ≤ 1 / 2 - lam / 4 := by linarith
         positivity
       have h3 := abs_mul_mul_sub_abs_rpow_sub_le (riemannR c u s x) (riemannS c u s x) hp
-      have hsum0 : 0 ≤ |riemannR c u s x| ^ (2 / lam) + |riemannS c u s x| ^ (2 / lam) :=
-        add_nonneg (Real.rpow_nonneg (abs_nonneg _) _) (Real.rpow_nonneg (abs_nonneg _) _)
-      have hstep :
-          |deriv c (u s x) / c (u s x)| *
-              |riemannR c u s x * riemannS c u s x * (riemannR c u s x - riemannS c u s x) *
-                (|riemannR c u s x| ^ (2 / lam - 2) - |riemannS c u s x| ^ (2 / lam - 2))| ≤
-            M_c *
-              (4 * M_R * (|riemannR c u s x| ^ (2 / lam) + |riemannS c u s x| ^ (2 / lam))) := by
-        refine mul_le_mul (hc_bdd s hs x) (h3.trans ?_) (abs_nonneg _) hMc
-        gcongr
-        exact hR_bdd s hs x
-      have h4 :
-          |(2 / lam) * (1 / 2 - lam / 4) * (deriv c (u s x) / c (u s x)) *
-              (riemannR c u s x * riemannS c u s x * (riemannR c u s x - riemannS c u s x) *
-                (|riemannR c u s x| ^ (2 / lam - 2) - |riemannS c u s x| ^ (2 / lam - 2)))| ≤
-            (2 / lam) * (1 / 2 - lam / 4) * M_c *
-              (4 * M_R * (|riemannR c u s x| ^ (2 / lam) + |riemannS c u s x| ^ (2 / lam))) := by
-        rw [abs_mul, abs_mul, abs_of_nonneg h2, mul_assoc ((2 / lam) * (1 / 2 - lam / 4)),
-          mul_assoc ((2 / lam) * (1 / 2 - lam / 4))]
-        exact mul_le_mul_of_nonneg_left hstep h2
-      have h5 :
-          (2 / lam) * (1 / 2 - lam / 4) * M_c *
-              (4 * M_R * (|riemannR c u s x| ^ (2 / lam) + |riemannS c u s x| ^ (2 / lam))) =
-            (2 / lam) * (2 - lam) * M_R * M_c *
-              (|riemannR c u s x| ^ (2 / lam) + |riemannS c u s x| ^ (2 / lam)) := by
-        ring
-      exact h1.trans (h4.trans_eq h5)
+      have hstep : |deriv c (u s x) / c (u s x)| *
+          |riemannR c u s x * riemannS c u s x * (riemannR c u s x - riemannS c u s x) *
+            (|riemannR c u s x| ^ (2 / lam - 2) - |riemannS c u s x| ^ (2 / lam - 2))| ≤
+          M_c * (4 * M_R * (|riemannR c u s x| ^ (2 / lam) + |riemannS c u s x| ^ (2 / lam))) :=
+        mul_le_mul (hc_bdd s hs x) (h3.trans (by gcongr; exact hR_bdd s hs x)) (abs_nonneg _) hMc
+      have h4 : |rhs x| ≤ (2 / lam) * (1 / 2 - lam / 4) *
+          (|deriv c (u s x) / c (u s x)| *
+            |riemannR c u s x * riemannS c u s x * (riemannR c u s x - riemannS c u s x) *
+              (|riemannR c u s x| ^ (2 / lam - 2) - |riemannS c u s x| ^ (2 / lam - 2))|) := by
+        have heq : rhs x = ((2 / lam) * (1 / 2 - lam / 4)) * ((deriv c (u s x) / c (u s x)) *
+            (riemannR c u s x * riemannS c u s x * (riemannR c u s x - riemannS c u s x) *
+              (|riemannR c u s x| ^ (2 / lam - 2) - |riemannS c u s x| ^ (2 / lam - 2)))) := by
+          dsimp [rhs]; ring
+        rw [heq, abs_mul, abs_of_nonneg h2, abs_mul]
+      calc rhs x ≤ |rhs x| := le_abs_self _
+        _ ≤ _ := h4
+        _ ≤ (2 / lam) * (1 / 2 - lam / 4) *
+              (M_c * (4 * M_R *
+                (|riemannR c u s x| ^ (2 / lam) + |riemannS c u s x| ^ (2 / lam)))) :=
+            mul_le_mul_of_nonneg_left hstep h2
+        _ = Cstar * (|riemannR c u s x| ^ (2 / lam) + |riemannS c u s x| ^ (2 / lam)) := by
+            dsimp [Cstar]; ring
     have hE_int : IntervalIntegrable (fun x ↦
         Cstar * (|riemannR c u s x| ^ (2 / lam) + |riemannS c u s x| ^ (2 / lam))) volume (-M) M :=
       ((intervalIntegral.continuousOn_slice_left hF_cont hs).intervalIntegrable_of_Icc
         (by linarith)).const_mul Cstar
+    rw [hE'_eq, add_comm (bdry s)]
+    gcongr
     calc ∫ x in (-M)..M, rhs x
         ≤ ∫ x in (-M)..M,
             Cstar * (|riemannR c u s x| ^ (2 / lam) + |riemannS c u s x| ^ (2 / lam)) :=
           intervalIntegral.integral_mono_on (by linarith) hrhs_int hE_int hrhs_le
       _ = Cstar * E s := intervalIntegral.integral_const_mul _ _
-  -- Apply integrating factor `s ↦ Real.exp (-Cstar * s) * E s` on `[0, t]`.
-  let G : ℝ → ℝ := fun s ↦ Real.exp (-Cstar * s) * E s
-  have hG_cont : ContinuousOn G (Icc 0 t) :=
-    (Continuous.continuousOn (by fun_prop)).mul
-      (intervalIntegral.continuousOn_integral_of_continuousOn hF_cont
-        continuousOn_const continuousOn_const
-        (fun _ _ ↦ left_mem_Icc.mpr (by linarith))
-        (fun _ _ ↦ right_mem_Icc.mpr (by linarith)))
-  have hG_anti : AntitoneOn G (Icc 0 t) := by
-    refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc 0 t) hG_cont
-      (f' := fun s ↦ Real.exp (-Cstar * s) * -Cstar * E s + Real.exp (-Cstar * s) * E' s) ?_ ?_
+  have hfluxAt_cont : ∀ y : ℝ, ContinuousOn (fun s ↦
+      c (u s y) * (|riemannR c u s y| ^ (2 / lam) - |riemannS c u s y| ^ (2 / lam)))
+      (Icc 0 t) := fun y ↦ by
+    have hpair : ContinuousOn (fun s : ℝ ↦ (s, y)) (Icc 0 t) :=
+      (continuous_id.prodMk continuous_const).continuousOn
+    have hcu := hsol_t.continuousOn_c_comp.comp hpair (fun s hs ↦ ⟨hs, trivial⟩)
+    have hR := (continuousOn_riemannR_of_sol hsol_t).comp hpair (fun s hs ↦ ⟨hs, trivial⟩)
+    have hS := (continuousOn_riemannS_of_sol hsol_t).comp hpair (fun s hs ↦ ⟨hs, trivial⟩)
+    exact hcu.mul ((hR.abs.rpow_const fun _ _ ↦ Or.inr hp0.le).sub
+      (hS.abs.rpow_const fun _ _ ↦ Or.inr hp0.le))
+  have hB_cont : ContinuousOn (fun s ↦ Real.exp (-Cstar * s) * bdry s) (Icc 0 t) :=
+    (Continuous.continuousOn (by fun_prop)).mul ((hfluxAt_cont M).sub (hfluxAt_cont (-M)))
+  let H : ℝ → ℝ := fun s ↦
+    Real.exp (-Cstar * s) * E s - ∫ r in (0 : ℝ)..s, Real.exp (-Cstar * r) * bdry r
+  have hE_cont : ContinuousOn E (Icc 0 t) :=
+    intervalIntegral.continuousOn_integral_of_continuousOn hF_cont
+      continuousOn_const continuousOn_const
+      (fun _ _ ↦ left_mem_Icc.mpr (by linarith)) (fun _ _ ↦ right_mem_Icc.mpr (by linarith))
+  have hH_cont : ContinuousOn H (Icc 0 t) := by
+    have hprim : ContinuousOn (fun s ↦ ∫ r in (0 : ℝ)..s, Real.exp (-Cstar * r) * bdry r)
+        (Icc 0 t) := by
+      rw [← uIcc_of_le ht_pos.le]
+      exact intervalIntegral.continuousOn_primitive_interval
+        (uIcc_of_le ht_pos.le ▸ hB_cont.integrableOn_Icc)
+    exact ((Continuous.continuousOn (by fun_prop)).mul hE_cont).sub hprim
+  have hH_anti : AntitoneOn H (Icc 0 t) := by
+    refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc 0 t) hH_cont
+      (f' := fun s ↦ Real.exp (-Cstar * s) * -Cstar * E s + Real.exp (-Cstar * s) * E' s -
+        Real.exp (-Cstar * s) * bdry s) ?_ ?_
     · intro s hs
       rw [interior_Icc] at hs
-      have hs_cc := Ioo_subset_Icc_self hs
       have hlin : HasDerivAt (fun r : ℝ ↦ -Cstar * r) (-Cstar) s := by
         simpa using (hasDerivAt_id s).const_mul (-Cstar)
-      exact hlin.exp.hasDerivWithinAt.mul ((hE_deriv s hs_cc).mono interior_subset)
+      have hG := hlin.exp.hasDerivWithinAt.mul ((hE_deriv s (Ioo_subset_Icc_self hs)).mono
+        interior_subset)
+      have hP : HasDerivWithinAt (fun r ↦ ∫ y in (0 : ℝ)..r, Real.exp (-Cstar * y) * bdry y)
+          (Real.exp (-Cstar * s) * bdry s) (interior (Icc 0 t)) s := by
+        rw [interior_Icc]
+        refine (intervalIntegral.integral_hasDerivAt_right
+          ((hB_cont.mono (Icc_subset_Icc_right hs.2.le)).intervalIntegrable_of_Icc hs.1.le)
+          ((hB_cont.mono Ioo_subset_Icc_self).stronglyMeasurableAtFilter isOpen_Ioo s hs)
+          (hB_cont.continuousAt (Icc_mem_nhds hs.1 hs.2))).hasDerivWithinAt
+      exact hG.sub hP
     · intro s hs
       rw [interior_Icc] at hs
-      have hs_cc := Ioo_subset_Icc_self hs
-      have hval :
-          Real.exp (-Cstar * s) * -Cstar * E s + Real.exp (-Cstar * s) * E' s =
-            Real.exp (-Cstar * s) * (E' s - Cstar * E s) := by ring
+      have hval : Real.exp (-Cstar * s) * -Cstar * E s + Real.exp (-Cstar * s) * E' s -
+            Real.exp (-Cstar * s) * bdry s =
+          Real.exp (-Cstar * s) * (E' s - (Cstar * E s + bdry s)) := by ring
       rw [hval]
-      exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le (sub_nonpos.mpr (hE_ineq s hs_cc))
-  have hGt := hG_anti (left_mem_Icc.mpr ht.1) (right_mem_Icc.mpr ht.1) ht.1
-  dsimp [G] at hGt
-  simp only [mul_zero, Real.exp_zero, one_mul] at hGt
-  have hEt : E t ≤ E 0 * Real.exp (Cstar * t) := by
-    have hmul := mul_le_mul_of_nonneg_left hGt (Real.exp_pos (Cstar * t)).le
-    have hexp1 : Real.exp (Cstar * t) * (Real.exp (-Cstar * t) * E t) = E t := by
-      rw [← mul_assoc, ← Real.exp_add]
-      ring_nf
-      simp
-    rw [hexp1, mul_comm] at hmul
-    exact hmul
-  rw [riemannLpEnergy_eq_intervalIntegral hp0 ht_pos hMpos hsol_t hM (right_mem_Icc.mpr ht.1),
-    riemannLpEnergy_eq_intervalIntegral hp0 ht_pos hMpos hsol_t hM (left_mem_Icc.mpr ht.1)]
-  exact hEt
+      exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le
+        (sub_nonpos.mpr (hE_ineq s (Ioo_subset_Icc_self hs)))
+  have hHt := hH_anti (left_mem_Icc.mpr ht_pos.le) (right_mem_Icc.mpr ht_pos.le) ht_pos.le
+  dsimp [H] at hHt
+  simp only [mul_zero, Real.exp_zero, one_mul, intervalIntegral.integral_same, sub_zero] at hHt
+  have hmul := mul_le_mul_of_nonneg_left (sub_le_iff_le_add'.mp hHt) (Real.exp_pos (Cstar * t)).le
+  have hexp1 : Real.exp (Cstar * t) * (Real.exp (-Cstar * t) * E t) = E t := by
+    rw [← mul_assoc, ← Real.exp_add]; ring_nf; simp
+  rw [hexp1, mul_add, mul_comm (Real.exp (Cstar * t)) (E 0), add_comm] at hmul
+  exact hmul
 
-/-- **Lemma 2.2 (, eq. (2.12))**: for `0 < λ ≤ 1` and a compactly supported
-classical solution `u` on `[0, T)` with `c(u) > 0`, `|R| ≤ M_R`, and `|c'(u) / c(u)| ≤ M_c` on
-`[0, t] × ℝ`,
-$$\|R(t)\|_{L^{2/\lambda}}^{2/\lambda} + \|S(t)\|_{L^{2/\lambda}}^{2/\lambda} \le
-  \left(\|R(0)\|_{L^{2/\lambda}}^{2/\lambda} + \|S(0)\|_{L^{2/\lambda}}^{2/\lambda}\right)
-  e^{C^* t}, \qquad C^* = \frac{2}{\lambda}(2 - \lambda) M_R M_c.$$ -/
-theorem riemannLpEnergy_le_exp {c : ℝ → ℝ} {lam T t M_R M_c : ℝ} {u : ℝ → ℝ → ℝ}
+private lemma riemannLpEnergy_integrable_and_le_exp_on_Icc
+    {c : ℝ → ℝ} {lam T' t M_R M_c : ℝ} {u : ℝ → ℝ → ℝ}
+    (hlam0 : 0 < lam) (hlam1 : lam ≤ 1)
+    (hsol : IsClassicalWaveSol c lam (Icc 0 T') u)
+    (ht : t ∈ Icc 0 T')
+    (hMR : 0 ≤ M_R) (hMc : 0 ≤ M_c)
+    (hcpos : ∀ s ∈ Icc 0 t, ∀ x : ℝ, 0 < c (u s x))
+    (hR_bdd : ∀ s ∈ Icc 0 t, ∀ x : ℝ, |riemannR c u s x| ≤ M_R)
+    (hc_bdd : ∀ s ∈ Icc 0 t, ∀ x : ℝ, |deriv c (u s x) / c (u s x)| ≤ M_c)
+    (hinit_int : Integrable (fun x : ℝ ↦
+      |riemannR c u 0 x| ^ (2 / lam) + |riemannS c u 0 x| ^ (2 / lam)) volume)
+    (hflux : ∀ ε > 0, ∃ M₀ : ℝ, ∀ s ∈ Icc 0 t, ∀ x : ℝ, M₀ ≤ |x| →
+      |c (u s x) * (|riemannR c u s x| ^ (2 / lam) - |riemannS c u s x| ^ (2 / lam))| ≤ ε) :
+    Integrable (fun x : ℝ ↦
+      |riemannR c u t x| ^ (2 / lam) + |riemannS c u t x| ^ (2 / lam)) volume ∧
+    riemannLpEnergy c u (2 / lam) t ≤
+      riemannLpEnergy c u (2 / lam) 0 *
+        Real.exp ((2 / lam) * (2 - lam) * M_R * M_c * t) := by
+  rcases eq_or_lt_of_le ht.1 with rfl | ht_pos
+  · exact ⟨hinit_int, by simp⟩
+  have hsub : Icc 0 t ⊆ Icc 0 T' := Icc_subset_Icc_right ht.2
+  have hsol_t : IsClassicalWaveSol c lam (Icc 0 t) u := hsol.mono hsub
+  have hp : 2 ≤ 2 / lam := two_le_two_div hlam0 hlam1
+  let Cstar : ℝ := (2 / lam) * (2 - lam) * M_R * M_c
+  have hCstar : 0 ≤ Cstar := by
+    have h2lam : 0 ≤ 2 - lam := by linarith
+    dsimp [Cstar]; positivity
+  let f : ℝ → ℝ := fun x ↦ |riemannR c u t x| ^ (2 / lam) + |riemannS c u t x| ^ (2 / lam)
+  have hf_nonneg : ∀ x : ℝ, 0 ≤ f x := fun x ↦
+    add_nonneg (Real.rpow_nonneg (abs_nonneg _) _) (Real.rpow_nonneg (abs_nonneg _) _)
+  have hf_cont : Continuous f := by
+    have hpair : Continuous (fun x : ℝ ↦ (x, t)) := continuous_id.prodMk continuous_const
+    have hcont_t := (continuousOn_abs_rpow_sum_swap hp hsol_t).comp
+      (hpair.continuousOn : ContinuousOn (fun x : ℝ ↦ (x, t)) univ)
+      (fun x _ ↦ ⟨trivial, right_mem_Icc.mpr ht_pos.le⟩)
+    exact continuousOn_univ.mp hcont_t
+  let B : ℝ := riemannLpEnergy c u (2 / lam) 0 * Real.exp (Cstar * t)
+  have hinterval_le : ∀ M₀ : ℝ, 0 < M₀ → ∫ x in (-M₀)..M₀, f x ≤ B := by
+    intro M₀ hM₀
+    refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+    let δ : ℝ := ε / (2 * (t + 1) * Real.exp (Cstar * t))
+    have hδ : 0 < δ := by positivity
+    obtain ⟨M₁, hM₁⟩ := hflux δ hδ
+    let M : ℝ := max M₀ (max M₁ 1)
+    have hM_ge_M0 : M₀ ≤ M := le_max_left _ _
+    have hM_ge_M1 : M₁ ≤ M := (le_max_left _ _).trans (le_max_right _ _)
+    have hM_pos : 0 < M := lt_of_lt_of_le hM₀ hM_ge_M0
+    have hbound := riemannLpEnergy_interval_bound_on_Icc hlam0 hlam1 hsol_t ht_pos hM_pos
+      hMR hMc hcpos hR_bdd hc_bdd
+    have hE0_le : (∫ x in (-M)..M,
+        (|riemannR c u 0 x| ^ (2 / lam) + |riemannS c u 0 x| ^ (2 / lam))) ≤
+        riemannLpEnergy c u (2 / lam) 0 :=
+      intervalIntegral_rpow_sum_le_riemannLpEnergy (by linarith) hinit_int
+    have hbdry_le : ∀ s ∈ Icc 0 t,
+        Real.exp (-Cstar * s) *
+          (c (u s M) * (|riemannR c u s M| ^ (2 / lam) - |riemannS c u s M| ^ (2 / lam)) -
+            c (u s (-M)) *
+              (|riemannR c u s (-M)| ^ (2 / lam) - |riemannS c u s (-M)| ^ (2 / lam))) ≤
+          2 * δ := fun s hs ↦ by
+      have h1 := hM₁ s hs M (by rw [abs_of_pos hM_pos]; exact hM_ge_M1)
+      have h2 := hM₁ s hs (-M) (by rw [abs_neg, abs_of_pos hM_pos]; exact hM_ge_M1)
+      have hexp_le : Real.exp (-Cstar * s) ≤ 1 :=
+        Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hCstar) hs.1)
+      have hdiff_le : |c (u s M) * (|riemannR c u s M| ^ (2 / lam) -
+            |riemannS c u s M| ^ (2 / lam)) -
+          c (u s (-M)) * (|riemannR c u s (-M)| ^ (2 / lam) -
+            |riemannS c u s (-M)| ^ (2 / lam))| ≤ 2 * δ := (abs_sub _ _).trans (by linarith)
+      exact (le_abs_self _).trans (by
+        rw [abs_mul, abs_of_pos (Real.exp_pos _)]
+        exact (mul_le_mul hexp_le hdiff_le (abs_nonneg _) zero_le_one).trans_eq (one_mul _))
+    have hint_bdry_le : (∫ s in (0 : ℝ)..t, Real.exp (-Cstar * s) *
+        (c (u s M) * (|riemannR c u s M| ^ (2 / lam) - |riemannS c u s M| ^ (2 / lam)) -
+          c (u s (-M)) *
+            (|riemannR c u s (-M)| ^ (2 / lam) - |riemannS c u s (-M)| ^ (2 / lam)))) ≤
+        2 * δ * t := by
+      have hci : ContinuousOn (fun s ↦ Real.exp (-Cstar * s) *
+          (c (u s M) * (|riemannR c u s M| ^ (2 / lam) - |riemannS c u s M| ^ (2 / lam)) -
+            c (u s (-M)) *
+              (|riemannR c u s (-M)| ^ (2 / lam) - |riemannS c u s (-M)| ^ (2 / lam))))
+          (Icc 0 t) := by
+        have hp_nn : 0 ≤ 2 / lam := by linarith
+        have hfluxAt : ∀ y : ℝ, ContinuousOn (fun s ↦
+            c (u s y) * (|riemannR c u s y| ^ (2 / lam) - |riemannS c u s y| ^ (2 / lam)))
+            (Icc 0 t) := fun y ↦ by
+          have hpair : ContinuousOn (fun s : ℝ ↦ (s, y)) (Icc 0 t) :=
+            (continuous_id.prodMk continuous_const).continuousOn
+          exact (hsol_t.continuousOn_c_comp.comp hpair (fun s hs ↦ ⟨hs, trivial⟩)).mul
+            ((((continuousOn_riemannR_of_sol hsol_t).comp hpair
+              (fun s hs ↦ ⟨hs, trivial⟩)).abs.rpow_const fun _ _ ↦ Or.inr hp_nn).sub
+              (((continuousOn_riemannS_of_sol hsol_t).comp hpair
+                (fun s hs ↦ ⟨hs, trivial⟩)).abs.rpow_const fun _ _ ↦ Or.inr hp_nn))
+        exact (Continuous.continuousOn (by fun_prop)).mul ((hfluxAt M).sub (hfluxAt (-M)))
+      calc ∫ s in (0 : ℝ)..t, _
+          ≤ ∫ _ in (0 : ℝ)..t, 2 * δ :=
+            intervalIntegral.integral_mono_on ht_pos.le (hci.intervalIntegrable_of_Icc ht_pos.le)
+              intervalIntegrable_const hbdry_le
+        _ = 2 * δ * t := by simp [smul_eq_mul]; ring
+    have hM0_le_M : ∫ x in (-M₀)..M₀, f x ≤ ∫ x in (-M)..M, f x := by
+      rw [intervalIntegral.integral_of_le (by linarith),
+        intervalIntegral.integral_of_le (by linarith)]
+      exact setIntegral_mono_set
+        (hf_cont.continuousOn.integrableOn_Icc.mono_set Ioc_subset_Icc_self)
+        (ae_of_all _ hf_nonneg) (Eventually.of_forall (Ioc_subset_Ioc (by linarith) hM_ge_M0))
+    have hrem : Real.exp (Cstar * t) * (2 * δ * t) ≤ ε := by
+      have hratio : t / (t + 1) ≤ 1 := (div_le_one (by linarith)).mpr (by linarith)
+      calc Real.exp (Cstar * t) * (2 * δ * t)
+          = ε * (t / (t + 1)) := by dsimp [δ]; field_simp
+        _ ≤ ε * 1 := mul_le_mul_of_nonneg_left hratio hε.le
+        _ = ε := mul_one ε
+    calc ∫ x in (-M₀)..M₀, f x
+        ≤ ∫ x in (-M)..M, f x := hM0_le_M
+      _ ≤ riemannLpEnergy c u (2 / lam) 0 * Real.exp (Cstar * t) +
+          Real.exp (Cstar * t) * (2 * δ * t) :=
+          hbound.trans (add_le_add
+            (mul_le_mul_of_nonneg_right hE0_le (Real.exp_pos _).le)
+            (mul_le_mul_of_nonneg_left hint_bdry_le (Real.exp_pos _).le))
+      _ ≤ B + ε := add_le_add_right hrem B
+  have hbot : Tendsto (fun n : ℕ ↦ -((n : ℝ) + 1)) atTop atBot :=
+    tendsto_neg_atTop_atBot.comp (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+  have htop : Tendsto (fun n : ℕ ↦ (n : ℝ) + 1) atTop atTop :=
+    tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds
+  have hf_int : Integrable f volume := by
+    refine integrable_of_intervalIntegral_norm_bounded (l := atTop)
+      (a := fun n : ℕ ↦ -((n : ℝ) + 1)) (b := fun n : ℕ ↦ (n : ℝ) + 1) B
+      (fun n ↦ hf_cont.continuousOn.integrableOn_Icc.mono_set Ioc_subset_Icc_self)
+      hbot htop (Eventually.of_forall fun n ↦ ?_)
+    have h1 : ∀ x, ‖f x‖ = f x := fun x ↦ Real.norm_of_nonneg (hf_nonneg x)
+    simp_rw [h1]
+    exact hinterval_le ((n : ℝ) + 1) (by positivity)
+  have htend : Tendsto (fun n : ℕ ↦ ∫ x in (-((n : ℝ) + 1))..((n : ℝ) + 1), f x) atTop
+      (𝓝 (∫ x : ℝ, f x)) :=
+    intervalIntegral_tendsto_integral hf_int hbot htop
+  refine ⟨hf_int, ?_⟩
+  exact le_of_tendsto htend
+    (Eventually.of_forall fun n ↦ hinterval_le ((n : ℝ) + 1) (by positivity))
+
+/-- **Integrability in Lemma 2.2**: under initial $L^{2/\lambda}$ integrability and uniformly
+vanishing boundary flux on `[0, t]`, `|R(t, ·)|^{2/\lambda} + |S(t, ·)|^{2/\lambda}` is
+integrable on `ℝ`. -/
+theorem integrable_rpow_sum_of_vanishing_flux {c : ℝ → ℝ} {lam T t M_R M_c : ℝ} {u : ℝ → ℝ → ℝ}
     (hlam0 : 0 < lam) (hlam1 : lam ≤ 1)
     (hsol : IsClassicalWaveSol c lam (Ico 0 T) u)
-    (hsupp : HasCompactSpatialSupportOn u (Ico 0 T))
     (ht : t ∈ Ico 0 T)
+    (hMR : 0 ≤ M_R) (hMc : 0 ≤ M_c)
+    (hcpos : ∀ s ∈ Icc 0 t, ∀ x : ℝ, 0 < c (u s x))
+    (hR_bdd : ∀ s ∈ Icc 0 t, ∀ x : ℝ, |riemannR c u s x| ≤ M_R)
+    (hc_bdd : ∀ s ∈ Icc 0 t, ∀ x : ℝ, |deriv c (u s x) / c (u s x)| ≤ M_c)
+    (hinit_int : Integrable (fun x : ℝ ↦
+      |riemannR c u 0 x| ^ (2 / lam) + |riemannS c u 0 x| ^ (2 / lam)) volume)
+    (hflux : ∀ ε > 0, ∃ M₀ : ℝ, ∀ s ∈ Icc 0 t, ∀ x : ℝ, M₀ ≤ |x| →
+      |c (u s x) * (|riemannR c u s x| ^ (2 / lam) - |riemannS c u s x| ^ (2 / lam))| ≤ ε) :
+    Integrable (fun x : ℝ ↦
+      |riemannR c u t x| ^ (2 / lam) + |riemannS c u t x| ^ (2 / lam)) volume :=
+  (riemannLpEnergy_integrable_and_le_exp_on_Icc hlam0 hlam1
+    (hsol.mono (Icc_subset_Ico_right ht.2)) (right_mem_Icc.mpr ht.1)
+    hMR hMc hcpos hR_bdd hc_bdd hinit_int hflux).1
+
+/-- **Lemma 2.2 (eq. (2.8)) on `[0, T']`**: closed-interval version for `t ∈ [0, T']`
+under initial $L^{2/\lambda}$ integrability and uniformly vanishing boundary flux. -/
+theorem riemannLpEnergy_le_exp_on_Icc {c : ℝ → ℝ} {lam T' t M_R M_c : ℝ} {u : ℝ → ℝ → ℝ}
+    (hlam0 : 0 < lam) (hlam1 : lam ≤ 1)
+    (hsol : IsClassicalWaveSol c lam (Icc 0 T') u)
+    (ht : t ∈ Icc 0 T')
+    (hMR : 0 ≤ M_R) (hMc : 0 ≤ M_c)
+    (hcpos : ∀ s ∈ Icc 0 t, ∀ x : ℝ, 0 < c (u s x))
+    (hR_bdd : ∀ s ∈ Icc 0 t, ∀ x : ℝ, |riemannR c u s x| ≤ M_R)
+    (hc_bdd : ∀ s ∈ Icc 0 t, ∀ x : ℝ, |deriv c (u s x) / c (u s x)| ≤ M_c)
+    (hinit_int : Integrable (fun x : ℝ ↦
+      |riemannR c u 0 x| ^ (2 / lam) + |riemannS c u 0 x| ^ (2 / lam)) volume)
+    (hflux : ∀ ε > 0, ∃ M₀ : ℝ, ∀ s ∈ Icc 0 t, ∀ x : ℝ, M₀ ≤ |x| →
+      |c (u s x) * (|riemannR c u s x| ^ (2 / lam) - |riemannS c u s x| ^ (2 / lam))| ≤ ε) :
+    riemannLpEnergy c u (2 / lam) t ≤
+      riemannLpEnergy c u (2 / lam) 0 *
+        Real.exp ((2 / lam) * (2 - lam) * M_R * M_c * t) :=
+  (riemannLpEnergy_integrable_and_le_exp_on_Icc hlam0 hlam1 hsol ht
+    hMR hMc hcpos hR_bdd hc_bdd hinit_int hflux).2
+
+/-- Compact-support specialization of `riemannLpEnergy_le_exp_on_Icc`. -/
+theorem riemannLpEnergy_le_exp_on_Icc_of_compactSupport
+    {c : ℝ → ℝ} {lam T' t M_R M_c : ℝ} {u : ℝ → ℝ → ℝ}
+    (hlam0 : 0 < lam) (hlam1 : lam ≤ 1)
+    (hsol : IsClassicalWaveSol c lam (Icc 0 T') u)
+    (hsupp : ∃ M : ℝ, 0 < M ∧ ∀ s ∈ Icc 0 T', ∀ x : ℝ, M ≤ |x| → u s x = 0)
+    (ht : t ∈ Icc 0 T')
     (hMR : 0 ≤ M_R) (hMc : 0 ≤ M_c)
     (hcpos : ∀ s ∈ Icc 0 t, ∀ x : ℝ, 0 < c (u s x))
     (hR_bdd : ∀ s ∈ Icc 0 t, ∀ x : ℝ, |riemannR c u s x| ≤ M_R)
     (hc_bdd : ∀ s ∈ Icc 0 t, ∀ x : ℝ, |deriv c (u s x) / c (u s x)| ≤ M_c) :
     riemannLpEnergy c u (2 / lam) t ≤
       riemannLpEnergy c u (2 / lam) 0 *
+        Real.exp ((2 / lam) * (2 - lam) * M_R * M_c * t) := by
+  rcases eq_or_lt_of_le ht.1 with rfl | ht_pos
+  · simp
+  have hT' : 0 < T' := lt_of_lt_of_le ht_pos ht.2
+  have hp : 2 ≤ 2 / lam := two_le_two_div hlam0 hlam1
+  have hp0 : 0 < 2 / lam := by linarith
+  obtain ⟨M₀, hM₀pos, hM₀⟩ := hsupp
+  have hinit_int : Integrable (fun x : ℝ ↦
+      |riemannR c u 0 x| ^ (2 / lam) + |riemannS c u 0 x| ^ (2 / lam)) volume := by
+    let f : ℝ → ℝ := fun x ↦ |riemannR c u 0 x| ^ (2 / lam) + |riemannS c u 0 x| ^ (2 / lam)
+    have hpair : ContinuousOn (fun x : ℝ ↦ (x, (0 : ℝ))) (Icc (-M₀) M₀) :=
+      (continuous_id.prodMk continuous_const).continuousOn
+    have hf_cont : ContinuousOn f (Icc (-M₀) M₀) :=
+      (continuousOn_abs_rpow_sum_swap hp hsol).comp hpair
+        (fun x _ ↦ ⟨trivial, left_mem_Icc.mpr hT'.le⟩)
+    have hf_eq : Set.indicator (Icc (-M₀) M₀) f = f := by
+      ext x
+      by_cases hx : x ∈ Icc (-M₀) M₀
+      · simp [hx]
+      · rw [Set.indicator_of_notMem hx]
+        have hgt : M₀ < |x| := by
+          by_contra hle; push Not at hle
+          exact hx (abs_le.mp hle)
+        obtain ⟨hR0, hS0⟩ := riemann_vanish_of_abs_gt hsol hM₀ hT' (left_mem_Icc.mpr hT'.le) hgt
+        dsimp [f]; rw [hR0, hS0, abs_zero, Real.zero_rpow hp0.ne', add_zero]
+    change Integrable f volume
+    rw [← hf_eq]
+    exact hf_cont.integrableOn_Icc.integrable_indicator measurableSet_Icc
+  have hflux : ∀ ε > 0, ∃ M : ℝ, ∀ s ∈ Icc 0 t, ∀ x : ℝ, M ≤ |x| →
+      |c (u s x) * (|riemannR c u s x| ^ (2 / lam) - |riemannS c u s x| ^ (2 / lam))| ≤ ε :=
+    fun ε hε ↦ ⟨M₀, fun s hs x hx ↦ by
+      obtain ⟨hR0, hS0⟩ := riemann_vanish_of_abs_ge hsol hM₀ hT' (Icc_subset_Icc_right ht.2 hs) hx
+      simp [hR0, hS0, Real.zero_rpow hp0.ne', hε.le]⟩
+  exact riemannLpEnergy_le_exp_on_Icc hlam0 hlam1 hsol ht hMR hMc hcpos hR_bdd hc_bdd
+    hinit_int hflux
+
+/-- **Lemma 2.2 (eq. (2.8))**: for `0 < λ ≤ 1` and a classical solution `u` on `[0, T)` with
+`c(u) > 0`, `|R| ≤ M_R`, `|c'(u) / c(u)| ≤ M_c`, initial $L^{2/\lambda}$ integrability, and
+uniformly vanishing spatial boundary flux on `[0, t] × ℝ`,
+$$\|R(t)\|_{L^{2/\lambda}}^{2/\lambda} + \|S(t)\|_{L^{2/\lambda}}^{2/\lambda} \le
+  \left(\|R(0)\|_{L^{2/\lambda}}^{2/\lambda} + \|S(0)\|_{L^{2/\lambda}}^{2/\lambda}\right)
+  e^{C^* t}, \qquad C^* = \frac{2}{\lambda}(2 - \lambda) M_R M_c.$$
+-/
+theorem riemannLpEnergy_le_exp {c : ℝ → ℝ} {lam T t M_R M_c : ℝ} {u : ℝ → ℝ → ℝ}
+    (hlam0 : 0 < lam) (hlam1 : lam ≤ 1)
+    (hsol : IsClassicalWaveSol c lam (Ico 0 T) u)
+    (ht : t ∈ Ico 0 T)
+    (hMR : 0 ≤ M_R) (hMc : 0 ≤ M_c)
+    (hcpos : ∀ s ∈ Icc 0 t, ∀ x : ℝ, 0 < c (u s x))
+    (hR_bdd : ∀ s ∈ Icc 0 t, ∀ x : ℝ, |riemannR c u s x| ≤ M_R)
+    (hc_bdd : ∀ s ∈ Icc 0 t, ∀ x : ℝ, |deriv c (u s x) / c (u s x)| ≤ M_c)
+    (hinit_int : Integrable (fun x : ℝ ↦
+      |riemannR c u 0 x| ^ (2 / lam) + |riemannS c u 0 x| ^ (2 / lam)) volume)
+    (hflux : ∀ ε > 0, ∃ M₀ : ℝ, ∀ s ∈ Icc 0 t, ∀ x : ℝ, M₀ ≤ |x| →
+      |c (u s x) * (|riemannR c u s x| ^ (2 / lam) - |riemannS c u s x| ^ (2 / lam))| ≤ ε) :
+    riemannLpEnergy c u (2 / lam) t ≤
+      riemannLpEnergy c u (2 / lam) 0 *
         Real.exp ((2 / lam) * (2 - lam) * M_R * M_c * t) :=
-  riemannLpEnergy_le_exp_on_Icc hlam0 hlam1 (hsol.mono (Icc_subset_Ico_right ht.2)) (hsupp t ht)
-    (right_mem_Icc.mpr ht.1) hMR hMc hcpos hR_bdd hc_bdd
+  riemannLpEnergy_le_exp_on_Icc hlam0 hlam1 (hsol.mono (Icc_subset_Ico_right ht.2))
+    (right_mem_Icc.mpr ht.1) hMR hMc hcpos hR_bdd hc_bdd hinit_int hflux
 
 end SpatialEnergy
 
@@ -1023,7 +1035,7 @@ end SpatialEnergy
 
 section CharacteristicTriangle
 
-/-- **Characteristic triangle integral identity (eq. (3.8), ) on `[0, T']`**:
+/-- **Characteristic triangle integral identity (eq. (3.8)) on `[0, T']`**:
 closed-interval version for `t ∈ [0, T']`. -/
 theorem charTriangle_lp_identity_on_Icc {c : ℝ → ℝ} {lam T' t : ℝ} {u : ℝ → ℝ → ℝ}
     {xPlus xMinus tPlus tMinus : ℝ → ℝ}
@@ -1076,6 +1088,7 @@ theorem charTriangle_lp_identity_on_Icc {c : ℝ → ℝ} {lam T' t : ℝ} {u : 
     intro y _ s hs
     have hR := hasDerivAt_abs_rpow_riemannR_time hp hsol_t hs y
     have hS := hasDerivAt_abs_rpow_riemannS_time hp hsol_t hs y
+    rw [dt_apply]
     exact (hasDerivAt_add_deriv hR hS).hasDerivWithinAt
   let J : ℝ → ℝ := fun s ↦
     (1 / (2 / lam)) * ∫ y in (xPlus s)..(xMinus s),
@@ -1110,6 +1123,7 @@ theorem charTriangle_lp_identity_on_Icc {c : ℝ → ℝ} {lam T' t : ℝ} {u : 
           flux = fun y ↦
             c (u s y) * |riemannR c u s y| ^ (2 / lam) -
               c (u s y) * |riemannS c u s y| ^ (2 / lam) := by ext z; dsimp [flux]; ring
+      rw [dx_apply]
       change HasDerivAt flux (deriv flux y) y
       rw [hflux_eq]
       exact hasDerivAt_sub_deriv hR hS
@@ -1402,7 +1416,7 @@ theorem charTriangle_lp_identity_on_Icc {c : ℝ → ℝ} {lam T' t : ℝ} {u : 
         (1 / lam) * ∫ s in (0 : ℝ)..t, ∫ y in (xPlus s)..(xMinus s), rhs s y :=
         halg _ _
 
-/-- **Characteristic triangle integral identity (eq. (3.8), )**: for `0 < λ ≤ 1`,
+/-- **Characteristic triangle integral identity (eq. (3.8))**: for `0 < λ ≤ 1`,
 a classical solution `u` on `[0, T)` with `c(u) > 0`, and backward characteristics `x_±(s)` on
 `[0, t]` (`t ∈ [0, T)`) with spatial inverses `t_+(y)` on `[x_+(0), x_+(t)]` and `t_-(y)` on
 `[x_-(t), x_-(0)]` meeting at `x_+(t) = x_-(t)`. -/

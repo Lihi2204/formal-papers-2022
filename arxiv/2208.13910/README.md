@@ -1,5 +1,7 @@
 # Numerical Optimization of the Dirichlet Boundary Condition in the Phase Field Model
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical model, adjoint PDE derivations, symmetry arguments, and numerical discretization/quadrature analysis from Aleš Wodecki, Pavel Strachota, Tomáš Oberhuber, Kateřina Škardová, and Monika Balázsová (*Numerical Optimization of the Dirichlet Boundary Condition in the Phase Field Model with an Application to Pure Substance Solidification*).
 
 ## Formalization Notes

@@ -16,7 +16,7 @@ public import Papers.arxiv_2206_05525.PeriodicConjugacy
 # One-Variable Power-Series Engine, Sparse Polynomial Evaluator, and Scalar Uniqueness
 
 Develops shared one-dimensional and computational infrastructure for Sections 3, 5.2, and 6 of
-`main.tex` (`arXiv:2206.05525v1`) under standard Lean axioms. All
+`main.tex` (`arXiv:2206.05525v2`) under standard Lean axioms. All
 declarations live in `namespace Papers.arxiv_2206_05525`:
 
 1. **One-variable power-series bridge (`Fin 1`)**: scalar coefficient extractor `coeff1`, sequence
@@ -44,7 +44,7 @@ declarations live in `namespace Papers.arxiv_2206_05525`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.05525v1`): infrastructure supporting
+* `main.tex` (`arXiv:2206.05525v2`): infrastructure supporting
   Section 3, Section 5.1,
   Section 5.2 (`p = 2, 3, 4` examples), and Section 6 (`f_a(x)`).
 

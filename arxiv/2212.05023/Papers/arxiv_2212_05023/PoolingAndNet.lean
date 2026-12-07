@@ -191,10 +191,10 @@ theorem poolSignal_gaugeAction {Vf Vc : Type*} [Fintype Vf] [Fintype Vc]
     poolSignal pt hM (gaugeAction h w) incl part ρ (vertexRepAct ρ h f) =
       vertexRepAct ρ (fun p ↦ h (incl p)) (poolSignal pt hM w incl part ρ f) := by
   funext p
-  simp only [poolSignal, vertexRepAct_apply, pt.pt_gaugeAction, map_mul,
+  simp only [poolSignal, vertexRepAct_apply, pt.pt_gaugeAction hM w h, map_mul,
     mul_apply_eq_comp, map_smul, map_sum]
   congr 1
-  refine Finset.sum_congr rfl fun q _ ↦ ?_
+  refine Finset.sum_congr (rfl : part.cluster p = part.cluster p) fun q _ ↦ ?_
   have hq : ρ (h q)⁻¹ (ρ (h q) (f q)) = f q := by
     rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   rw [hq]
@@ -207,7 +207,7 @@ theorem unpoolSignal_gaugeAction {Vf Vc : Type*} [Fintype Vf] [Fintype Vc]
     unpoolSignal pt hM (gaugeAction h w) incl part ρ (vertexRepAct ρ (fun p ↦ h (incl p)) f) =
       vertexRepAct ρ h (unpoolSignal pt hM w incl part ρ f) := by
   funext q
-  simp only [unpoolSignal, vertexRepAct_apply, pt.pt_gaugeAction, _root_.mul_inv_rev,
+  simp only [unpoolSignal, vertexRepAct_apply, pt.pt_gaugeAction hM w h, _root_.mul_inv_rev,
     inv_inv, map_mul, mul_apply_eq_comp]
   have hc : ρ (h (incl (part.parent q)))⁻¹ (ρ (h (incl (part.parent q))) (f (part.parent q))) =
       f (part.parent q) := by
@@ -222,7 +222,10 @@ theorem poolSignal_se3 {Vf Vc : Type*} [Fintype Vf] [Fintype Vc]
     poolSignal pt (pt.P_se3 hM g) (rotateGauge g w) incl part ρ f =
       poolSignal pt hM w incl part ρ f := by
   funext p
-  simp [poolSignal, pt.pt_se3 hM g (pt.P_se3 hM g) w]
+  dsimp only [poolSignal]
+  congr 1
+  refine Finset.sum_congr (rfl : part.cluster p = part.cluster p) fun q _ ↦ ?_
+  rw [pt.pt_se3 hM g (pt.P_se3 hM g) w (incl p) q]
 
 theorem unpoolSignal_se3 {Vf Vc : Type*} [Fintype Vf] [Fintype Vc]
     {P : SurfaceMesh3D Vf → Prop} (pt : MeshTransport Vf P) {M : SurfaceMesh3D Vf}
@@ -232,7 +235,7 @@ theorem unpoolSignal_se3 {Vf Vc : Type*} [Fintype Vf] [Fintype Vc]
     unpoolSignal pt (pt.P_se3 hM g) (rotateGauge g w) incl part ρ f =
       unpoolSignal pt hM w incl part ρ f := by
   funext q
-  simp [unpoolSignal, pt.pt_se3 hM g (pt.P_se3 hM g) w]
+  simp [unpoolSignal, pt.pt_se3 hM g (pt.P_se3 hM g) w (incl (part.parent q)) q]
 
 /-- Unpooling followed by pooling recovers the coarse signal identically whenever all clusters are
 nonempty. -/
@@ -379,16 +382,16 @@ theorem MeshNet.eval_comp {V : Type u} [Fintype V] {P : SurfaceMesh3D V → Prop
     {ρ₁ : Representation ℝ SO2 W₁} {ρ₂ : Representation ℝ SO2 W₂}
     {ρ₃ : Representation ℝ SO2 W₃} (F₂ : MeshNet pt ρ₂ ρ₃) (F₁ : MeshNet pt ρ₁ ρ₂)
     (M : SurfaceMesh3D V) (hM : P M) (w : MeshGauge M) (f : V → W₁) :
-    (F₂.comp F₁).eval M hM w f = F₂.eval M hM w (F₁.eval M hM w f) := by
-  simp only [MeshNet.eval]
+    (F₂.comp F₁).eval M hM w f = F₂.eval M hM w (F₁.eval M hM w f) :=
+  (by simp only [MeshNet.eval] : (F₂.comp F₁).eval M hM w f = _)
 
 @[simp]
 theorem MeshNet.eval_resBlock {V : Type u} [Fintype V] {P : SurfaceMesh3D V → Prop}
     {pt : MeshTransport V P} {W : Type v} [AddCommGroup W] [Module ℝ W]
     {ρ : Representation ℝ SO2 W} (F : MeshNet pt ρ ρ)
     (M : SurfaceMesh3D V) (hM : P M) (w : MeshGauge M) (f : V → W) :
-    (MeshNet.resBlock F).eval M hM w f = F.eval M hM w f + f := by
-  simp only [MeshNet.eval]
+    (MeshNet.resBlock F).eval M hM w f = F.eval M hM w f + f :=
+  (by simp only [MeshNet.eval] : (MeshNet.resBlock F).eval M hM w f = _)
 
 @[simp]
 theorem MeshNet.eval_concat {V : Type u} [Fintype V] {P : SurfaceMesh3D V → Prop}
@@ -402,8 +405,8 @@ theorem MeshNet.eval_concat {V : Type u} [Fintype V] {P : SurfaceMesh3D V → Pr
     (F₁ : MeshNet pt ρ₁ ρ₂) (F₂ : MeshNet pt ρ₁ ρ₃)
     (M : SurfaceMesh3D V) (hM : P M) (w : MeshGauge M) (f : V → W₁) :
     (MeshNet.concat combine hcombine F₁ F₂).eval M hM w f =
-      fun p ↦ combine (F₁.eval M hM w f p) (F₂.eval M hM w f p) := by
-  simp only [MeshNet.eval]
+      fun p ↦ combine (F₁.eval M hM w f p) (F₂.eval M hM w f p) :=
+  (by simp only [MeshNet.eval] : (MeshNet.concat combine hcombine F₁ F₂).eval M hM w f = _)
 
 private lemma MeshNet.eval_mesh_congr {V : Type u} [Fintype V] {P : SurfaceMesh3D V → Prop}
     {pt : MeshTransport V P} {W₁ W₂ : Type v} [AddCommGroup W₁] [Module ℝ W₁]

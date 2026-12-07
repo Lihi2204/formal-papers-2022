@@ -22,7 +22,7 @@ This module formalizes the **Stretching** and **Expanding** tree surgery operati
 `SimpleGraph` carriers and proves that any finite tree on `n` vertices can be transformed into any
 other tree on `n` vertices by applying a finite sequence of Stretching and Expanding steps,
 formalizing Section 1.1 and Section 2.2 of Sinan Hu and Yuejian Peng,
-*The Ramsey Number for a Forest versus Disjoint Union of Complete Graphs* (`arXiv:2201.04884v2`).
+*The Ramsey Number for a Forest versus Disjoint Union of Complete Graphs* (`arXiv:2201.04884v1`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ formalizing Section 1.1 and Section 2.2 of Sinan Hu and Yuejian Peng,
 
 ## Source correspondence
 
-Corresponds to `HSNPYJ.tex` (`arXiv:2201.04884v2`):
+Corresponds to `HSNPYJ.tex` (`arXiv:2201.04884v1`):
 - Section 1.1 (lines 182–188): Stretching (`IsStretchedAt`, `IsStretched`) and Expanding
   (`IsExpandedAt`, `IsExpanded`), built over `relocateLeaf` and `relocateLeafIsoAttachLeaf`.
 - Definition 1.3 (`\label{defi}`, lines 190–192): `IsStretchingPreserving`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, "Better bounds for the
-   union-closed sets conjecture using the entropy approach", arXiv:2212.12500v1,
+   union-closed sets conjecture using the entropy approach", arXiv:2212.12500v2,
    https://arxiv.org/abs/2212.12500. Copyright © 2022 Stijn Cambie, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
    CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -40,7 +40,7 @@ bounds (`binEntropy₂_indep_ge_86_100`).
 
 ## Source correspondence
 
-* `UCconj.tex:398-414`: supporting interval arithmetic and
+* `main.tex:590-605`: supporting interval arithmetic and
   small-argument estimates for certified verification.
 -/
 
@@ -153,9 +153,9 @@ lemma qSub_toReal (a b : QVal) : (qSub a b).toReal = a.toReal - b.toReal := by
 lemma qMul_toReal (a b : QVal) : (qMul a b).toReal = a.toReal * b.toReal := by
   dsimp [QVal.toReal, qMul]; push_cast; ring
 lemma qPow_toReal (a : QVal) (k : ℕ) : (qPow a k).toReal = a.toReal ^ k := by
-  dsimp [QVal.toReal, qPow]; push_cast; rw [div_pow]
+  cases a; dsimp [QVal.toReal, qPow]; push_cast; rw [div_pow]
 lemma qNeg_toReal (a : QVal) : (qNeg a).toReal = -a.toReal := by
-  dsimp [QVal.toReal, qNeg]; push_cast; ring
+  cases a; dsimp [QVal.toReal, qNeg]; push_cast; ring
 
 lemma qDiv_toReal_of_pos {a b : QVal} (hb : 0 < b.toReal) :
     (qDiv a b).toReal = a.toReal / b.toReal := by

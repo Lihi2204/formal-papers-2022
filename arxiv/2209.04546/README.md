@@ -1,20 +1,22 @@
-# Can Quantum Rabi Model with $A^2$-Term Avoid No-Go Theorem for Spontaneous SUSY Breaking? (`arXiv:2209.04546v1`)
+# Can Quantum Rabi Model with $A^2$-Term Avoid No-Go Theorem for Spontaneous SUSY Breaking? (`arXiv:2209.04546v3`)
 
-Formalization in Lean 4 of Masao Hirokawa's paper *"Can quantum Rabi model with $A^2$-term avoid no-go theorem for spontaneous SUSY breaking?"* (`arXiv:2209.04546v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Masao Hirokawa's paper *"Can quantum Rabi model with $A^2$-term avoid no-go theorem for spontaneous SUSY breaking?"* (`arXiv:2209.04546v3`).
 
 ## Source & Attribution
 
 - **Title**: *Can quantum Rabi model with A^2-term avoid no-go theorem for spontaneous SUSY breaking?*
 - **Author(s)**: Masao Hirokawa
 - **Copyright**: Copyright © 2022 Masao Hirokawa (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.04546 (`arXiv:2209.04546v1`); arXiv quant-ph (2022)
+- **Source**: https://arxiv.org/abs/2209.04546 (`arXiv:2209.04546v3`); arXiv quant-ph (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` documentation are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Main Results
 
-All definitions, operator transformations, norm-resolvent limits, and spectral/supersymmetric claims from `hirokawa_comment_rev2.tex` (`arXiv:2209.04546v1`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+All definitions, operator transformations, norm-resolvent limits, and spectral/supersymmetric claims from `hirokawa_comment_rev2.tex` (`arXiv:2209.04546v3`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Quantum Rabi Hamiltonian with $A^2$-Term (`eq:hamiltonian_0`)**:
    - Defined as the closure `rabiHamiltonian hbar ω_a ω_c g C` of the essentially self-adjoint core `rabiCoreH` on `𝓢(ℝ, ℂ) ⊕ 𝓢(ℝ, ℂ)` inside `WithLp 2 (L²(ℝ) × L²(ℝ))` (`RabiHilbert`).

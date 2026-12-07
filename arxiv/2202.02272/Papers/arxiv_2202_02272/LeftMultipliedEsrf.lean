@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eviatar Bach, Michael Ghil, "A multi-model
-   ensemble Kalman filter for data assimilation and forecasting", arXiv:2202.02272 (v1),
+   ensemble Kalman filter for data assimilation and forecasting", arXiv:2202.02272 (v2),
    https://arxiv.org/abs/2202.02272, DOI: https://doi.org/10.1029/2022MS003123. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import TauCeti.Analysis.Matrix.Sqrt
 # Normalized Ensemble Anomalies, Localization, and Left-Multiplied ESRF
 
 Section 2.5 deterministic ensemble square root filter (ESRF) update with Hadamard covariance
-localization for `arXiv:2202.02272v1`:
+localization for `arXiv:2202.02272v2`:
 1. Normalized ensemble perturbation matrix `normalizedAnomalyMatrix` ($N \ge 2$) and Hadamard
    Schur-product localized sample covariance `localizedEnsembleCov`.
 2. Sakov–Bertino principal left-multiplied ESRF square-root transform `leftEsrfTransform` using
@@ -40,7 +40,7 @@ localization for `arXiv:2202.02272v1`:
 
 ## Source correspondence
 
-* `mmda_arxiv_final.tex` (`arXiv:2202.02272v1`, Section 2.5,
+* `mmda_arxiv_final.tex` (`arXiv:2202.02272v2`, Section 2.5,
   lines 437–459).
 
 ## Formalization Notes

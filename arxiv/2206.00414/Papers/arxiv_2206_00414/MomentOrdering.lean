@@ -51,7 +51,7 @@ Sections 6.4 and 7.2 and the Supplemental Material of `arXiv:2206.00414v2`:
 ## Source correspondence
 
 * `arxiv-2.tex` (`arXiv:2206.00414v2`):
-  * `\label{subsec:num2}`, and Supplemental Material discussion of `D_m`.
+  * Section 6.4, and Supplemental Material discussion of `D_m`.
 -/
 
 public section

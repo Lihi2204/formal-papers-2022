@@ -22,7 +22,7 @@ public import Papers.arxiv_2210_04804.NormEquivalence
 
 Corollary 2, Appendix A, the Hilbert-space two-sided spectral extension
 (`main.tex:607-653, 1090`), and Theorems 1–2 of Backes, Dragičević, and Zhang
-(`arXiv:2210.04804v1`). In Theorem 2, `hα₁_le_one : α₁ ≤ 1` repairs `\eqref{alpha1}` (cf.
+(`arXiv:2210.04804v1`). In Theorem 2, `hα₁_le_one : α₁ ≤ 1` repairs Eq. (3.7) (cf.
 `PaperLib.Dynamics.not_exists_injective_closedBall_holder_of_one_lt`).
 -/
 
@@ -104,7 +104,7 @@ theorem exists_spectral_intervals_polyDichotomySpectrum
     (dyadicNormSeq S) (dyadicBlockOp A) hbg.hasNatExpGrowth_dyadic
   ⟨r, hr, a, b, hab, hsep, hdyad, (polyDichotomySpectrum_eq_iUnion_iff_dyadic hbg hab).mpr hdyad⟩
 
-/-- Euclidean-space (`ℝ^d`, `1 ≤ d`) form of Corollary 2 (`\label{KOR1}`, `main.tex:528-546`). -/
+/-- Euclidean-space (`ℝ^d`, `1 ≤ d`) form of Corollary 2 (`main.tex:528-546`). -/
 theorem exists_spectral_intervals_polyDichotomySpectrum_euclidean {d : ℕ} (hd : 1 ≤ d)
     (S : ℕ+ → ModuleNorm ℝ (EuclideanSpace ℝ (Fin d)))
     (A : ℕ+ → (EuclideanSpace ℝ (Fin d) ≃L[ℝ] EuclideanSpace ℝ (Fin d)))
@@ -160,7 +160,7 @@ end PerturbationZeroExt
 section NormAndPerturbationExtension
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
-/-- One-sided `C^{1,1}` perturbation sequence (`\eqref{fzero}`–`\eqref{fm}`, `main.tex:581-587`). -/
+/-- One-sided `C^{1,1}` perturbation sequence (Eqs. (3.3)–(3.4), `main.tex:581-587`). -/
 def IsNatC11Perturbation (S : ℕ → ModuleNorm ℝ X) (η L : ℝ) (f : ℕ → X → X) : Prop :=
   0 < η ∧ 0 < L ∧ (∀ n, ContDiff ℝ 1 (f n)) ∧ (∀ n, f n 0 = 0 ∧ fderiv ℝ (f n) 0 = 0) ∧
     (∀ n x v, S (n + 1) (fderiv ℝ (f n) x v) ≤ η * S n v) ∧
@@ -685,7 +685,7 @@ private lemma band_intervals_of_isSpectralBandFamily {r k : ℕ} {a b : Fin r �
       (hsep ⟨0, by omega⟩ i (show (⟨0, by omega⟩ : Fin r) < i from hi_pos))
 
 /-- One-sided nonautonomous `C^1` linearization on a real Hilbert space (Theorem 1,
-`main.tex:567-600`, and Section 3.3, `main.tex:1090`). -/
+`main.tex:567-600`, and Section 4.3, `main.tex:1090`). -/
 theorem exists_nat_c1_linearization {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     [CompleteSpace X] (S : ℕ → ModuleNorm ℝ X) (hS : ∀ n : ℕ, (S n).IsEquivToNorm)
     (B : ℕ → (X ≃L[ℝ] X)) (hdich : HasNatStrongExpDichotomy S B) {r k : ℕ} {a b : Fin r → ℝ}
@@ -711,7 +711,7 @@ theorem exists_nat_c1_linearization {X : Type*} [NormedAddCommGroup X] [InnerPro
   have hc := hconj (n : ℤ) v
   rwa [show ((n : ℤ) + 1) = ↑(n + 1) by omega, hB'_coe, extendNatPerturbation_coe] at hc
 
-/-- Euclidean-space (`ℝ^d`) form of Theorem 1 (`\label{t0}`, `main.tex:567-600`). -/
+/-- Euclidean-space (`ℝ^d`) form of Theorem 1 (`main.tex:567-600`). -/
 theorem exists_nat_c1_linearization_euclidean {d : ℕ}
     (S : ℕ → ModuleNorm ℝ (EuclideanSpace ℝ (Fin d)))
     (B : ℕ → (EuclideanSpace ℝ (Fin d) ≃L[ℝ] EuclideanSpace ℝ (Fin d)))
@@ -770,7 +770,7 @@ theorem exists_nat_holder_diff_linearization {X : Type*} [NormedAddCommGroup X]
   have hc := hconj (n : ℤ) v
   rwa [show ((n : ℤ) + 1) = ↑(n + 1) by omega, hB'_coe, extendNatPerturbation_coe] at hc
 
-/-- Euclidean-space (`ℝ^d`) form of Theorem 2 (`\label{t1}`, `main.tex:662-695`, with `α₁ ≤ 1`). -/
+/-- Euclidean-space (`ℝ^d`) form of Theorem 2 (`main.tex:662-695`, with `α₁ ≤ 1`). -/
 theorem exists_nat_holder_diff_linearization_euclidean {d : ℕ}
     (S : ℕ → ModuleNorm ℝ (EuclideanSpace ℝ (Fin d)))
     (B : ℕ → (EuclideanSpace ℝ (Fin d) ≃L[ℝ] EuclideanSpace ℝ (Fin d)))

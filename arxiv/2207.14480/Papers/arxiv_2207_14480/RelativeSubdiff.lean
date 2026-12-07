@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Obmann, Markus Haltmeier,
    "Convergence analysis of critical point regularization with non-convex regularizers",
-   arXiv:2207.14480 (v1), https://arxiv.org/abs/2207.14480, DOI:
+   arXiv:2207.14480 (v2), https://arxiv.org/abs/2207.14480, DOI:
    https://doi.org/10.1088/1361-6420/acdd8d. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -77,20 +77,20 @@ critical point regularization with non-convex regularizers* (`arXiv:2207.14480`)
 
 ## Source correspondence
 
-* `main.tex`, Section 2: Remark 2.2, `\label{lemma:basic}` (1)–(8), coercivity
-  sublevel bound (line 439), and repaired `\label{thm:descent}`.
+* `main.tex`, Section 2: Remark 2.2, Lemma 2.6 (1)–(8) (`main.tex:377-389`), coercivity
+  sublevel bound (`main.tex:439`), and repaired Theorem 2.7 (`main.tex:464-483`).
 
 ## Formalization Notes
 
-See `README.md#formalization-notes`. In particular, `\label{thm:descent}` is repaired in two
-respects: (1) using 0-based `Finset.range N` (`0 ≤ i < N`) matching Algorithm 1 rather than 1-based
-`i = 1..N`, and (2) retaining the rescaling weights `lam n` (`toDual ℝ X (g n) = lam n • gStar n`)
-in the denominator `2 * ∑ j ∈ Finset.range N, η j * lam j` of
+See `README.md#formalization-notes`. In particular, Theorem 2.7 (`main.tex:464-483`) is repaired
+in two respects: (1) using 0-based `Finset.range N` (`0 ≤ i < N`) matching Algorithm 1 rather than
+1-based `i = 1..N`, and (2) retaining the rescaling weights `lam n`
+(`toDual ℝ X (g n) = lam n • gStar n`) in the denominator `2 * ∑ j ∈ Finset.range N, η j * lam j` of
 `relSubgradientDescent_eval_bound_scaled` (while `relSubgradientDescent_eval_bound` specializes to
 `lam ≡ 1`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_14480
 
@@ -111,8 +111,8 @@ theorem relSubdiff_mono {F φ₁ φ₂ : X → ℝ} (hφ : ∀ u : X, φ₁ u �
 
 /-- Monotonicity of `IsRelSubdiff` in the bound `φ`. -/
 theorem isRelSubdiff_mono {F φ₁ φ₂ : X → ℝ} (hφ : ∀ u : X, φ₁ u ≤ φ₂ u)
-    (hF : IsRelSubdiff F φ₁) : IsRelSubdiff F φ₂ := fun x ↦
-  (isRelSubdiff_iff.mp hF x).mono (relSubdiff_mono hφ x)
+    (hF : IsRelSubdiff F φ₁) : IsRelSubdiff F φ₂ :=
+  isRelSubdiff_iff.mpr fun x ↦ (isRelSubdiff_iff.mp hF x).mono (relSubdiff_mono hφ x)
 
 /-- Shifting a relative bound `φ` by a nonnegative constant `c` enlarges `relSubdiff F φ x`. -/
 theorem relSubdiff_add_const {F φ : X → ℝ} {c : ℝ} (hc : 0 ≤ c) (x : X) :

@@ -22,8 +22,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 # Section 3 Preliminaries: Compact Radial Dilation Operators $K_r : B_1 \toL[\mathbb{C}] B_1$
 
 This module constructs and analyzes the radial dilation operators $K_r f(z) = f_r(z) = f(r z)$
-on `MinimalMoebiusSpace` ($B_1$) used in the proof of Theorem 3.1 (`\label{th15}`,
-`main.tex:351-380`):
+on `MinimalMoebiusSpace` ($B_1$) used in the proof of Theorem 3.1 (`main.tex:351-380`):
 
 * `MinimalMoebiusSpace.radDil`: contractive continuous linear operator
   $K_r : B_1 \toL[\mathbb{C}] B_1$ for $0 \le r \le 1$, with $\|K_r\| \le 1$.
@@ -57,8 +56,7 @@ def evalCLM (z : ℂ) : MinimalMoebiusSpace →L[ℂ] ℂ :=
 
 @[simp]
 theorem evalCLM_apply (z : ℂ) (f : MinimalMoebiusSpace) :
-    evalCLM z f = f z := by
-  rfl
+    evalCLM z f = f z := by rfl
 
 /-- Continuous $n$-th Taylor coefficient functional `f ↦ (n!)⁻¹ * f^{(n)}(0)` on
 `MinimalMoebiusSpace` ($B_1$). -/
@@ -100,8 +98,7 @@ def taylorCoeffCLM (n : ℕ) : MinimalMoebiusSpace →L[ℂ] ℂ :=
 
 @[simp]
 theorem taylorCoeffCLM_apply (n : ℕ) (f : MinimalMoebiusSpace) :
-    taylorCoeffCLM n f = (n.factorial : ℂ)⁻¹ * iteratedDeriv n f 0 := by
-  rfl
+    taylorCoeffCLM n f = (n.factorial : ℂ)⁻¹ * iteratedDeriv n f 0 := by rfl
 
 /-- Cauchy estimate for the $n$-th Taylor coefficient of $f \in B_1$ on any disc of radius
 $\rho \in (0, 1)$: $|\frac{f^{(n)}(0)}{n!}| \le \frac{2 \|f\|_{B_1}}{\rho^n}$. -/
@@ -289,19 +286,18 @@ def radDil (r : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
 theorem radDil_def (r : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
     (f : MinimalMoebiusSpace) (z : ℂ) :
     radDil r hr0 hr1 f z =
-      (ball (0 : ℂ) 1).indicator (fun w ↦ f ((r : ℂ) * w)) z := by
-  rfl
+      (ball (0 : ℂ) 1).indicator (fun w ↦ f ((r : ℂ) * w)) z := by rfl
 
 @[simp]
 theorem radDil_apply_of_mem (r : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
     (f : MinimalMoebiusSpace) {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
     radDil r hr0 hr1 f z = f ((r : ℂ) * z) := by
-  rw [radDil_def, indicator_of_mem hz]
+  rw [radDil_def r hr0 hr1 f z, indicator_of_mem hz]
 
 theorem radDil_apply_of_notMem (r : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
     (f : MinimalMoebiusSpace) {z : ℂ} (hz : z ∉ ball (0 : ℂ) 1) :
     radDil r hr0 hr1 f z = 0 := by
-  rw [radDil_def, indicator_of_notMem hz]
+  rw [radDil_def r hr0 hr1 f z, indicator_of_notMem hz]
 
 /-- Operator norm bound `‖radDil r hr0 hr1‖ ≤ 1` (`main.tex:351`). -/
 theorem norm_radDil_opNorm_le (r : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
@@ -364,8 +360,7 @@ def radDilTaylorTerm (r : ℝ) (n : ℕ) : MinimalMoebiusSpace →L[ℂ] Minimal
 
 @[simp]
 theorem radDilTaylorTerm_apply (r : ℝ) (n : ℕ) (f : MinimalMoebiusSpace) :
-    radDilTaylorTerm r n f = ((r : ℂ) ^ n * taylorCoeffCLM n f) • monomial n := by
-  rfl
+    radDilTaylorTerm r n f = ((r : ℂ) ^ n * taylorCoeffCLM n f) • monomial n := by rfl
 
 /-- Every rank-1 Taylor term `radDilTaylorTerm r n` is a compact operator on $B_1$. -/
 theorem isCompactOperator_radDilTaylorTerm (r : ℝ) (n : ℕ) :

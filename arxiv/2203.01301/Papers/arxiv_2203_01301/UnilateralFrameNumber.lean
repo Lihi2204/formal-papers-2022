@@ -24,7 +24,7 @@ public import TauCeti.Analysis.Complex.Conformal.SchwarzPick.Basic
 
 Formalization of Subsection 2.2 (lines 696–925 of `main.tex`) of
 *Frames of iterations and vector-valued model spaces* by Carlos Cabrelli, Ursula Molter, and
-Daniel Suárez (`arXiv:2203.01301v1`):
+Daniel Suárez (`arXiv:2203.01301v3`):
 1. Similarity invariance of unilateral and bilateral frame numbers (`*_conj*`) and the model-space
    characterization `hasUnilateralOrbitFrameOfCard_iff_exists_compressedVecShift_conj`.
 2. Example 2.11 (`exx3`, rank-1 operators `rankOneCLM`) across all three regimes of
@@ -49,7 +49,7 @@ open scoped ENNReal ComplexConjugate Matrix
 /-! ### Section 1: Frame Numbers, Similarity Invariance & Model-Space Characterization -/
 
 /-- Conjugation of unilateral orbits: $T$ admits a frame of $k$ unilateral orbits iff
-$V^{-1} T V$ does (lines 701–715 of `arXiv:2203.01301v1`). -/
+$V^{-1} T V$ does (lines 701–715 of `arXiv:2203.01301v3`). -/
 theorem hasUnilateralOrbitFrameOfCard_conj_iff
     {H₀ H : Type*} [NormedAddCommGroup H₀] [InnerProductSpace ℂ H₀] [CompleteSpace H₀]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -65,7 +65,7 @@ theorem hasUnilateralOrbitFrameOfCard_conj_iff
     rw [hsymm]; exact ⟨A, B, hf₀⟩
   · exact (unilateralOrbit_isHilbertFrame_conj_iff V T f).mp ⟨A, B, hf⟩
 
-/-- Similarity invariance of $\vartheta_+(T)$ (lines 704–715 of `arXiv:2203.01301v1`). -/
+/-- Similarity invariance of $\vartheta_+(T)$ (lines 704–715 of `arXiv:2203.01301v3`). -/
 theorem unilateralFrameNumberNat_conj
     {H₀ H : Type*} [NormedAddCommGroup H₀] [InnerProductSpace ℂ H₀] [CompleteSpace H₀]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -101,7 +101,7 @@ private lemma clmZPow_conj_apply
     rw [clmZPow_negSucc, clmZPow_negSucc]
     exact conj_continuousLinearEquiv_pow_apply' V (T.symm : H →L[ℂ] H) (m + 1) x
 
-/-- Similarity invariance of bilateral orbit frames (lines 708–709 of `arXiv:2203.01301v1`). -/
+/-- Similarity invariance of bilateral orbit frames (lines 708–709 of `arXiv:2203.01301v3`). -/
 theorem bilateralOrbit_isHilbertFrame_conj_iff
     {H₀ H J : Type*} [NormedAddCommGroup H₀] [InnerProductSpace ℂ H₀] [CompleteSpace H₀]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -141,7 +141,7 @@ theorem hasBilateralOrbitFrameOfCard_conj_iff
     rw [hsymm]; exact ⟨A, B, hf₀⟩
   · exact (bilateralOrbit_isHilbertFrame_conj_iff V T f).mp ⟨A, B, hf⟩
 
-/-- Similarity invariance of $\vartheta_-(T)$ (lines 708–709 of `arXiv:2203.01301v1`). -/
+/-- Similarity invariance of $\vartheta_-(T)$ (lines 708–709 of `arXiv:2203.01301v3`). -/
 theorem bilateralFrameNumberNat_conj
     {H₀ H : Type*} [NormedAddCommGroup H₀] [InnerProductSpace ℂ H₀] [CompleteSpace H₀]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -150,7 +150,7 @@ theorem bilateralFrameNumberNat_conj
   rw [bilateralFrameNumberNat_def, bilateralFrameNumberNat_def]
   congr 1; ext k; exact hasBilateralOrbitFrameOfCard_conj_iff V T k
 
-/-- **Observation (lines 713–715 of `arXiv:2203.01301v1`)**: by Theorem 2.1 (`thebeginnig`),
+/-- **Observation (lines 713–715 of `arXiv:2203.01301v3`)**: by Theorem 2.1 (`thebeginnig`),
 $T \in \mathcal{L}(H)$ admits a frame of $m$ unilateral orbits iff $T$ is similar to a compressed
 shift $S_E$ on an $S$-coinvariant subspace $E \subset (H^2)^m$. -/
 theorem hasUnilateralOrbitFrameOfCard_iff_exists_compressedVecShift_conj
@@ -173,7 +173,7 @@ theorem hasUnilateralOrbitFrameOfCard_iff_exists_compressedVecShift_conj
 /-! ### Section 2: Example 2.11 (`exx3`, Rank-1 Operators, lines 721–742) -/
 
 /-- The rank-1 bounded linear operator $T x = \langle g, x \rangle_{\mathbb{C}} f$ (Example 2.11,
-lines 723–724 of `arXiv:2203.01301v1`). -/
+lines 723–724 of `arXiv:2203.01301v3`). -/
 noncomputable def rankOneCLM {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (f g : H) : H →L[ℂ] H := (innerSL ℂ g).smulRight f
 
@@ -190,7 +190,7 @@ theorem rankOneCLM_pow_succ_apply {H : Type*} [NormedAddCommGroup H] [InnerProdu
   | succ k ih =>
     rw [pow_succ', mul_apply_eq_comp, ih, rankOneCLM_apply, inner_smul_right, mul_assoc, ← pow_succ]
 
-/-- Formula for $T^n x$ when $n \ge 1$ (line 726 of `arXiv:2203.01301v1`). -/
+/-- Formula for $T^n x$ when $n \ge 1$ (line 726 of `arXiv:2203.01301v3`). -/
 theorem rankOneCLM_pow_apply_of_pos {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (f g x : H) {n : ℕ} (hn : 1 ≤ n) :
     (rankOneCLM f g ^ n) x = (⟪g, x⟫_ℂ * ⟪g, f⟫_ℂ ^ (n - 1)) • f := by
@@ -215,7 +215,7 @@ theorem sum_range_norm_inner_rankOneCLM_pow_sq {H : Type*} [NormedAddCommGroup H
   exact Finset.sum_congr rfl fun k _ ↦ norm_inner_rankOneCLM_pow_succ_sq f g x h k
 
 /-- Infinite series formula for the orbit of a rank-1 operator when $\|\langle g, f \rangle\| < 1$
-(lines 729–730 of `arXiv:2203.01301v1`). -/
+(lines 729–730 of `arXiv:2203.01301v3`). -/
 theorem tsum_norm_inner_rankOneCLM_pow_sq {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] {f g : H} (hfg : ‖⟪g, f⟫_ℂ‖ < 1) (x h : H) :
     Summable (fun n : ℕ ↦ ‖⟪(rankOneCLM f g ^ n) x, h⟫_ℂ‖ ^ 2) ∧
@@ -569,7 +569,7 @@ private lemma norm_toEuclideanLin_sq_le_frobNormSq {m k : ℕ}
     _ ≤ (∑ j : Fin k, ‖A i j‖ ^ 2) * ∑ j : Fin k, ‖x.ofLp j‖ ^ 2 :=
         Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun j ↦ ‖A i j‖) (fun j ↦ ‖x.ofLp j‖)
 
-/-- **Equivalence with Equation `(2.8)` (`maxcoro`, lines 809–820 of `arXiv:2203.01301v1`)**: by
+/-- **Equivalence with Equation `(2.8)` (`maxcoro`, lines 809–820 of `arXiv:2203.01301v3`)**: by
 density of $\mathbb{D}$ in $\mathcal{M}(H^\infty)$ and compactness of
 $\mathcal{M}(H^\infty) \times \mathfrak{S}$, the uniform disk lower bound holds iff
 $\|F(x)^* c\|_{\mathbb{C}^k}^2 + \|\Theta(x)^* c\|_{\mathbb{C}^m}^2 > 0$ for all
@@ -679,7 +679,7 @@ theorem hasUnilateralOrbitFrameOfCard_vecCompressedShift_iff_disk_lowerBound {m 
   hasUnilateralOrbitFrameOfCard_vecCompressedShift_iff hΘ
 
 /-- Characterization of `HasUnilateralOrbitFrameOfCard (vecCompressedShift Θ) k` via `(2.8)`
-(`maxcoro`, lines 809–820 of `arXiv:2203.01301v1`). -/
+(`maxcoro`, lines 809–820 of `arXiv:2203.01301v3`). -/
 theorem hasUnilateralOrbitFrameOfCard_vecCompressedShift_iff_char_pos {m k : ℕ}
     {Θ : HInftyMatrix m m} (hΘ : IsRigidMatrix Θ) :
     HasUnilateralOrbitFrameOfCard (H := vecModelSpace Θ) (vecCompressedShift Θ) k ↔
@@ -785,7 +785,7 @@ theorem unilateralFrameNumberNat_vecCompressedShift_zero (m : ℕ) :
   rw [heq]; exact tendsto_const_nhds
 
 /-- For the unilateral shift $S_m$ of multiplicity $m$ on $(H^2)^m$, $\vartheta_+(S_m) = m$
-(lines 749–750 and 772–774 of `arXiv:2203.01301v1`). -/
+(lines 749–750 and 772–774 of `arXiv:2203.01301v3`). -/
 theorem unilateralFrameNumberNat_finHardyShift (m : ℕ) :
     unilateralFrameNumberNat (finHardyShift m) = m := by
   have hK0 : ∀ h : FinHardySpace m, h ∈ vecModelSpace (0 : HInftyMatrix m m) := fun h ↦ by
@@ -1242,7 +1242,7 @@ private lemma exists_countable_uniformlySeparated_of_isInterpolatingBlaschke'
   · exact ⟨ℕ, inferInstance, u, z, hz, rfl⟩
 
 /-- **Example 2.14 (Interpolating Blaschke Determinant Case, lines 871–919 of
-`arXiv:2203.01301v1`)**: if $\Theta \in (H^\infty)^{m \times m}$ is a rigid matrix such that
+`arXiv:2203.01301v3`)**: if $\Theta \in (H^\infty)^{m \times m}$ is a rigid matrix such that
 $u := \det \Theta$ is an interpolating Blaschke product, then Conjecture 2.13
 (`UnilateralFrameNumberConjectureFor Θ`) holds:
 $$\vartheta_+(S_\Theta) = \sup_{x \in \mathcal{M}(H^\infty)} \dim \ker \Theta(x).$$ -/

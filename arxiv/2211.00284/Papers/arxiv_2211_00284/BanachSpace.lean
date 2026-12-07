@@ -14,8 +14,8 @@ import Mathlib.Topology.MetricSpace.CauSeqFilter
 /-!
 # Normed Linear and Banach Space Structures on Geometric Difference Sequence Spaces
 
-This module formalizes Equation, the normed linear space theorem,
-and the Banach space completeness theorems (`\label{thm2.3}` and Remark 2.4) of Section 2.1 of
+This module formalizes Eqs. (2.1)–(2.4), the normed linear space theorem (Theorem 2.2),
+and the Banach space completeness theorems (Theorem 2.3 and Remark 2.4) of Section 2.1 of
 Saubhagyalaxmi Singh, *"New Generalized Geometric Difference Sequence Spaces"*
 (`arXiv:2211.00284v1`).
 
@@ -24,7 +24,7 @@ Saubhagyalaxmi Singh, *"New Generalized Geometric Difference Sequence Spaces"*
 * `exists_ne_zero_head_zero_seqDiffIter_zero`: counterexample demonstrating why replacing
   $\bigoplus_{i < m} |x_i|^G$ with the single head term $|x_0|^G$ fails definiteness for $m \ge 2$.
 * `exists_memGeomCesaro_not_bddAbove_vpAbsMean`: counterexample demonstrating why the strong
-  absolute mean printed in `\label{thm2.3}` (line 251) is unbounded on $(C, 1)_G(\Delta_G^m)$.
+  absolute mean printed in Theorem 2.3 (line 251) is unbounded on $(C, 1)_G(\Delta_G^m)$.
 * `weakVpLogNorm`, `strongVpLogNorm`: additive log-norms on $(V, \lambda)_G(\Delta_G^m)$ and
   $[V, \lambda]_G(\Delta_G^m)$.
 * `GeomVpSpace`, `GeomStrongVpSpace`, `GeomCesaroSpace`, `GeomStrongCesaroSpace`: bundled
@@ -33,20 +33,20 @@ Saubhagyalaxmi Singh, *"New Generalized Geometric Difference Sequence Spaces"*
 
 ## Source correspondence
 
-* Equation (`\label{2eq}`, lines 159–164): `weakVpLogNorm`, `strongVpLogNorm`,
+* Eqs. (2.1)–(2.4) (lines 159–164): `weakVpLogNorm`, `strongVpLogNorm`,
   `GeomVpSpace.geomNorm`, `GeomStrongVpSpace.geomNorm`.
-* Normed linear space theorem (`\label{thm2.2}`, lines 187–247): `GeomCesaroSpace`
+* Normed linear space theorem (Theorem 2.2, lines 187–247): `GeomCesaroSpace`
   (`NormedAddCommGroup`, `NormedSpace GeometricComplex`), `GeomVpSpace.one_le_val_geomNorm`,
   `GeomVpSpace.val_geomNorm_eq_one_iff`, `GeomVpSpace.geomNorm_smul`,
   `GeomVpSpace.geomNorm_add_le`.
-* Banach space completeness (`\label{thm2.3}`, lines 249–289): `CompleteSpace` instances on
+* Banach space completeness (Theorem 2.3, lines 249–289): `CompleteSpace` instances on
   `GeomCesaroSpace`, `GeomStrongCesaroSpace`, `GeomVpSpace`, and `GeomStrongVpSpace`.
 
 ## Formalization Notes
 
-* In Equation (`\label{2eq}`, lines 159–164) and `\label{thm2.2}` / `\label{thm2.3}`, the initial
+* In Eqs. (2.1)–(2.4) (lines 159–164) and Theorem 2.2 / Theorem 2.3, the initial
   coordinate sum is printed with an unbound upper index ${}_G\sum_{i=1}^{n} |x_i|^G$ (while line
-  211 specializes to $m = 1$ using $|x_1|^G$, and `\label{thm2.3}` line 251 prints the strong
+  211 specializes to $m = 1$ using $|x_1|^G$, and Theorem 2.3 line 251 prints the strong
   absolute mean in its statement while proving completeness for the weak Cesàro difference norm).
   Replacing the unbound upper index with $m$ ($\bigoplus_{i < m} |x_i|^G$) yields a genuine Banach
   norm on all four spaces for every $m \in \mathbb{N}$; checking only $|x_0|^G$ fails definiteness
@@ -54,7 +54,7 @@ Saubhagyalaxmi Singh, *"New Generalized Geometric Difference Sequence Spaces"*
   line 251 is unbounded on $(C, 1)_G(\Delta_G^m)$ (`exists_memGeomCesaro_not_bddAbove_vpAbsMean`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -76,7 +76,7 @@ theorem exists_ne_zero_head_zero_seqDiffIter_zero {m : ℕ} (hm : 2 ≤ m) :
     have hdiff : ∀ k, seqDiffIter m (fun j : ℕ ↦ (j : ℂ)) k = 0 := fun k ↦ by
       simpa using seqDiffIter_pow_eq_zero_of_lt (R := ℂ) (d := 1) (by omega) k
     have hz :
-        (fun i ↦ seqDiffIter m (fun j : ℕ ↦ (ofComplex (j : ℂ)).toComplex) i -
+        (fun i ↦ seqDiffIter m (fun j ↦ (ofComplex (j : ℂ)).toComplex) i -
           (0 : GeometricComplex).toComplex) = 0 := by ext i; simp [hdiff]
     rw [hz]
     exact MemVpZero.zero (E := ℂ) cesaroWeight
@@ -118,7 +118,7 @@ private theorem sum_range_neg_one_pow_mul_bounds {a : ℕ → ℝ} (ha0 : 0 ≤ 
       rw [hEven.neg_one_pow]
       constructor <;> linarith
 
-/-- Counterexample for the strong-norm display in Theorem `\label{thm2.3}` (`main.tex`, line 251):
+/-- Counterexample for the strong-norm display in Theorem 2.3 (`main.tex`, line 251):
 for every `m : ℕ`, there exists `x ∈ (C, 1)_G(Δ_G^m)` whose strong Cesàro absolute difference
 means `vpAbsMean cesaroWeight` are unbounded above. -/
 theorem exists_memGeomCesaro_not_bddAbove_vpAbsMean (m : ℕ) :
@@ -213,7 +213,7 @@ theorem exists_memGeomCesaro_not_bddAbove_vpAbsMean (m : ℕ) :
 geometric difference norm
 $\|x\|_{\Delta_G}^G = \bigoplus_{i < m} |x_i|^G \oplus \sup_{n \in \mathbb{N}}
 |(e \oslash e^{\lambda_n}) \odot \bigoplus_{i \in I_n} \Delta_G^m x_i|^G$. -/
-def weakVpLogNorm (lam : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex) : ℝ :=
+@[expose] def weakVpLogNorm (lam : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex) : ℝ :=
   (∑ i ∈ Finset.range m, ‖(x i).toComplex‖) +
     ⨆ n : ℕ, ‖vpMean lam (fun i ↦ seqDiffIter m (fun j ↦ (x j).toComplex) i) n‖
 
@@ -227,7 +227,7 @@ theorem weakVpLogNorm_def (lam : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricCo
 geometric difference norm
 $\|x\|_{\Delta_G}^G = \bigoplus_{i < m} |x_i|^G \oplus \sup_{n \in \mathbb{N}}
 \bigl((e \oslash e^{\lambda_n}) \odot \bigoplus_{i \in I_n} |\Delta_G^m x_i|^G\bigr)$. -/
-def strongVpLogNorm (lam : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex) : ℝ :=
+@[expose] def strongVpLogNorm (lam : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex) : ℝ :=
   (∑ i ∈ Finset.range m, ‖(x i).toComplex‖) +
     ⨆ n : ℕ, vpAbsMean lam (fun i ↦ seqDiffIter m (fun j ↦ (x j).toComplex) i) n
 
@@ -561,13 +561,13 @@ theorem weakLogNorm_smul (c : GeometricComplex) (x : GeomVpSpace lam m) :
   ring
 
 /-- Additive norm function on `GeomVpSpace lam m`. -/
-def normVal (x : GeomVpSpace lam m) : ℝ :=
+@[expose] def normVal (x : GeomVpSpace lam m) : ℝ :=
   weakVpLogNorm lam m x.toSeq
 
 theorem normVal_def (x : GeomVpSpace lam m) : normVal x = weakVpLogNorm lam m x.toSeq := rfl
 
 /-- Geometric `ℝ(G)`-valued norm $\|x\|_{\Delta_G}^G = \exp(\|x\|)$ on `(V, λ)_G(Δ_G^m)`. -/
-def geomNorm (x : GeomVpSpace lam m) : GeometricReal :=
+@[expose] def geomNorm (x : GeomVpSpace lam m) : GeometricReal :=
   GeometricReal.ofReal (weakVpLogNorm lam m x.toSeq)
 
 theorem geomNorm_def (x : GeomVpSpace lam m) :
@@ -896,13 +896,13 @@ theorem strongLogNorm_smul (c : GeometricComplex) (x : GeomStrongVpSpace lam m) 
   ring
 
 /-- Additive norm function on `GeomStrongVpSpace lam m`. -/
-def normVal (x : GeomStrongVpSpace lam m) : ℝ :=
+@[expose] def normVal (x : GeomStrongVpSpace lam m) : ℝ :=
   strongVpLogNorm lam m x.toSeq
 
 theorem normVal_def (x : GeomStrongVpSpace lam m) : normVal x = strongVpLogNorm lam m x.toSeq := rfl
 
 /-- Geometric `ℝ(G)`-valued norm $\|x\|_{\Delta_G}^G = \exp(\|x\|)$ on `[V, λ]_G(Δ_G^m)`. -/
-def geomNorm (x : GeomStrongVpSpace lam m) : GeometricReal :=
+@[expose] def geomNorm (x : GeomStrongVpSpace lam m) : GeometricReal :=
   GeometricReal.ofReal (strongVpLogNorm lam m x.toSeq)
 
 theorem geomNorm_def (x : GeomStrongVpSpace lam m) :

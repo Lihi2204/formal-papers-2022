@@ -28,8 +28,8 @@ import TauCeti.Topology.EMetricSpace.BoundedVariation
 /-!
 # Penalty Bounds and Gaussian KDE Convolution for Biased Risk Minimization
 
-Formalizes structural and random penalty estimation bounds (`\ref{thrm-pwc-rate}` /
-`\ref{corollary-pwc-rate}` in `supplement.tex:783-873`), Gaussian convolution and Fubini IBP
+Formalizes structural and random penalty estimation bounds (Theorem 4 /
+Corollary 1 in `supplement.tex:783-873`), Gaussian convolution and Fubini IBP
 identities for `stieltjesPenalty`, and TV inheritance in `classGnh` for `arXiv:2205.00336` under
 standard Lean axioms.
 
@@ -54,7 +54,7 @@ Errata: none (note `integral_abs_sub_phiSigma_score_le` supplies the repaired tr
 bound `(5 / √(2 * π)) * h^2 / σ^3` replacing the unsigned equality in `supplement.tex:794`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -545,6 +545,7 @@ theorem eVariationOn_stieltjesPenalty_phiSigma_le {h : ℝ} (hh : 0 < h) {d : �
     using ENNReal.ofReal_le_ofReal hreal_sum
 
 /-- Functions bounded in absolute value by `1 / 2` with total variation at most `1` on `ℝ`. -/
+@[expose]
 def halfUnitBVClass : Set (ℝ → ℝ) :=
   {w | (∀ t, |w t| ≤ 1 / 2) ∧ eVariationOn w Set.univ ≤ 1}
 

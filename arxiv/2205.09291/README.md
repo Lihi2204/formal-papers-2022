@@ -1,5 +1,7 @@
 # Empirical Measure Large Deviations for Reinforced Chains on Finite Spaces (`arXiv:2205.09291v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Amarjit Budhiraja and Adam Waterbury, *"Empirical Measure Large Deviations
 for Reinforced Chains on Finite Spaces"* (`arXiv:2205.09291v1`, compiled source `ldppath.tex`).
 

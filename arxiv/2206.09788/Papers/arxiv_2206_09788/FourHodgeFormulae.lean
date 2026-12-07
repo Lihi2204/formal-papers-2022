@@ -20,17 +20,17 @@ formulae of Section 3.1, Section 3.2, and Appendix A.2 of
 Fecko (2024), building on `Papers.arxiv_2206_09788.GalileanHodgeFormulae`:
 
 1. **Carrollian `h̃`-based Hodge stars**:
-   - `CarrollianManifold.hodgeStarHParam_spatial` (`\eqref{omega^idotsjdots=0}`):
+   - `CarrollianManifold.hodgeStarHParam_spatial` (`Eq. (88)`):
      `*_{λ h̃, μ ω̃} r̂ = 0` for spatial `p`-forms `r̂`.
-   - `CarrollianManifold.hodgeStarHParam_wedge_zero` (`\eqref{*onE0hatsCartildehab}`):
+   - `CarrollianManifold.hodgeStarHParam_wedge_zero` (`Eq. (89)`):
      `*_{λ h̃, μ ω̃}(e⁰ ∧ ŝ) = (μ λ^q) • *̂ ŝ`.
-   - `CarrollianManifold.hodgeStarHParam_apply_decomp` (`\eqref{*onalphawithlambdaCarhab}`),
-     `CarrollianManifold.hodgeStarH_apply_decomp` (`\eqref{starCarroll1}`,
-     `\eqref{*onalphawithCartildehab}`), and `CarrollianManifold.hodgeStar_apply_decomp`:
+   - `CarrollianManifold.hodgeStarHParam_apply_decomp` (`Eq. (90)`),
+     `CarrollianManifold.hodgeStarH_apply_decomp` (`Eq. (20)`,
+     `Eq. (95)`), and `CarrollianManifold.hodgeStar_apply_decomp`:
      `*_C(e⁰ ∧ ŝ + r̂) = *̂ η̂ ŝ` for `p > 0`.
    - `CarrollianManifold.hodgeStarHParam_zero` and `CarrollianManifold.hodgeStarH_zero`:
      vanishing of `h̃`-based Carrollian Hodge stars at `p = 0`.
-2. **Minkowski/Lorentzian Hodge star (`\eqref{starMinkowski1}`, `\eqref{*gsquared}`)**:
+2. **Minkowski/Lorentzian Hodge star (`Eq. (18)`, `Eq. (25)`)**:
    - `minkowskiHodgeStarAt_apply_decomp_zero`, `minkowskiHodgeStarAt_apply_decomp_top`, and
      `minkowskiHodgeStarAt_apply_decomp`: proved directly from the genuine `hodgeRaiseAt`
      definition of `minkowskiHodgeStarAt` across all three degree regimes (`p = 0`,
@@ -149,7 +149,7 @@ private lemma hodgeLowerAt_sum {V : Type*} [AddCommGroup V] [Module ℝ V] [Topo
   | empty => simp
   | insert a s ha ih => simp [Finset.sum_insert ha, hodgeLowerAt_add, ih]
 
-/-- `\eqref{omega^idotsjdots=0}`: `h̃`-based Carrollian Hodge star annihilates any spatial
+/-- `Eq. (88)`: `h̃`-based Carrollian Hodge star annihilates any spatial
 `p`-form `r̂` (`p + q = n + 1`). -/
 theorem CarrollianManifold.hodgeStarHParam_spatial {n p q : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (C : CarrollianManifold I M o)
@@ -191,7 +191,7 @@ theorem CarrollianManifold.hodgeStarHParam_spatial {n p q : ℕ}
   conv_lhs => rw [eq_sum_spatialBasisWedge e hr]
   rw [hodgeLowerAt_smul, hodgeLowerAt_sum]; simp [hbasis]
 
-/-- `\eqref{*onE0hatsCartildehab}`: action of `C.hodgeStarHParam lam mu` on `e⁰ ∧ ŝ` when
+/-- `Eq. (89)`: action of `C.hodgeStarHParam lam mu` on `e⁰ ∧ ŝ` when
 `k + q = n` (`(k + 1) + q = n + 1`). -/
 theorem CarrollianManifold.hodgeStarHParam_wedge_zero {n k q : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (C : CarrollianManifold I M o)
@@ -259,7 +259,7 @@ theorem CarrollianManifold.hodgeStarHParam_wedge_zero {n k q : ℕ}
   simp_rw [spatialHodgeStarAt_smul, Finset.smul_sum]
   refine Finset.sum_congr rfl fun c _ ↦ ?_; simp only [smul_smul]; congr 1; ring
 
-/-- `\eqref{*onalphawithlambdaCarhab}`: full `(1 + n)`-decomposed formula for
+/-- `Eq. (90)`: full `(1 + n)`-decomposed formula for
 `C.hodgeStarHParam lam mu` on `α = e⁰ ∧ ŝ + r̂` (`k + q = n`, `(k + 1) + q = n + 1`). -/
 theorem CarrollianManifold.hodgeStarHParam_apply_decomp {n k q : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (C : CarrollianManifold I M o)
@@ -275,7 +275,7 @@ theorem CarrollianManifold.hodgeStarHParam_apply_decomp {n k q : ℕ}
     C.hodgeStarHParam_wedge_zero lam mu hk he hs,
     C.hodgeStarHParam_spatial lam mu hpq he hr, add_zero]
 
-/-- `\eqref{starCarroll1}`, `\eqref{*onalphawithCartildehab}`: canonical `h̃`-based Carrollian
+/-- `Eq. (20)`, `Eq. (95)`: canonical `h̃`-based Carrollian
 Hodge star (`λ = -1`, `μ = (-1)^n`) acts on `α = e⁰ ∧ ŝ + r̂` by
 `*_C(e⁰ ∧ ŝ + r̂) = *̂ η̂ ŝ` for `p = k + 1 > 0`. -/
 theorem CarrollianManifold.hodgeStarH_apply_decomp {n k q : ℕ}
@@ -293,7 +293,7 @@ theorem CarrollianManifold.hodgeStarH_apply_decomp {n k q : ℕ}
     spatialMainInvolution_def, spatialHodgeStarAt_smul]
   congr 1; rw [← hk, pow_add, mul_assoc, ← pow_add, ← two_mul, pow_mul]; norm_num
 
-/-- `\eqref{starCarroll1}`: canonical composite Carrollian Hodge star acts on `α = e⁰ ∧ ŝ + r̂`
+/-- `Eq. (20)`: canonical composite Carrollian Hodge star acts on `α = e⁰ ∧ ŝ + r̂`
 by `*_C(e⁰ ∧ ŝ + r̂) = *̂ η̂ ŝ` for all `0 < p` (`p = k + 1`). -/
 theorem CarrollianManifold.hodgeStar_apply_decomp {n k q : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (C : CarrollianManifold I M o)
@@ -597,7 +597,7 @@ private lemma minkowski_double_cons_zero_basis {n k q : ℕ} (e : Basis (Fin (n 
       pow_add (-1 : ℝ) (k + k * q) (2 * q), pow_mul, neg_one_sq, one_pow, mul_one]
   rw [hsgn]; ring
 
-/-- `\eqref{*gsquared}`: the Minkowski Hodge star involution on `V` of dimension `1 + n` with
+/-- `Eq. (25)`: the Minkowski Hodge star involution on `V` of dimension `1 + n` with
 signature `(+, -, ..., -)` satisfies `* * α = (-1)^{n + p (n + 1 - p)} • α` for all
 `p + q = n + 1`. -/
 theorem minkowskiHodgeStarAt_comp_self {n p q : ℕ} (e : Basis (Fin (n + 1)) ℝ V)
@@ -696,7 +696,7 @@ theorem minkowskiHodgeStarAt_wedge_zero {n k q : ℕ} (e : Basis (Fin (n + 1)) �
   simp_rw [spatialHodgeStarAt_smul, Finset.smul_sum]
   refine Finset.sum_congr rfl fun c _ ↦ ?_; simp only [smul_smul]; congr 1; ring
 
-/-- `\eqref{starMinkowski1}` (`p = 0`): Minkowski Hodge star on a `0`-form `α` equals
+/-- `Eq. (18)` (`p = 0`): Minkowski Hodge star on a `0`-form `α` equals
 `e⁰ ∧ *̂ α`, proved directly from the genuine `hodgeRaiseAt` definition. -/
 theorem minkowskiHodgeStarAt_apply_decomp_zero {n : ℕ} (e : Basis (Fin (n + 1)) ℝ V)
     (hpq : 0 + (n + 1) = n + 1 := zero_add (n + 1)) (α : V [⋀^Fin 0]→L[ℝ] ℝ) :
@@ -705,7 +705,7 @@ theorem minkowskiHodgeStarAt_apply_decomp_zero {n : ℕ} (e : Basis (Fin (n + 1)
         (spatialHodgeStarAt e (by omega : 0 + n = n) α) :=
   minkowskiHodgeStarAt_spatial e (by omega : 0 + n = n) hpq (isSpatialForm_zero_deg e α)
 
-/-- `\eqref{starMinkowski1}` (`p = n + 1`, `q = 0`): Minkowski Hodge star on a top-degree form
+/-- `Eq. (18)` (`p = n + 1`, `q = 0`): Minkowski Hodge star on a top-degree form
 `α = e⁰ ∧ ŝ + r̂` equals `*̂ η̂ ŝ`, proved directly from the genuine `hodgeRaiseAt` definition. -/
 theorem minkowskiHodgeStarAt_apply_decomp_top {n k : ℕ} (e : Basis (Fin (n + 1)) ℝ V)
     (hk : k + 0 = n) (hpq : (k + 1) + 0 = n + 1 := by omega)
@@ -726,7 +726,7 @@ theorem minkowskiHodgeStarAt_apply_decomp_top {n k : ℕ} (e : Basis (Fin (n + 1
   rw [hα, hr0, add_zero]
   exact minkowskiHodgeStarAt_wedge_zero e hk hpq hs
 
-/-- `\eqref{starMinkowski1}` (`0 < p < n + 1`): Minkowski Hodge star on `α = e⁰ ∧ ŝ + r̂`
+/-- `Eq. (18)` (`0 < p < n + 1`): Minkowski Hodge star on `α = e⁰ ∧ ŝ + r̂`
 equals `e⁰ ∧ *̂ r̂ + *̂ η̂ ŝ`, proved directly from the genuine `hodgeRaiseAt` definition. -/
 theorem minkowskiHodgeStarAt_apply_decomp {n k q' : ℕ} (e : Basis (Fin (n + 1)) ℝ V)
     (hk : (k + 1) + q' = n) (hkq' : k + (q' + 1) = n := by omega)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinying Li, Yun Shang, "Improvement of
-   quantum walk-based search algorithms in single marked vertex graphs", arXiv:2209.04162,
+   quantum walk-based search algorithms in single marked vertex graphs", arXiv:2209.04162v1,
    https://arxiv.org/abs/2209.04162. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,17 +25,17 @@ import Mathlib.Tactic.Ring
 # Hitting Time, Interpolated Hitting Time, and Spectral Gap Bounds
 
 This module formalizes the spectral and probabilistic hitting-time theory used in
-Sections 2.1, 3.1, and 3.2 of `arXiv:2209.04162`:
+Sections 2.1, 3.1, and 3.2 of `arXiv:2209.04162v1`:
 
-* Spectral hitting time `HT(P, {g})` (`eq:ht`, `main.tex:158`), maximum single-vertex hitting
+* Spectral hitting time `HT(P, {g})` (Eq. (1), `main.tex:158`), maximum single-vertex hitting
   time `HT = max_{x ∈ V} HT(P, {x})` (`main.tex:159`), and interpolated hitting time `HT(s)`
-  (`eq:16`, `main.tex:445`).
+  (Eq. (7), `main.tex:445`).
 * Equivalence between the spectral definition `HT(P, {g})` and the classical expected hitting
   time from the unmarked stationary distribution `π̄` (`Cslib.Probability.MarkovChain.hittingTime`),
   yielding `HT(P, {g}) ≥ 1` on every nontrivial state space.
 * **Krovi et al. Theorem 17 (`main.tex:456`)**: Exact closed-form identity
   `HT(s) = (π_g / (1 - s (1 - π_g)))² · HT(P, {g})`, hence `HT(s) ≤ HT(P, {g}) ≤ HT`.
-* Equation (16) trigonometric lower bound
+* Eq. (7) trigonometric lower bound
   `HT(s) ≥ 2 ∑_{λ_k(s) < 1} |⟨v_k(s) | π̄⟩|² / φ_k(s)²` (`main.tex:446`).
 * **Kemeny constant and interpolated spectral gap bound**: For every irreducible reversible
   positive semidefinite chain `P`, every marked vertex `g`, and every `s ∈ [0, 1]`,
@@ -55,14 +55,14 @@ section HittingTimeDefs
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The **spectral hitting time** `HT(P, {g}) = ∑_{λ_k' < 1} |⟨v_k' | π̄⟩|² / (1 - λ_k')`
-for a single marked vertex `g` (`eq:ht`, `main.tex:158`). -/
+for a single marked vertex `g` (Eq. (1), `main.tex:158`). -/
 noncomputable def spectralHittingTime (P : MarkovChain V) (π : PMF V) (g : V) : ℝ :=
   ∑ k ∈ Finset.univ.filter (fun k : V ↦ discEigenvalue (absorbingChain P {g}) k < 1),
     ‖inner ℂ (discEigenvector (absorbingChain P {g}) k) (unmarkedStationary π g)‖ ^ 2 /
       (1 - discEigenvalue (absorbingChain P {g}) k)
 
 /-- The **interpolated hitting time** `HT(s) = ∑_{λ_k(s) < 1} |⟨v_k(s) | π̄⟩|² / (1 - λ_k(s))`
-for a single marked vertex `g` and `s ∈ [0, 1]` (`eq:16`, `main.tex:445`). -/
+for a single marked vertex `g` and `s ∈ [0, 1]` (Eq. (7), `main.tex:445`). -/
 noncomputable def interpHittingTime (P : MarkovChain V) (π : PMF V) (g : V)
     (s : Set.Icc (0 : ℝ) 1) : ℝ :=
   ∑ k ∈ Finset.univ.filter (fun k : V ↦ discEigenvalue (interpolatedChain P {g} s) k < 1),
@@ -107,7 +107,7 @@ theorem interpHittingTime_one (P : MarkovChain V) (π : PMF V) (g : V) :
   unfold interpHittingTime spectralHittingTime
   rw [interpolatedChain_one]
 
-/-- **Equation (16) lower bound (`main.tex:446`)**:
+/-- **Eq. (7) lower bound (`main.tex:446`)**:
 `HT(s) ≥ 2 ∑_{λ_k(s) < 1} |⟨v_k(s) | π̄⟩|² / φ_k(s)²`, using `1 - cos φ ≤ φ² / 2`. -/
 theorem two_mul_sum_div_eigenphase_sq_le_interpHittingTime (P : MarkovChain V) (π : PMF V)
     (g : V) (s : Set.Icc (0 : ℝ) 1) :
@@ -257,7 +257,7 @@ private theorem discriminantMatrix_map_conjTranspose (P : MarkovChain V) :
   simp only [Matrix.conjTranspose_apply, star_trivial] at h
   exact congrArg Complex.ofReal h
 
-/-- **Exact equivalence between spectral and classical hitting time (`eq:ht`, `main.tex:158`)**:
+/-- **Exact equivalence between spectral and classical hitting time (Eq. (1), `main.tex:158`)**:
 `HT(P, {g}) = (1 / (1 - π_g)) ∑_{x ≠ g} π_x · E_x[τ_g]`. -/
 theorem spectralHittingTime_eq_classical [Fintype V] [DecidableEq V] [Nontrivial V]
     {P : MarkovChain V} {π : PMF V} (hirr : IsIrreducible P) (hrev : P.IsReversible π) (g : V) :

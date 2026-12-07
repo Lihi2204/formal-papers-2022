@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Anushri Dixit, Mohamadreza Ahmadi, and Joel W. Burdick, "Distributionally Robust Model Predictive
-Control with Total Variation Distance", arXiv:2203.12062 (v1), https://arxiv.org/abs/2203.12062.
+Control with Total Variation Distance", arXiv:2203.12062 (v3), https://arxiv.org/abs/2203.12062.
 Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -11,14 +11,14 @@ See README.md. -/
 public import Papers.arxiv_2203_12062.MainTheorem
 
 /-!
-# Numerical Experiments Benchmark System and Comparison Formulations (`arXiv:2203.12062v1`)
+# Numerical Experiments Benchmark System and Comparison Formulations (`arXiv:2203.12062v3`)
 
 Formalization of the 2-state discrete-time linear system, box state and control constraints,
 3-point discrete disturbance distribution, baseline SMPC and CVaR-MPC comparison formulations,
 infeasibility threshold check, and distributionally robust MPC feasibility
 guarantees from Section 5 (`Numerical Experiments`, ) of Anushri Dixit,
 Mohamadreza Ahmadi, and Joel W. Burdick, *Distributionally Robust Model Predictive Control with
-Total Variation Distance* (`arXiv:2203.12062v1`, `main.tex`).
+Total Variation Distance* (`arXiv:2203.12062v3`, `main.tex`).
 
 ## Main declarations
 

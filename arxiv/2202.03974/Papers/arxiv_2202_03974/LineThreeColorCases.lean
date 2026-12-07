@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziqi Zhou, Onur Günlü, Rafael G. L.
    D'Oliveira, Muriel Médard, Parastoo Sadeghi, Rafael F. Schaefer, "Rainbow Differential
-   Privacy", arXiv:2202.03974 (v1), https://arxiv.org/abs/2202.03974. Original paper copyright
+   Privacy", arXiv:2202.03974 (v2), https://arxiv.org/abs/2202.03974. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # Closed-Form Three-Color Line Formulas, Thresholds, and DP Constraints
 
 This module defines the thresholds and piecewise closed-form output probabilities from Section 4 of
-*Rainbow Differential Privacy* (`arXiv:2202.03974v1`) and verifies nonnegativity, unit-sum
+*Rainbow Differential Privacy* (`arXiv:2202.03974v2`) and verifies nonnegativity, unit-sum
 partitioning, monotonicity, and all eight pure $\varepsilon$-DP adjacency constraints.
 
 ## Main declarations
@@ -44,7 +44,7 @@ partitioning, monotonicity, and all eight pure $\varepsilon$-DP adjacency constr
 
 ## Source correspondence
 
-From `ISIT2022Paper_v9_forArxivAdapted.tex` (`arXiv:2202.03974v1`),
+From `ISIT2022Paper_v9_forArxivAdapted.tex` (`arXiv:2202.03974v2`),
 Section 4 (`Optimal Line Graphs for 3-Colored Rainbows`):
 
 - Eqs. , , : `tauB`, `tauR`,

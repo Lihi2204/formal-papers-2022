@@ -1,5 +1,7 @@
 # A Note on the Relation between Recognisable Series and Regular Sequences, and their Minimal Linear Representations
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Clemens Heuberger, Daniel Krenn, and Gabriel F. Lipnik
 - **arXiv**: `arXiv:2201.13446v5` (submitted 2022-01-31, updated 2024-01-03)
 - **Publication**: *Journal of Symbolic Computation* **123** (2024), Paper No. 102295, DOI `10.1016/j.jsc.2023.102295`

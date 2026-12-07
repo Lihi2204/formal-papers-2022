@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Congliang Chen, Li Shen, Wei Liu, Zhi-Quan
-   Luo, "Efficient-Adam: Communication-Efficient Distributed Adam", arXiv:2205.14473 (v1),
+   Luo, "Efficient-Adam: Communication-Efficient Distributed Adam", arXiv:2205.14473 (v2),
    https://arxiv.org/abs/2205.14473. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,13 +15,13 @@ public import Papers.arxiv_2205_14473.ConditionalDrift
 import Mathlib.Algebra.Order.Chebyshev
 
 /-!
-# Efficient-Adam: Cumulative Drift and Uniform-Pick Bounds (`arXiv:2205.14473v1`)
+# Efficient-Adam: Cumulative Drift and Uniform-Pick Bounds (`arXiv:2205.14473v2`)
 
 Geometric drift recursion unrolling, cumulative virtual-descent drift bound
 (`sum_adamNotationMt_le`, Repaired Lemma 7), and uniform-pick expected
 squared gradient norm bound (`expected_grad_norm_sq_uniform_le`, Lemma 8)
 for Congliang Chen, Li Shen, Wei Liu, and Zhi-Quan Luo, *"Efficient-Adam: Communication-Efficient
-Distributed Adam"* (`arXiv:2205.14473v1`).
+Distributed Adam"* (`arXiv:2205.14473v2`).
 -/
 
 public section

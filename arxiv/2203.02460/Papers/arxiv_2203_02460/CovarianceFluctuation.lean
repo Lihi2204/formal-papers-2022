@@ -50,7 +50,7 @@ fluctuation decay for both the quadratic centered term and the linear collapsed 
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.02460v1`), Section 4.3 (`L650–850`):
+* `main.tex` (`arXiv:2203.02460v2`), Section 4.3 (`L650–850`):
   collapsed-kernel fluctuation estimates in Proposition 4.2 / `\eqref{est1}`–`\eqref{est3}`.
 -/
 

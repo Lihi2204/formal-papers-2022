@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. J. Kronenburg, "Distinct Partitions and
-   Some q-Binomial Summation Identities", arXiv:2206.05062 (v1),
+   Some q-Binomial Summation Identities", arXiv:2206.05062 (v4),
    https://arxiv.org/abs/2206.05062. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2206_05062.GeneratingFunctions
 
 /-!
-# Gaussian $q$-Binomial Summation Identities (`arXiv:2206.05062v1`, Section 4)
+# Gaussian $q$-Binomial Summation Identities (`arXiv:2206.05062v4`, Section 4)
 
 Formalizes all Gaussian ($q$-binomial) summation identities from Section 4 (and Section 1,
 Equations (1.1)–(1.11)) of M. J. Kronenburg, *Distinct Partitions and Some q-Binomial Summation
-Identities* (`arXiv:2206.05062v1`), derived via polynomial coefficient extraction from the
+Identities* (`arXiv:2206.05062v4`), derived via polynomial coefficient extraction from the
 partition summation theorems of Section 3 and the box-shift / staircase-shift bridges of
 Sections 2–3.
 
@@ -49,7 +49,7 @@ Sections 2–3.
   four triple-product $q$-binomial triangular summation identities.
 
 ## Source correspondence
-- `main.tex` (`arXiv:2206.05062v1`):
+- `main.tex` (`arXiv:2206.05062v4`):
   - Theorem 4.1 (`\label{theorem4}`, Eq. (4.1), Eq. (1.2) `\label{result1}`):
     `sum_qBinom_mul_qBinom_sq_eq_qBinom`.
   - Theorem 4.2 (Eq. (4.9), Eq. (1.3) `\label{result2}`):

@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Formalization of the subarc mesh step $\gamma(k) = \pi / (6k)$, the antipodal subarc index
 intervals $I_j, J_j, K_j, L, L'$ and their quadrant partitions and reflection symmetries, and the
 asymptotic and exact evaluations of the trigonometric sums $S_1, S_2', S_2''$ from Section 3 of
-Martin Klazar, "Bertrand's paradox on a monitor" (`arXiv:2211.06749v1`), in Lean with standard
+Martin Klazar, "Bertrand's paradox on a monitor" (`arXiv:2211.06749v2`), in Lean with standard
 axioms.
 
 ## Main declarations

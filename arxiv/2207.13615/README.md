@@ -1,5 +1,7 @@
 # Period two solution for a class of distributed delay differential equations (`arXiv:2207.13615v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yukihiko Nakata, *"Period two solution for a class of distributed delay
 differential equations"* (`arXiv:2207.13615v3`, 2025-02-26; initial version 2022-07-27), built on
 `Mathlib` and `TauCeti` in standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

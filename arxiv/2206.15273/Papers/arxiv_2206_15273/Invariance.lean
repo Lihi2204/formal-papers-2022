@@ -29,8 +29,8 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 Formalizes Section 3 and Appendix A.1 of van Oostrum,
 Müller, and Ay (`arXiv:2206.15273v1`): diffeomorphism transitions, Theorem 2,
 Remark 1, Section 3.2 Jacobian and weighted
-minimum-norm analysis (`\label{paraminvparamspacessec}`, Eqs. (26)–(39), including
-`fromTangentSpace_mfderiv_naturalParamGrad_comp_eq` for `\label{coef1}` and the smooth-embedding and
+minimum-norm analysis (Eqs. (26)–(39), including
+`fromTangentSpace_mfderiv_naturalParamGrad_comp_eq` for Eq. (31) and the smooth-embedding and
 embedded-submanifold equivalences
 `naturalParamGradRep_reparametrisationInvariantOnParamSpace_of_smoothEmbedding`,
 `isReparametrisationInvariantOnParamSpace_iff_of_smoothEmbedding`, and
@@ -800,7 +800,7 @@ private theorem surjective_real_cube : Surjective (fun x : ℝ ↦ x ^ 3) := by
       _ = -(-y) := by rw [h1]
       _ = y := by ring
 
-/-- **Proposition 2 (`\label{parindprop}`, Appendix A.1)**: No non-trivial representation can be
+/-- **Proposition 2 (Appendix A.1, lines 672–677)**: No non-trivial representation can be
 parametrisation independent in the sense of Definition 4 (`IsParametrisationIndependent`):
 `dP_ξ O(P, ξ) = 0` for all `P` and `ξ ∈ P.domain`. -/
 theorem eq_zero_of_isParametrisationIndependent {M : Set Z} {d : ℕ}
@@ -847,7 +847,7 @@ theorem eq_zero_of_isParametrisationIndependent {M : Set Z} {d : ℕ}
   have hind := hO P Q ξ_star hξ_star 0 h0_mem (by change P.map (f 0) = P.map ξ_star; rw [hf0])
   rw [hQ_mf0, zero_apply] at hind; exact hind.symm
 
-/-- **Proposition 2 (`\label{parindprop}`, Appendix A.1)** for cross-dimension representations:
+/-- **Proposition 2 (Appendix A.1, lines 672–677)** for cross-dimension representations:
 if `O` is parametrisation independent across arbitrary parameter dimensions, then
 `dP_ξ O(d, P, ξ) = 0` for every parametrisation `P` and `ξ ∈ P.domain`. -/
 theorem eq_zero_of_isParametrisationIndependentAnyDim {M : Set Z}

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huan Zhou, Xuding Zhu, "Multiple
    DP-coloring of planar graphs without 3-cycles and normally adjacent 4-cycles",
-   arXiv:2201.12028, https://arxiv.org/abs/2201.12028, DOI:
+   arXiv:2201.12028v1, https://arxiv.org/abs/2201.12028, DOI:
    https://doi.org/10.1007/s00373-022-02575-y. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -15,13 +15,14 @@ public import Papers.arxiv_2201_12028.ReducibleConfigs
 public import Papers.arxiv_2201_12028.Fig9Gadgets
 
 /-!
-# Erratum Witness for the Unqualified Induced-Subgraph Claim in Lemma 4.8
+# Witness for Allowed Chords in Lemma 4.8
 
 Constructs an explicit `50`-vertex connected planar graph `erratumGraph` with `δ ≥ 3`,
 `CliqueFree 3`, `HasNoNormAdjFourCycle`, and a `(4, 4, 4, 4)`-face `(2, 4, 7, 3)` containing
 three weak `4`-vertices (`2, 4, 7`, with `7` on the `(4, 3, 5, 3)`-face `(7, 8, 12, 9)`), whose
 `10`-vertex induced subgraph on `{0..9}` is isomorphic to `fig9dChordGraph` (with chord `3–6` /
-`v₄–v₇`), refuting the unqualified induced-subgraph claim on line 808 of `2021-10-16.tex`.
+`v₄–v₇`), witnessing that the unqualified induced-subgraph statement on line 808 of
+`2021-10-16.tex` admits extra chords.
 
 ## Main declarations
 
@@ -35,21 +36,21 @@ three weak `4`-vertices (`2, 4, 7`, with `7` on the `(4, 3, 5, 3)`-face `(7, 8, 
   `Papers.arxiv_2201_12028.erratumGraph_isWagnerPlanar`,
   `Papers.arxiv_2201_12028.erratumGraph_isGraphRotation`,
   `Papers.arxiv_2201_12028.erratumGraph_rotationGenus_zero`: genus-`0` planar rotation system.
-* `Papers.arxiv_2201_12028.erratumGraph_induce_fig9dChord`,
+* `Papers.arxiv_2201_12028.erratumGraphInduceFig9dChord`,
   `Papers.arxiv_2201_12028.erratumGraph_induce_not_iso_cor4p3p3pLeft`,
-  `Papers.arxiv_2201_12028.erratumGraph_has_4444_with_three_weak_4353`: explicit erratum
-  witness.
+  `Papers.arxiv_2201_12028.erratumGraph_has_4444_with_three_weak_4353`: explicit witness for the
+  allowed chord `v₄–v₇`.
 
 ## Source correspondence
 
-Refutes line 808 (`G'` induced in Figure `2.png`/`3.png` `(d)`) in
-`2021-10-16.tex`, while confirming Lemma 4.8 remains true via
+Counterexample to the unqualified induced-subgraph step at line 808 (`G'` in Figure 9 `(d)`,
+`3.png`) in `2021-10-16.tex`, while confirming Lemma 4.8 holds unconditionally via
 `isMultiDpColorable_fig9d_chord`.
 
 ## Formalization notes
 
 This module provides the executable counterexample documented under `## Formalization Notes` in
-`Papers/arxiv_2201_12028/README.md`.
+`README.md`.
 -/
 
 public section
@@ -663,8 +664,8 @@ private lemma mem_erratumFaceDarts_iff (d₀ d : erratumGraph.Dart) :
   rw [mem_rotationFaceDarts_iff, erratumSameFace_iff]
 
 /-- The induced subgraph of `erratumGraph` on `{0..9}` is isomorphic to `fig9dChordGraph`
-(containing chord `3–6` / `v₄–v₇`), NOT the unchorded Figure 9 `(d)` graph. -/
-def erratumGraph_induce_fig9dChord :
+(containing chord `3–6` / `v₄–v₇`), rather than the unchorded Figure 9 `(d)` graph. -/
+def erratumGraphInduceFig9dChord :
     erratumGraph.induce (Set.range (fun i : Fin 10 ↦ (⟨i.1, by omega⟩ : Fin 50))) ≃g
       fig9dChordGraph where
   toFun v := ⟨v.1.1, by obtain ⟨x, ⟨i, hi⟩⟩ := v; rw [← congrArg Fin.val hi]; exact i.2⟩
@@ -681,7 +682,7 @@ theorem erratumGraph_induce_not_iso_cor4p3p3pLeft :
     IsEmpty (erratumGraph.induce (Set.range (fun i : Fin 10 ↦ (⟨i.1, by omega⟩ : Fin 50))) ≃g
       cor4p3p3pLeftGraph) := by
   refine ⟨fun e ↦ ?_⟩
-  let e' : fig9dChordGraph ≃g cor4p3p3pLeftGraph := erratumGraph_induce_fig9dChord.symm.trans e
+  let e' : fig9dChordGraph ≃g cor4p3p3pLeftGraph := erratumGraphInduceFig9dChord.symm.trans e
   have h1 : Fintype.card fig9dChordGraph.edgeSet = 11 := by
     rw [Fintype.card_subtype]
     decide
@@ -815,7 +816,7 @@ private lemma erratum_f10_4353 :
       d₀ d₁ d₂ d₃ (by decide) (by decide)
   exact ⟨hdeg, isFourThreeFiveThreeFace_iff.mpr h4353, faceIncident_iff.mpr ⟨d₀, hd0, rfl⟩⟩
 
-/-- Counterexample witness refuting the unqualified induced-subgraph claim on line 808 of
+/-- Counterexample witness to the unqualified induced-subgraph step on line 808 of
 `2021-10-16.tex`: `erratumGraph` is connected, genus-`0` planar, has `δ ≥ 3`, is `CliqueFree 3`,
 satisfies `HasNoNormAdjFourCycle`, and admits a `(4, 4, 4, 4)`-face `(2, 4, 7, 3)` containing
 three weak `4`-vertices (`2, 4, 7`) with `7` incident to the `(4, 3, 5, 3)`-face `(7, 8, 12, 9)`,

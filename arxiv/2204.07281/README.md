@@ -1,8 +1,10 @@
 # Pricing and Remunerating Electricity Storage Flexibility Using Virtual Links
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Weiqi Zhang, Philip A. Tominac, and Victor M. Zavala,
 *Pricing and Remunerating Electricity Storage Flexibility Using Virtual Links*
-(`arXiv:2204.07281v1`).
+(`arXiv:2204.07281v3`).
 
 All theorems in this formalization are proved unconditionally under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
@@ -98,13 +100,13 @@ All theorems in this formalization are proved unconditionally under standard Lea
   IEEE 30-bus PGLib-OPF test case without theorem or lemma statements, and is outside the scope
   of theorem formalization.
 - See `## Formalization Notes` for minor typographical and boundary-condition discrepancies in
-  `arXiv:2204.07281v1` resolved in the formalization.
+  `arXiv:2204.07281v3` resolved in the formalization.
 
 ## Formalization Notes
 
 The notes below record mathematical and typographical discrepancies identified in
 Weiqi Zhang, Philip A. Tominac, and Victor M. Zavala, *Pricing and Remunerating Electricity
-Storage Flexibility Using Virtual Links* (`arXiv:2204.07281v1`, `main_v4.tex`) during
+Storage Flexibility Using Virtual Links* (`arXiv:2204.07281v3`, `main_v4.tex`) during
 formalization. Equation numbers follow the compiled `main_v4.tex` numbering (where the equation
 counter does not reset across sections).
 
@@ -197,7 +199,7 @@ counter does not reset across sections).
 
 - **Title**: *Pricing and Remunerating Electricity Storage Flexibility Using Virtual Links*
 - **Authors**: Weiqi Zhang, Philip A. Tominac, Victor M. Zavala
-- **Source**: `arXiv:2204.07281v1` (<https://arxiv.org/abs/2204.07281>)
+- **Source**: `arXiv:2204.07281v3` (<https://arxiv.org/abs/2204.07281>)
 - **Copyright**: Copyright © 2022 Weiqi Zhang, Philip A. Tominac, and Victor M. Zavala
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`),
   <https://creativecommons.org/licenses/by/4.0/> (legal code:
@@ -206,4 +208,4 @@ counter does not reset across sections).
   this adaptation are provided as-is without warranties of any kind.
 - **Adaptation Notice**: This Lean 4 formalization and accompanying documentation are an
   AI-generated adaptation of the mathematical definitions, theorems, and proofs in
-  `arXiv:2204.07281v1`. No endorsement by the original authors is implied.
+  `arXiv:2204.07281v3`. No endorsement by the original authors is implied.

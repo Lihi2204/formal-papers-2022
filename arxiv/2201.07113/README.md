@@ -1,5 +1,7 @@
 # Three-Weight Ternary Linear Codes from Non-Weakly Regular Bent Functions (`arXiv:2201.07113v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A complete Lean 4 formalization of Rumi Melih Pelen, *Three Weight Ternary Linear Codes from Non-Weakly Regular Bent Functions* (`arXiv:2201.07113v1`), placed inside `namespace Papers.arxiv_2201_07113` and checked with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom or external axiomatized pillars. Minor repairable statement discrepancies in the source preprint are formalized with explicit counterexamples and sharp repairs under [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution

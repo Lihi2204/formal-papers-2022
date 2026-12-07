@@ -33,7 +33,7 @@ applications*, `arXiv:2210.00466`, lines 586–665):
    and `coeffSeries_formalJacobiCross`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -533,7 +533,7 @@ section ExplicitId
 variable (K A)
 
 /-- Identity formal series of $K[\partial]$-endomorphisms. -/
-def formalEndId : ℕ → (A →ₗ[K[X]] A)
+@[expose] def formalEndId : ℕ → (A →ₗ[K[X]] A)
   | 0 => LinearMap.id
   | _ + 1 => 0
 
@@ -546,7 +546,7 @@ theorem formalEndId_succ (n : ℕ) : formalEndId K A (n + 1) = 0 := rfl
 end ExplicitId
 
 /-- Cauchy convolution of two formal series of $K[\partial]$-endomorphisms. -/
-def formalEndComp (φ ψ : ℕ → (A →ₗ[K[X]] A)) (n : ℕ) : A →ₗ[K[X]] A :=
+@[expose] def formalEndComp (φ ψ : ℕ → (A →ₗ[K[X]] A)) (n : ℕ) : A →ₗ[K[X]] A :=
   ∑ p ∈ Finset.antidiagonal n, (φ p.1).comp (ψ p.2)
 
 theorem formalEndComp_apply (φ ψ : ℕ → (A →ₗ[K[X]] A)) (n : ℕ) :
@@ -926,7 +926,7 @@ theorem coeffSeries_formalAssocCross (B₁ B₂ : ℕ → A →ₗ[K] A →ₗ[K
 
 /-- Cross-Jacobi expression for two $K$-bilinear $\lambda$-brackets `B₁` and `B₂`:
 `B₁_λ(a, B₂_μ(b, c)) - (B₁_{λ+μ}(B₂_λ(a, b), c) + B₁_μ(b, B₂_λ(a, c)))`. -/
-def lieJacobiCross (B₁ B₂ : A →ₗ[K] A →ₗ[K] PolynomialModule K A) (a b c : A) :
+@[expose] def lieJacobiCross (B₁ B₂ : A →ₗ[K] A →ₗ[K] PolynomialModule K A) (a b c : A) :
     MvPolynomial (Fin 2) K ⊗[K] A :=
   evalMapAt K A (Fin 2) (MvPolynomial.X 0) (B₁ a)
       (evalOnePolyAt K A (Fin 2) (MvPolynomial.X 1) (B₂ b c)) -

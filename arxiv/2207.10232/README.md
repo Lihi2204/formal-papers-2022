@@ -1,9 +1,11 @@
 # Optimal, Centralized Dynamic Curbside Parking Space Zoning (`arXiv:2207.10232`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical optimization models, dynamic programming theory,
 Algorithm 1 (`ADP4`), and Dantzig–Wolfe decomposition framework in Nawaf Nazir, Shushman
 Choudhury, Stephen Zoepf, Ke Ma, and Chase Dowling, *"Optimal, centralized dynamic curbside parking
-space zoning"* (`arXiv:2207.10232`, publication date `2022-07-20`, compiled LaTeX source
+space zoning"* (`arXiv:2207.10232v1`, publication date `2022-07-20`, compiled LaTeX source
 `main.tex`), inside `namespace Papers.arxiv_2207_10232`.
 
 ## Scope

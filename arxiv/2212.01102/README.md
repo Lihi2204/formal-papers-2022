@@ -1,5 +1,7 @@
 # Applications of Lax–Milgram Theorem to Problems in Frame Theory (`arXiv:2212.01102v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Laura De Carli and Pierluigi Vellucci, *Applications of Lax-Milgram theorem to problems in frame theory* (`arXiv:2212.01102v1`, 2022), proved in full under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Marrero and Eduardo J. Acuña T.,
-   "Primal Conjecture in Matrix E_\phi^9", arXiv:2205.09212 (v1),
+   "Primal Conjecture in Matrix E_\phi^9", arXiv:2205.09212 (v2),
    https://arxiv.org/abs/2205.09212 (DOI: 10.5281/zenodo.6595095). Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import Mathlib.Tactic
 
 This module formalizes the matrix $E_\phi^9$ of Paul Marrero and Eduardo J. Acuña T.,
 *Primal Conjecture in Matrix $E_\phi^9$* (`main.tex`,
-`arXiv:2205.09212v1`), including the positive and negative row-index functions $i_v$ and $i_{-v}$,
+`arXiv:2205.09212v2`), including the positive and negative row-index functions $i_v$ and $i_{-v}$,
 the unified row index, the positive and negative decompression equations, the matrix entry
 function $E_\phi^9(i, j)$, the equivalence between the novem digital root / negative novem floor
 formulas and their matrix forms, the canonical coordinate bijections for the positive and negative
@@ -71,14 +71,14 @@ examples, and machine-checked notes on two source discrepancies.
 
 ## Formalization notes
 
-- In Section 6, Eq. (10) (, line 306 of `arXiv:2205.09212v1`), the alternate
+- In Section 6, Eq. (10) (, line 306 of `arXiv:2205.09212v2`), the alternate
   negative row formula is printed as $i_{-v} = (v - \phi_{-v}) / 9 - 1$. For negative integers
   (for instance $v = -10$ with $\phi_{-10} = -1$, or $v = -1$ with $\phi_{-1} = -1$), this
   evaluates to $-2$ (respectively $-1$) instead of the positive row index $2$ (respectively $1$),
   as witnessed by `eq10_counterexample` and `eq10_counterexample_neg_one`. The exact formula
   matching Eq. (8) is $i_{-v} = (\hat{\mho}_{-9}(v) - v) / 9 + 1$, proved unconditionally in
   `negRow_eq_sub_div_add_one`.
-- In Section 3.2, Table 3 (line 187 of `arXiv:2205.09212v1`), the entry in row $i = 9$ and column
+- In Section 3.2, Table 3 (line 187 of `arXiv:2205.09212v2`), the entry in row $i = 9$ and column
   $j = 2$ of the matrix $E_\phi^9$ is printed as $72$ instead of $2 + 9 \cdot (9 - 1) = 74$, as
   recorded in `table3_row9_col2_eq_74`.
 -/

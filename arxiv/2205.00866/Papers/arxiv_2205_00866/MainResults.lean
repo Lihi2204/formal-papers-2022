@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jia-Bao Liu, Lu-Lu Fang, Qian Zheng,
    Xin-Bei Peng, "The Laplacians, Kirchhoff index and complexity of linear M\"obius and cylinder
-   octagonal-quadrilateral networks", arXiv:2205.00866 (v1), https://arxiv.org/abs/2205.00866.
+   octagonal-quadrilateral networks", arXiv:2205.00866 (v2), https://arxiv.org/abs/2205.00866.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -84,7 +84,7 @@ octagonal-quadrilateral network $Q'_n(8,4)$ (`cylinderOctQuadGraph n`).
 
 ## Source correspondence
 
-- `arXiv:2205.00866v1`, Section 3, Equations (3.6)–(3.7) and Lemma 3.1: Laplacian characteristic
+- `arXiv:2205.00866v2`, Section 3, Equations (3.6)–(3.7) and Lemma 3.1: Laplacian characteristic
   polynomial factorizations, strict positivity of the $4n$ eigenvalues of $L_S$ and $L'_S$,
   reciprocal-eigenvalue Vieta identity on `mobiusLapS n`, and block decompositions of $Kf(Q_n(8,4))$
   and $Kf(Q'_n(8,4))$ (`charpoly_lapMatrix_mobiusOctQuadGraph`,
@@ -92,14 +92,14 @@ octagonal-quadrilateral network $Q'_n(8,4)$ (`cylinderOctQuadGraph n`).
   `eigenvalues_cylinderLapS_pos`, `sum_inv_eigenvalues_mobiusLapS_eq_div_det`,
   `kirchhoffIndex_mobiusOctQuadGraph_eq_sum_inv_add_sum_inv`,
   `kirchhoffIndex_mobiusOctQuadGraph_eq_add_sum_inv`).
-- `arXiv:2205.00866v1`, Section 3, Theorem 3.2: closed-form Kirchhoff index of $Q_n(8,4)$
+- `arXiv:2205.00866v2`, Section 3, Theorem 3.2: closed-form Kirchhoff index of $Q_n(8,4)$
   (`kirchhoffIndex_mobiusOctQuadGraph`).
-- `arXiv:2205.00866v1`, Section 3, Theorem 3.3: closed-form Kirchhoff index of $Q'_n(8,4)$
+- `arXiv:2205.00866v2`, Section 3, Theorem 3.3: closed-form Kirchhoff index of $Q'_n(8,4)$
   (`kirchhoffIndex_cylinderOctQuadGraph`).
-- `arXiv:2205.00866v1`, Section 3, Theorem 3.4: closed-form spanning-tree complexities
+- `arXiv:2205.00866v2`, Section 3, Theorem 3.4: closed-form spanning-tree complexities
   $\mathscr{L}(Q_n(8,4))$ and $\mathscr{L}(Q'_n(8,4))$ (`complexity_mobiusOctQuadGraph`,
   `complexity_cylinderOctQuadGraph`).
-- `arXiv:2205.00866v1`, Section 3, Tables 1 ($n = 1, \dots, 15$) and 2 ($n = 1, \dots, 8$), and
+- `arXiv:2205.00866v2`, Section 3, Tables 1 ($n = 1, \dots, 15$) and 2 ($n = 1, \dots, 8$), and
   Section 1 ($n = 3$ networks): exact rational Kirchhoff indices and `< 1 / 200` two-decimal
   rounding bounds for all $n = 1, \dots, 15$, exact integer spanning-tree complexities for all
   $n = 1, \dots, 8$, and bundled witness on $Q_3(8,4)$ and $Q'_3(8,4)$
@@ -113,7 +113,7 @@ octagonal-quadrilateral network $Q'_n(8,4)$ (`cylinderOctQuadGraph n`).
   `complexity_mobiusOctQuadGraph_one_two_three`, `complexity_cylinderOctQuadGraph_one_two_three`,
   `complexity_mobiusOctQuadGraph_four_to_eight`, `complexity_cylinderOctQuadGraph_four_to_eight`,
   `intended_domain_octQuad_three_witness`).
-- `arXiv:2205.00866v1`, Section 4, Corollary 4.3: asymptotic limit `3` for
+- `arXiv:2205.00866v2`, Section 4, Corollary 4.3: asymptotic limit `3` for
   $W(Q_n(8,4)) / Kf(Q_n(8,4))$ and $W(Q'_n(8,4)) / Kf(Q'_n(8,4))$ as $n \to \infty$
   (`tendsto_wienerIndex_div_kirchhoffIndex_mobiusOctQuadGraph`,
   `tendsto_wienerIndex_div_kirchhoffIndex_cylinderOctQuadGraph`).

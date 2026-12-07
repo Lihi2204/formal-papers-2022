@@ -1,9 +1,0 @@
-✔ [10028/10036] Built Papers.arxiv_2202_02599.BiconvexCore (4.9s)
-✖ [10030/10036] Building Papers.arxiv_2202_02599.LongestInterval (5.4s)
-trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2202_02599/LongestInterval.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2202_02599/LongestInterval.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2202_02599/LongestInterval.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2202_02599/LongestInterval.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2202_02599/LongestInterval.setup.json --json
-error: Papers/arxiv_2202_02599/LongestInterval.lean:959:4: failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Real.linearOrder', which is 'noncomputable'
-✔ [10032/10036] Built Papers.arxiv_2202_02599.Biconvex (6.9s)
-✔ [10034/10036] Built Papers.arxiv_2202_02599.LongestPlanar (17s)
-Some required targets logged failures:
-- Papers.arxiv_2202_02599.LongestInterval
-error: build failed

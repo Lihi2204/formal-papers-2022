@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Marsic, Christophe Geuzaine,
    Herbert De Gersem, "Transmission operators for the non-overlapping Schwarz method for solving
    Helmholtz problems in rectangular cavities", arXiv:2205.06518,
-   https://arxiv.org/abs/2205.06518v2, DOI: https://doi.org/10.1016/j.camwa.2023.02.019. Original
+   https://arxiv.org/abs/2205.06518v3, DOI: https://doi.org/10.1016/j.camwa.2023.02.019. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2205_06518.DirichletToNeumann
 
 This module formalizes Section 6 of N. Marsic, C. Geuzaine, and H. De Gersem, *Transmission
 operators for the non-overlapping Schwarz method for solving Helmholtz problems in rectangular
-cavities* (`arXiv:2205.06518v2`), under standard Lean axioms. It defines the two-dimensional
+cavities* (`arXiv:2205.06518v3`), under standard Lean axioms. It defines the two-dimensional
 Helmholtz problem on $\mathbb{R}^2$ with the radial Sommerfeld radiation condition, the half-space
 Dirichlet-to-Neumann (DtN) Fourier symbol $\lambda^{\mathrm{u,dtn}}(k, s)$ and operator
 $\mathcal{S}^{\mathrm{u,dtn}}$, the one-dimensional outgoing/evanescent half-space mode realization,
@@ -96,7 +96,7 @@ rectangular cavity, and the Després zeroth-order operator $\lambda^{\mathrm{u,o
 ## Formalization Notes
 
 * **Complex conjugation in the propagating branch of $\rho^2(s)$ (`ddm.tex:1197–1200`,
-  `arXiv:2205.06518v2`)**: Substituting $\lambda^{\mathrm{u,dtn}}(s) = -i\beta$ and
+  `arXiv:2205.06518v3`)**: Substituting $\lambda^{\mathrm{u,dtn}}(s) = -i\beta$ and
   $\lambda_{ij}^{\mathrm{c,dtn}}(s) = \beta\cot(\ell_{ji}\beta)$ ($\beta = \sqrt{k^2 - s^2} > 0$)
   into `\eqref{eq:fourier:rho}` yields
   $\frac{i + \cot(\ell_{10}\beta)}{i - \cot(\ell_{01}\beta)}

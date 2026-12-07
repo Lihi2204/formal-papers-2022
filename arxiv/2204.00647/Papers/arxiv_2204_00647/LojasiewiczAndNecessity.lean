@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Łojasiewicz Exponent Lower Bound and Necessity of the PŁ Inequality
 
-This module formalizes the second half of Section 2 of `arXiv:2204.00647v5` under standard Lean
+This module formalizes the second half of Section 2 of `arXiv:2204.00647v1` under standard Lean
 axioms:
 
 - The Łojasiewicz gradient inequality
@@ -60,7 +60,7 @@ axioms:
 
 ## Source correspondence
 
-Formalizes Theorems 4 and 5 in Section 2 of `arXiv:2204.00647v5`
+Formalizes Theorems 4 and 5 in Section 2 of `arXiv:2204.00647v1`
 (`Linear_convergence_of_first_order_methods_for_non-convex_optimization_v5.tex`):
 - Equation `\eqref{L}` (line 498): `SatisfiesLojasiewiczOn`.
 - Theorem 4 (lines 502–504): `lojasiewicz_rescaled_step_bound`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shanfa Lai, Guolin Qin, and Weicheng Zhan, "Existence and Stability of the Lamb Dipoles for the
-Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v1),
+Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v2),
 https://arxiv.org/abs/2206.02174. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,7 +21,7 @@ Establishes positivity and finiteness of the variational supremum `supEnergy μ 
 inequality), as well as the upward vertical shift operator `verticalShift` and its strict kinetic-
 and QGSW-energy monotonicity on `Π`, for Section 3 (`\label{sect2}`) of Shanfa Lai, Guolin Qin, and
 Weicheng Zhan, *Existence and Stability of the Lamb Dipoles for the Quasi-Geostrophic Shallow-Water
-Equations* (`main.tex`, `arXiv:2206.02174v1`), proved under standard
+Equations* (`main.tex`, `arXiv:2206.02174v2`), proved under standard
 Lean axioms.
 
 ## Main declarations
@@ -38,7 +38,7 @@ Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.02174v1`, Section 3 / `\label{sect2}`):
+* `main.tex` (`arXiv:2206.02174v2`, Section 3 / `\label{sect2}`):
   - Lemma `3.5` (`\label{lm2.4}`, equation `(3.9)` / `\label{2.8}`): `supEnergy_pos_and_le`,
     `lemma_3_5_supEnergy_pos_and_le`.
   - Proof of Lemma `3.6` (`\label{lm2.5}`, lines 743–754, upward shift `\omega_\tau`):

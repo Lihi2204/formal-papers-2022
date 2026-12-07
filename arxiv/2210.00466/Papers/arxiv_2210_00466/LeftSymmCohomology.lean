@@ -26,8 +26,8 @@ building on `Cohomology`:
 
 ## Main declarations
 
-- `Papers.«arxiv-2210.00466».cochainPhi_injective`,
-  `Papers.«arxiv-2210.00466».cochainPhiEquiv`
+- `Papers.arxiv_2210_00466.cochainPhi_injective`,
+  `Papers.arxiv_2210_00466.cochainPhiEquiv`
 -/
 
 public section

@@ -18,7 +18,7 @@ public import Mathlib.LinearAlgebra.Quotient.Basic
 # Section 2.2: Construction of $\mathrm{EP}_R(G, \Lambda)$ and Spanning Set
 
 This module formalizes Subsection 2.2 and Proposition 2.7 of Hossein Larki,
-*Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v1`):
+*Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v2`):
 
 * Subsection 2.2 (`main.tex:175-186`): The formal symbol alphabet
   $S = \{S_\mu, S_\mu^*, U_{v, g}, U_{v, g}^*\}$, the free non-unital word semigroup $X = w(S)$,

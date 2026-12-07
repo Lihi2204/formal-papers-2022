@@ -24,7 +24,7 @@ import TauCeti.NumberTheory.ModularForms.DedekindEta.Basic
 
 This module establishes the sharp leading-term cusp asymptotics as $\mathrm{Im}\,\tau \to +\infty$
 used in Lemmas 11.1(2) and 11.2(2) of Minoru Wakimoto, *Mock theta functions and indefinite
-modular forms II* (`arXiv:2210.02280v1`):
+modular forms II* (`arXiv:2210.02280v2`):
 
 - **Note 11.1 leading terms**: `cusp_g100`, `cusp_g101`, `cusp_g110`, `cusp_g111`.
 - **Indefinite mock-theta quotients**: `cusp_f0_sub_qinv24`, `cusp_f1`, `cusp_f2`, `cusp_f3`.
@@ -34,7 +34,7 @@ modular forms II* (`arXiv:2210.02280v1`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.02280v1`), Section 11,
+Corresponds to `main.tex` (`arXiv:2210.02280v2`), Section 11,
 lines 5813--5824, 5864--5875, and 5925--5936.
 
 ## Formalization Notes

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ibrahim Halil Gümüş, Hamid Reza Moradi, and
-   Mohammad Sababheh, "Operator inequalities via accretive transforms", arXiv:2204.07618 (v1),
+   Mohammad Sababheh, "Operator inequalities via accretive transforms", arXiv:2204.07618 (v2),
    https://arxiv.org/abs/2204.07618. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.InnerProductSpace.Polar.Bounded
 # Numerical Radius Inequalities via Accretive Transforms
 
 This module formalizes Section 3 of Gümüş, Moradi, and Sababheh,
-*Operator inequalities via accretive transforms* (`arXiv:2204.07618v1`):
+*Operator inequalities via accretive transforms* (`arXiv:2204.07618v2`):
 numerical radius bounds derived from the accretivity of $C_{M,m}$, including refinements of the
 equivalence $\frac{1}{2}\|A\| \le \omega(A) \le \|A\|$, Cartesian real/imaginary part geometric
 mean bounds, Kittaneh's $|A|^2 + |A^*|^2$ lower bound, submultiplicative numerical radius bounds,

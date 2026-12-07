@@ -1,5 +1,7 @@
 # Control Synthesis for Stability and Safety by Differential Complementarity Problem (`arXiv:2210.01978v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Control Synthesis for Stability and Safety by Differential Complementarity Problem* by Yinzhuang Yi, Shumon Koga, Bogdan Gavrea, and Nikolay Atanasov (`arXiv:2210.01978v3`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

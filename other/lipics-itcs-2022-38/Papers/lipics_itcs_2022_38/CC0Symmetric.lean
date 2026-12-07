@@ -261,6 +261,40 @@ private lemma log_add_two_le_rpow {δ : ℝ} (hδ : 0 < δ) {n : ℕ} (hn : 1 �
   rw [div_mul_eq_mul_div, le_div_iff₀ hδ, mul_comm]
   exact hlog_pow.trans hpow_le
 
+private lemma lift_threeLayerMod {n gBot gMid p₁ Qprod : ℕ}
+    (hp₁ : 0 < p₁) (hQ : 0 < Qprod) (prog : Program modSignature n (gBot + gMid + 1))
+    (h3 : IsThreeLayerMod p₁ Qprod p₁ prog)
+    {f : BitString n → Bool}
+    (hcomp : Circuit.Computes ⟨prog, fun _ : Fin 1 => .gate (Fin.last _)⟩ modInterpretation
+      (fun x (_ : Fin 1) => f x)) :
+    let m := p₁ * Qprod
+    UsesModulus (liftModProgram m prog) m ∧
+    (liftModProgram m prog).depth ≤ 3 ∧
+    Circuit.Computes ⟨liftModProgram m prog, fun _ : Fin 1 => .gate (Fin.last _)⟩
+      modInterpretation (fun x (_ : Fin 1) => f x) := by
+  intro m
+  have hm_pos : 0 < m := Nat.mul_pos hp₁ hQ
+  have hdvd : UsesModulusDvd prog m := by
+    intro j
+    refine Fin.lastCases ?_ (fun j' => ?_) j
+    · rw [h3.2.1]; exact ⟨hp₁, dvd_mul_right p₁ _⟩
+    · have hsp := h3.2.2 j'
+      split_ifs at hsp
+      · rw [hsp.1]; exact ⟨hp₁, dvd_mul_right p₁ _⟩
+      · rw [hsp.1]; exact ⟨hQ, dvd_mul_left _ p₁⟩
+  refine ⟨usesModulus_liftModProgram m prog, ?_, ?_⟩
+  · have hwd := wireDepths_liftModProgram hm_pos prog hdvd
+    rw [Program.depth_le_iff]
+    intro j
+    have hj := hwd (.gate j)
+    rw [Program.wireDepths_gateWire, Program.wireDepths_gateWire] at hj
+    rw [hj]
+    exact (Program.depths_le_depth prog j).trans h3.1
+  · intro x; funext i; fin_cases i
+    have htr := trace_liftModProgram_mod hm_pos prog hdvd x (.gate (Fin.last _))
+    have hc := congrFun (hcomp x) 0
+    simpa [circuit_eval_apply] using htr.trans hc
+
 /-- **Theorem 1 (for `0 < ε ≤ 1 / 3`)**: For every `ε ∈ (0, 1 / 3]`, there is a squarefree modulus
 `m ≤ (1 / ε) ^ (2 / ε)` (a product of distinct primes `p₁` and `Q`) and a constant `C > 0` such
 that every symmetric Boolean function on `n ≥ 1` bits is computed by a depth-3
@@ -301,8 +335,6 @@ theorem theorem1_depth3_cc0_small_exp {ε : ℝ} (hε0 : 0 < ε) (hε3 : ε ≤ 
   have hp₁Q : p₁ ∉ Q := Finset.notMem_erase p₁ Qall
   set m := p₁ * ∏ q ∈ Q, q
   have hm_eq : m = ∏ q ∈ Qall, q := Finset.mul_prod_erase Qall id hp₁_mem
-  have hm_pos : 0 < m := by
-    rw [hm_eq]; exact Finset.prod_pos fun q hq => (hQprime q hq).pos
   have hm_le : (m : ℝ) ≤ (1 / ε) ^ (2 / ε) := by
     have h1 : (m : ℝ) ≤ ((k - 1 : ℕ) : ℝ) ^ (2 * (k - 1)) := by
       rw [hm_eq]; exact_mod_cast hQprod
@@ -357,31 +389,9 @@ theorem theorem1_depth3_cc0_small_exp {ε : ℝ} (hε0 : 0 < ε) (hε3 : ε ≤ 
       topLine.op.constOnes) % p₁ ≠ 0) = f x
     rw [hsum x]
     cases f x <;> decide
-  have hdvd : UsesModulusDvd prog m := by
-    intro j
-    refine Fin.lastCases ?_ (fun j' => ?_) j
-    · rw [h3.2.1]; exact ⟨hp₁.pos, dvd_mul_right p₁ _⟩
-    · have hsp := h3.2.2 j'
-      split_ifs at hsp
-      · rw [hsp.1]; exact ⟨hp₁.pos, dvd_mul_right p₁ _⟩
-      · rw [hsp.1]
-        exact ⟨Finset.prod_pos fun q hq => (hQ q hq).pos, dvd_mul_left _ p₁⟩
-  have hlift_dep : (liftModProgram m prog).depth ≤ 3 := by
-    have hwd := wireDepths_liftModProgram hm_pos prog hdvd
-    rw [Program.depth_le_iff]
-    intro j
-    have hj := hwd (.gate j)
-    rw [Program.wireDepths_gateWire, Program.wireDepths_gateWire] at hj
-    rw [hj]
-    exact (Program.depths_le_depth prog j).trans h3.1
-  have hlift_comp : Circuit.Computes ⟨liftModProgram m prog, fun _ : Fin 1 => .gate (Fin.last _)⟩
-      modInterpretation (fun x (_ : Fin 1) => f x) := by
-    intro x; funext i; fin_cases i
-    have htr := trace_liftModProgram_mod hm_pos prog hdvd x (.gate (Fin.last _))
-    have hc := congrFun (hcomp x) 0
-    simpa [circuit_eval_apply] using htr.trans hc
-  exact ⟨gBot, gMid, prog, hsz_eps, h3, hcomp, usesModulus_liftModProgram m prog, hlift_dep,
-    hlift_comp⟩
+  have hQprod_pos : 0 < ∏ q ∈ Q, q := Finset.prod_pos fun q hq => (hQ q hq).pos
+  obtain ⟨huses, hdep, hlift_comp⟩ := lift_threeLayerMod hp₁.pos hQprod_pos prog h3 hcomp
+  exact ⟨gBot, gMid, prog, hsz_eps, h3, hcomp, huses, hdep, hlift_comp⟩
 
 /-- **Theorem 1 (all `ε > 0`, with `max 30` floor)**: For every `ε > 0`, there is a squarefree
 modulus `m` with `(m : ℝ) ≤ max 30 ((1 / ε) ^ (2 / ε))` such that every symmetric Boolean function
@@ -398,14 +408,15 @@ theorem theorem1_all_pos_eps {ε : ℝ} (hε0 : 0 < ε) :
           ((gBot + gMid + 1 : ℕ) : ℝ) ≤ Real.exp (C * (n : ℝ) ^ ε) ∧
           IsThreeLayerMod p₁ (∏ q ∈ Q, q) p₁ prog ∧
           Circuit.Computes ⟨prog, fun _ : Fin 1 => .gate (Fin.last _)⟩ modInterpretation
-            (fun x (_ : Fin 1) => f x) := by
+            (fun x (_ : Fin 1) => f x) ∧
+          UsesModulus (liftModProgram m prog) m ∧
+          (liftModProgram m prog).depth ≤ 3 ∧
+          Circuit.Computes ⟨liftModProgram m prog, fun _ : Fin 1 => .gate (Fin.last _)⟩
+            modInterpretation (fun x (_ : Fin 1) => f x) := by
   by_cases hε3 : ε ≤ 1 / 3
   · obtain ⟨p₁, Q, hp₁, hQne, hQ, hp₁Q, hm_le, C, hC, hmain⟩ :=
       theorem1_depth3_cc0_small_exp hε0 hε3
-    exact ⟨p₁, Q, hp₁, hQne, hQ, hp₁Q, hm_le.trans (le_max_right _ _), C, hC,
-      fun n hn f hf => by
-        obtain ⟨gB, gM, prog, hsz, h3, hc, _⟩ := hmain n hn f hf
-        exact ⟨gB, gM, prog, hsz, h3, hc⟩⟩
+    exact ⟨p₁, Q, hp₁, hQne, hQ, hp₁Q, hm_le.trans (le_max_right _ _), C, hC, hmain⟩
   · -- `ε > 1 / 3`: `m = 30 = 5 * (2 * 3)` from Theorem 15 already achieves
     -- `exp(O(n^{1/3} log n)) ≤ exp(O(n^ε))`.
     have hgt : (1 / 3 : ℝ) < ε := by linarith
@@ -424,16 +435,20 @@ theorem theorem1_all_pos_eps {ε : ℝ} (hε0 : 0 < ε) :
     · obtain ⟨gB, gM, base, topLine, hsz, h3, _, hcomp⟩ := h15 n hn f hf
       have hm6 : ∏ q ∈ ({2, 3} : Finset ℕ), q = 6 := by decide
       rw [← hm6] at h3
-      refine ⟨gB, gM, Program.gate base topLine, ?_, h3, hcomp⟩
-      refine hsz.trans (Real.exp_le_exp.2 ?_)
-      have hlog := log_add_two_le_rpow hδ hn
-      have hrpow_add : (n : ℝ) ^ (1 / 3 : ℝ) * (n : ℝ) ^ δ = (n : ℝ) ^ ε := by
-        rw [← Real.rpow_add (by exact_mod_cast hn)]
-        congr 1; simp only [δ]; ring
-      calc C15 * (n : ℝ) ^ (1 / 3 : ℝ) * Real.log ((n + 2 : ℕ) : ℝ)
-          ≤ C15 * (n : ℝ) ^ (1 / 3 : ℝ) * (((3 : ℝ) ^ δ / δ) * (n : ℝ) ^ δ) := by gcongr
-        _ = C * ((n : ℝ) ^ (1 / 3 : ℝ) * (n : ℝ) ^ δ) := by simp only [C]; ring
-        _ = C * (n : ℝ) ^ ε := by rw [hrpow_add]
+      have hsz_eps : ((gB + gM + 1 : ℕ) : ℝ) ≤ Real.exp (C * (n : ℝ) ^ ε) := by
+        refine hsz.trans (Real.exp_le_exp.2 ?_)
+        have hlog := log_add_two_le_rpow hδ hn
+        have hrpow_add : (n : ℝ) ^ (1 / 3 : ℝ) * (n : ℝ) ^ δ = (n : ℝ) ^ ε := by
+          rw [← Real.rpow_add (by exact_mod_cast hn)]
+          congr 1; simp only [δ]; ring
+        calc C15 * (n : ℝ) ^ (1 / 3 : ℝ) * Real.log ((n + 2 : ℕ) : ℝ)
+            ≤ C15 * (n : ℝ) ^ (1 / 3 : ℝ) * (((3 : ℝ) ^ δ / δ) * (n : ℝ) ^ δ) := by gcongr
+          _ = C * ((n : ℝ) ^ (1 / 3 : ℝ) * (n : ℝ) ^ δ) := by simp only [C]; ring
+          _ = C * (n : ℝ) ^ ε := by rw [hrpow_add]
+      have hQprod_pos : 0 < ∏ q ∈ ({2, 3} : Finset ℕ), q := by rw [hm6]; norm_num
+      obtain ⟨huses, hdep, hlift_comp⟩ :=
+        lift_threeLayerMod Nat.prime_five.pos hQprod_pos (Program.gate base topLine) h3 hcomp
+      exact ⟨gB, gM, Program.gate base topLine, hsz_eps, h3, hcomp, huses, hdep, hlift_comp⟩
 
 /-- Compiling boundary witness for Theorem 1's modulus bound `m ≤ (1 / ε) ^ (2 / ε)`:
 at `ε = 1 / 2`, `(1 / ε) ^ (2 / ε) = 16 < 30 = 2 * 3 * 5` (so no product of `3` distinct primes

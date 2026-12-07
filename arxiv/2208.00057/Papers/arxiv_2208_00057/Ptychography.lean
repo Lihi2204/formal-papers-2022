@@ -43,8 +43,8 @@ decomposition.
 ## Main declarations
 
 * **Realification and known second-derivative matrix**:
-  `Papers.«arxiv-2208.00057».vecR`, `Papers.«arxiv-2208.00057».vecRLinearEquiv`, and
-  `Papers.«arxiv-2208.00057».ptychographyKnownK`, together with symmetry
+  `Papers.arxiv_2208_00057.vecR`, `Papers.arxiv_2208_00057.vecRLinearEquiv`, and
+  `Papers.arxiv_2208_00057.ptychographyKnownK`, together with symmetry
   (`isSymm_ptychographyKnownK`), quadratic-form identities (`dotProduct_ptychographyKnownK_mulVec`,
   `dotProduct_ptychographyKnownK_mulVec_of_im_eq_zero`), positive semidefiniteness
   (`posSemidef_ptychographyKnownK`), diagonal `O(n)` specializations for column-orthogonal and
@@ -52,19 +52,19 @@ decomposition.
   `ptychographyKnownK_diagonal`), and structured secant recovery
   (`sbfgsSecantVec_ptychographyKnownK`).
 * **Amplitude-based ptychographic objective**:
-  `Papers.«arxiv-2208.00057».ptychographyResidual` and
-  `Papers.«arxiv-2208.00057».ptychographyMisfit`, with nonnegativity (`ptychographyMisfit_nonneg`)
+  `Papers.arxiv_2208_00057.ptychographyResidual` and
+  `Papers.arxiv_2208_00057.ptychographyMisfit`, with nonnegativity (`ptychographyMisfit_nonneg`)
   and squared-residual dot-product representation (`ptychographyMisfit_eq_sum_dotProduct`).
 * **Wirtinger Jacobian, complex gradient, and realified Fréchet gradient**:
-  `Papers.«arxiv-2208.00057».ptychographyResidualJac` and
-  `Papers.«arxiv-2208.00057».ptychographyGrad`, linked by the Wirtinger factor-of-2 identity
+  `Papers.arxiv_2208_00057.ptychographyResidualJac` and
+  `Papers.arxiv_2208_00057.ptychographyGrad`, linked by the Wirtinger factor-of-2 identity
   `ptychographyGrad_eq_two_smul_jac_adj`, exact realified Fréchet differentiability
   `hasFDerivAt_ptychographyMisfit`, and structured gradient secant recovery
   `sbfgsSecantVec_ptychographyGrad`.
 * **Auxiliary matrices, repaired full block Hessian, and exact second Fréchet derivative**:
-  `Papers.«arxiv-2208.00057».ptychographyT1`, `Papers.«arxiv-2208.00057».ptychographyT2`,
-  `Papers.«arxiv-2208.00057».ptychographyUnknownH`, and
-  `Papers.«arxiv-2208.00057».ptychographyHessian`, with Hermitian/complex-symmetric properties
+  `Papers.arxiv_2208_00057.ptychographyT1`, `Papers.arxiv_2208_00057.ptychographyT2`,
+  `Papers.arxiv_2208_00057.ptychographyUnknownH`, and
+  `Papers.arxiv_2208_00057.ptychographyHessian`, with Hermitian/complex-symmetric properties
   (`conjTranspose_ptychographyT1`, `transpose_ptychographyT2`), additive known-plus-unknown
   splitting (`ptychographyHessian_eq_knownK_add_unknown`), symmetry (`isSymm_ptychographyHessian`),
   and exact realified second Fréchet derivative (`hasFDerivAt_ptychographyGrad`,
@@ -72,12 +72,12 @@ decomposition.
   `hasFDerivAt_ptychographyGrad_unitaryDFT2DFlat`, and
   `hasFDerivAt_ptychographyGrad_unitaryDFT2DFlat_diagonal`).
 * **Compiled Hessian display counterexample**:
-  `Papers.«arxiv-2208.00057».erratum3_ptychography_hessian_display`.
+  `Papers.arxiv_2208_00057.erratum3_ptychography_hessian_display`.
 
 ## Source correspondence
 
-* Section 4.5 (`\label{subsec:EX_V}`, `main_coap.tex` lines 2043–2091 and 2155–2171):
-  amplitude-based ptychography objective `\eqref{eq:misfit1}` (`ptychographyResidual`,
+* Section 4.5 (`main_coap.tex` lines 2043–2091 and 2155–2171):
+  amplitude-based ptychography objective Eq. (24) (`ptychographyResidual`,
   `ptychographyMisfit`), Wirtinger Jacobian and gradient (`ptychographyResidualJac`,
   `ptychographyGrad`, `hasFDerivAt_ptychographyMisfit`), auxiliary matrices $T_{1,j}, T_{2,j}$ and
   block Hessian decomposition $H = K + U(z)$ (`ptychographyT1`, `ptychographyT2`,
@@ -102,7 +102,7 @@ decomposition.
   Hessian formula.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_00057
 
@@ -113,6 +113,7 @@ open scoped Matrix ComplexOrder
 section RealificationAndKnownK
 
 /-- Realification map $\mathrm{vecR}(z) = [\mathrm{Re}(z)^T, \mathrm{Im}(z)^T]^T$ on `ν ⊕ ν → ℝ`. -/
+@[expose]
 def vecR {ν : Type*} (z : ν → ℂ) : ν ⊕ ν → ℝ :=
   Sum.elim (fun i ↦ (z i).re) (fun i ↦ (z i).im)
 
@@ -127,6 +128,7 @@ theorem vecR_inl {ν : Type*} (z : ν → ℂ) (i : ν) : vecR z (Sum.inl i) = (
 theorem vecR_inr {ν : Type*} (z : ν → ℂ) (i : ν) : vecR z (Sum.inr i) = (z i).im := rfl
 
 /-- Real-linear isomorphism `(ν → ℂ) ≃ₗ[ℝ] (ν ⊕ ν → ℝ)` induced by `vecR`. -/
+@[expose]
 def vecRLinearEquiv {ν : Type*} : (ν → ℂ) ≃ₗ[ℝ] (ν ⊕ ν → ℝ) where
   toFun := vecR
   invFun x := fun i ↦ ⟨x (Sum.inl i), x (Sum.inr i)⟩
@@ -146,6 +148,7 @@ theorem vecRLinearEquiv_symm_apply {ν : Type*} (x : ν ⊕ ν → ℝ) (i : ν)
 $K = \sum_{j \in J}
   \begin{bmatrix} \mathrm{Re}(Q_j^* Q_j) & 0 \\ 0 & \mathrm{Re}(Q_j^* Q_j) \end{bmatrix}$
 on `ν ⊕ ν → ℝ` for ptychographic phase retrieval. -/
+@[expose]
 def ptychographyKnownK {J μ ν : Type*} [Fintype J] [Fintype μ]
     (Q : J → Matrix μ ν ℂ) : Matrix (ν ⊕ ν) (ν ⊕ ν) ℝ :=
   ∑ j : J, Matrix.fromBlocks (((Q j)ᴴ * Q j).map Complex.re) 0 0 (((Q j)ᴴ * Q j).map Complex.re)
@@ -369,6 +372,7 @@ section Objective
 
 /-- Amplitude residual vector $r_j(z) = |\mathcal{F} Q_j z| - d_j$ for the $j$-th illumination
 probe, where $d_j = \sqrt{\mathbf{d}_j}$ denotes the measured amplitude data. -/
+@[expose]
 noncomputable def ptychographyResidual {μ ν : Type*} [Fintype μ] [Fintype ν]
     (F : Matrix μ μ ℂ) (Qj : Matrix μ ν ℂ) (dj : μ → ℝ) (z : ν → ℂ) : μ → ℝ :=
   fun a ↦ ‖((F * Qj) *ᵥ z) a‖ - dj a
@@ -386,6 +390,7 @@ theorem ptychographyResidual_apply {μ ν : Type*} [Fintype μ] [Fintype ν]
 
 /-- Amplitude-based ptychographic phase retrieval objective
 $f(z) = \frac{1}{2} \sum_{j \in J} \| |\mathcal{F} Q_j z| - d_j \|_2^2$. -/
+@[expose]
 noncomputable def ptychographyMisfit {J μ ν : Type*} [Fintype J] [Fintype μ] [Fintype ν]
     (F : Matrix μ μ ℂ) (Q : J → Matrix μ ν ℂ) (d : J → μ → ℝ) (z : ν → ℂ) : ℝ :=
   (1 / 2 : ℝ) * ∑ j : J, ∑ a : μ, (ptychographyResidual F (Q j) (d j) z a) ^ 2
@@ -425,6 +430,7 @@ section WirtingerGradient
 /-- Wirtinger holomorphic residual Jacobian
 $J_j(z) = \frac{1}{2} \overline{\mathrm{diag}(z_j / |z_j|)} \mathcal{F} Q_j$ with
 $z_j = \mathcal{F} Q_j z$. -/
+@[expose]
 noncomputable def ptychographyResidualJac {μ ν : Type*} [Fintype μ] [DecidableEq μ] [Fintype ν]
     (F : Matrix μ μ ℂ) (Qj : Matrix μ ν ℂ) (z : ν → ℂ) : Matrix μ ν ℂ :=
   (1 / 2 : ℂ) •
@@ -442,6 +448,7 @@ theorem ptychographyResidualJac_def {μ ν : Type*} [Fintype μ] [DecidableEq μ
 $\nabla_z f(z) = \sum_{j \in J} Q_j^* \mathcal{F}^* \mathrm{diag}(z_j / |z_j|) (|z_j| - d_j)$
 of `ptychographyMisfit`, normalized so that $\mathrm{vecR}(\nabla_z f(z))$ equals the real Fréchet
 gradient of $x \mapsto f(\mathrm{vecR}^{-1}(x))$. -/
+@[expose]
 noncomputable def ptychographyGrad {J μ ν : Type*}
     [Fintype J] [Fintype μ] [DecidableEq μ] [Fintype ν]
     (F : Matrix μ μ ℂ) (Q : J → Matrix μ ν ℂ) (d : J → μ → ℝ) (z : ν → ℂ) : ν → ℂ :=
@@ -651,6 +658,7 @@ section HessianAndSecondDeriv
 /-- First ptychographic Hessian auxiliary matrix
 $T_{1,j}(z) = Q_j^* \mathcal{F}^* \mathrm{diag}(d_j / |z_j|) \mathcal{F} Q_j$ with
 $z_j = \mathcal{F} Q_j z$. -/
+@[expose]
 noncomputable def ptychographyT1 {μ ν : Type*} [Fintype μ] [DecidableEq μ] [Fintype ν]
     (F : Matrix μ μ ℂ) (Qj : Matrix μ ν ℂ) (dj : μ → ℝ) (z : ν → ℂ) : Matrix ν ν ℂ :=
   Qjᴴ * Fᴴ * Matrix.diagonal (fun a ↦ ((dj a / ‖((F * Qj) *ᵥ z) a‖ : ℝ) : ℂ)) * F * Qj
@@ -690,6 +698,7 @@ theorem transpose_ptychographyT1_map_im {μ ν : Type*} [Fintype μ] [DecidableE
 /-- Second ptychographic Hessian auxiliary matrix
 $T_{2,j}(z) = Q_j^* \mathcal{F}^* \mathrm{diag}(d_j \odot z_j^2 / |z_j|^3)
 \overline{\mathcal{F}} \overline{Q_j}$ with $z_j = \mathcal{F} Q_j z$. -/
+@[expose]
 noncomputable def ptychographyT2 {μ ν : Type*} [Fintype μ] [DecidableEq μ] [Fintype ν]
     (F : Matrix μ μ ℂ) (Qj : Matrix μ ν ℂ) (dj : μ → ℝ) (z : ν → ℂ) : Matrix ν ν ℂ :=
   Qjᴴ * Fᴴ *
@@ -727,6 +736,7 @@ theorem transpose_ptychographyT2_map_im {μ ν : Type*} [Fintype μ] [DecidableE
 
 /-- Unknown state-dependent second-derivative block matrix $U(z) = H(z) - K$ on `ν ⊕ ν → ℝ` for
 amplitude-based ptychographic phase retrieval. -/
+@[expose]
 noncomputable def ptychographyUnknownH {J μ ν : Type*}
     [Fintype J] [Fintype μ] [DecidableEq μ] [Fintype ν]
     (F : Matrix μ μ ℂ) (Q : J → Matrix μ ν ℂ) (d : J → μ → ℝ) (z : ν → ℂ) :
@@ -756,6 +766,7 @@ theorem ptychographyUnknownH_def {J μ ν : Type*}
 
 /-- Full $2 \times 2$ realified block Hessian matrix $H(z) = K + U(z)$ on `ν ⊕ ν → ℝ` for
 amplitude-based ptychographic phase retrieval. -/
+@[expose]
 noncomputable def ptychographyHessian {J μ ν : Type*}
     [Fintype J] [Fintype μ] [DecidableEq μ] [Fintype ν]
     (F : Matrix μ μ ℂ) (Q : J → Matrix μ ν ℂ) (d : J → μ → ℝ) (z : ν → ℂ) :

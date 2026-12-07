@@ -38,9 +38,9 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 
 Formalizes Section 3 Remark 4 (`remark:4`, `eq:CI`, $\chi_2^2$ quadratic form, ellipsoidal
 confidence region $C_{N,\beta}^\alpha$, Lebesgue area, and Cramér–Rao ARE, repairing source
-formula errata at L277 and L280) and Section 6.3 (`eq:choicebeta`, empirical asymptotic MSE for
-data-driven tuning-parameter selection) of `arXiv:2204.11560v1` (`ssalt_exponential_paper.tex`;
-see `README.md#formalization-notes`).
+formula discrepancies at L277 and L280) and Section 6.3 (`eq:choicebeta`, empirical asymptotic
+MSE for data-driven tuning-parameter selection) of `arXiv:2204.11560v1`
+(`ssalt_exponential_paper.tex`; see `README.md#formalization-notes`).
 
 ## Main declarations
 
@@ -883,6 +883,63 @@ theorem counterexample_are_formula_simpleStepStressPlan :
   exact ⟨θ, hθ, by rw [heq]; exact hdet_lt,
     asympRelEfficiency_zero simpleStepStressPlan le_rfl hθ⟩
 
+/-- **Refutation of Remark 4 (L277 & L280) for every $\beta > 0$**: for every $\beta > 0$,
+threshold $c > 0$, and sample size $N \ge 1$, there exists $\boldsymbol{\theta}$ ($\theta_0 > 0$)
+on `simpleStepStressPlan` where both the L277 ellipsoid area formula and the L280 ARE formula
+strictly underestimate the exact values. -/
+theorem counterexample_remark4_pos_beta_simpleStepStressPlan (β : ℝ) (_hβ : 0 < β)
+    {c : ℝ} (hc : 0 < c) {N : ℕ} (hN : 1 ≤ N) :
+    ∃ θ : EuclideanSpace ℝ (Fin 2), 0 < θ 0 ∧
+      √((fisherInfo simpleStepStressPlan θ).det / (asympCov simpleStepStressPlan β θ).det) <
+        asympRelEfficiency simpleStepStressPlan β θ ∧
+      c * Real.pi * √((asympCov simpleStepStressPlan β θ)⁻¹.det) <
+        MeasureTheory.volume.real
+          (ellipsoidConfidenceRegion c N θ (asympCov simpleStepStressPlan β θ)) := by
+  have h1 : ∀ᶠ s : ℝ in atTop,
+      (fisherInfo simpleStepStressPlan (WithLp.toLp 2 ![s, 0])).det < (1 : ℝ) / (N : ℝ) :=
+    tendsto_det_fisherInfo_simpleStepStressPlan.eventually (gt_mem_nhds (by positivity))
+  obtain ⟨s, hs_pos, hs_lt⟩ := ((eventually_gt_atTop (0 : ℝ)).and h1).exists
+  let θ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![s, 0]
+  have hθ : 0 < θ 0 := by simp [θ, hs_pos]
+  have hF_pd := fisherInfo_posDef simpleStepStressPlan le_rfl hθ
+  have hS_pd := asympCov_posDef simpleStepStressPlan le_rfl β hθ
+  have hF_det_pos : 0 < (fisherInfo simpleStepStressPlan θ).det := hF_pd.det_pos
+  have hS_det_pos : 0 < (asympCov simpleStepStressPlan β θ).det := hS_pd.det_pos
+  have hN_ge : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+  have hF_lt_one : (fisherInfo simpleStepStressPlan θ).det < 1 :=
+    lt_of_lt_of_le hs_lt (div_le_one_of_le₀ hN_ge (by positivity))
+  have h_inv_le : (fisherInfo simpleStepStressPlan θ)⁻¹.det ≤
+      (asympCov simpleStepStressPlan β θ).det :=
+    det_inv_fisherInfo_le_det_asympCov simpleStepStressPlan le_rfl β hθ
+  have h_inv_det : (fisherInfo simpleStepStressPlan θ)⁻¹.det =
+      ((fisherInfo simpleStepStressPlan θ).det)⁻¹ := by
+    rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv']
+  have h_S_inv_det : (asympCov simpleStepStressPlan β θ)⁻¹.det =
+      ((asympCov simpleStepStressPlan β θ).det)⁻¹ := by
+    rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv']
+  refine ⟨θ, hθ, ?_, ?_⟩
+  · rw [asympRelEfficiency_def]
+    apply Real.sqrt_lt_sqrt (by positivity)
+    rw [h_inv_det]
+    apply div_lt_div_of_pos_right _ hS_det_pos
+    exact hF_lt_one.trans ((one_lt_inv₀ hF_det_pos).mpr hF_lt_one)
+  · rw [volumeReal_ellipsoidConfidenceRegion hc.le hN θ hS_pd, h_S_inv_det]
+    have hc_pos : 0 < c * Real.pi := mul_pos hc Real.pi_pos
+    have h_S_gt_N : (N : ℝ) < (asympCov simpleStepStressPlan β θ).det := by
+      have h1' : (N : ℝ) < ((fisherInfo simpleStepStressPlan θ).det)⁻¹ := by
+        rw [lt_inv_comm₀ (by positivity) hF_det_pos]
+        simpa [one_div] using hs_lt
+      exact h1'.trans_le (h_inv_det ▸ h_inv_le)
+    have h_ratio : √((asympCov simpleStepStressPlan β θ).det)⁻¹ <
+        √((asympCov simpleStepStressPlan β θ).det) / (N : ℝ) := by
+      rw [lt_div_iff₀ (by positivity), Real.sqrt_inv, inv_mul_eq_div,
+        div_lt_iff₀ (Real.sqrt_pos.mpr hS_det_pos), Real.mul_self_sqrt hS_det_pos.le]
+      exact h_S_gt_N
+    calc c * Real.pi * √((asympCov simpleStepStressPlan β θ).det)⁻¹
+        < c * Real.pi * (√((asympCov simpleStepStressPlan β θ).det) / (N : ℝ)) :=
+          mul_lt_mul_of_pos_left h_ratio hc_pos
+      _ = c * Real.pi / (N : ℝ) * √(asympCov simpleStepStressPlan β θ).det := by ring
+
 end VolumeAndARE
 
 /-! ### 4. Empirical Asymptotic Mean Squared Error (`eq:choicebeta`, Section 6.3) -/
@@ -908,7 +965,7 @@ theorem empiricalAsympMSE_eq_dotProduct {k L : ℕ} (plan : StepStressPlan k L) 
     (θ_hat θ_P : EuclideanSpace ℝ (Fin 2)) :
     empiricalAsympMSE plan β N θ_hat θ_P =
       (θ_hat - θ_P).ofLp ⬝ᵥ (θ_hat - θ_P).ofLp + (asympCov plan β θ_hat).trace / (N : ℝ) := by
-  rw [empiricalAsympMSE_def, EuclideanSpace.norm_sq_eq]
+  rw [empiricalAsympMSE_def plan, EuclideanSpace.norm_sq_eq]
   congr 1
   simp only [Real.norm_eq_abs, dotProduct, Fin.sum_univ_two, WithLp.ofLp_sub, Pi.sub_apply,
     ← sq, sq_abs]

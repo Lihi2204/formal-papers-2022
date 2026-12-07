@@ -7,8 +7,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob Führer, "Filling space with
-   hypercubes of two sizes -- The pythagorean tiling in higher dimensions", arXiv:2204.11529,
-   https://arxiv.org/abs/2204.11529, DOI: https://doi.org/10.1112/mtk.12152. Original paper
+   hypercubes of two sizes -- The pythagorean tiling in higher dimensions", arXiv:2204.11529v2,
+   https://arxiv.org/abs/2204.11529v2, DOI: https://doi.org/10.1112/mtk.12152. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import PaperLib.Geometry.HypercubeTiling.Basic
 # Shared Definitions for Higher-Dimensional Pythagorean Hypercube Tilings
 
 Shared canonical definitions and basic matrix identities for Jakob Führer, *Filling space with
-hypercubes of two sizes -- The pythagorean tiling in higher dimensions* (`arXiv:2204.11529`),
+hypercubes of two sizes -- The pythagorean tiling in higher dimensions* (`arXiv:2204.11529v2`),
 proved under standard Lean axioms:
 
 1. `negacyclicShift n`: the `n × n` negacyclic shift matrix `J` with `J (i + 1) i = 1` for
@@ -51,7 +51,7 @@ proved under standard Lean axioms:
   `C = [0,q)^n ∪ [0,p)^{n-1} × [q,q+p)`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -64,7 +64,7 @@ open scoped Matrix Pointwise
 
 /-- The `n × n` negacyclic shift matrix `J`: for `i, j : Fin n`, `J i j = 1` if `i.val = j.val + 1`,
 `J i j = -1` if `i.val = 0 ∧ j.val + 1 = n`, and `0` otherwise. -/
-def negacyclicShift (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+@[expose] def negacyclicShift (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦
     if i.val = j.val + 1 then 1
     else if i.val = 0 ∧ j.val + 1 = n then -1
@@ -85,7 +85,7 @@ theorem negacyclicShift_apply {n : ℕ} (i j : Fin n) :
 
 /-- The `n × n` Pythagorean lattice matrix `A = q I - p J`, with diagonal entries `q`,
 subdiagonal entries `-p`, and top-right entry `p` when `n ≥ 2`. -/
-def pythagoreanMatrix (n : ℕ) (p q : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+@[expose] def pythagoreanMatrix (n : ℕ) (p q : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   q • (1 : Matrix (Fin n) (Fin n) ℝ) - p • negacyclicShift n
 
 theorem pythagoreanMatrix_def (n : ℕ) (p q : ℝ) :
@@ -289,7 +289,7 @@ theorem pythagoreanMatrix_mul_adjugate {n : ℕ} (hn : 1 ≤ n) (p q : ℝ) :
 
 /-- Lower corner of the small cube `[0, p]^{n-1} × [q, q + p]`: `q` in the last coordinate
 (`n - 1`) and `0` in all other coordinates. -/
-def pythagoreanSmallCorner (n : ℕ) (q : ℝ) : Fin n → ℝ :=
+@[expose] def pythagoreanSmallCorner (n : ℕ) (q : ℝ) : Fin n → ℝ :=
   fun i ↦ if i.val + 1 = n then q else 0
 
 theorem pythagoreanSmallCorner_def (n : ℕ) (q : ℝ) :
@@ -300,7 +300,7 @@ theorem pythagoreanSmallCorner_apply {n : ℕ} (q : ℝ) (i : Fin n) :
     pythagoreanSmallCorner n q i = if i.val + 1 = n then q else 0 := rfl
 
 /-- Center of the big cube `[0, q]^n`. -/
-def pythagoreanBigCenter (n : ℕ) (q : ℝ) : Fin n → ℝ :=
+@[expose] def pythagoreanBigCenter (n : ℕ) (q : ℝ) : Fin n → ℝ :=
   fun _ ↦ q / 2
 
 theorem pythagoreanBigCenter_def (n : ℕ) (q : ℝ) :
@@ -311,7 +311,7 @@ theorem pythagoreanBigCenter_apply {n : ℕ} (q : ℝ) (i : Fin n) :
     pythagoreanBigCenter n q i = q / 2 := rfl
 
 /-- Center of the small cube `[0, p]^{n-1} × [q, q + p]`. -/
-def pythagoreanSmallCenter (n : ℕ) (p q : ℝ) : Fin n → ℝ :=
+@[expose] def pythagoreanSmallCenter (n : ℕ) (p q : ℝ) : Fin n → ℝ :=
   fun i ↦ pythagoreanSmallCorner n q i + p / 2
 
 theorem pythagoreanSmallCenter_def (n : ℕ) (p q : ℝ) :
@@ -322,7 +322,7 @@ theorem pythagoreanSmallCenter_apply {n : ℕ} (p q : ℝ) (i : Fin n) :
     pythagoreanSmallCenter n p q i = (if i.val + 1 = n then q else 0) + p / 2 := rfl
 
 /-- The closed fundamental domain `[0, q]^n ∪ ([0, p]^{n-1} × [q, q + p])`. -/
-def pythagoreanDomain (n : ℕ) (p q : ℝ) : Set (Fin n → ℝ) :=
+@[expose] def pythagoreanDomain (n : ℕ) (p q : ℝ) : Set (Fin n → ℝ) :=
   cornerHypercube (0 : Fin n → ℝ) q ∪ cornerHypercube (pythagoreanSmallCorner n q) p
 
 theorem pythagoreanDomain_def (n : ℕ) (p q : ℝ) :
@@ -330,7 +330,7 @@ theorem pythagoreanDomain_def (n : ℕ) (p q : ℝ) :
       cornerHypercube (0 : Fin n → ℝ) q ∪ cornerHypercube (pythagoreanSmallCorner n q) p := rfl
 
 /-- The half-open fundamental domain `[0, q)^n ∪ ([0, p)^{n-1} × [q, q + p))`. -/
-def pythagoreanHalfOpenDomain (n : ℕ) (p q : ℝ) : Set (Fin n → ℝ) :=
+@[expose] def pythagoreanHalfOpenDomain (n : ℕ) (p q : ℝ) : Set (Fin n → ℝ) :=
   halfOpenCornerHypercube (0 : Fin n → ℝ) q ∪
     halfOpenCornerHypercube (pythagoreanSmallCorner n q) p
 
@@ -342,7 +342,7 @@ theorem pythagoreanHalfOpenDomain_def (n : ℕ) (p q : ℝ) :
 /-- The standard higher-dimensional Pythagorean lattice tiling of `Fin n → ℝ` with small side `p`
 and big side `q` (for `0 < p < q`), generated by `matrixLattice (pythagoreanMatrix n p q)` acting
 on the two base cubes `[0, q]^n` and `[0, p]^{n-1} × [q, q + p]`. -/
-def standardPythagoreanTiling (n : ℕ) (p q : ℝ) : Set ((Fin n → ℝ) × ℝ) :=
+@[expose] def standardPythagoreanTiling (n : ℕ) (p q : ℝ) : Set ((Fin n → ℝ) × ℝ) :=
   {t | (t.2 = q ∧ ∃ v ∈ matrixLattice (pythagoreanMatrix n p q),
           t.1 = v + pythagoreanBigCenter n q) ∨
        (t.2 = p ∧ ∃ v ∈ matrixLattice (pythagoreanMatrix n p q),

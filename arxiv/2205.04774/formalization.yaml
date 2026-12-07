@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2205.04774"
     source_category: "arxiv"
     arxiv: "2205.04774"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2022-05-10"
     updated_date: "2022-06-02"
     doi: "10.1587/transfun.2022CIP0020"

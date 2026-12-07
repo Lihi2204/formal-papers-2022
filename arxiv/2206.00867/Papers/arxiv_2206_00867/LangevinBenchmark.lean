@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Authors: Ting Wang, Jaroslaw Knap
 Title: Stochastic Deep-Ritz for Parametric Uncertainty Quantification
-Source: arXiv:2206.00867 (v1), https://arxiv.org/abs/2206.00867
+Source: arXiv:2206.00867 (v3), https://arxiv.org/abs/2206.00867
 Copyright © 2022 Ting Wang, Jaroslaw Knap. Retained under CC BY 4.0.
 License: Creative Commons Attribution 4.0 International (CC BY 4.0),
   https://creativecommons.org/licenses/by/4.0/
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Sobolev.WeakDeriv.Divergence
 /-!
 # Overdamped Langevin Benchmark and High-Dimensional Ball/Sphere Sampling
 
-Formalization of Section 4.4 of `arXiv:2206.00867v1`: the
+Formalization of Section 4.4 of `arXiv:2206.00867v3`: the
 overdamped-Langevin-inspired elliptic Dirichlet benchmark on $B(0, 1) \subset \mathbb{R}^d$
 (including $d = 4$ and $d = 10$), its Sobolev $W^{1,2}_0(B(0, 1))$ and smooth variational
 minimization theory, and high-dimensional uniform ball/sphere Monte Carlo sampling via standard
@@ -62,7 +62,7 @@ Gaussian normalization and polar ball point picking.
 
 ## Source correspondence
 
-From `arXiv:2206.00867v1` (`stochastic_deep_Ritz_final.tex`):
+From `arXiv:2206.00867v3` (`stochastic_deep_Ritz_final.tex`):
 - `\label{sec:overdamped}` (lines 984–994): overdamped Langevin potential, diffusivity, forcing,
   unit-ball Dirichlet boundary data, and exact exponential solution family.
 - `\label{sec:overdamped}` (lines 1005–1019): uniform ball and sphere Monte Carlo sampling.

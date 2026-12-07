@@ -39,7 +39,7 @@ conditions, and the flat-disk restriction conjecture for $\mathcal{F} \subseteq 
 ## Source correspondence
 
 From Doowon Koh, *Restriction estimates for the flat disks over finite fields*
-(`arXiv:2208.07784v1`, `main.tex`):
+(`arXiv:2208.07784v2`, `main.tex`):
 
 - Sec. 1 (`\eqref{DefP}`, `\eqref{STT}`, diagonal endpoint reduction `main.tex:214-216`):
   `paraboloid_stein_tomas_ext`, `paraboloid_stein_tomas_rStar`,

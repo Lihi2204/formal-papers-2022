@@ -66,7 +66,7 @@ impedance tomography"*, `arXiv:2203.00250v1`, proved under standard Lean axioms:
   `Papers.«arxiv-2203.00250».isMin_nwatvAugLag_sigma_anchored_iff`,
   `Papers.«arxiv-2203.00250».tendsto_fixedWeightAdmmStep_anchored_primal_residual_zero`,
   `Papers.«arxiv-2203.00250».tendsto_fixedWeightAdmmStep_anchored_dual_step_zero`.
-- Sections V-A and V-B (`\label{experiments}`, lines 357, 360–377):
+- Sections V-A and V-B (Section V, lines 357, 360–377):
   `Papers.«arxiv-2203.00250».thoraxGridPoint256`, `Papers.«arxiv-2203.00250».sampledLungPhantom`,
   `Papers.«arxiv-2203.00250».sampledLungPhantom_values_of_mem_models`,
   `Papers.«arxiv-2203.00250».benchmark_fin256_sectionVB`.

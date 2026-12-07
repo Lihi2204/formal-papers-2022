@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Sinha, K. G. Bakshi, "On Zero-Sum Two
-   Person Perfect Information Semi-Markov Games", arXiv:2201.00179 (v1),
+   Person Perfect Information Semi-Markov Games", arXiv:2201.00179 (v2),
    https://arxiv.org/abs/2201.00179. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -79,7 +79,7 @@ $|S_1| \ge 2$:
 
 ## Formalization notes
 
-In `main.tex` (`arXiv:2201.00179v1`), line 256 writes the Cesàro
+In `main.tex` (`arXiv:2201.00179v2`), line 256 writes the Cesàro
 limiting entries $q^*(t \mid s, f, g)$ on $t \in S_1$ as $q^*(t \mid s, f_{i.})$ depending only on
 $f$, and line 386 invokes Shapley's $2 \times 2$ submatrix criterion via that decomposition. As
 witnessed by `Papers.arxiv_2201_00179.threeStateCounterexamplePISMG`, both claims fail for

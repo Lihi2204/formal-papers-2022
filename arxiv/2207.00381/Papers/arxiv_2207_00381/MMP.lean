@@ -37,13 +37,15 @@ Potentials* (`arXiv:2207.00381`, ESA 2022).
 
 ## Main results
 
-- `mmpPotential_strongFIFO`, `mmpPotential_feasibleOnInterval`,
-  `mmpPotential_astar_exact_and_no_reopen`, `mmpPotential_combined_astar_exact`:
-  full correctness, zero reopening, and $\le |V|$ settled-vertex bound for MMP.
+- `mmpPotential_strongFIFO`, `mmpPotential_feasibleOnInterval`, `mmpPotential_astar_target_exact`,
+  `mmpPotential_astar_exact_and_no_reopen`, `mmpPotential_combined_astar_exact`,
+  `mmpPotential_combined_astar_target_exact`:
+  full correctness, zero reopening, and $\le |V|$ settled-vertex bound for MMP (with
+  target-settlement exactness also proved unconditionally without target reachability).
 - `mmpReducedPotential_eq_mmpPotential`: shared-topology perfect customization preserves MMP
   identically across all interval lower bounds (`main.tex:980-985`).
 - `idealMetricSwitchPotential_strongFIFO`, `idealMetricSwitchPotential_feasibleOnInterval`,
-  `memoSwitchEval_le_staticDist`: soundness of nested-interval ideal and memoized metric switching.
+  `memoSwitchEval_le_upDownDist`: soundness of nested-interval ideal and memoized metric switching.
 - `counterexample_mmp_out_of_window`, `counterexample_memoized_metricSwitch_not_feasible`,
   `counterexample_nonNested_metricSwitch_not_FIFO`: sharpness and counterexample witnesses.
 -/
@@ -201,7 +203,9 @@ theorem mmpPotential_target_zero {V : Type u} [Fintype V] {G : Digraph V} {H : C
 theorem mmpPotential_strongFIFO {V : Type u} [Fintype V] {G : Digraph V} (H : CCHTopology G)
     (lPlus : StaticWeight H.aug) (t : V) :
     IsStrongFIFO (mmpPotential H lPlus t) :=
-  isStrongFIFO_staticPotential _
+  isStrongFIFO_staticPotential fun v ↦
+    (lazyRPHAST H lPlus
+      (fun u ↦ staticDist H.revDownGraph (reverseStaticWeight (H.downWeight lPlus)) t u) v).toNat
 
 /-- **MMP Query-Window Feasibility (`main.tex:410`)**: if `l ≤ w` on `[τ', τ'']`, `lPlus` is a
 valid static CH customization of `l`, and every vertex can reach `t` in `G`, then `mmpPotential`
@@ -222,18 +226,117 @@ theorem mmpPotential_feasibleOnInterval {V : Type u} [Fintype V] {G : Digraph V}
     (staticDist_isFeasibleOn_of_le (fun _ _ e τ h ↦ hle e τ h.1 h.2) hfin)
 
 /-- **MMP Lower-Bound Property on the Query Window (`main.tex:373`)**: for every walk staying in
-`[τ', τ'']`, `mmpPotential` lower-bounds its travel time. -/
+`[τ', τ'']`, `mmpPotential` lower-bounds its travel time (no global reachability needed). -/
 theorem mmpPotential_le_travelTime {V : Type u} [Fintype V] {G : Digraph V} {H : CCHTopology G}
     {w : TDWeight G} {l : StaticWeight G} {lPlus : StaticWeight H.aug}
     {t v : V} {τ' τ'' τ : ℤ}
     (hch : IsValidStaticCH H l lPlus)
     (hle : ∀ ⦃u v : V⦄ (e : G.Adj u v) (σ : ℤ), τ' ≤ σ → σ ≤ τ'' → l e ≤ w e σ)
-    (hfin : ∀ x : V, staticDist G l x t ≠ ⊤)
     (p : ArrowWalk G.AdjHom v t) (hlo : τ' ≤ τ) (hhi : arrivalTime w p τ ≤ τ'') :
-    mmpPotential H lPlus t v τ ≤ travelTime w p τ :=
-  potential_le_travelTime_of_isFeasibleOnInterval
-    (mmpPotential_feasibleOnInterval hch hle hfin)
-    (fun σ _ _ ↦ mmpPotential_target_zero hch t σ) p hlo hhi
+    mmpPotential H lPlus t v τ ≤ travelTime w p τ := by
+  rw [mmpPotential_eq_staticDist hch]
+  have hwalk : ∀ {a b : V} (q : ArrowWalk G.AdjHom a b) (σ : ℤ),
+      τ' ≤ σ → arrivalTime w q σ ≤ τ'' → staticWalkWeight l q ≤ travelTime w q σ := by
+    intro a b q σ h1 h2
+    induction q with
+    | nil => simp
+    | @cons x y q' e ih =>
+      have hσx' : arrivalTime w q' σ ≤ τ'' := by
+        rw [arrivalTime_cons, arrivalEdge_eq] at h2; omega
+      have hq' := ih hσx'
+      have hσx : τ' ≤ arrivalTime w q' σ := le_trans h1 (le_arrivalTime w q' σ)
+      have hedge := hle e.down (arrivalTime w q' σ) hσx hσx'
+      rw [staticWalkWeight_cons, travelTime_cons, ← arrivalTime_eq_add_travelTime]
+      omega
+  have hdist : staticDist G l v t ≤ (travelTime w p τ : ℕ∞) :=
+    le_trans (staticDist_le_walkWeight l p) (ENat.natCast_le_natCast.2 (hwalk p τ hlo hhi))
+  have hfin : staticDist G l v t ≠ ⊤ := ne_top_of_le_ne_top (ENat.natCast_ne_top _) hdist
+  rw [← ENat.natCast_le_natCast, ENat.natCast_toNat hfin]
+  exact hdist
+
+private theorem mmpPotential_target_exact_aux {V : Type u} [Fintype V] {G : Digraph V}
+    {H : CCHTopology G} {w : TDWeight G} (hw : IsFIFO G w)
+    {l : StaticWeight G} {lPlus : StaticWeight H.aug}
+    {s t : V} {tdep τ' τ'' : ℤ}
+    (hch : IsValidStaticCH H l lPlus)
+    (hle : ∀ ⦃u v : V⦄ (e : G.Adj u v) (σ : ℤ), τ' ≤ σ → σ ≤ τ'' → l e ≤ w e σ)
+    (hlo : τ' ≤ tdep) (hhi : tdArrival G w s t tdep ≤ (τ'' : WithTop ℤ))
+    {popped : List V} {st st' : AStarState V}
+    (htr : AStarTraceFrom G w (mmpPotential H lPlus t) s tdep popped st)
+    (hstep : AStarStep G w (mmpPotential H lPlus t) st t st') :
+    st.dist t = tdArrival G w s t tdep := by
+  cases hd : tdDist G w s t tdep with
+  | top =>
+    rw [tdArrival_eq, hd, addENat_top] at hhi
+    exact absurd (top_unique hhi) WithTop.coe_ne_top
+  | coe d =>
+    obtain ⟨p, _, hpOpt, _⟩ := exists_simple_prefixOptimal_walk hw hd
+    have hp_le : arrivalTime w p tdep ≤ τ'' := by
+      rw [hpOpt.arrivalTime_eq, WithTop.coe_le_coe] at hhi
+      exact hhi
+    have hlb : IsLowerBoundAlongWalk G w (mmpPotential H lPlus t) t tdep p := by
+      suffices ∀ {x : V} (p₁ : ArrowWalk G.AdjHom s x) (p₂ : ArrowWalk G.AdjHom x t),
+          ArrowWalk.comp p₁ p₂ = p →
+          IsLowerBoundAlongWalk G w (mmpPotential H lPlus t) t tdep p₁ from
+        this p (ArrowWalk.nil (Q := G.AdjHom) t) rfl
+      intro x p₁
+      induction p₁ with
+      | nil =>
+        intro p₂ heq
+        have hp₂ : p₂ = p := by
+          have hnil : ArrowWalk.comp (ArrowWalk.nil (Q := G.AdjHom) s) p₂ = p₂ :=
+            @Quiver.Path.nil_comp V ⟨G.AdjHom⟩ _ _ p₂
+          exact hnil.symm.trans heq
+        rw [isLowerBoundAlongWalk_nil_iff, isLowerBoundAt_iff]
+        have htw := mmpPotential_le_travelTime hch hle p₂ hlo (hp₂ ▸ hp_le)
+        have hopt_s : (travelTime w p₂ tdep : ℕ∞) = tdDist G w s t tdep := by
+          have h1 := hpOpt.arrivalTime_eq
+          rw [← hp₂, tdArrival_eq, hd, addENat_coe, WithTop.coe_inj,
+            arrivalTime_eq_add_travelTime] at h1
+          rw [hd]
+          exact ENat.natCast_inj.2 (by omega)
+        rw [← hopt_s]
+        exact ENat.natCast_le_natCast.2 htw
+      | @cons u v p₁' e ih =>
+        intro p₂ heq
+        rw [isLowerBoundAlongWalk_cons_iff]
+        have heq_shift : ArrowWalk.comp p₁'
+            (ArrowWalk.comp (ArrowWalk.cons (ArrowWalk.nil (Q := G.AdjHom) u) e) p₂) = p := by
+          have hassoc := @Quiver.Path.comp_assoc V ⟨G.AdjHom⟩ _ _ _ _ p₁'
+            (ArrowWalk.cons (ArrowWalk.nil (Q := G.AdjHom) u) e) p₂
+          have h1 : ArrowWalk.comp p₁' (ArrowWalk.cons (ArrowWalk.nil (Q := G.AdjHom) u) e) =
+              ArrowWalk.cons p₁' e := rfl
+          exact (hassoc.symm.trans (congrArg (fun q ↦ ArrowWalk.comp q p₂) h1)).trans heq
+        refine ⟨ih (ArrowWalk.comp (ArrowWalk.cons (ArrowWalk.nil (Q := G.AdjHom) u) e) p₂)
+          heq_shift, ?_⟩
+        rw [isLowerBoundAt_iff]
+        let τv := arrivalTime w (ArrowWalk.cons p₁' e) tdep
+        have htw := mmpPotential_le_travelTime hch hle p₂
+          (le_trans hlo (le_arrivalTime w (ArrowWalk.cons p₁' e) tdep))
+          (by rw [← arrivalTime_comp, heq]; exact hp_le)
+        have hpOpt' : IsPrefixOptimal w tdep (ArrowWalk.comp (ArrowWalk.cons p₁' e) p₂) :=
+          heq ▸ hpOpt
+        have hopt_v : (travelTime w p₂ τv : ℕ∞) = tdDist G w v t τv :=
+          hpOpt'.suffix_travelTime_eq.symm
+        rw [← hopt_v]
+        exact ENat.natCast_le_natCast.2 htw
+    exact astar_target_exact_of_lowerBound hw htr hstep p hpOpt hlb
+
+/-- **MMP Target-Settlement Exactness without Reachability (§3.1, `main.tex:371-410`)**:
+when `t` is popped, its distance label equals `tdArrival G w s t tdep` without assuming `hfin`
+for vertices outside the optimal `s`-`t` walk. -/
+theorem mmpPotential_astar_target_exact {V : Type u} [Fintype V] {G : Digraph V}
+    {H : CCHTopology G} {w : TDWeight G} (hw : IsFIFO G w)
+    {l : StaticWeight G} {lPlus : StaticWeight H.aug}
+    {s t : V} {tdep τ' τ'' : ℤ}
+    (hch : IsValidStaticCH H l lPlus)
+    (hle : ∀ ⦃u v : V⦄ (e : G.Adj u v) (σ : ℤ), τ' ≤ σ → σ ≤ τ'' → l e ≤ w e σ)
+    (hlo : τ' ≤ tdep) (hhi : tdArrival G w s t tdep ≤ (τ'' : WithTop ℤ))
+    {popped : List V} {st st' : AStarState V}
+    (htr : AStarTraceFrom G w (mmpPotential H lPlus t) s tdep popped st)
+    (hstep : AStarStep G w (mmpPotential H lPlus t) st t st') :
+    st.dist t = tdArrival G w s t tdep :=
+  mmpPotential_target_exact_aux hw hch hle hlo hhi htr hstep
 
 /-- **End-to-End MMP A* Correctness and Zero-Reopening Theorem (§3.1, `main.tex:371-410`)**:
 For any query `(s, t, tdep)` covered by `[τ', τ'']` (`τ' ≤ tdep` and `tdArrival G w s t tdep ≤ τ''`)
@@ -270,65 +373,7 @@ theorem mmpPotential_astar_exact_and_no_reopen {V : Type u} [Fintype V] {G : Dig
     astar_interval_feasible_optimal_and_nodup hw hlo hhi hsf hf ht0 htr hno_t
   refine ⟨hnodup, hsettled, ?_⟩
   intro st' hstep
-  have htr' := AStarTraceFrom.snoc htr hstep
-  have hinv := astarInv_trace hw htr
-  have ht_exact : st.dist t = tdArrival G w s t tdep := by
-    cases hd : tdDist G w s t tdep with
-    | top =>
-      rw [tdArrival_eq, hd, addENat_top] at hhi
-      exact absurd (top_unique hhi) WithTop.coe_ne_top
-    | coe d =>
-      obtain ⟨p, _, hpOpt, _⟩ := exists_simple_prefixOptimal_walk hw hd
-      have hp_le : arrivalTime w p tdep ≤ τ'' := by
-        rw [hpOpt.arrivalTime_eq, WithTop.coe_le_coe] at hhi
-        exact hhi
-      have hlb : IsLowerBoundAlongWalk G w (mmpPotential H lPlus t) t tdep p := by
-        suffices ∀ {x : V} (p₁ : ArrowWalk G.AdjHom s x) (p₂ : ArrowWalk G.AdjHom x t),
-            ArrowWalk.comp p₁ p₂ = p →
-            IsLowerBoundAlongWalk G w (mmpPotential H lPlus t) t tdep p₁ from
-          this p (ArrowWalk.nil (Q := G.AdjHom) t) rfl
-        intro x p₁
-        induction p₁ with
-        | nil =>
-          intro p₂ heq
-          have hp₂ : p₂ = p := by
-            have hnil : ArrowWalk.comp (ArrowWalk.nil (Q := G.AdjHom) s) p₂ = p₂ :=
-              @Quiver.Path.nil_comp V ⟨G.AdjHom⟩ _ _ p₂
-            exact hnil.symm.trans heq
-          rw [isLowerBoundAlongWalk_nil_iff, isLowerBoundAt_iff]
-          have htw := mmpPotential_le_travelTime hch hle hfin p₂ hlo (hp₂ ▸ hp_le)
-          have hopt_s : (travelTime w p₂ tdep : ℕ∞) = tdDist G w s t tdep := by
-            have h1 := hpOpt.arrivalTime_eq
-            rw [← hp₂, tdArrival_eq, hd, addENat_coe, WithTop.coe_inj,
-              arrivalTime_eq_add_travelTime] at h1
-            rw [hd]
-            exact ENat.natCast_inj.2 (by omega)
-          rw [← hopt_s]
-          exact ENat.natCast_le_natCast.2 htw
-        | @cons u v p₁' e ih =>
-          intro p₂ heq
-          rw [isLowerBoundAlongWalk_cons_iff]
-          have heq_shift : ArrowWalk.comp p₁'
-              (ArrowWalk.comp (ArrowWalk.cons (ArrowWalk.nil (Q := G.AdjHom) u) e) p₂) = p := by
-            have hassoc := @Quiver.Path.comp_assoc V ⟨G.AdjHom⟩ _ _ _ _ p₁'
-              (ArrowWalk.cons (ArrowWalk.nil (Q := G.AdjHom) u) e) p₂
-            have h1 : ArrowWalk.comp p₁' (ArrowWalk.cons (ArrowWalk.nil (Q := G.AdjHom) u) e) =
-                ArrowWalk.cons p₁' e := rfl
-            exact (hassoc.symm.trans (congrArg (fun q ↦ ArrowWalk.comp q p₂) h1)).trans heq
-          refine ⟨ih (ArrowWalk.comp (ArrowWalk.cons (ArrowWalk.nil (Q := G.AdjHom) u) e) p₂)
-            heq_shift, ?_⟩
-          rw [isLowerBoundAt_iff]
-          let τv := arrivalTime w (ArrowWalk.cons p₁' e) tdep
-          have htw := mmpPotential_le_travelTime hch hle hfin p₂
-            (le_trans hlo (le_arrivalTime w (ArrowWalk.cons p₁' e) tdep))
-            (by rw [← arrivalTime_comp, heq]; exact hp_le)
-          have hpOpt' : IsPrefixOptimal w tdep (ArrowWalk.comp (ArrowWalk.cons p₁' e) p₂) :=
-            heq ▸ hpOpt
-          have hopt_v : (travelTime w p₂ τv : ℕ∞) = tdDist G w v t τv :=
-            hpOpt'.suffix_travelTime_eq.symm
-          rw [← hopt_v]
-          exact ENat.natCast_le_natCast.2 htw
-      exact astar_target_exact_of_lowerBound hw htr hstep p hpOpt hlb
+  have ht_exact := mmpPotential_target_exact_aux hw hch hle hlo hhi htr hstep
   have hnodup' : (popped ++ [t]).Nodup := by
     rw [List.nodup_append]
     refine ⟨hnodup, List.nodup_singleton t, ?_⟩
@@ -374,6 +419,33 @@ theorem mmpPotential_combined_astar_exact {V : Type u} [Fintype V] {G : Digraph 
   exact mmpPotential_astar_exact_and_no_reopen hcombFIFO hchL
     (fun _ _ e σ h1 h2 ↦ intervalMinWeight_pred_le_combined pred live tEnd hτ e h1 h2)
     hfin hlo hhi' htr hno_t
+
+/-- **Combined-Traffic MMP Target-Settlement Exactness without Reachability**:
+target-settlement exactness for combined predicted + live traffic without assuming `hfin`. -/
+theorem mmpPotential_combined_astar_target_exact {V : Type u} [Fintype V] {G : Digraph V}
+    {H : CCHTopology G} {pred : TDWeight G} {live cMax : StaticWeight G}
+    {tEnd : ∀ ⦃u v : V⦄, G.Adj u v → ℤ}
+    {cMaxPlus lPlus : StaticWeight H.aug} {s t : V} {tdep τ' τ'' : ℤ}
+    (hpred : IsFIFO G pred)
+    (hcMax : ∀ ⦃u v : V⦄ (e : G.Adj u v) (σ : ℤ),
+      combinedWeight pred live tEnd e σ ≤ cMax e)
+    (hchMax : IsValidStaticCH H cMax cMaxPlus)
+    (hτ : τ' ≤ τ'')
+    (hchL : IsValidStaticCH H (intervalMinWeight pred τ' τ'' hτ) lPlus)
+    (hlo : τ' ≤ tdep)
+    (hhi : mmpUpperBound H cMaxPlus s t tdep ≤ (τ'' : WithTop ℤ))
+    {popped : List V} {st st' : AStarState V}
+    (htr : AStarTraceFrom G (combinedWeight pred live tEnd)
+      (mmpPotential H lPlus t) s tdep popped st)
+    (hstep : AStarStep G (combinedWeight pred live tEnd)
+      (mmpPotential H lPlus t) st t st') :
+    st.dist t = tdArrival G (combinedWeight pred live tEnd) s t tdep := by
+  have hcombFIFO := isFIFO_combinedWeight hpred live tEnd
+  have hhi' : tdArrival G (combinedWeight pred live tEnd) s t tdep ≤ (τ'' : WithTop ℤ) :=
+    le_trans (tdArrival_le_mmpUpperBound hcombFIFO hcMax hchMax s t tdep) hhi
+  exact mmpPotential_astar_target_exact hcombFIFO hchL
+    (fun _ _ e σ h1 h2 ↦ intervalMinWeight_pred_le_combined pred live tEnd hτ e h1 h2)
+    hlo hhi' htr hstep
 
 /-! ### Shared-Topology Perfect Customization for MMP (Appendix C.1, `main.tex:980-985`) -/
 
@@ -495,11 +567,11 @@ theorem selectNestedIdx_mono {k : ℕ} {τMax : ℤ} (C : NestedIntervalChain k 
     selectNestedIdx C τ₁ ≤ selectNestedIdx C τ₂ := by
   unfold selectNestedIdx
   refine Finset.sup_mono_fun fun j _ ↦ ?_
-  split_ifs with h1 h2
-  · exact le_rfl
+  by_cases h1 : C.lo j ≤ τ₁ <;> by_cases h2 : C.lo j ≤ τ₂
+  · simp [h1, h2]
   · exact absurd (le_trans h1 hle) h2
-  · exact Fin.zero_le j
-  · exact le_rfl
+  · simp [h1, h2]
+  · simp [h1, h2]
 
 /-- Every index `j` with `C.lo j ≤ τ` is `≤ selectNestedIdx C τ`. -/
 theorem le_selectNestedIdx {k : ℕ} {τMax : ℤ} (C : NestedIntervalChain k τMax)
@@ -530,14 +602,19 @@ noncomputable def idealMetricSwitchPotential {V : Type u} {G : Digraph V} {k : �
     TDPotential V :=
   fun v τ ↦ (staticDist G (l (selectNestedIdx C τ)) v t).toNat
 
+/-- Unfolding equation for `idealMetricSwitchPotential`. -/
+theorem idealMetricSwitchPotential_apply {V : Type u} {G : Digraph V} {k : ℕ} {τMax : ℤ}
+    {C : NestedIntervalChain k τMax} (l : Fin (k + 1) → StaticWeight G) (t v : V) (τ : ℤ) :
+    idealMetricSwitchPotential C l t v τ = (staticDist G (l (selectNestedIdx C τ)) v t).toNat := by
+  rw [idealMetricSwitchPotential]
+
 /-- **Ideal Nested Metric Switching is Strong FIFO (`main.tex:1005-1006`)**: if the metrics are
-monotone (`i ≤ j → l i ≤ l j`, e.g. interval minima on a nested chain) and every metric has finite
-distances to `t`, then `idealMetricSwitchPotential` is monotonically non-decreasing in `τ` and
-hence Strong FIFO. -/
+monotone (`i ≤ j → l i ≤ l j`, e.g. interval minima on a nested chain), then
+`idealMetricSwitchPotential` is monotonically non-decreasing in `τ` and hence Strong FIFO (no
+target-reachability assumption needed). -/
 theorem idealMetricSwitchPotential_strongFIFO {V : Type u} {G : Digraph V} {k : ℕ} {τMax : ℤ}
     (C : NestedIntervalChain k τMax) {l : Fin (k + 1) → StaticWeight G} {t : V}
-    (hmono : ∀ {i j : Fin (k + 1)}, i ≤ j → ∀ ⦃u v : V⦄ (e : G.Adj u v), l i e ≤ l j e)
-    (hfin : ∀ (j : Fin (k + 1)) (v : V), staticDist G (l j) v t ≠ ⊤) :
+    (hmono : ∀ {i j : Fin (k + 1)}, i ≤ j → ∀ ⦃u v : V⦄ (e : G.Adj u v), l i e ≤ l j e) :
     IsStrongFIFO (idealMetricSwitchPotential C l t) := by
   apply isStrongFIFO_of_monotone
   intro v τ₁ τ₂ hle
@@ -546,7 +623,15 @@ theorem idealMetricSwitchPotential_strongFIFO {V : Type u} {G : Digraph V} {k : 
       staticDist G (l (selectNestedIdx C τ₂)) v t :=
     staticDist_mono_weight (hmono hidx) v t
   dsimp only [idealMetricSwitchPotential]
-  exact ENat.toNat_le_toNat hdist (hfin _ v)
+  by_cases htop : staticDist G (l (selectNestedIdx C τ₂)) v t = ⊤
+  · have hempty : IsEmpty (ArrowWalk G.AdjHom v t) := by
+      by_contra hne
+      obtain ⟨p⟩ := not_isEmpty_iff.1 hne
+      exact absurd (top_le_iff.1 (htop ▸ staticDist_le_walkWeight _ p)) (ENat.natCast_ne_top _)
+    have htop1 : staticDist G (l (selectNestedIdx C τ₁)) v t = ⊤ :=
+      eq_top_iff.2 (le_staticDist_iff.2 fun p ↦ hempty.elim p)
+    simp [htop, htop1]
+  · exact ENat.toNat_le_toNat hdist htop
 
 /-- **Ideal Nested Metric Switching Preserves Feasibility on `[C.lo 0, τMax]`**:
 without memoized reuse of coarser metrics, nested metric switching is feasible on `[C.lo 0, τMax]`
@@ -626,6 +711,62 @@ decreasing_by
     have h2 : H.rank v.1 ≤ H.maxRank := H.rank_le_maxRank v.1
     omega
 
+/-- Evaluation of `memoSwitchEval` when `memo u` hits a superset interval (`w_u ≤ j`). -/
+theorem memoSwitchEval_of_some_le {V : Type u} [Fintype V] {G : Digraph V} {k : ℕ}
+    {H : CCHTopology G} (lPlus : Fin (k + 1) → StaticWeight H.aug)
+    (t : V) (memo : V → Option (Fin (k + 1) × ℕ∞)) {j w_u : Fin (k + 1)} {u : V} {d_u : ℕ∞}
+    (hsome : memo u = some (w_u, d_u)) (hle : w_u ≤ j) :
+    memoSwitchEval H lPlus t memo j u = d_u := by
+  rw [memoSwitchEval, hsome]
+  simp [hle]
+
+/-- Evaluation of `memoSwitchEval` when `memo u` is cached for a strictly smaller interval
+(`¬ w_u ≤ j`). -/
+theorem memoSwitchEval_of_some_not_le {V : Type u} [Fintype V] {G : Digraph V} {k : ℕ}
+    {H : CCHTopology G} (lPlus : Fin (k + 1) → StaticWeight H.aug)
+    (t : V) (memo : V → Option (Fin (k + 1) × ℕ∞)) {j w_u : Fin (k + 1)} {u : V} {d_u : ℕ∞}
+    (hsome : memo u = some (w_u, d_u)) (hnle : ¬ w_u ≤ j) :
+    memoSwitchEval H lPlus t memo j u =
+      min (staticDist H.downGraph (H.downWeight (lPlus j)) u t)
+        (⨅ v : {v : V // H.upGraph.Adj u v},
+          (lPlus j v.2.1 : ℕ∞) + memoSwitchEval H lPlus t memo j v.1) := by
+  rw [memoSwitchEval, hsome]
+  simp [hnle]
+
+/-- Evaluation of `memoSwitchEval` when `memo u = none`. -/
+theorem memoSwitchEval_of_none {V : Type u} [Fintype V] {G : Digraph V} {k : ℕ}
+    {H : CCHTopology G} (lPlus : Fin (k + 1) → StaticWeight H.aug)
+    (t : V) (memo : V → Option (Fin (k + 1) × ℕ∞)) (j : Fin (k + 1)) {u : V}
+    (hnone : memo u = none) :
+    memoSwitchEval H lPlus t memo j u =
+      min (staticDist H.downGraph (H.downWeight (lPlus j)) u t)
+        (⨅ v : {v : V // H.upGraph.Adj u v},
+          (lPlus j v.2.1 : ℕ∞) + memoSwitchEval H lPlus t memo j v.1) := by
+  rw [memoSwitchEval, hnone]
+
+/-- One-step unfolding equation for `memoSwitchEval`. -/
+theorem memoSwitchEval_eq {V : Type u} [Fintype V] {G : Digraph V} {k : ℕ}
+    {H : CCHTopology G} (lPlus : Fin (k + 1) → StaticWeight H.aug)
+    (t : V) (memo : V → Option (Fin (k + 1) × ℕ∞)) (j : Fin (k + 1)) (u : V) :
+    memoSwitchEval H lPlus t memo j u =
+      match memo u with
+      | some (w_u, d_u) =>
+        if w_u ≤ j then d_u
+        else min (staticDist H.downGraph (H.downWeight (lPlus j)) u t)
+          (⨅ v : {v : V // H.upGraph.Adj u v},
+            (lPlus j v.2.1 : ℕ∞) + memoSwitchEval H lPlus t memo j v.1)
+      | none =>
+        min (staticDist H.downGraph (H.downWeight (lPlus j)) u t)
+          (⨅ v : {v : V // H.upGraph.Adj u v},
+            (lPlus j v.2.1 : ℕ∞) + memoSwitchEval H lPlus t memo j v.1) := by
+  cases hmu : memo u with
+  | none => exact memoSwitchEval_of_none lPlus t memo j hmu
+  | some p =>
+    rcases p with ⟨w_u, d_u⟩
+    by_cases hle : w_u ≤ j
+    · simpa [hle] using memoSwitchEval_of_some_le lPlus t memo hmu hle
+    · simpa [hle] using memoSwitchEval_of_some_not_le lPlus t memo hmu hle
+
 /-- **Memoized Metric-Switching Soundness (`main.tex:1002-1004`)**:
 reusing any cached distance from a superset interval (`w_u ≤ j`) only underestimates
 `upDownDist H (lPlus j) u t`, hence preserves the lower-bound property! -/
@@ -684,17 +825,23 @@ theorem memoSwitchEval_le_upDownDist {V : Type u} [Fintype V] {G : Digraph V} {k
       · exact hbase
 
 /-- **Counterexample: Memoized Metric Switching Breaks Feasibility (`main.tex:1007`)**:
-when vertex `1` is cached from the coarser interval `I₀ = [0, 10]` (`D[1] = 1, W[1] = 0`) and
-vertex `0` is freshly evaluated on the tighter interval `I₁ = [5, 10]` (`D[0] = 11, W[0] = 1`),
-reusing `D[1]` at `τ' = 6 ∈ I₁` gives `π(0, 5) = 11 > 1 + 1 = w(0→1, 5) + π(1, 6)`. -/
+when vertex `1` has exact Lazy RPHAST distance cached from the coarser interval `I₀ = [0, 10]`
+(`D[1] = 1, W[1] = 0`) and vertex `0` is freshly evaluated on the tighter interval `I₁ = [5, 10]`
+(`D[0] = 11, W[0] = 1`), with `l j` bound to `intervalMinWeight w (C.lo j) (C.hi j)` and finite
+target reachability from every vertex, reusing `D[1]` at `τ' = 6 ∈ I₁` gives
+`π(0, 5) = 11 > 1 + 1 = w(0→1, 5) + π(1, 6)`. -/
 theorem counterexample_memoized_metricSwitch_not_feasible :
     ∃ (G : Digraph (Fin 3)) (H : CCHTopology G) (w : TDWeight G)
       (C : NestedIntervalChain 1 10)
-      (l : Fin 2 → StaticWeight G) (lPlus : Fin 2 → StaticWeight H.aug)
+      (lPlus : Fin 2 → StaticWeight H.aug)
       (memo : Fin 3 → Option (Fin 2 × ℕ∞)),
+      let l : Fin 2 → StaticWeight G :=
+        fun j ↦ intervalMinWeight w (C.lo j) (C.hi j) (C.lo_le_hi j)
       IsFIFO G w ∧
       (∀ j, IsValidStaticCH H (l j) (lPlus j)) ∧
-      IsValidSwitchMemo H lPlus 2 memo ∧
+      (∀ (j : Fin 2) (v : Fin 3), staticDist G (l j) v 2 ≠ ⊤) ∧
+      (∀ (v : Fin 3) (j : Fin 2) (d : ℕ∞),
+        memo v = some (j, d) → d = upDownDist H (lPlus j) v 2) ∧
       let π : TDPotential (Fin 3) :=
         fun v τ ↦ (memoSwitchEval H lPlus 2 memo (selectNestedIdx C τ) v).toNat
       ∃ (e : G.Adj 0 1) (τ : ℤ), C.lo 0 ≤ τ ∧ τ ≤ 10 ∧ ¬ IsFeasibleAt w π e τ := by
@@ -780,6 +927,18 @@ theorem counterexample_memoized_metricSwitch_not_feasible :
               (staticWalkWeight (l j) (ArrowWalk.cons p' e) : ℕ∞)
             rw [staticWalkWeight_cons]
             exact ENat.natCast_le_natCast.2 (by simp [lPlus])
+  have hfin : ∀ (j : Fin 2) (v : Fin 3), staticDist G (l j) v 2 ≠ ⊤ := by
+    intro j v
+    fin_cases v
+    · let p : ArrowWalk G.AdjHom 0 2 :=
+        ArrowWalk.cons
+          (ArrowWalk.cons (ArrowWalk.nil (Q := G.AdjHom) 0) ⟨Or.inl ⟨rfl, rfl⟩⟩)
+          ⟨Or.inr ⟨rfl, rfl⟩⟩
+      exact ne_top_of_le_ne_top (ENat.natCast_ne_top _) (staticDist_le_walkWeight (l j) p)
+    · let p : ArrowWalk G.AdjHom 1 2 :=
+        ArrowWalk.cons (ArrowWalk.nil (Q := G.AdjHom) 1) ⟨Or.inr ⟨rfl, rfl⟩⟩
+      exact ne_top_of_le_ne_top (ENat.natCast_ne_top _) (staticDist_le_walkWeight (l j) p)
+    · change staticDist G (l j) 2 2 ≠ ⊤; rw [staticDist_self]; exact ENat.zero_ne_top
   have hdist0_12 : staticDist G (l 0) 1 2 = 1 := by
     apply le_antisymm
     · let p : ArrowWalk G.AdjHom 1 2 :=
@@ -822,7 +981,8 @@ theorem counterexample_memoized_metricSwitch_not_feasible :
             · exact absurd h2 (by decide)
   let memo : Fin 3 → Option (Fin 2 × ℕ∞) := fun v ↦
     if v = 1 then some (0, 1) else none
-  have hmemo : IsValidSwitchMemo H lPlus 2 memo := by
+  have hmemo : ∀ (v : Fin 3) (j : Fin 2) (d : ℕ∞),
+      memo v = some (j, d) → d = upDownDist H (lPlus j) v 2 := by
     intro v j d hmv
     dsimp only [memo] at hmv
     split_ifs at hmv with hv
@@ -850,7 +1010,7 @@ theorem counterexample_memoized_metricSwitch_not_feasible :
     have hsome : memo 1 = some (0, 1) := rfl
     rw [hsome]
     simp
-  refine ⟨G, H, w, C, l, lPlus, memo, hw, hch, hmemo, Or.inl ⟨rfl, rfl⟩, 5,
+  refine ⟨G, H, w, C, lPlus, memo, hw, hch, hfin, hmemo, Or.inl ⟨rfl, rfl⟩, 5,
     by decide, by omega, ?_⟩
   rw [isFeasibleAt_iff, arrivalEdge_eq]
   have hw01 : w (Or.inl ⟨rfl, rfl⟩ : G.Adj 0 1) 5 = 1 := rfl
@@ -863,30 +1023,38 @@ theorem counterexample_memoized_metricSwitch_not_feasible :
 /-- **Counterexample: Non-Nested Metric Switching Violates Strong FIFO (`main.tex:996, 1005-1006`,
 `arXiv:2207.00381`)**:
 selecting two non-nested sub-intervals `I₁ = [0, 10]` (length 10) and `I₂ = [3, 12]` (length 9)
-inside `I₀ = [0, 14]`, both containing `τMax = 10` (satisfying `main.tex:996`), causes the
-shortest-containing-interval potential to jump *downward* from `2` at `τ = 2` to `0` at `τ = 3`,
-violating Strong FIFO (`2 + 2 = 4 > 3 = 3 + 0`). Requiring nested sub-intervals
-(`NestedIntervalChain`) restores Strong FIFO (`idealMetricSwitchPotential_strongFIFO`). -/
+inside `I₀ = [0, 14]`, both containing `τMax = 10 ≥ 0` (satisfying `main.tex:996`), causes the
+shortest-containing-interval potential over `{I₀, I₁, I₂}` to jump *downward* from `2` at `τ = 2`
+to `0` at `τ = 3` strictly inside `[0, τMax]`, violating Strong FIFO (`3 + 0 = 3 ≤ 4 = 2 + 2`).
+Requiring nested sub-intervals (`NestedIntervalChain`) restores Strong FIFO
+(`idealMetricSwitchPotential_strongFIFO`). -/
 theorem counterexample_nonNested_metricSwitch_not_FIFO :
     ∃ (G : Digraph (Fin 2)) (w : TDWeight G) (τMax : ℤ),
+      0 ≤ τMax ∧
       IsFIFO G w ∧
       let I₀ : ℤ × ℤ := (0, 14)
       let I₁ : ℤ × ℤ := (0, 10)
       let I₂ : ℤ × ℤ := (3, 12)
-      -- Both sub-intervals lie strictly inside `I₀` and contain `τMax` (`main.tex:996`).
+      -- Both sub-intervals lie inside `I₀` and contain `τMax` (`main.tex:996`).
       (I₀.1 ≤ I₁.1 ∧ I₁.2 ≤ I₀.2 ∧ τMax ≤ I₁.2) ∧
       (I₀.1 ≤ I₂.1 ∧ I₂.2 ≤ I₀.2 ∧ τMax ≤ I₂.2) ∧
-      -- `I₂` is strictly shorter than `I₁`.
+      -- `I₂` is strictly shorter than `I₁` (and both are shorter than `I₀`).
       (I₂.2 - I₂.1 < I₁.2 - I₁.1) ∧
+      (I₁.2 - I₁.1 < I₀.2 - I₀.1) ∧
+      let l₀ := intervalMinWeight w 0 14 (by decide)
       let l₁ := intervalMinWeight w 0 10 (by decide)
       let l₂ := intervalMinWeight w 3 12 (by decide)
+      -- Shortest-containing-interval rule over `{I₀, I₁, I₂}` (`main.tex:997`).
       let π : TDPotential (Fin 2) := fun v τ ↦
         if I₂.1 ≤ τ ∧ τ ≤ I₂.2 then (staticDist G l₂ v 1).toNat
-        else (staticDist G l₁ v 1).toNat
-      ¬ IsStrongFIFO π := by
+        else if I₁.1 ≤ τ ∧ τ ≤ I₁.2 then (staticDist G l₁ v 1).toNat
+        else (staticDist G l₀ v 1).toNat
+      ∃ τ₁ τ₂ : ℤ, 0 ≤ τ₁ ∧ τ₁ < τ₂ ∧ τ₂ ≤ τMax ∧
+        potentialArrival π 0 τ₂ ≤ potentialArrival π 0 τ₁ := by
   let G : Digraph (Fin 2) := { Adj := fun u v ↦ u = 0 ∧ v = 1 }
   let w : TDWeight G := fun _ _ _ τ ↦ (12 - τ).toNat
   have hw : IsFIFO G w := isFIFO_of_arrival_mono fun _ _ _ _ _ hle ↦ by dsimp only [w]; omega
+  let l₀ := intervalMinWeight w 0 14 (by decide)
   let l₁ := intervalMinWeight w 0 10 (by decide)
   let l₂ := intervalMinWeight w 3 12 (by decide)
   have hl₁01 : l₁ (⟨rfl, rfl⟩ : G.Adj 0 1) = 2 := by
@@ -918,23 +1086,24 @@ theorem counterexample_nonNested_metricSwitch_not_FIFO :
       have hle := staticDist_le_walkWeight l₂ p
       simpa [p, hl₂01] using hle
     · exact bot_le
-  refine ⟨G, w, 10, hw, ⟨by omega, by omega, by omega⟩, ⟨by omega, by omega, by omega⟩,
-    by omega, ?_⟩
-  dsimp only
-  intro hsf
-  have hlt := (isStrongFIFO_iff_strictMono.1 hsf 0) (by omega : (2 : ℤ) < 3)
-  rw [potentialArrival_eq, potentialArrival_eq] at hlt
+  refine ⟨G, w, 10, by omega, hw, ⟨by omega, by omega, by omega⟩, ⟨by omega, by omega, by omega⟩,
+    by omega, by omega, 2, 3, by omega, by omega, by omega, ?_⟩
+  rw [potentialArrival_eq, potentialArrival_eq]
   have h2 : (if (3 : ℤ) ≤ 2 ∧ (2 : ℤ) ≤ 12 then ((staticDist G l₂ 0 1).toNat : ℤ)
-    else ((staticDist G l₁ 0 1).toNat : ℤ)) = 2 := by
-    rw [ite_eq_right (by omega), hdist₁]; rfl
+      else if (0 : ℤ) ≤ 2 ∧ (2 : ℤ) ≤ 10 then ((staticDist G l₁ 0 1).toNat : ℤ)
+      else ((staticDist G l₀ 0 1).toNat : ℤ)) = 2 := by
+    rw [ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩, hdist₁]; rfl
   have h3 : (if (3 : ℤ) ≤ 3 ∧ (3 : ℤ) ≤ 12 then ((staticDist G l₂ 0 1).toNat : ℤ)
-    else ((staticDist G l₁ 0 1).toNat : ℤ)) = 0 := by
+      else if (0 : ℤ) ≤ 3 ∧ (3 : ℤ) ≤ 10 then ((staticDist G l₁ 0 1).toNat : ℤ)
+      else ((staticDist G l₀ 0 1).toNat : ℤ)) = 0 := by
     rw [ite_eq_left ⟨by omega, by omega⟩, hdist₂]; rfl
-  change 2 + (if (3 : ℤ) ≤ 2 ∧ (2 : ℤ) ≤ 12 then ((staticDist G l₂ 0 1).toNat : ℤ)
-      else ((staticDist G l₁ 0 1).toNat : ℤ)) <
-    3 + (if (3 : ℤ) ≤ 3 ∧ (3 : ℤ) ≤ 12 then ((staticDist G l₂ 0 1).toNat : ℤ)
-      else ((staticDist G l₁ 0 1).toNat : ℤ)) at hlt
-  rw [h2, h3] at hlt
+  change 3 + (if (3 : ℤ) ≤ 3 ∧ (3 : ℤ) ≤ 12 then ((staticDist G l₂ 0 1).toNat : ℤ)
+      else if (0 : ℤ) ≤ 3 ∧ (3 : ℤ) ≤ 10 then ((staticDist G l₁ 0 1).toNat : ℤ)
+      else ((staticDist G l₀ 0 1).toNat : ℤ)) ≤
+    2 + (if (3 : ℤ) ≤ 2 ∧ (2 : ℤ) ≤ 12 then ((staticDist G l₂ 0 1).toNat : ℤ)
+      else if (0 : ℤ) ≤ 2 ∧ (2 : ℤ) ≤ 10 then ((staticDist G l₁ 0 1).toNat : ℤ)
+      else ((staticDist G l₀ 0 1).toNat : ℤ))
+  rw [h2, h3]
   omega
 
 end

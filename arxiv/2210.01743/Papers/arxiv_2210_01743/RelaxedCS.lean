@@ -15,21 +15,19 @@ public import «Papers».arxiv_2210_01743.Defs
 /-!
 # Relaxed Covariance Steering via Lossless Semidefinite Programming
 
-This module formalizes Section III-A (`arXiv:2210.01743`, Subsection `ss:relaxedCS`) on the
-relaxed covariance steering problem (`problem:relaxed-problem-definition`), where the terminal
-covariance assignment is relaxed to the Loewner inequality $\Sigma_N \preceq \Sigma_{\mathrm{d}}$:
+This module formalizes Section III-A (`arXiv:2210.01743v1`) on the relaxed covariance steering
+problem (Problem 2), where the terminal covariance assignment is relaxed to the Loewner inequality
+$\Sigma_N \preceq \Sigma_{\mathrm{d}}$:
 
-1. Schur-complement equivalences between the block linear matrix inequalities
-   (`eq:relaxed-finite-dim-opt-problem`) and the quadratic-over-linear / rank-one outer product
-   inequalities (`eq:relaxed-nonlinear-equalities`).
-2. Equivalence between the affine state-feedback nonlinear program (`eq:finite-dim-NLP-relaxed`)
-   and the lifted equality-constrained program (`eq:finite-dim-nlp-relaxed-new`) under positive
-   definite state covariance trajectories.
-3. Proposition 1 (`prop:lossless-sdp-relaxed`): any optimal solution of the relaxed SDP
-   (`eq:relaxed-finite-dim-opt-problem`) satisfies the nonlinear rank-one and quadratic-over-linear
-   equalities (`eq:finite-dim-nlp-relaxed-new-M-constr`–`eq:finite-dim-nlp-relaxed-new-U-constr`)
-   with zero relaxation gap, and therefore recovers an optimal affine state-feedback policy for
-   Problem 2 (`problem:relaxed-problem-definition`).
+1. Schur-complement equivalences between the block linear matrix inequalities (Eqs.
+   (15c)–(15g)) and the quadratic-over-linear / rank-one outer product inequalities
+   (Eq. (14)).
+2. Equivalence between the affine state-feedback nonlinear program (Eqs. (10a)–(10d))
+   and the lifted equality-constrained program (Eqs. (13a)–(13h)) under positive definite state
+   covariance trajectories.
+3. Proposition 1: any optimal solution of the relaxed SDP (Eqs. (15a)–(15h)) satisfies the
+   nonlinear rank-one and quadratic-over-linear equalities (Eqs. (13e)–(13g)) with zero
+   relaxation gap, and therefore recovers an optimal affine state-feedback policy for Problem 2.
 
 ## Main declarations
 
@@ -39,25 +37,23 @@ covariance assignment is relaxed to the Loewner inequality $\Sigma_N \preceq \Si
   lifted optimization variables.
 - `IsAffineRelaxedFeasible.affineToLiftedPoint_feasible`,
   `IsLiftedRelaxedNLPFeasible.liftedToAffinePolicy_feasible`: feasibility and cost equivalence
-  between (`eq:finite-dim-NLP-relaxed`) and (`eq:finite-dim-nlp-relaxed-new`).
+  between Eqs. (10a)–(10d) and Eqs. (13a)–(13h).
 - `proposition1_lossless_sdp_relaxed`: lossless SDP relaxation theorem (Proposition 1) proving
-  that every optimal solution of (`eq:relaxed-finite-dim-opt-problem`) achieves equality in the
-  Schur-complement constraints and yields an optimal policy for Problem 2.
+  that every optimal solution of Eqs. (15a)–(15h) achieves equality in the Schur-complement
+  constraints and yields an optimal policy for Problem 2.
 - `proposition1_nonvacuous`: unconditional non-degenerate joint-hypothesis witness inhabiting the
   hypotheses of `proposition1_lossless_sdp_relaxed`.
 
 ## Source correspondence
 
-- `\label{eq:relaxed-nonlinear-equalities}`: `fromBlocks_M_L_cov_posSemidef_iff`,
-  `fromBlocks_vecOuter_posSemidef_iff`.
-- `\label{eq:finite-dim-NLP-relaxed}`, `\label{eq:finite-dim-nlp-relaxed-new}`:
-  `affineToLiftedPoint`, `liftedToAffinePolicy`,
+- Eq. (14): `fromBlocks_M_L_cov_posSemidef_iff`, `fromBlocks_vecOuter_posSemidef_iff`.
+- Eqs. (10a)–(10d) and Eqs. (13a)–(13h): `affineToLiftedPoint`, `liftedToAffinePolicy`,
   `IsAffineRelaxedFeasible.affineToLiftedPoint_feasible`,
   `IsLiftedRelaxedNLPFeasible.liftedToAffinePolicy_feasible`.
-- `\label{prop:lossless-sdp-relaxed}`: `proposition1_lossless_sdp_relaxed`.
+- Proposition 1: `proposition1_lossless_sdp_relaxed`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -107,8 +103,8 @@ theorem fromBlocks_vecOuter_posSemidef_iff {d : ℕ}
   rw [← hrow, ← hconj, h1.posSemidef_fromBlocks_iff_quadOverLin_le (rowVec v) Z,
     quadOverLin_rowVec_one]
 
-/-- Every feasible point of the lifted equality NLP (`eq:finite-dim-nlp-relaxed-new`) is
-feasible for the relaxed SDP (`eq:relaxed-finite-dim-opt-problem`). -/
+/-- Every feasible point of the lifted equality NLP (Eqs. (13a)–(13h)) is feasible for the
+relaxed SDP (Eqs. (15a)–(15h)). -/
 theorem IsLiftedRelaxedNLPFeasible.isRelaxedSDPFeasible {n m M N : ℕ}
     {dyn : LinearStochasticDynamics n m M N} {bdry : CovarianceBoundary n}
     {pt : LiftedRelaxationPoint n m N} (hpt : IsLiftedRelaxedNLPFeasible dyn bdry pt) :
@@ -116,7 +112,7 @@ theorem IsLiftedRelaxedNLPFeasible.isRelaxedSDPFeasible {n m M N : ℕ}
   rcases hpt with ⟨hμ0, hcov0, hcovpos, hμdyn, hcovdyn, hM, hX, hU, hμN, hcovN⟩
   refine ⟨hμ0, hcov0, hμdyn, hcovdyn, ?_, ?_, ?_, hμN, hcovN⟩
   · intro k
-    rw [fromBlocks_M_L_cov_posSemidef_iff (hcovpos k.castSucc)]
+    rw [fromBlocks_M_L_cov_posSemidef_iff (hcovpos k)]
     exact le_of_eq (hM k).symm
   · intro k
     rw [fromBlocks_vecOuter_posSemidef_iff]
@@ -136,6 +132,7 @@ variable {n m M N : ℕ}
 /-- Lift a deterministic affine policy $(\bar{u}_k, K_k)$ to a `LiftedRelaxationPoint` via
 $L_k = K_k \Sigma_k$, $\mathbf{M}_k = L_k \Sigma_k^{-1} L_k^{\mathrm{T}}$,
 $\mathbf{X}_k = \mu_k \mu_k^{\mathrm{T}}$, and $\mathbf{U}_k = \bar{u}_k \bar{u}_k^{\mathrm{T}}$. -/
+@[expose]
 def affineToLiftedPoint (dyn : LinearStochasticDynamics n m M N)
     (bdry : CovarianceBoundary n) (pol : AffineFeedbackPolicy n m N) :
     LiftedRelaxationPoint n m N where
@@ -151,6 +148,7 @@ def affineToLiftedPoint (dyn : LinearStochasticDynamics n m M N)
 /-- Inverse-free lift of an affine policy $(\bar{u}_k, K_k)$ using
 $\mathbf{M}_k = K_k \Sigma_k K_k^{\mathrm{T}}$, valid even when $\Sigma_k$ is only positive
 semidefinite. -/
+@[expose]
 def affineToSDPRelaxationPoint (dyn : LinearStochasticDynamics n m M N)
     (bdry : CovarianceBoundary n) (pol : AffineFeedbackPolicy n m N) :
     LiftedRelaxationPoint n m N where
@@ -163,6 +161,7 @@ def affineToSDPRelaxationPoint (dyn : LinearStochasticDynamics n m M N)
   U k := vecOuter (pol.uBar k)
 
 /-- Recover a deterministic affine policy from a lifted point via $K_k = L_k \Sigma_k^{-1}$. -/
+@[expose]
 def liftedToAffinePolicy (pt : LiftedRelaxationPoint n m N) :
     AffineFeedbackPolicy n m N where
   uBar := pt.uBar
@@ -193,7 +192,7 @@ lemma mul_inv_mul_of_posDef {cov : Matrix (Fin n) (Fin n) ℝ} (hcov : cov.PosDe
   rw [Matrix.mul_assoc, hinv, Matrix.mul_one]
 
 /-- Every feasible affine policy lifts via `affineToSDPRelaxationPoint` to a feasible point of
-the relaxed SDP (`eq:relaxed-finite-dim-opt-problem`) with equal objective value. -/
+the relaxed SDP (Eqs. (15a)–(15h)) with equal objective value. -/
 theorem IsAffineRelaxedFeasible.affineToSDPRelaxationPoint_feasible
     {dyn : LinearStochasticDynamics n m M N} {bdry : CovarianceBoundary n}
     {pol : AffineFeedbackPolicy n m N} (hpol : IsAffineRelaxedFeasible dyn bdry pol) :
@@ -238,11 +237,11 @@ theorem IsAffineRelaxedFeasible.affineToSDPRelaxationPoint_feasible
     rw [add_comm (vecOuter (pol.uBar k)), add_comm (covTraj dyn bdry pol k.castSucc)]
 
 /-- Lifting a feasible affine policy with positive-definite covariance trajectory yields a
-feasible point of the lifted equality NLP (`eq:finite-dim-nlp-relaxed-new`) with equal cost. -/
+feasible point of the lifted equality NLP (Eqs. (13a)–(13h)) with equal cost. -/
 theorem IsAffineRelaxedFeasible.affineToLiftedPoint_feasible
     {dyn : LinearStochasticDynamics n m M N} {bdry : CovarianceBoundary n}
     {pol : AffineFeedbackPolicy n m N} (hpol : IsAffineRelaxedFeasible dyn bdry pol)
-    (hcovpos : ∀ t : Fin (N + 1), (covTraj dyn bdry pol t).PosDef) :
+    (hcovpos : ∀ k : Fin N, (covTraj dyn bdry pol k.castSucc).PosDef) :
     IsLiftedRelaxedNLPFeasible dyn bdry (affineToLiftedPoint dyn bdry pol) ∧
       ∀ weights : QuadraticCostWeights n m N,
         liftedExpectedCost weights (affineToLiftedPoint dyn bdry pol) =
@@ -250,18 +249,18 @@ theorem IsAffineRelaxedFeasible.affineToLiftedPoint_feasible
   refine ⟨⟨rfl, rfl, hcovpos, fun _ ↦ rfl, ?_, fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl,
     hpol.1, hpol.2⟩, ?_⟩
   · intro k
-    have hsymm : (covTraj dyn bdry pol k.castSucc).IsSymm := (hcovpos k.castSucc).isHermitian
+    have hsymm : (covTraj dyn bdry pol k.castSucc).IsSymm := (hcovpos k).isHermitian
     simp only [affineToLiftedPoint, covTraj_succ]
-    rw [quadOverLin_mul_posDef (hcovpos k.castSucc),
+    rw [quadOverLin_mul_posDef (hcovpos k),
       liftedCovStep_eq_covStep dyn k _ _ hsymm]
   · intro weights
     simp only [liftedExpectedCost, affineExpectedCost, affineToLiftedPoint]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
-    rw [quadOverLin_mul_posDef (hcovpos k.castSucc), add_comm (vecOuter (pol.uBar k)),
+    rw [quadOverLin_mul_posDef (hcovpos k), add_comm (vecOuter (pol.uBar k)),
       add_comm (covTraj dyn bdry pol k.castSucc)]
 
 /-- Projecting a feasible lifted NLP point via $K_k = L_k \Sigma_k^{-1}$ yields a feasible
-affine feedback policy for Problem 2 (`problem:relaxed-problem-definition`) with equal cost. -/
+affine feedback policy for Problem 2 (Eqs. (4a)–(4c)) with equal cost. -/
 theorem IsLiftedRelaxedNLPFeasible.liftedToAffinePolicy_feasible
     {dyn : LinearStochasticDynamics n m M N} {bdry : CovarianceBoundary n}
     {pt : LiftedRelaxationPoint n m N} (hpt : IsLiftedRelaxedNLPFeasible dyn bdry pt) :
@@ -291,9 +290,9 @@ theorem IsLiftedRelaxedNLPFeasible.liftedToAffinePolicy_feasible
         let idx : Fin N := ⟨k, Nat.lt_of_succ_lt_succ hk⟩
         have hprev : covTraj dyn bdry (liftedToAffinePolicy pt) idx.castSucc =
             pt.cov idx.castSucc := ih (Nat.lt_of_succ_lt hk)
-        have hsymm : (pt.cov idx.castSucc).IsSymm := (hcovpos idx.castSucc).isHermitian
+        have hsymm : (pt.cov idx.castSucc).IsSymm := (hcovpos idx).isHermitian
         have hL_eq : (liftedToAffinePolicy pt).K idx * pt.cov idx.castSucc = pt.L idx :=
-          mul_inv_mul_of_posDef (hcovpos idx.castSucc) (pt.L idx)
+          mul_inv_mul_of_posDef (hcovpos idx) (pt.L idx)
         have hM_eq : (liftedToAffinePolicy pt).K idx * pt.cov idx.castSucc *
             ((liftedToAffinePolicy pt).K idx)ᵀ = pt.M idx := by
           calc
@@ -301,7 +300,7 @@ theorem IsLiftedRelaxedNLPFeasible.liftedToAffinePolicy_feasible
                 ((liftedToAffinePolicy pt).K idx)ᵀ =
               Matrix.quadOverLin
                 ((liftedToAffinePolicy pt).K idx * pt.cov idx.castSucc)ᵀ (pt.cov idx.castSucc) :=
-                (quadOverLin_mul_posDef (hcovpos idx.castSucc) _).symm
+                (quadOverLin_mul_posDef (hcovpos idx) _).symm
             _ = Matrix.quadOverLin (pt.L idx)ᵀ (pt.cov idx.castSucc) := by rw [hL_eq]
             _ = pt.M idx := (hM idx).symm
         change covStep dyn idx
@@ -325,10 +324,10 @@ theorem IsLiftedRelaxedNLPFeasible.liftedToAffinePolicy_feasible
           ((liftedToAffinePolicy pt).K k)ᵀ =
         Matrix.quadOverLin
           ((liftedToAffinePolicy pt).K k * pt.cov k.castSucc)ᵀ (pt.cov k.castSucc) :=
-          (quadOverLin_mul_posDef (hcovpos k.castSucc) _).symm
+          (quadOverLin_mul_posDef (hcovpos k) _).symm
       _ = Matrix.quadOverLin (pt.L k)ᵀ (pt.cov k.castSucc) := by
           have hL_eq : (liftedToAffinePolicy pt).K k * pt.cov k.castSucc = pt.L k :=
-            mul_inv_mul_of_posDef (hcovpos k.castSucc) (pt.L k)
+            mul_inv_mul_of_posDef (hcovpos k) (pt.L k)
           rw [hL_eq]
       _ = pt.M k := (hM k).symm
   rw [hμ_eq k.castSucc, hcov_eq k.castSucc, hM_eq, ← hX k]
@@ -373,7 +372,7 @@ private lemma posSemidef_fromBlocks_cong_add {n m : ℕ}
 variable {n m M N : ℕ}
 
 /-- Recursive covariance sequence $\Sigma_t'$ generated by the single-stage perturbation at
-`k₀ : Fin N` in the proof of Proposition 1 (`prop:lossless-sdp-relaxed`). -/
+`k₀ : Fin N` in the proof of Proposition 1. -/
 def perturbedCovSeq (dyn : LinearStochasticDynamics n m M N)
     (sol : LiftedRelaxationPoint n m N) (k₀ : Fin N) : ℕ → Matrix (Fin n) (Fin n) ℝ
   | 0 => sol.cov 0
@@ -427,25 +426,35 @@ lemma perturbedRelaxationPoint_cov_succ (dyn : LinearStochasticDynamics n m M N)
 
 lemma perturbedRelaxationPoint_L_of_le (dyn : LinearStochasticDynamics n m M N)
     (sol : LiftedRelaxationPoint n m N) {k₀ k : Fin N} (hle : k.val ≤ k₀.val) :
-    (perturbedRelaxationPoint dyn sol k₀).L k = sol.L k :=
-  ite_eq_left_iff.mpr fun h ↦ absurd hle h
+    (perturbedRelaxationPoint dyn sol k₀).L k = sol.L k := by
+  change (if k.val ≤ k₀.val then sol.L k else
+    sol.L k * (sol.cov k.castSucc)⁻¹ * perturbedCovSeq dyn sol k₀ k.val) = sol.L k
+  exact ite_eq_left_iff.mpr fun h ↦ absurd hle h
 
 lemma perturbedRelaxationPoint_L_of_gt (dyn : LinearStochasticDynamics n m M N)
     (sol : LiftedRelaxationPoint n m N) {k₀ k : Fin N} (hgt : k₀.val < k.val) :
     (perturbedRelaxationPoint dyn sol k₀).L k =
-      sol.L k * (sol.cov k.castSucc)⁻¹ * (perturbedRelaxationPoint dyn sol k₀).cov k.castSucc :=
-  ite_eq_right_iff.mpr fun h ↦ absurd hgt (Nat.not_lt.mpr h)
+      sol.L k * (sol.cov k.castSucc)⁻¹ * (perturbedRelaxationPoint dyn sol k₀).cov k.castSucc := by
+  change (if k.val ≤ k₀.val then sol.L k else
+    sol.L k * (sol.cov k.castSucc)⁻¹ * perturbedCovSeq dyn sol k₀ k.val) = _
+  exact ite_eq_right_iff.mpr fun h ↦ absurd hgt (Nat.not_lt.mpr h)
 
 lemma perturbedRelaxationPoint_M_of_lt (dyn : LinearStochasticDynamics n m M N)
     (sol : LiftedRelaxationPoint n m N) {k₀ k : Fin N} (hlt : k.val < k₀.val) :
-    (perturbedRelaxationPoint dyn sol k₀).M k = sol.M k :=
-  ite_eq_left_iff.mpr fun h ↦ absurd hlt h
+    (perturbedRelaxationPoint dyn sol k₀).M k = sol.M k := by
+  change (if k.val < k₀.val then sol.M k else if k = k₀ then
+    Matrix.quadOverLin (sol.L k₀)ᵀ (sol.cov k₀.castSucc) else
+    sol.M k - (sol.L k * (sol.cov k.castSucc)⁻¹) *
+      (sol.cov k.castSucc - perturbedCovSeq dyn sol k₀ k.val) *
+      (sol.L k * (sol.cov k.castSucc)⁻¹)ᵀ) = sol.M k
+  exact ite_eq_left_iff.mpr fun h ↦ absurd hlt h
 
 lemma perturbedRelaxationPoint_M_self (dyn : LinearStochasticDynamics n m M N)
     (sol : LiftedRelaxationPoint n m N) (k₀ : Fin N) :
     (perturbedRelaxationPoint dyn sol k₀).M k₀ =
       Matrix.quadOverLin (sol.L k₀)ᵀ (sol.cov k₀.castSucc) := by
-  dsimp [perturbedRelaxationPoint]
+  change (if k₀.val < k₀.val then sol.M k₀ else if k₀ = k₀ then
+    Matrix.quadOverLin (sol.L k₀)ᵀ (sol.cov k₀.castSucc) else _) = _
   rw [ite_eq_right_iff.mpr fun h ↦ absurd h (lt_irrefl _),
     ite_eq_left_iff.mpr fun h ↦ absurd rfl h]
 
@@ -456,42 +465,55 @@ lemma perturbedRelaxationPoint_M_of_gt (dyn : LinearStochasticDynamics n m M N)
         (sol.cov k.castSucc - (perturbedRelaxationPoint dyn sol k₀).cov k.castSucc) *
         (sol.L k * (sol.cov k.castSucc)⁻¹)ᵀ := by
   have hne : k ≠ k₀ := fun h ↦ hgt.ne' (congr_arg Fin.val h)
-  dsimp [perturbedRelaxationPoint]
+  change (if k.val < k₀.val then sol.M k else if k = k₀ then
+    Matrix.quadOverLin (sol.L k₀)ᵀ (sol.cov k₀.castSucc) else
+    sol.M k - (sol.L k * (sol.cov k.castSucc)⁻¹) *
+      (sol.cov k.castSucc - perturbedCovSeq dyn sol k₀ k.val) *
+      (sol.L k * (sol.cov k.castSucc)⁻¹)ᵀ) = _
   rw [ite_eq_right_iff.mpr fun h ↦ absurd h (Nat.not_lt.mpr (le_of_lt hgt)),
     ite_eq_right_iff.mpr fun h ↦ absurd h hne]
+  rfl
 
 lemma perturbedRelaxationPoint_X_self (dyn : LinearStochasticDynamics n m M N)
     (sol : LiftedRelaxationPoint n m N) (k₀ : Fin N) :
-    (perturbedRelaxationPoint dyn sol k₀).X k₀ = vecOuter (sol.μ k₀.castSucc) :=
-  ite_eq_left_iff.mpr fun h ↦ absurd rfl h
+    (perturbedRelaxationPoint dyn sol k₀).X k₀ = vecOuter (sol.μ k₀.castSucc) := by
+  rw [show (perturbedRelaxationPoint dyn sol k₀).X k₀ =
+    if k₀ = k₀ then vecOuter (sol.μ k₀.castSucc) else sol.X k₀ from rfl]
+  exact ite_eq_left_iff.mpr fun h ↦ absurd rfl h
 
 lemma perturbedRelaxationPoint_X_of_ne (dyn : LinearStochasticDynamics n m M N)
     (sol : LiftedRelaxationPoint n m N) {k₀ k : Fin N} (hne : k ≠ k₀) :
-    (perturbedRelaxationPoint dyn sol k₀).X k = sol.X k :=
-  ite_eq_right_iff.mpr fun h ↦ absurd h hne
+    (perturbedRelaxationPoint dyn sol k₀).X k = sol.X k := by
+  rw [show (perturbedRelaxationPoint dyn sol k₀).X k =
+    if k = k₀ then vecOuter (sol.μ k₀.castSucc) else sol.X k from rfl]
+  exact ite_eq_right_iff.mpr fun h ↦ absurd h hne
 
 lemma perturbedRelaxationPoint_U_self (dyn : LinearStochasticDynamics n m M N)
     (sol : LiftedRelaxationPoint n m N) (k₀ : Fin N) :
-    (perturbedRelaxationPoint dyn sol k₀).U k₀ = vecOuter (sol.uBar k₀) :=
-  ite_eq_left_iff.mpr fun h ↦ absurd rfl h
+    (perturbedRelaxationPoint dyn sol k₀).U k₀ = vecOuter (sol.uBar k₀) := by
+  rw [show (perturbedRelaxationPoint dyn sol k₀).U k₀ =
+    if k₀ = k₀ then vecOuter (sol.uBar k₀) else sol.U k₀ from rfl]
+  exact ite_eq_left_iff.mpr fun h ↦ absurd rfl h
 
 lemma perturbedRelaxationPoint_U_of_ne (dyn : LinearStochasticDynamics n m M N)
     (sol : LiftedRelaxationPoint n m N) {k₀ k : Fin N} (hne : k ≠ k₀) :
-    (perturbedRelaxationPoint dyn sol k₀).U k = sol.U k :=
-  ite_eq_right_iff.mpr fun h ↦ absurd h hne
+    (perturbedRelaxationPoint dyn sol k₀).U k = sol.U k := by
+  rw [show (perturbedRelaxationPoint dyn sol k₀).U k =
+    if k = k₀ then vecOuter (sol.uBar k₀) else sol.U k from rfl]
+  exact ite_eq_right_iff.mpr fun h ↦ absurd h hne
 
-/-- **Proposition 1** (`prop:lossless-sdp-relaxed`):
+/-- **Proposition 1**:
 Suppose `sol` is an optimal solution of the relaxed semidefinite program
-(`eq:relaxed-finite-dim-opt-problem`) with strictly positive-definite state and control cost
-weights ($R_k \succ 0$, $Q_k \succ 0$), and positive-definite state covariance trajectories.
+(Eqs. (15a)–(15h)) with strictly positive-definite state and control cost weights ($R_k \succ 0$,
+$Q_k \succ 0$, as used at `main.tex:312`), and positive-definite state covariances
+$\Sigma_k \succ 0$ for $k \in \{0, \dots, N-1\}$.
 Then:
 1. All three Schur-complement inequalities hold with equality:
    $\mathbf{M}_k = L_k \Sigma_k^{-1} L_k^{\mathrm{T}}$, $\mathbf{X}_k = \mu_k \mu_k^{\mathrm{T}}$,
    and $\mathbf{U}_k = \bar{u}_k \bar{u}_k^{\mathrm{T}}$ for every $k \in \{0, \dots, N-1\}$.
-2. `sol` is optimal for the lifted nonlinear program (`eq:finite-dim-nlp-relaxed-new`).
+2. `sol` is optimal for the lifted nonlinear program (Eqs. (13a)–(13h)).
 3. The recovered affine state-feedback policy $K_k = L_k \Sigma_k^{-1}$ is optimal for the
-   relaxed covariance steering problem (`problem:relaxed-problem-definition` /
-   `eq:finite-dim-NLP-relaxed`). -/
+   relaxed covariance steering problem (Problem 2 / Eqs. (10a)–(10d)). -/
 theorem proposition1_lossless_sdp_relaxed
     (dyn : LinearStochasticDynamics n m M N)
     (weights : QuadraticCostWeights n m N)
@@ -499,7 +521,7 @@ theorem proposition1_lossless_sdp_relaxed
     (bdry : CovarianceBoundary n)
     (sol : LiftedRelaxationPoint n m N)
     (hopt : IsRelaxedSDPOptimal dyn weights bdry sol)
-    (hcovpos : ∀ t : Fin (N + 1), (sol.cov t).PosDef) :
+    (hcovpos : ∀ k : Fin N, (sol.cov k.castSucc).PosDef) :
     (∀ k : Fin N, sol.M k = Matrix.quadOverLin (sol.L k)ᵀ (sol.cov k.castSucc)) ∧
       (∀ k : Fin N, sol.X k = vecOuter (sol.μ k.castSucc)) ∧
       (∀ k : Fin N, sol.U k = vecOuter (sol.uBar k)) ∧
@@ -508,7 +530,7 @@ theorem proposition1_lossless_sdp_relaxed
   rcases hopt with ⟨hfeas, hmin⟩
   rcases hfeas with ⟨hμ0, hcov0, hμdyn, hcovdyn, hM_lmi, hX_lmi, hU_lmi, hμN, hcovN⟩
   have hM_le : ∀ k : Fin N, Matrix.quadOverLin (sol.L k)ᵀ (sol.cov k.castSucc) ≤ sol.M k :=
-    fun k ↦ (fromBlocks_M_L_cov_posSemidef_iff (hcovpos k.castSucc) _ _).mp (hM_lmi k)
+    fun k ↦ (fromBlocks_M_L_cov_posSemidef_iff (hcovpos k) _ _).mp (hM_lmi k)
   have hX_le : ∀ k : Fin N, vecOuter (sol.μ k.castSucc) ≤ sol.X k :=
     fun k ↦ (fromBlocks_vecOuter_posSemidef_iff _ _).mp (hX_lmi k)
   have hU_le : ∀ k : Fin N, vecOuter (sol.uBar k) ≤ sol.U k :=
@@ -547,14 +569,14 @@ theorem proposition1_lossless_sdp_relaxed
     have hcov'_psd : ∀ t : Fin (N + 1), (pt'.cov t).PosSemidef := by
       rintro ⟨t, ht⟩
       induction t with
-      | zero => exact (hcovpos 0).posSemidef
+      | zero => exact hcov0 ▸ bdry.hCov₀.posSemidef
       | succ t ih =>
           let idx : Fin N := ⟨t, Nat.lt_of_succ_lt_succ ht⟩
           change (pt'.cov idx.succ).PosSemidef
           by_cases hle : t + 1 ≤ k₀.val
           · rw [show pt'.cov idx.succ = pt'.cov ⟨t + 1, ht⟩ from rfl,
               hcov_eq_le (t + 1) ht hle]
-            exact (hcovpos idx.succ).posSemidef
+            exact (hcovpos ⟨t + 1, lt_of_le_of_lt hle k₀.isLt⟩).posSemidef
           · by_cases heq : t = k₀.val
             · have hidx : idx = k₀ := Fin.ext heq
               subst hidx
@@ -571,15 +593,15 @@ theorem proposition1_lossless_sdp_relaxed
                 perturbedRelaxationPoint_U_self dyn sol idx
               let Kidx := sol.L idx * (sol.cov idx.castSucc)⁻¹
               have hL_K : Kidx * sol.cov idx.castSucc = sol.L idx :=
-                mul_inv_mul_of_posDef (hcovpos idx.castSucc) (sol.L idx)
+                mul_inv_mul_of_posDef (hcovpos idx) (sol.L idx)
               have hM_K : Matrix.quadOverLin (sol.L idx)ᵀ (sol.cov idx.castSucc) =
                   Kidx * sol.cov idx.castSucc * Kidxᵀ := by
-                rw [← hL_K, quadOverLin_mul_posDef (hcovpos idx.castSucc) Kidx]
+                rw [← hL_K, quadOverLin_mul_posDef (hcovpos idx) Kidx]
               rw [perturbedRelaxationPoint_cov_succ dyn sol idx idx,
                 hL_eq, hprev, hM_pt, hX_pt, hU_pt, hM_K, ← hL_K,
                 liftedCovStep_eq_covStep dyn idx (sol.μ idx.castSucc) (sol.cov idx.castSucc)
-                  (hcovpos idx.castSucc).isHermitian (sol.uBar idx) Kidx]
-              exact posSemidef_covStep dyn idx _ (hcovpos idx.castSucc).posSemidef _ _
+                  (hcovpos idx).isHermitian (sol.uBar idx) Kidx]
+              exact posSemidef_covStep dyn idx _ (hcovpos idx).posSemidef _ _
             · have hgt : k₀.val < idx.val := by
                 change k₀.val < t
                 omega
@@ -597,8 +619,8 @@ theorem proposition1_lossless_sdp_relaxed
               have hqol : Matrix.quadOverLin (sol.L idx)ᵀ (sol.cov idx.castSucc) =
                   Kidx * sol.cov idx.castSucc * Kidxᵀ := by
                 have hL : Kidx * sol.cov idx.castSucc = sol.L idx :=
-                  mul_inv_mul_of_posDef (hcovpos idx.castSucc) (sol.L idx)
-                rw [← hL, quadOverLin_mul_posDef (hcovpos idx.castSucc) Kidx]
+                  mul_inv_mul_of_posDef (hcovpos idx) (sol.L idx)
+                rw [← hL, quadOverLin_mul_posDef (hcovpos idx) Kidx]
               have hM_pt : pt'.M idx = Kidx * pt'.cov idx.castSucc * Kidxᵀ + Δidx := by
                 rw [perturbedRelaxationPoint_M_of_gt dyn sol hgt]
                 change sol.M idx - Kidx * (sol.cov idx.castSucc - pt'.cov idx.castSucc) * Kidxᵀ =
@@ -700,7 +722,7 @@ theorem proposition1_lossless_sdp_relaxed
               have hL_pt : pt'.L idx = Kidx * pt'.cov idx.castSucc :=
                 perturbedRelaxationPoint_L_of_gt dyn sol hgt
               have hL_sol : sol.L idx = Kidx * sol.cov idx.castSucc :=
-                (mul_inv_mul_of_posDef (hcovpos idx.castSucc) (sol.L idx)).symm
+                (mul_inv_mul_of_posDef (hcovpos idx) (sol.L idx)).symm
               have hM_pt : pt'.M idx =
                   sol.M idx - Kidx * (sol.cov idx.castSucc - pt'.cov idx.castSucc) * Kidxᵀ :=
                 perturbedRelaxationPoint_M_of_gt dyn sol hgt
@@ -710,7 +732,7 @@ theorem proposition1_lossless_sdp_relaxed
                 perturbedRelaxationPoint_U_of_ne dyn sol hne
               have hsymm_sol : (sol.cov idx.castSucc)ᵀ = sol.cov idx.castSucc := by
                 simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using
-                  (hcovpos idx.castSucc).isHermitian.eq
+                  (hcovpos idx).isHermitian.eq
               have hsymm_pt : ((perturbedRelaxationPoint dyn sol k₀).cov idx.castSucc)ᵀ =
                   (perturbedRelaxationPoint dyn sol k₀).cov idx.castSucc := by
                 simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using
@@ -758,7 +780,7 @@ theorem proposition1_lossless_sdp_relaxed
               hcov_eq_le k.val (Nat.lt_of_succ_lt k.succ.isLt) (le_refl k.val)
             rw [perturbedRelaxationPoint_M_self dyn sol k,
               perturbedRelaxationPoint_L_of_le dyn sol (le_refl k.val), hprev,
-              fromBlocks_M_L_cov_posSemidef_iff (hcovpos k.castSucc)]
+              fromBlocks_M_L_cov_posSemidef_iff (hcovpos k)]
           · have hgt : k₀.val < k.val := by
               have hne_val : k.val ≠ k₀.val := fun h ↦ hk (Fin.ext h)
               omega
@@ -768,8 +790,8 @@ theorem proposition1_lossless_sdp_relaxed
             have hqol : Matrix.quadOverLin (sol.L k)ᵀ (sol.cov k.castSucc) =
                 Kk * sol.cov k.castSucc * Kkᵀ := by
               have hL : Kk * sol.cov k.castSucc = sol.L k :=
-                mul_inv_mul_of_posDef (hcovpos k.castSucc) (sol.L k)
-              rw [← hL, quadOverLin_mul_posDef (hcovpos k.castSucc) Kk]
+                mul_inv_mul_of_posDef (hcovpos k) (sol.L k)
+              rw [← hL, quadOverLin_mul_posDef (hcovpos k) Kk]
             have hM_pt : pt'.M k = Kk * pt'.cov k.castSucc * Kkᵀ + Δk := by
               rw [perturbedRelaxationPoint_M_of_gt dyn sol hgt]
               change sol.M k - Kk * (sol.cov k.castSucc - pt'.cov k.castSucc) * Kkᵀ =
@@ -936,7 +958,7 @@ theorem proposition1_nonvacuous :
       (bdry : CovarianceBoundary 2) (sol : LiftedRelaxationPoint 2 2 1),
       (∀ k : Fin 1, (weights.Q k).PosDef) ∧
       IsRelaxedSDPOptimal dyn weights bdry sol ∧
-      (∀ t : Fin 2, (sol.cov t).PosDef) := by
+      (∀ k : Fin 1, (sol.cov k.castSucc).PosDef) := by
   have h52 : ((5 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).PosDef :=
     Matrix.PosDef.one.smul (by norm_num : (0 : ℝ) < 5 / 2)
   let dyn : LinearStochasticDynamics 2 2 2 1 :=
@@ -1033,10 +1055,68 @@ theorem proposition1_nonvacuous :
     simp only [liftedExpectedCost, Fin.sum_univ_one, weights, sol, Fin.castSucc_zero, ite_true,
       Matrix.one_mul, add_zero, Matrix.trace_zero, zero_add, Matrix.trace_add, hcov0, bdry]
     linarith
-  · intro t
-    fin_cases t
-    · exact Matrix.PosDef.one
-    · exact h52
+  · intro k
+    fin_cases k
+    exact Matrix.PosDef.one
+
+/-- Necessity of `hQpos` in Proposition 1: when $Q_0 = 0 \in \mathbb{S}_1^+$ and
+$\bar{A}_{0,0} = 0$, an optimal relaxed SDP solution can satisfy
+$\mathbf{X}_0 \neq \mu_0 \mu_0^{\mathrm{T}}$. -/
+theorem proposition1_counterexample_without_hQpos :
+    ∃ (dyn : LinearStochasticDynamics 1 1 1 1) (weights : QuadraticCostWeights 1 1 1)
+      (bdry : CovarianceBoundary 1) (sol : LiftedRelaxationPoint 1 1 1),
+      IsRelaxedSDPOptimal dyn weights bdry sol ∧
+      (∀ k : Fin 1, (sol.cov k.castSucc).PosDef) ∧
+      sol.X 0 ≠ vecOuter (sol.μ (0 : Fin 1).castSucc) := by
+  let dyn : LinearStochasticDynamics 1 1 1 1 :=
+    { A := fun _ ↦ 1, B := fun _ ↦ 0, d := fun _ ↦ 0, W := fun _ ↦ 0
+      aMult := fun _ _ ↦ 0, bMult := fun _ _ ↦ 0, hW := fun _ ↦ Matrix.PosSemidef.zero }
+  let weights : QuadraticCostWeights 1 1 1 :=
+    { Q := fun _ ↦ 0, R := fun _ ↦ 1
+      hQ := fun _ ↦ Matrix.PosSemidef.zero, hR := fun _ ↦ Matrix.PosDef.one }
+  let bdry : CovarianceBoundary 1 :=
+    { μ₀ := 0, μd := 0, cov₀ := 1, covd := 1
+      hCov₀ := Matrix.PosDef.one, hCovd := Matrix.PosDef.one }
+  let sol : LiftedRelaxationPoint 1 1 1 :=
+    { uBar := fun _ ↦ 0, μ := fun _ ↦ 0, L := fun _ ↦ 0
+      cov := fun _ ↦ 1, M := fun _ ↦ 0, X := fun _ ↦ 1, U := fun _ ↦ 0 }
+  refine ⟨dyn, weights, bdry, sol, ⟨?_, ?_⟩, fun _ ↦ Matrix.PosDef.one, ?_⟩
+  · refine ⟨rfl, rfl, fun k ↦ ?_, fun k ↦ ?_, fun k ↦ ?_, fun k ↦ ?_, fun k ↦ ?_, rfl, le_rfl⟩
+    · fin_cases k; simp [sol, dyn, meanStep]
+    · fin_cases k; simp [sol, dyn, liftedCovStep]
+    · fin_cases k
+      rw [fromBlocks_M_L_cov_posSemidef_iff Matrix.PosDef.one]
+      simp [sol, Matrix.quadOverLin_def]
+    · fin_cases k
+      rw [fromBlocks_vecOuter_posSemidef_iff, Matrix.le_iff,
+        show vecOuter (sol.μ (0 : Fin 1).castSucc) = 0 by ext i j; simp [sol]]
+      simpa [sol] using Matrix.PosDef.one.posSemidef
+    · fin_cases k
+      rw [fromBlocks_vecOuter_posSemidef_iff]
+      simp [sol]
+  · intro pt' hpt'
+    rcases hpt' with ⟨_, hcov0, _, _, hM_lmi, _, hU_lmi, _, _⟩
+    have hM_psd : (pt'.M 0).PosSemidef := by
+      have h := hM_lmi 0
+      rw [show pt'.cov (0 : Fin 1).castSucc = 1 from hcov0,
+        fromBlocks_M_L_cov_posSemidef_iff Matrix.PosDef.one] at h
+      have hq : (Matrix.quadOverLin (pt'.L 0)ᵀ (1 : Matrix (Fin 1) (Fin 1) ℝ)).PosSemidef := by
+        have hq' : Matrix.quadOverLin (pt'.L 0)ᵀ (1 : Matrix (Fin 1) (Fin 1) ℝ) =
+            pt'.L 0 * 1 * (pt'.L 0)ᵀ := by
+          simp [Matrix.quadOverLin_def, Matrix.conjTranspose_eq_transpose_of_trivial]
+        rw [hq']; exact posSemidef_cong (pt'.L 0) Matrix.PosDef.one.posSemidef
+      have hadd := hq.add (Matrix.le_iff.mp h)
+      rwa [add_sub_cancel] at hadd
+    have hU_psd : (pt'.U 0).PosSemidef := by
+      have h := (fromBlocks_vecOuter_posSemidef_iff _ _).mp (hU_lmi 0)
+      have hadd := (posSemidef_vecOuter (pt'.uBar 0)).add (Matrix.le_iff.mp h)
+      rwa [add_sub_cancel] at hadd
+    simp only [liftedExpectedCost, Fin.sum_univ_one, weights, sol, Matrix.zero_mul,
+      Matrix.trace_zero, add_zero, Matrix.one_mul, Matrix.trace_add]
+    linarith [hU_psd.trace_nonneg, hM_psd.trace_nonneg]
+  · intro h
+    have h00 := congr_fun (congr_fun h 0) 0
+    simp [sol] at h00
 
 end Proposition1
 

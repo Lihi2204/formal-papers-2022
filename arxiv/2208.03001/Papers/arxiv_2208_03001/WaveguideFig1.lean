@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph Samuel, "Born-Oppenheimer and the
-   Geometry of Ray Space", arXiv:2208.03001 (v1), https://arxiv.org/abs/2208.03001v1, DOI:
+   Geometry of Ray Space", arXiv:2208.03001 (v2), https://arxiv.org/abs/2208.03001v2, DOI:
    https://doi.org/10.1088/1751-8121/aca63b. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import Mathlib.Basic.Real.Basic
 Formalization of the discrete `2π / N` rotational symmetry of the `N`-wire geometric atom waveguide
 and the complete Figure 1 (`N = 10`) confining-barrier and radial-falloff analysis
 (`mainclean.tex:562-576`, `geomwaveguide.pdf`) of Joseph Samuel, *Born-Oppenheimer and the
-Geometry of Ray Space: an application to cold atoms* (`arXiv:2208.03001v1`).
+Geometry of Ray Space: an application to cold atoms* (`arXiv:2208.03001v2`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Geometry of Ray Space: an application to cold atoms* (`arXiv:2208.03001v1`).
 ## Source correspondence
 
 Corresponds to Section 7 (`mainclean.tex:565-576` and Figure 1 `geomwaveguide.pdf`) of
-`arXiv:2208.03001v1`.
+`arXiv:2208.03001v2`.
 
 ## Formalization Notes
 

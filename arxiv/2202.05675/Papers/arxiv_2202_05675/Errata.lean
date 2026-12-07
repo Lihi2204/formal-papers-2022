@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Filip Blaschke, Ondřej Nicolas Karpíšek,
-   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v1),
+   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v2),
    https://arxiv.org/abs/2202.05675. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 Formalization in Lean with standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of
 explicit, self-contained counterexamples and discrepancy theorems on canonical carriers for
 discrepancies 1–5 of the six items identified in Filip Blaschke and Ondřej Nicolas Karpíšek,
-*"Mechanization of scalar field theory in 1+1 dimensions"* (`arXiv:2202.05675v1`) (with item 6
+*"Mechanization of scalar field theory in 1+1 dimensions"* (`arXiv:2202.05675v2`) (with item 6
 witnessed by `mechJointForcePhi_N3_kink_antikink` and `mechVacuumDoublePlateau_phi_zero` in
 `MechOscillonAsymptotics.lean`):
 
@@ -79,7 +79,7 @@ witnessed by `mechJointForcePhi_N3_kink_antikink` and `mechVacuumDoublePlateau_p
 
 ## Source correspondence
 
-- `master2.tex` (`arXiv:2202.05675v1`):
+- `master2.tex` (`arXiv:2202.05675v2`):
   - Section II.D, Eq. (23) (lines 339–341) and Eq. (31) (, lines 384–385);
   - Section II.E, Eq. (40) (lines 427–429) and line 430;
   - Section III.A, line 523 and Eq. (55) (lines 526–528);
@@ -89,7 +89,7 @@ witnessed by `mechJointForcePhi_N3_kink_antikink` and `mechVacuumDoublePlateau_p
 ## Formalization Notes
 
 This module provides machine-checked counterexamples and repaired-statement comparisons for items
-1–5 of the six discrepancies in `arXiv:2202.05675v1` documented in
+1–5 of the six discrepancies in `arXiv:2202.05675v2` documented in
 `README.md#formalization-notes` (with item 6 formalized in `MechOscillonAsymptotics.lean`).
 -/
 

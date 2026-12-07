@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marwa El Halabi, Suraj Srinivas, Simon
    Lacoste-Julien, "Data-Efficient Structured Pruning via Submodular Optimization",
-   arXiv:2203.04940 (v1), https://arxiv.org/abs/2203.04940. Original paper copyright (c) 2022
+   arXiv:2203.04940 (v4), https://arxiv.org/abs/2203.04940. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,7 +15,7 @@ public import Papers.arxiv_2203_04940.LeastSquaresCost
 # Weak DR-Modularity, Total Curvature, and Condition-Number Bounds
 
 Weak DR-submodularity, weak DR-supermodularity, weak DR-modularity, total curvature, and
-condition-number pruning guarantees from Appendix D of `arXiv:2203.04940v1` under standard Lean
+condition-number pruning guarantees from Appendix D of `arXiv:2203.04940v4` under standard Lean
 axioms:
 
 * **Weak DR-modularity (`Def. D.1`, `Prop. 8` of El Halabi et al. 2018)**:
@@ -61,19 +61,19 @@ axioms:
 
 ## Formalization Notes
 
-* **Total curvature domain (`arXiv:2203.04940v1`, `appendix-proofs.tex` lines 314–316)**:
+* **Total curvature domain (`arXiv:2203.04940v4`, `appendix-proofs.tex` lines 314–316)**:
   Definition D.2 writes `min_{|S| ≤ k, |T| ≤ k, i ∈ V \ T} F(i | S) / F(i | T)` without excluding
   `i ∈ S`. When `i ∈ S`, `F(i | S) = 0` while `F(i | T)` can be positive (even for modular
   functions!), forcing the literal minimum to `0` and `literalPaperTotalCurvature = 1`.
   Formalized in `counterexample_literalPaperTotalCurvature` on `Fin 2`, `A = 1`, `W = 1`, `k = 1`,
   and sharpened via `j ∉ S ∪ T` and `0 < marginalReturn F j T` in `totalCurvature`.
-* **Exact curvature equality (`arXiv:2203.04940v1`, `appendix-proofs.tex` lines 329, 359)**:
+* **Exact curvature equality (`arXiv:2203.04940v4`, `appendix-proofs.tex` lines 329, 359)**:
   Propositions D.3 and D.4 state "has total curvature `1 - α_k`" after proving a lower bound on
   `α_k` (`totalCurvature` is at most `1 - α_k`, not necessarily equal to `1 - α_k`, since the
   condition-number bound need not be tight). Formalized sharply as
   `totalCurvature_asymPruningObj_le` and `totalCurvature_pruningObj_le`, with strict inequality
   witnessed by `counterexample_totalCurvature_lt_one_sub_alpha`.
-* **Unit ball vs. unit sphere in sparse minimum (`arXiv:2203.04940v1`, `appendix-proofs.tex`
+* **Unit ball vs. unit sphere in sparse minimum (`arXiv:2203.04940v4`, `appendix-proofs.tex`
   lines 345, 358, 396, 398, 409)**: the stated minimum writes `‖z‖₂ ≤ 1` (vanishing at `z = 0`,
   witnessed by `counterexample_norm_le_one_zero`), whereas the proof (`z = v / ‖v‖₂`) and
   `sparseMinEigSq` restrict to the unit sphere `‖z‖₂ = 1` (and prose line 409 writes `k` in place
@@ -362,7 +362,7 @@ theorem totalCurvature_def {E : Type*} [Fintype E] [DecidableEq E] (F : Finset E
             marginalReturn F p.2.2 p.1 / marginalReturn F p.2.2 p.2.1
         else 1 := by rfl
 
-/-- Literal paper formula from `arXiv:2203.04940v1` Definition D.2 using `j ∉ T` instead of
+/-- Literal paper formula from `arXiv:2203.04940v4` Definition D.2 using `j ∉ T` instead of
 `j ∉ S ∪ T`. -/
 noncomputable def literalPaperTotalCurvature {E : Type*} [Fintype E] [DecidableEq E]
     (F : Finset E → ℝ) (k : ℕ) : ℝ :=
@@ -372,7 +372,7 @@ noncomputable def literalPaperTotalCurvature {E : Type*} [Fintype E] [DecidableE
       pairs.inf' h fun p ↦ marginalReturn F p.2.2 p.1 / marginalReturn F p.2.2 p.2.1
     else 1
 
-/-- Source erratum counterexample (`arXiv:2203.04940v1`, `appendix-proofs.tex` lines 314–316): on
+/-- Source erratum counterexample (`arXiv:2203.04940v4`, `appendix-proofs.tex` lines 314–316): on
 `Fin 2`, `A = 1`, `W = 1`, and `k = 1`, `pruningObj A W` is modular with `totalCurvature F 1 = 0`,
 yet allowing `i ∈ S` in `i ∈ V \ T` forces `literalPaperTotalCurvature F 1 = 1`. -/
 theorem counterexample_literalPaperTotalCurvature :
@@ -1352,7 +1352,7 @@ theorem exists_rankDeficient_pos_weaklyDRSubmodular :
   exact ⟨by rw [hminA, zero_div], div_pos hminAW hmaxAW⟩
 
 /-- Strict-inequality counterexample to the exact curvature equality claim in Propositions D.3–D.4
-(`arXiv:2203.04940v1`, `appendix-proofs.tex` lines 329, 359): on `A = 1 : Matrix (Fin 2) (Fin 2) ℝ`,
+(`arXiv:2203.04940v4`, `appendix-proofs.tex` lines 329, 359): on `A = 1 : Matrix (Fin 2) (Fin 2) ℝ`,
 `W = Matrix.diagonal ![1, 2]`, and `k = 1`, all `k + 1 = 2` columns of `A` are linearly independent
 (`0 < sparseMinEigSq A 2`), `0 < α_1 = 1 / 4`, and yet `pruningObj A W` is modular so
 `totalCurvature (pruningObj A W) 1 = 0 < 1 - 1 / 4`. -/
@@ -1473,7 +1473,7 @@ theorem counterexample_totalCurvature_lt_one_sub_alpha :
   refine ⟨by rw [hminA2]; norm_num, hα_eq, hAW_ratio, hcurv0, ?_⟩
   rw [hcurv0, hα_eq]; norm_num
 
-/-- Witness documenting the `‖z‖₂ ≤ 1` vs `‖z‖₂ = 1` domain typo in `arXiv:2203.04940v1`
+/-- Witness documenting the `‖z‖₂ ≤ 1` vs `‖z‖₂ = 1` domain typo in `arXiv:2203.04940v4`
 (`appendix-proofs.tex` lines 345, 358, 396, 398, 409): minimizing `‖matVecLin A z‖ ^ 2` over the
 unit ball `{z | ‖z‖ ≤ 1 ∧ z.l0Norm ≤ k + 1}` always gives `0` (attained at `z = 0`), whereas
 `sparseMinEigSq A (k + 1)` restricts to the unit sphere `‖z‖ = 1` and is strictly positive when

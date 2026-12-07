@@ -1,7 +1,9 @@
 # Sublinear Dynamic Interval Scheduling (on one or multiple machines) (`arXiv:2203.14310`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of Paweł Gawrychowski and Karol Pokorski,
-*Sublinear Dynamic Interval Scheduling (on one or multiple machines)* (`arXiv:2203.14310v1`), proving
+*Sublinear Dynamic Interval Scheduling (on one or multiple machines)* (`arXiv:2203.14310v2`), proving
 every theorem, proposition, lemma, corollary, and reduction in the compiled paper under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms.
 
@@ -18,7 +20,7 @@ concrete `O(|S|)`-query DP implementation (`linearQueryDwisImpl_satisfies_bound`
 - **Title**: *Sublinear Dynamic Interval Scheduling (on one or multiple machines)*
 - **Author(s)**: Paweł Gawrychowski, Karol Pokorski
 - **Copyright**: Copyright © 2022 Paweł Gawrychowski, Karol Pokorski (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.14310 (`arXiv:2203.14310v1`)
+- **Source**: https://arxiv.org/abs/2203.14310 (`arXiv:2203.14310v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -43,7 +45,7 @@ This formalization builds directly on `Mathlib` and `CslibFrontier`:
 All declarations live in `namespace Papers.arxiv_2203_14310` and are re-exported by
 [Papers/arxiv_2203_14310.lean](Papers/arxiv_2203_14310/).
 
-| Source item (`arXiv:2203.14310v1`, `main.tex`) | Lean 4 declaration(s) (`Papers.arxiv_2203_14310.*`) | Module |
+| Source item (`arXiv:2203.14310v2`, `main.tex`) | Lean 4 declaration(s) (`Papers.arxiv_2203_14310.*`) | Module |
 | :--- | :--- | :--- |
 | Theorem 1 (`main.tex:227-231`) | `combinedDisBound`, `theorem_combined` | `Combined.lean` |
 | Definition 2 (`LC`, `main.tex:246-251`) | `leftmostCompatible`, `leftmostCompatible_eq_some_iff` | `Defs.lean` |
@@ -105,7 +107,7 @@ The formalization comprises 49 submodules organized into six components:
 
 ## Formalization Notes
 
-During formalization of `arXiv:2203.14310v1`, three intermediate statements in the source preprint
+During formalization of `arXiv:2203.14310v2`, three intermediate statements in the source preprint
 required small, locally repairable adjustments so that every downstream theorem holds without
 change to the main complexity bounds. Each case is accompanied by a public, `sorry`-free
 counterexample theorem under standard Lean axioms and a verified repaired theorem used in the full

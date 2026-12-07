@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex Scott, Paul Seymour, "Polynomial
    bounds for chromatic number. V. Excluding a tree of radius two and a complete multipartite
-   graph", arXiv:2202.05557v1, https://arxiv.org/abs/2202.05557, DOI:
+   graph", arXiv:2202.05557v2, https://arxiv.org/abs/2202.05557, DOI:
    https://doi.org/10.1016/j.jctb.2023.10.004. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ public import Papers.arxiv_2202_05557.RamseyBound
 This module formalizes the inductive levels theorem and its symmetric
 specialization from Alex Scott and Paul Seymour, *Polynomial bounds for
 chromatic number. V. Excluding a tree of radius two and a complete multipartite graph*
-(`arXiv:2202.05557v1`, `main.tex`).
+(`arXiv:2202.05557v2`, `main.tex`).
 
 Given a finite simple graph `G` with `completeEquipartiteNum G (d + 1) < t` and a sufficiently
 large family of pairwise disjoint vertex finsets `L i` of large cardinality, the levels theorem

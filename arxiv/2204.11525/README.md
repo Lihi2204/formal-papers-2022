@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2204.11525`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Argyrios Deligkas, Michail Fasoulakis, and Evangelos Markakis, *"A Polynomial-Time Algorithm for 1/3-Approximate Nash Equilibria in Bimatrix Games"* (`arXiv:2204.11525v2`), proving every mathematical result and genuine multi-tape Turing-machine polynomial-time computability (`Turing.MultiTapeTM.ComputableInPolyTime`) strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

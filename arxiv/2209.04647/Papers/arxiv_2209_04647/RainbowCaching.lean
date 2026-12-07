@@ -15,30 +15,35 @@ public import Papers.arxiv_2209_04647.ExistingSchemes
 /-!
 # New Rainbow Schemes for Centralized Coded Caching
 
-This module formalizes Section V (`\label{rainbow}`) of Min Xu, Zixiang Xu, Gennian Ge, and
+This module formalizes Section V of Min Xu, Zixiang Xu, Gennian Ge, and
 Min-Qian Liu, *"A generic framework for coded caching and distributed computation schemes"*
 (`arXiv:2209.04647v1`), under standard Lean axioms:
 
 1. **Sumset rainbow coded caching scheme from only rainbow $3$-APs sets**
-   (Section V.A, Definition V.2 `\label{def:basicRainbow}`, Remark V.1, Claim 1 `\label{claim:s=t}`,
-   and Theorem V.1 `\label{thm:rainbow}`):
+   (Section V.A, Definition V.2, Remark V.1, Claim 1, and Theorem V.1):
    - Given $K = m$, a subset $A \subseteq [2m]$, and a coloring $\chi : \mathbb{N} \to \kappa$,
      `sumsetRainbowScheme m A χ` models the sumset $A_1 + A_2$ ($A_1 = A_2 = [m]$) with uncached
      subset $A$ and pair coloring $\Psi(x, y) = (x - y, \chi(x + y))$ (`sumsetRainbowColor χ`);
-   - **Claim 1 (`\label{claim:s=t}`, lines 473--486)**: for any two pairs $(x_s, y_s)$ and
+   - **Claim 1 (lines 473--486)**: for any two pairs $(x_s, y_s)$ and
      $(x_t, y_t)$ in the same color class of $\Psi$, $x_s + y_t \in A \iff (x_s, y_s) = (x_t, y_t)$
      (`claim_sum_mem_iff_eq`), which establishes `isRainbowColoring_sumsetRainbowScheme`;
-   - **Theorem V.1 (`\label{thm:rainbow}`, lines 458--489)**: each user caches at most
+   - **Theorem V.1 (lines 458--489)**: each user caches at most
      $2m - |A| \le (2m)^\alpha$ packets (`card_cachedPackets_sumsetRainbowScheme_le`), every user
      recovers every demanded packet by subtracting cached packets from the color-class XOR broadcast
      (`sumsetRainbowScheme_decode_packet`), and the number of active colors satisfies
      $|\Psi| \le (2m - 1) |\chi(A)| < (2m)^{1+\beta}$
      (`card_activeColors_sumsetRainbowScheme_le` and `sumsetRainbow_Theorem`).
 2. **Concrete $K = F = 4$ rainbow coded caching scheme**
-   (Section V.A, Example V.1 `\label{table:example}`, lines 492--524):
+   (Section V.A, Example V.1 / Table I, lines 492--524):
    - Verification of $\Theta$ on $[8]$ with uncolored $\{1, 5\}$ and 3 colors $a, b, c$ on
-     $A = \{2, 3, 4, 6, 7, 8\}$, all 16 entries of Table I (`example51_table`), `IsRainbowColoring`,
-     and scheme parameters $(K, F, M/N, |\Psi|) = (4, 4, 1/4, 6)$ (`example51_parameters`).
+     $A = \{2, 3, 4, 6, 7, 8\}$, explicit counterexample `example51_not_isOnlyRainbowAP` showing
+     $(A, \Theta)$ is **not** an only rainbow $3$-APs set (since $\{2, 4, 6\}$ and $\{4, 6, 8\}$
+     have colors $(a, c, c)$ and $(c, c, a)$), verification of the weaker distinct-endpoint
+     condition `example51_midpoint_rainbow` and `IsRainbowColoring`, all 16 entries of Table I
+     (`example51_table`), active color count $|\Psi| = 6$ (`example51_parameters`), normalized
+     rate $R = |\Psi|/F = 6/4 = 3/2$ (`example51_rate_eq`, correcting the unnormalized "$R = 6$"
+     on line 523), and full `CentralizedCachingScheme.IsCachingScheme` packaging
+     (`isCachingScheme_example51Scheme`).
 3. **Non-existence of $O(1)$-color only rainbow $3$-APs sets**
    (Section V.A, Theorem V.2, lines 527--529):
    - For any $0 < \alpha < 1$ and any constant color bound $B : \mathbb{N}$, there does not exist a
@@ -64,13 +69,19 @@ Min-Qian Liu, *"A generic framework for coded caching and distributed computatio
 - `Papers.«arxiv-2209.04647».card_cachedPackets_sumsetRainbowScheme_le`,
   `Papers.«arxiv-2209.04647».card_activeColors_sumsetRainbowScheme_le`,
   `Papers.«arxiv-2209.04647».sumsetRainbowScheme_decode_packet`,
+  `Papers.«arxiv-2209.04647».sumsetCentralizedCachingScheme`,
+  `Papers.«arxiv-2209.04647».isCachingScheme_sumsetRainbowScheme`,
   `Papers.«arxiv-2209.04647».sumsetRainbow_Theorem`
 - `Papers.«arxiv-2209.04647».example51Set`,
   `Papers.«arxiv-2209.04647».example51Theta`,
   `Papers.«arxiv-2209.04647».example51Scheme`,
-  `Papers.«arxiv-2209.04647».example51_table`,
+  `Papers.«arxiv-2209.04647».example51_not_isOnlyRainbowAP`,
+  `Papers.«arxiv-2209.04647».example51_midpoint_rainbow`,
   `Papers.«arxiv-2209.04647».isRainbowColoring_example51Scheme`,
-  `Papers.«arxiv-2209.04647».example51_parameters`
+  `Papers.«arxiv-2209.04647».example51_table`,
+  `Papers.«arxiv-2209.04647».example51_parameters`,
+  `Papers.«arxiv-2209.04647».example51_rate_eq`,
+  `Papers.«arxiv-2209.04647».isCachingScheme_example51Scheme`
 - `Papers.«arxiv-2209.04647».onlyRainbowThreeAP_rpow_sub_bound`,
   `Papers.«arxiv-2209.04647».not_exists_onlyRainbowThreeAP_const_colors`
 - `Papers.«arxiv-2209.04647».subsetUnionRainbowScheme`,
@@ -79,31 +90,35 @@ Min-Qian Liu, *"A generic framework for coded caching and distributed computatio
   `Papers.«arxiv-2209.04647».eq_demanded_packet_subsetUnionRainbowScheme`,
   `Papers.«arxiv-2209.04647».subsetUnionCentralizedCachingScheme`,
   `Papers.«arxiv-2209.04647».isCachingScheme_subsetUnionRainbowScheme`,
+  `Papers.«arxiv-2209.04647».isSubsetUnionProperColoring_const_zero_not_isRainbowColoring`,
   `Papers.«arxiv-2209.04647».exists_subsetUnionRainbowScheme_witness`
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2209.04647v1`):
-  - Definition V.2 (`\label{def:basicRainbow}`, lines 426--451) & Remark V.1 (lines 453--455):
-    `sumsetRainbowColor`, `sumsetRainbowScheme`.
-  - Claim 1 (`\label{claim:s=t}`, lines 473--486):
+  - Definition V.2 (lines 426--451) & Remark V.1 (lines 453--455):
+    `sumsetRainbowColor`, `sumsetRainbowScheme`, `sumsetCentralizedCachingScheme`.
+  - Claim 1 (lines 473--486):
     `claim_sum_mem_iff_eq`, `isRainbowColoring_sumsetRainbowScheme`.
-  - Theorem V.1 (`\label{thm:rainbow}`, lines 458--489):
+  - Theorem V.1 (lines 458--489):
     `card_cachedPackets_sumsetRainbowScheme_le`, `card_activeColors_sumsetRainbowScheme_le`,
-    `sumsetRainbowScheme_decode_packet`, `sumsetRainbow_Theorem`.
-  - Example V.1 (`\label{table:example}`, lines 492--524):
-    `example51Set`, `example51Theta`, `example51Scheme`, `example51_table`,
-    `isRainbowColoring_example51Scheme`, `example51_parameters`.
+    `sumsetRainbowScheme_decode_packet`, `isCachingScheme_sumsetRainbowScheme`,
+    `sumsetRainbow_Theorem`.
+  - Example V.1 / Table I (lines 492--524):
+    `example51Set`, `example51Theta`, `example51Scheme`, `example51_not_isOnlyRainbowAP`,
+    `example51_midpoint_rainbow`, `isRainbowColoring_example51Scheme`, `example51_table`,
+    `example51_parameters`, `example51_rate_eq`, `isCachingScheme_example51Scheme`.
   - Theorem V.2 (lines 527--529):
     `onlyRainbowThreeAP_rpow_sub_bound`, `not_exists_onlyRainbowThreeAP_const_colors`.
   - Section V.B (lines 538--581) & Theorem V.3 (lines 568--581):
     `subsetUnionRainbowScheme`, `IsSubsetUnionProperColoring`,
     `isRainbowColoring_subsetUnionRainbowScheme`,
     `eq_demanded_packet_subsetUnionRainbowScheme`,
-    `subsetUnionCentralizedCachingScheme`, `isCachingScheme_subsetUnionRainbowScheme`.
+    `subsetUnionCentralizedCachingScheme`, `isCachingScheme_subsetUnionRainbowScheme`,
+    `isSubsetUnionProperColoring_const_zero_not_isRainbowColoring`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_04647
 
@@ -118,8 +133,8 @@ local instance instFintypeMemFinset {α : Type*} (s : Finset α) : Fintype {x : 
 section SumsetRainbow
 
 /-- The pair coloring function `Ψ((x, y)) = (x - y, χ(x + y))` on `[m] × [m]` from
-**Definition V.2 (`\label{def:basicRainbow}`, lines 432--441)**. -/
-def sumsetRainbowColor {κ : Type*} (m : ℕ) (χ : ℕ → κ)
+**Definition V.2** (lines 432--441). -/
+@[expose] def sumsetRainbowColor {κ : Type*} (m : ℕ) (χ : ℕ → κ)
     (p : {x : ℕ // x ∈ Icc 1 m} × {y : ℕ // y ∈ Icc 1 m}) : ℤ × κ :=
   ((p.1.1 : ℤ) - (p.2.1 : ℤ), χ (p.1.1 + p.2.1))
 
@@ -128,7 +143,7 @@ lemma sumsetRainbowColor_apply {κ : Type*} (m : ℕ) (χ : ℕ → κ)
     (p : {x : ℕ // x ∈ Icc 1 m} × {y : ℕ // y ∈ Icc 1 m}) :
     sumsetRainbowColor m χ p = ((p.1.1 : ℤ) - (p.2.1 : ℤ), χ (p.1.1 + p.2.1)) := rfl
 
-/-- **Definition V.2 (`\label{def:basicRainbow}`, lines 426--451)**:
+/-- **Definition V.2 (lines 426--451)**:
 The sumset rainbow coded caching scheme on `𝒜 = A₁ = [m]`, `ℬ = A₂ = [m]`, with addition operation
 `x + y`, colored set `A ⊆ [2m]` (so pairs with `x + y ∉ A` are uncolored and cached by user `x`),
 and coloring `Ψ = sumsetRainbowColor m χ`. -/
@@ -141,7 +156,7 @@ def sumsetRainbowScheme {κ : Type*} (m : ℕ) (A : Finset ℕ) (χ : ℕ → κ
   coloredSet := A
   pairColor := sumsetRainbowColor m χ
 
-/-- **Claim 1 (`\label{claim:s=t}`, lines 473--486)** under the midpoint-endpoint rainbow property
+/-- **Claim 1 (lines 473--486)** under the midpoint-endpoint rainbow property
 (and in particular for any only rainbow $3$-APs set `(A, χ)`):
 If `(x_s, y_s)` and `(x_t, y_t)` are in the same color class of `sumsetRainbowScheme m A χ`
 (so `x_s + y_s ∈ A`, `x_t + y_t ∈ A`, and `Ψ(x_s, y_s) = Ψ(x_t, y_t)`), then
@@ -167,7 +182,7 @@ theorem claim_sum_mem_iff_eq_of_midpoint {κ : Type*} {m : ℕ} {A : Finset ℕ}
     exact hne (Prod.ext (Subtype.ext hx) (Subtype.ext hy))
   exact hmid hs hst ht hap hsum_ne hchi
 
-/-- **Claim 1 (`\label{claim:s=t}`, lines 473--486)**:
+/-- **Claim 1 (lines 473--486)**:
 For any only rainbow $3$-APs set `A ⊆ [2m]` colored by `χ` and any two pairs
 `p_s = (x_s, y_s)` and `p_t = (x_t, y_t)` in the same color class of `Ψ`,
 `x_s + y_t ∈ A ↔ p_s = p_t`. -/
@@ -250,6 +265,32 @@ theorem card_activeColors_sumsetRainbowScheme_le {κ : Type*} [DecidableEq κ] {
     _ = (Icc (1 - (m : ℤ)) ((m : ℤ) - 1)).card * (A.image χ).card := card_product _ _
     _ = (2 * m - 1) * (A.image χ).card := by rw [hcard_icc]
 
+/-- Direct color-class XOR decoding under `IsRainbowColoring`: in `sumsetRainbowScheme m A χ`,
+for any demand vector `d`, any file library `W` over an additive commutative group `V`, and any
+user `x` and uncached packet `y` (`x + y ∈ A`), the demanded packet `W (d x) y` is recovered from
+the color-class broadcast `colorPacket d W (Ψ(x, y))` by subtracting the cached packets
+`W (d p.1) p.2` for `p ∈ (colorClass (Ψ(x, y))).erase (x, y)`. -/
+theorem sumsetRainbowScheme_decode_packet_of_isRainbowColoring {κ : Type*} [DecidableEq κ]
+    {ι V : Type*} [AddCommGroup V] {m : ℕ} {A : Finset ℕ} {χ : ℕ → κ}
+    (hG : (sumsetRainbowScheme m A χ).IsRainbowColoring)
+    (d : {x : ℕ // x ∈ Icc 1 m} → ι) (W : ι → {y : ℕ // y ∈ Icc 1 m} → V)
+    (x : {x : ℕ // x ∈ Icc 1 m}) (y : {y : ℕ // y ∈ Icc 1 m})
+    (hxy : x.1 + y.1 ∈ A) :
+    let G := sumsetRainbowScheme m A χ
+    let c := sumsetRainbowColor m χ (x, y)
+    c ∈ G.activeColors ∧
+      (∀ p ∈ (G.colorClass c).erase (x, y), p.2 ∈ G.cachedPackets x) ∧
+      W (d x) y =
+        G.colorPacket d W c - ∑ p ∈ (G.colorClass c).erase (x, y), W (d p.1) p.2 := by
+  dsimp
+  have hmem_unc : (x, y) ∈ (sumsetRainbowScheme m A χ).uncachedPairs :=
+    ((sumsetRainbowScheme m A χ).mem_uncachedPairs_iff (x, y)).mpr hxy
+  have hact : sumsetRainbowColor m χ (x, y) ∈ (sumsetRainbowScheme m A χ).activeColors := by
+    rw [GeneralizedRainbowScheme.activeColors_def]
+    exact mem_image_of_mem _ hmem_unc
+  rcases (sumsetRainbowScheme m A χ).colorPacket_eq_add_cached_sum hG d W hxy with ⟨hsum, hcached⟩
+  exact ⟨hact, hcached, eq_sub_of_add_eq hsum.symm⟩
+
 /-- **Direct color-class XOR decoding (Proof of Theorem V.1, lines 464--487)**:
 In `sumsetRainbowScheme m A χ`, for any demand vector `d`, any file library `W` over an additive
 commutative group `V`, and any user `x` and uncached packet `y` (`x + y ∈ A`), the demanded packet
@@ -267,26 +308,199 @@ theorem sumsetRainbowScheme_decode_packet {κ : Type*} [DecidableEq κ] {ι V : 
     c ∈ G.activeColors ∧
       (∀ p ∈ (G.colorClass c).erase (x, y), p.2 ∈ G.cachedPackets x) ∧
       W (d x) y =
-        G.colorPacket d W c - ∑ p ∈ (G.colorClass c).erase (x, y), W (d p.1) p.2 := by
-  dsimp
-  have hG : (sumsetRainbowScheme m A χ).IsRainbowColoring :=
-    isRainbowColoring_sumsetRainbowScheme hA
-  have hmem_unc : (x, y) ∈ (sumsetRainbowScheme m A χ).uncachedPairs :=
-    ((sumsetRainbowScheme m A χ).mem_uncachedPairs_iff (x, y)).mpr hxy
-  have hact : sumsetRainbowColor m χ (x, y) ∈ (sumsetRainbowScheme m A χ).activeColors := by
-    rw [GeneralizedRainbowScheme.activeColors_def]
-    exact mem_image_of_mem _ hmem_unc
-  rcases (sumsetRainbowScheme m A χ).colorPacket_eq_add_cached_sum hG d W hxy with ⟨hsum, hcached⟩
-  exact ⟨hact, hcached, eq_sub_of_add_eq hsum.symm⟩
+        G.colorPacket d W c - ∑ p ∈ (G.colorClass c).erase (x, y), W (d p.1) p.2 :=
+  sumsetRainbowScheme_decode_packet_of_isRainbowColoring
+    (isRainbowColoring_sumsetRainbowScheme hA) d W x y hxy
 
-/-- **Theorem V.1 (`\label{thm:rainbow}`, lines 458--489)**:
+/-- **Centralized coded caching wrapper for Definition V.2 and Theorem V.1 (`main.tex:426--489`)**:
+packages `sumsetRainbowScheme m A χ` (`K = F = m`, `S = |Ψ| = activeColors.card`) as a
+`CentralizedCachingScheme m N m (sumsetRainbowScheme m A χ).activeColors.card V` over any additive
+commutative group `V`, broadcasting each active color-class XOR sum `W_c` directly
+(Remark V.1, line 454) and decoding via explicit cache subtraction. -/
+noncomputable def sumsetCentralizedCachingScheme {κ V : Type*} [DecidableEq κ] [AddCommGroup V]
+    (m N : ℕ) (A : Finset ℕ) (χ : ℕ → κ) :
+    CentralizedCachingScheme m N m (sumsetRainbowScheme m A χ).activeColors.card V where
+  packetUsers y _i := Finset.univ.filter (fun x : Fin m ↦ (x.1 + 1) + (y.1 + 1) ∉ A)
+  broadcast d W k :=
+    let G := sumsetRainbowScheme m A χ
+    let c := (G.activeColors.equivFin.symm k).1
+    let d' : {x : ℕ // x ∈ Icc 1 m} → Fin N := fun x ↦
+      d ⟨x.1 - 1, by have hx := mem_Icc.mp x.2; omega⟩
+    let W' : Fin N → {y : ℕ // y ∈ Icc 1 m} → V := fun i y ↦
+      W i ⟨y.1 - 1, by have hy := mem_Icc.mp y.2; omega⟩
+    G.colorPacket d' W' c
+  decode u d cached X p :=
+    let G := sumsetRainbowScheme m A χ
+    if _hu : u ∈ Finset.univ.filter (fun x : Fin m ↦ (x.1 + 1) + (p.1 + 1) ∉ A) then
+      cached p (d u) (by simpa using _hu)
+    else
+      let u' : {x : ℕ // x ∈ Icc 1 m} := ⟨u.1 + 1, mem_Icc.mpr ⟨by omega, by omega⟩⟩
+      let p' : {y : ℕ // y ∈ Icc 1 m} := ⟨p.1 + 1, mem_Icc.mpr ⟨by omega, by omega⟩⟩
+      let c := sumsetRainbowColor m χ (u', p')
+      if hc : c ∈ G.activeColors then
+        let k := G.activeColors.equivFin ⟨c, hc⟩
+        let d' : {x : ℕ // x ∈ Icc 1 m} → Fin N := fun x ↦
+          d ⟨x.1 - 1, by have hx := mem_Icc.mp x.2; omega⟩
+        X k - ∑ q ∈ (G.colorClass c).erase (u', p'),
+          let qy : Fin m := ⟨q.2.1 - 1, by have hq := mem_Icc.mp q.2.2; omega⟩
+          if hq : u ∈ Finset.univ.filter (fun x : Fin m ↦ (x.1 + 1) + (qy.1 + 1) ∉ A) then
+            cached qy (d' q.1) hq
+          else 0
+      else 0
+
+private lemma sumsetCentralizedCachingScheme_decode_of_isRainbowColoring
+    {κ V : Type*} [DecidableEq κ] [AddCommGroup V]
+    {m N : ℕ} {A : Finset ℕ} {χ : ℕ → κ}
+    (hG : (sumsetRainbowScheme m A χ).IsRainbowColoring)
+    (d : Fin m → Fin N) (W : Fin N → Fin m → V) (u p : Fin m) :
+    (sumsetCentralizedCachingScheme (V := V) m N A χ).decode u d
+      (fun p' i' _ ↦ W i' p') ((sumsetCentralizedCachingScheme (V := V) m N A χ).broadcast d W) p =
+      W (d u) p := by
+  let G := sumsetRainbowScheme m A χ
+  let u' : {x : ℕ // x ∈ Icc 1 m} := ⟨u.1 + 1, mem_Icc.mpr ⟨by omega, by omega⟩⟩
+  let p' : {y : ℕ // y ∈ Icc 1 m} := ⟨p.1 + 1, mem_Icc.mpr ⟨by omega, by omega⟩⟩
+  let d' : {x : ℕ // x ∈ Icc 1 m} → Fin N := fun x ↦
+    d ⟨x.1 - 1, by have hx := mem_Icc.mp x.2; omega⟩
+  let W' : Fin N → {y : ℕ // y ∈ Icc 1 m} → V := fun i y ↦
+    W i ⟨y.1 - 1, by have hy := mem_Icc.mp y.2; omega⟩
+  by_cases hu : u ∈ Finset.univ.filter (fun x : Fin m ↦ (x.1 + 1) + (p.1 + 1) ∉ A)
+  · dsimp [sumsetCentralizedCachingScheme]
+    split_ifs
+    rfl
+  · have hxy : (u.1 + 1) + (p.1 + 1) ∈ A := by
+      by_contra hnot
+      exact hu (mem_filter.mpr ⟨mem_univ u, hnot⟩)
+    rcases sumsetRainbowScheme_decode_packet_of_isRainbowColoring hG d' W' u' p' hxy with
+      ⟨hc, hcached, hdec⟩
+    change (if _hu : u ∈ Finset.univ.filter (fun x : Fin m ↦ (x.1 + 1) + (p.1 + 1) ∉ A) then
+        W (d u) p
+      else if hc' : sumsetRainbowColor m χ (u', p') ∈ G.activeColors then
+        G.colorPacket d' W' (G.activeColors.equivFin.symm
+          (G.activeColors.equivFin ⟨sumsetRainbowColor m χ (u', p'), hc'⟩)).1 -
+          ∑ q ∈ (G.colorClass (sumsetRainbowColor m χ (u', p'))).erase (u', p'),
+            let qy : Fin m := ⟨q.2.1 - 1, by have hq := mem_Icc.mp q.2.2; omega⟩
+            if _hq : u ∈ Finset.univ.filter (fun x : Fin m ↦ (x.1 + 1) + (qy.1 + 1) ∉ A) then
+              W (d' q.1) qy
+            else 0
+      else 0) = W (d u) p
+    split_ifs
+    have hsymm :
+        G.activeColors.equivFin.symm
+          (G.activeColors.equivFin ⟨sumsetRainbowColor m χ (u', p'), hc⟩) =
+          ⟨sumsetRainbowColor m χ (u', p'), hc⟩ :=
+      G.activeColors.equivFin.symm_apply_apply _
+    have hbroad_eq :
+        G.colorPacket d' W' (G.activeColors.equivFin.symm
+          (G.activeColors.equivFin ⟨sumsetRainbowColor m χ (u', p'), hc⟩)).1 =
+          G.colorPacket d' W' (sumsetRainbowColor m χ (u', p')) := by
+      rw [hsymm]
+    have hsum_eq :
+        (∑ q ∈ (G.colorClass (sumsetRainbowColor m χ (u', p'))).erase (u', p'),
+          let qy : Fin m := ⟨q.2.1 - 1, by have hq := mem_Icc.mp q.2.2; omega⟩
+          if _hq : u ∈ Finset.univ.filter (fun x : Fin m ↦ (x.1 + 1) + (qy.1 + 1) ∉ A) then
+            W (d' q.1) qy
+          else 0) =
+          ∑ q ∈ (G.colorClass (sumsetRainbowColor m χ (u', p'))).erase (u', p'),
+            W' (d' q.1) q.2 := by
+      refine sum_congr rfl (fun q hq ↦ ?_)
+      have hqc := hcached q hq
+      rw [GeneralizedRainbowScheme.mem_cachedPackets_iff] at hqc
+      have hq2 := mem_Icc.mp q.2.2
+      have hsub : q.2.1 - 1 + 1 = q.2.1 := by omega
+      have hfilt : u ∈ Finset.univ.filter
+          (fun x : Fin m ↦ (x.1 + 1) + (q.2.1 - 1 + 1) ∉ A) := by
+        refine mem_filter.mpr ⟨mem_univ u, ?_⟩
+        rw [hsub]
+        exact hqc
+      dsimp only
+      split_ifs with h3
+      · rfl
+      · exact False.elim (h3 hfilt)
+    rw [hbroad_eq, hsum_eq, ← hdec]
+    have hu_eq : (⟨u'.1 - 1, by have := mem_Icc.mp u'.2; omega⟩ : Fin m) = u :=
+      Fin.ext rfl
+    have hp_eq : (⟨p'.1 - 1, by have := mem_Icc.mp p'.2; omega⟩ : Fin m) = p :=
+      Fin.ext rfl
+    simp only [W', d', hu_eq, hp_eq]
+
+private lemma sumsetCentralizedCachingScheme_card_userCachedPackets
+    {κ V : Type*} [DecidableEq κ] [AddCommGroup V]
+    (m N : ℕ) (A : Finset ℕ) (χ : ℕ → κ) (u : Fin m) :
+    ((sumsetCentralizedCachingScheme (V := V) m N A χ).userCachedPackets u).card =
+      ((sumsetRainbowScheme m A χ).cachedPackets
+        ⟨u.1 + 1, mem_Icc.mpr ⟨by omega, by omega⟩⟩).card * N := by
+  let G := sumsetRainbowScheme m A χ
+  have hprod :
+      (sumsetCentralizedCachingScheme (V := V) m N A χ).userCachedPackets u =
+        (Finset.univ.filter (fun y : Fin m ↦ (u.1 + 1) + (y.1 + 1) ∉ A)) ×ˢ
+          (Finset.univ : Finset (Fin N)) := by
+    ext ⟨y, i⟩
+    rw [CentralizedCachingScheme.mem_userCachedPackets_iff, mem_product]
+    change u ∈ Finset.univ.filter (fun x : Fin m ↦ (x.1 + 1) + (y.1 + 1) ∉ A) ↔
+      y ∈ Finset.univ.filter (fun y : Fin m ↦ (u.1 + 1) + (y.1 + 1) ∉ A) ∧
+        i ∈ (Finset.univ : Finset (Fin N))
+    simp
+  rw [hprod, card_product, card_univ, Fintype.card_fin]
+  congr 1
+  refine card_bij (fun y _ ↦ ⟨y.1 + 1, mem_Icc.mpr ⟨by omega, by omega⟩⟩) ?_ ?_ ?_
+  · intro y hy
+    rw [mem_filter] at hy
+    rw [GeneralizedRainbowScheme.mem_cachedPackets_iff]
+    exact hy.2
+  · intro y₁ _ y₂ _ hEq
+    exact Fin.ext (by have := congrArg Subtype.val hEq; dsimp at this; omega)
+  · intro y hy
+    rw [GeneralizedRainbowScheme.mem_cachedPackets_iff] at hy
+    have hy_icc := mem_Icc.mp y.2
+    refine ⟨⟨y.1 - 1, by omega⟩, mem_filter.mpr ⟨mem_univ _, ?_⟩, ?_⟩
+    · change (u.1 + 1) + (y.1 - 1 + 1) ∉ A
+      have hsub : y.1 - 1 + 1 = y.1 := by omega
+      rw [hsub]
+      exact hy
+    · exact Subtype.ext (by dsimp; omega)
+
+/-- **Theorem V.1 (lines 458--489) as `CentralizedCachingScheme.IsCachingScheme`**:
+for `1 ≤ m`, any `(α, β)`-only rainbow $3$-APs set `A ⊆ Icc 1 (2 * m)` colored by `χ`, any
+library size `N`, and any cache size `M` satisfying `(2 * m)^α * N ≤ M * m`,
+`sumsetCentralizedCachingScheme m N A χ` is an `(R = |Ψ| / m, K = m, M, N, F = m)` centralized
+coded caching scheme. -/
+theorem isCachingScheme_sumsetRainbowScheme {κ V : Type*} [DecidableEq κ] [AddCommGroup V]
+    {m : ℕ} {α β : ℝ} {A : Finset ℕ} {χ : ℕ → κ}
+    (hA : IsAlphaBetaOnlyRainbowThreeAPSet (2 * m) α β A χ) (N : ℕ) {M : ℝ}
+    (hM : ((2 * m : ℕ) : ℝ) ^ α * (N : ℝ) ≤ M * (m : ℝ)) :
+    (sumsetCentralizedCachingScheme (V := V) m N A χ).IsCachingScheme
+      (((sumsetRainbowScheme m A χ).activeColors.card : ℝ) / (m : ℝ)) M := by
+  rcases hA with ⟨hor, hcardA, _⟩
+  let G := sumsetRainbowScheme m A χ
+  refine ⟨?_, ?_, le_rfl⟩
+  · intro u
+    let u' : {x : ℕ // x ∈ Icc 1 m} := ⟨u.1 + 1, mem_Icc.mpr ⟨by omega, by omega⟩⟩
+    have hcard_eq := sumsetCentralizedCachingScheme_card_userCachedPackets (V := V) m N A χ u
+    have hle_nat := card_cachedPackets_sumsetRainbowScheme_le hor.1 χ u'
+    have hA_le : A.card ≤ 2 * m := by
+      have := card_le_card hor.1
+      simpa using this
+    have hle_r : ((G.cachedPackets u').card : ℝ) ≤ ((2 * m : ℕ) : ℝ) - (A.card : ℝ) := by
+      rw [← Nat.cast_sub hA_le]
+      exact_mod_cast hle_nat
+    have hpow_le : ((G.cachedPackets u').card : ℝ) ≤ ((2 * m : ℕ) : ℝ) ^ α := by linarith
+    have hN_nn : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg N
+    rw [hcard_eq, Nat.cast_mul]
+    exact (mul_le_mul_of_nonneg_right hpow_le hN_nn).trans hM
+  · exact sumsetCentralizedCachingScheme_decode_of_isRainbowColoring
+      (isRainbowColoring_sumsetRainbowScheme hor)
+
+/-- **Theorem V.1 (lines 458--489)**:
 For `1 ≤ m` and any `(α, β)`-only rainbow $3$-APs set `A ⊆ Icc 1 (2 * m)` colored by `χ`:
 1. `sumsetRainbowScheme m A χ` satisfies `IsRainbowColoring`;
 2. every user `x ∈ Icc 1 m` caches at most `(2 * m)^α` packets per file;
-3. the number of active colors `|Ψ|` is strictly less than `(2 * m)^(1 + β)`; and
+3. the number of active colors `|Ψ|` is strictly less than `(2 * m)^(1 + β)`;
 4. for any demand vector `d` and library `W` over an additive commutative group `V`, every user `x`
    recovers every uncached demanded packet `W (d x) y` from the color-class broadcast
-   `colorPacket d W (Ψ(x, y))` and user `x`'s local cache. -/
+   `colorPacket d W (Ψ(x, y))` and user `x`'s local cache; and
+5. for every additive commutative group `V`, library size `N`, and cache size `M` satisfying
+   `(2 * m)^α * N ≤ M * m`, `sumsetCentralizedCachingScheme m N A χ` is an
+   `(R = |Ψ| / m, K = m, M, N, F = m)` centralized coded caching scheme (`IsCachingScheme`). -/
 theorem sumsetRainbow_Theorem {κ : Type*} [DecidableEq κ] {m : ℕ} (hm : 1 ≤ m)
     {α β : ℝ} {A : Finset ℕ} {χ : ℕ → κ}
     (hA : IsAlphaBetaOnlyRainbowThreeAPSet (2 * m) α β A χ) :
@@ -294,16 +508,21 @@ theorem sumsetRainbow_Theorem {κ : Type*} [DecidableEq κ] {m : ℕ} (hm : 1 �
     G.IsRainbowColoring ∧
       (∀ x : {x : ℕ // x ∈ Icc 1 m}, ((G.cachedPackets x).card : ℝ) ≤ ((2 * m : ℕ) : ℝ) ^ α) ∧
       (G.activeColors.card : ℝ) < ((2 * m : ℕ) : ℝ) ^ (1 + β) ∧
-      ∀ {ι V : Type*} [AddCommGroup V]
+      (∀ {ι V : Type*} [AddCommGroup V]
         (d : {x : ℕ // x ∈ Icc 1 m} → ι) (W : ι → {y : ℕ // y ∈ Icc 1 m} → V)
         (x : {x : ℕ // x ∈ Icc 1 m}) (y : {y : ℕ // y ∈ Icc 1 m}),
         x.1 + y.1 ∈ A →
           W (d x) y =
             G.colorPacket d W (sumsetRainbowColor m χ (x, y)) -
-              ∑ p ∈ (G.colorClass (sumsetRainbowColor m χ (x, y))).erase (x, y), W (d p.1) p.2 := by
+              ∑ p ∈ (G.colorClass (sumsetRainbowColor m χ (x, y))).erase (x, y), W (d p.1) p.2) ∧
+      ∀ {V : Type*} [AddCommGroup V] (N : ℕ) (M : ℝ),
+        ((2 * m : ℕ) : ℝ) ^ α * (N : ℝ) ≤ M * (m : ℝ) →
+          (sumsetCentralizedCachingScheme (V := V) m N A χ).IsCachingScheme
+            ((G.activeColors.card : ℝ) / (m : ℝ)) M := by
   dsimp
+  have hA_copy := hA
   rcases hA with ⟨hor, hcardA, hcolA⟩
-  refine ⟨isRainbowColoring_sumsetRainbowScheme hor, ?_, ?_, ?_⟩
+  refine ⟨isRainbowColoring_sumsetRainbowScheme hor, ?_, ?_, ?_, ?_⟩
   · intro x
     have hle_nat := card_cachedPackets_sumsetRainbowScheme_le hor.1 χ x
     have hA_le : A.card ≤ 2 * m := by
@@ -336,6 +555,8 @@ theorem sumsetRainbow_Theorem {κ : Type*} [DecidableEq κ] {m : ℕ} (hm : 1 �
     linarith
   · intro ι V _ d W x y hxy
     exact (sumsetRainbowScheme_decode_packet hor d W x y hxy).2.2
+  · intro V _ N M hM
+    exact isCachingScheme_sumsetRainbowScheme hA_copy N hM
 
 end SumsetRainbow
 
@@ -354,8 +575,7 @@ def example51Theta (x : ℕ) : Fin 3 :=
   else if x = 3 ∨ x = 7 then 1
   else 2
 
-/-- The concrete $K = F = 4$ sumset rainbow scheme of Example V.1 (`\label{table:example}`,
-lines 492--524). -/
+/-- The concrete $K = F = 4$ sumset rainbow scheme of Example V.1 (lines 492--524). -/
 def example51Scheme :
     GeneralizedRainbowScheme
       {x : ℕ // x ∈ Icc 1 4}
@@ -363,8 +583,27 @@ def example51Scheme :
       ℕ (ℤ × Fin 3) :=
   sumsetRainbowScheme 4 example51Set example51Theta
 
+/-- Source discrepancy witness for Example V.1 (lines 497--503): `(example51Set, example51Theta)`
+is **not** an only rainbow $3$-APs set (`¬ IsOnlyRainbowAP 8 3 example51Set example51Theta`),
+because `{2, 4, 6} = arithProg 2 2 3 ⊆ example51Set` (and similarly `{4, 6, 8}`) receives colors
+`(a, c, c)` under `example51Theta` with `example51Theta 4 = example51Theta 6 = 2`. -/
+theorem example51_not_isOnlyRainbowAP :
+    ¬ IsOnlyRainbowAP 8 3 example51Set example51Theta := by
+  intro h
+  have hQ_mem : arithProg 2 2 3 ∈ arithProgs 8 3 := by
+    rw [mem_arithProgs]
+    exact ⟨by omega, 2, 2, by omega, by omega, by omega, rfl⟩
+  have hQ_sub : arithProg 2 2 3 ⊆ example51Set := by decide
+  have hinj := h.2 (arithProg 2 2 3) hQ_mem hQ_sub
+  have h4 : (4 : ℕ) ∈ (arithProg 2 2 3 : Set ℕ) := by decide
+  have h6 : (6 : ℕ) ∈ (arithProg 2 2 3 : Set ℕ) := by decide
+  have hcol : example51Theta 4 = example51Theta 6 := by decide
+  exact (by decide : (4 : ℕ) ≠ 6) (hinj h4 h6 hcol)
+
 /-- In Example V.1, every 3-AP in `example51Set` has distinct endpoint colors (since every
-monochromatic pair `{2, 8}`, `{3, 7}`, `{4, 6}` has midpoint `5 ∉ example51Set`). -/
+monochromatic pair `{2, 8}`, `{3, 7}`, `{4, 6}` has midpoint `5 ∉ example51Set`). This weaker
+endpoint-distinctness property suffices for `claim_sum_mem_iff_eq_of_midpoint` and
+`IsRainbowColoring`, compensating for `example51_not_isOnlyRainbowAP`. -/
 theorem example51_midpoint_rainbow :
     ∀ u ∈ example51Set, ∀ v ∈ example51Set, ∀ w ∈ example51Set,
       u + w = 2 * v → u ≠ w → example51Theta u ≠ example51Theta w := by
@@ -378,7 +617,7 @@ theorem isRainbowColoring_example51Scheme :
   exact hne ((claim_sum_mem_iff_eq_of_midpoint
     (fun u v w hu hv hw ↦ example51_midpoint_rainbow u hu v hv w hw) hs ht hcol).mp hst)
 
-/-- Verification of all 16 entries of **Table I (`\label{table:example}`, lines 506--522)**:
+/-- Verification of all 16 entries of **Table I (lines 506--522)**:
 - the 4 uncolored (cached) pairs `(x, y)` with `x + y = 5 ∉ example51Set` are
   `(1, 4), (2, 3), (3, 2), (4, 1)`;
 - the 12 colored pairs partition into the 6 color classes
@@ -394,13 +633,51 @@ theorem example51_table :
 
 /-- Verification of the scheme parameters `(K, F, M/N, |Ψ|) = (4, 4, 1/4, 6)` of Example V.1
 (line 523): 4 users, 4 packets per file, each user caches 1 of the 4 packets (`M/N = 1/4`), and
-there are 6 active colors in `Ψ`. -/
+there are 6 active colors in `Ψ` (giving normalized rate `R = |Ψ| / F = 6 / 4 = 3 / 2`; line 523
+writes the unnormalized color count `6` as `R`). -/
 theorem example51_parameters :
     (Icc 1 4 : Finset ℕ).card = 4 ∧
       (∀ x : {x : ℕ // x ∈ (Icc 1 4 : Finset ℕ)}, (example51Scheme.cachedPackets x).card = 1) ∧
       (∀ x : {x : ℕ // x ∈ (Icc 1 4 : Finset ℕ)}, (example51Scheme.uncachedPackets x).card = 3) ∧
       example51Scheme.activeColors.card = 6 := by
   decide
+
+/-- Normalized transmission rate of Example V.1 (correcting `R = 6` in `main.tex:523`):
+with `S = |Ψ| = 6` active colors and `F = 4` packets per file, the rate is `R = 6 / 4 = 3 / 2`. -/
+theorem example51_rate_eq {V : Type*} [AddCommGroup V] (N : ℕ) :
+    (sumsetCentralizedCachingScheme (V := V) 4 N example51Set example51Theta).rate = 3 / 2 := by
+  rw [CentralizedCachingScheme.rate_def]
+  have hcard : (sumsetRainbowScheme 4 example51Set example51Theta).activeColors.card = 6 :=
+    example51_parameters.2.2.2
+  rw [hcard]
+  norm_num
+
+/-- **Example V.1 (`main.tex:492--524`) as `CentralizedCachingScheme.IsCachingScheme`**:
+for any additive commutative group `V`, library size `N`, and cache size `M` with `N ≤ 4 * M`
+(i.e., `M / N ≥ 1 / 4`), `sumsetCentralizedCachingScheme 4 N example51Set example51Theta` is a valid
+`(R = 3 / 2, K = 4, M, N, F = 4)` centralized coded caching scheme. -/
+theorem isCachingScheme_example51Scheme {V : Type*} [AddCommGroup V]
+    (N : ℕ) {M : ℝ} (hM : (N : ℝ) ≤ M * 4) :
+    (sumsetCentralizedCachingScheme (V := V) 4 N example51Set example51Theta).IsCachingScheme
+      (3 / 2) M := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro u
+    have hcard_eq :=
+      sumsetCentralizedCachingScheme_card_userCachedPackets (V := V) 4 N
+        example51Set example51Theta u
+    let u' : {x : ℕ // x ∈ (Icc 1 4 : Finset ℕ)} := ⟨u.1 + 1, mem_Icc.mpr ⟨by omega, by omega⟩⟩
+    have hcached : (example51Scheme.cachedPackets u').card = 1 :=
+      example51_parameters.2.1 u'
+    change ((sumsetCentralizedCachingScheme (V := V) 4 N
+      example51Set example51Theta).userCachedPackets u).card = _ at hcard_eq
+    rw [hcard_eq]
+    have h1 : ((sumsetRainbowScheme 4 example51Set example51Theta).cachedPackets u').card = 1 :=
+      hcached
+    rw [h1, one_mul]
+    exact hM
+  · exact sumsetCentralizedCachingScheme_decode_of_isRainbowColoring
+      isRainbowColoring_example51Scheme
+  · exact (example51_rate_eq (V := V) N).le
 
 /-! ### 3. Non-Existence of $O(1)$-Color Only Rainbow $3$-APs Sets (Theorem V.2) -/
 
@@ -729,6 +1006,64 @@ theorem isCachingScheme_subsetUnionRainbowScheme {κ R : Type*} [Fintype κ] [De
       exact hloc ⟨u.1 + 1, mem_Icc.mpr ⟨by omega, by omega⟩⟩
     exact G.eq_demanded_packet_of_mdsBroadcast_eq hG hP d hloc_u
       (fun i' p' hp' ↦ hspec.1 p' i' (mem_filter.mpr ⟨mem_univ u, hp'⟩)) hspec.2 p
+
+/-- Sharpness of `1 ≤ t` in **Section V.B (`main.tex:538--548`)** and **Theorem V.3
+(`main.tex:568--581`)**: when `t = 0` and `2 ≤ n`, with `ℬ = {∅}` and `Ĉ = binom([n], 1)`, the
+constant coloring `fun _ ↦ (0 : Fin 1)` satisfies `IsSubsetUnionProperColoring Ĉ`, yet
+`subsetUnionRainbowScheme n ℬ Ĉ` fails `IsRainbowColoring`. -/
+theorem isSubsetUnionProperColoring_const_zero_not_isRainbowColoring {n : ℕ} (hn : 2 ≤ n) :
+    let ℬ : Finset (Finset ℕ) := {∅}
+    let Ĉ : Finset (Finset ℕ) := nSubsets n 1
+    ℬ ⊆ nSubsets n 0 ∧ Ĉ ⊆ nSubsets n 1 ∧
+      IsSubsetUnionProperColoring Ĉ (fun _ ↦ (0 : Fin 1)) ∧
+      ¬ (subsetUnionRainbowScheme n ℬ Ĉ (fun _ ↦ (0 : Fin 1))).IsRainbowColoring := by
+  intro ℬ Ĉ
+  have hℬ : ℬ ⊆ nSubsets n 0 := by
+    intro S hS
+    rw [mem_singleton] at hS
+    subst hS
+    simp [nSubsets_def]
+  have hĈ : Ĉ ⊆ nSubsets n 1 := Subset.rfl
+  refine ⟨hℬ, hĈ, ⟨?_, ?_⟩, ?_⟩
+  · intro C₁ C₂ hC₁ hC₂ hne ⟨x, hx⟩
+    rw [mem_nSubsets_iff] at hC₁ hC₂
+    rw [mem_inter] at hx
+    rw [card_eq_one] at hC₁ hC₂
+    rcases hC₁.2 with ⟨a, rfl⟩
+    rcases hC₂.2 with ⟨b, rfl⟩
+    simp only [mem_singleton] at hx
+    exact False.elim (hne (by rw [← hx.1, ← hx.2]))
+  · intro C₁ C₂ C₃ hC₁ hC₂ hC₃ h12 _ h13 hsub
+    rw [mem_nSubsets_iff] at hC₁ hC₂ hC₃
+    rw [card_eq_one] at hC₁ hC₂ hC₃
+    rcases hC₁.2 with ⟨a, rfl⟩
+    rcases hC₂.2 with ⟨b, rfl⟩
+    rcases hC₃.2 with ⟨c, rfl⟩
+    have ha : a ∈ ({b} : Finset ℕ) ∪ {c} := hsub (mem_singleton_self a)
+    simp only [mem_union, mem_singleton] at ha
+    rcases ha with rfl | rfl
+    · exact False.elim (h12 rfl)
+    · exact False.elim (h13 rfl)
+  · intro hrain
+    let a₁ : {a : ℕ // a ∈ Icc 1 n} := ⟨1, mem_Icc.mpr ⟨by omega, by omega⟩⟩
+    let a₂ : {a : ℕ // a ∈ Icc 1 n} := ⟨2, mem_Icc.mpr ⟨by omega, by omega⟩⟩
+    let B : {B : Finset ℕ // B ∈ ℬ} := ⟨∅, mem_singleton_self _⟩
+    have h₁ : (subsetUnionRainbowScheme n ℬ Ĉ (fun _ ↦ (0 : Fin 1))).op a₁ B ∈
+        (subsetUnionRainbowScheme n ℬ Ĉ (fun _ ↦ (0 : Fin 1))).coloredSet := by
+      change ({1} : Finset ℕ) ∈ nSubsets n 1
+      rw [mem_nSubsets_iff]
+      exact ⟨singleton_subset_iff.mpr (mem_Icc.mpr ⟨by omega, by omega⟩), card_singleton 1⟩
+    have h₂ : (subsetUnionRainbowScheme n ℬ Ĉ (fun _ ↦ (0 : Fin 1))).op a₂ B ∈
+        (subsetUnionRainbowScheme n ℬ Ĉ (fun _ ↦ (0 : Fin 1))).coloredSet := by
+      change ({2} : Finset ℕ) ∈ nSubsets n 1
+      rw [mem_nSubsets_iff]
+      exact ⟨singleton_subset_iff.mpr (mem_Icc.mpr ⟨by omega, by omega⟩), card_singleton 2⟩
+    have hne : (a₁, B) ≠ (a₂, B) := by
+      intro hEq
+      have : a₁.1 = a₂.1 := congrArg (fun p ↦ p.1.1) hEq
+      dsimp [a₁, a₂] at this
+      omega
+    exact hrain (p₁ := (a₁, B)) (p₂ := (a₂, B)) h₁ h₂ rfl hne h₁
 
 /-- Non-degenerate joint-hypothesis witness for **Theorem V.3** (`n = 5`, `t = 2`,
 `ℬ = {{1, 2}, {1, 3}}` with `F = 2`, `Ĉ = {{1, 2, 3}, {1, 2, 4}, {1, 3, 4}}`, `κ = Fin 3`, `m = 3`,

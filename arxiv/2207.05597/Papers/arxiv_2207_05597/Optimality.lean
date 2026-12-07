@@ -35,8 +35,8 @@ Gay–Moré–Sorensen necessary and sufficient global optimality characterizati
 
 ## Source correspondence
 
-- `TRS_Solving_0711.tex` (`arXiv:2207.05597`):
-  - `\label{le:global}`: `isTrsGlobalMin_iff_existsUnique_kkt`.
+- `TRS_Solving_0711.tex` (`arXiv:2207.05597v1`):
+  - Lemma 2.1 (lines 198–201): `isTrsGlobalMin_iff_existsUnique_kkt`.
   - Section 2.1: `easyCase_imp_gt_neg_minEig`.
 
 ## Formalization Notes
@@ -44,7 +44,7 @@ Gay–Moré–Sorensen necessary and sufficient global optimality characterizati
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped Matrix.Norms.L2Operator Topology

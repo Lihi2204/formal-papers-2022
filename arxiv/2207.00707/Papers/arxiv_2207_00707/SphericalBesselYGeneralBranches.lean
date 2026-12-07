@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David R. Stoutemyer, "Inverse spherical
    Bessel functions generalize Lambert W and solve similar equations containing trigonometric or
-   hyperbolic subexpressions or their inverses", arXiv:2207.00707 (v1),
+   hyperbolic subexpressions or their inverses", arXiv:2207.00707 (v4),
    https://arxiv.org/abs/2207.00707. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Topology.Order.IntermediateValue
 General-`n` construction of the canonical infsupum abscissas `ynInfsupumAbscissa n m` (`m : ℤ`)
 and maximally monotonic branch intervals `ynBranchInterval n b` (`b : ℤ`) for the real spherical
 Bessel functions `y_n(x)` of all orders `n : ℕ` (Section 2 and Proposition 1 of
-`arXiv:2207.00707v1`):
+`arXiv:2207.00707v4`):
 
 1. **Analytic numerator functions and isolated critical points**: `yNumFun n x` and
    `yDerivNumFun n x` satisfy `yNumFun n x = x ^ (n + 1) * y_n(x)` and

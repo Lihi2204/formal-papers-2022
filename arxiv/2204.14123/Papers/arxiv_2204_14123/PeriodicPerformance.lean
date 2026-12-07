@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongdong Liu, Bin Li, Zizhan Zheng, Y.
    Thomas Hou, Bo Ji, "Towards Optimal Tradeoff Between Data Freshness and Update Cost in
-   Information-update Systems", arXiv:2204.14123 (v1), https://arxiv.org/abs/2204.14123, DOI:
+   Information-update Systems", arXiv:2204.14123 (v2), https://arxiv.org/abs/2204.14123, DOI:
    https://doi.org/10.1109/JIOT.2023.3234872. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Geometric.Basic
 # Periodic Update Policy and Long-Term Average Expected Cost
 
 This module formalizes the periodic baseline update policy $\pi_{\mathrm{per}}(d)$ from
-Section VII (`sec:simulation`, `main.tex:929-930`) of `arXiv:2204.14123v1`, including its online
+Section VII (`sec:simulation`, `main.tex:929-930`) of `arXiv:2204.14123v2`, including its online
 property, non-reactivity, deterministic sample-path Age-of-Information and update-count formulas,
 and exact long-term average expected cost under $\mathrm{Bernoulli}(\lambda)$ arrivals. All results
 are proved under standard Lean axioms.

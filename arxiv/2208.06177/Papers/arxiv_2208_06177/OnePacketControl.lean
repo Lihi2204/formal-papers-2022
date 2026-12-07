@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Moltafet, Markus Leinonen, Marian
    Codreanu, Roy D. Yates, "Status Update Control and Analysis under Two-Way Delay",
-   arXiv:2208.06177 (v1), https://arxiv.org/abs/2208.06177. Original paper copyright (c) 2022
+   arXiv:2208.06177 (v2), https://arxiv.org/abs/2208.06177. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,7 +15,7 @@ public import Papers.arxiv_2208_06177.Defs
 /-!
 # Section IV-A: 1-Packet Status Update Control MDP and Relative Value Iteration
 
-Formalizes Section IV-A (`\label{sec_1P_control}`) of `arXiv:2208.06177v1` under standard Lean
+Formalizes Section IV-A (`\label{sec_1P_control}`) of `arXiv:2208.06177v2` under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`): state space `OnePacketState barΔ`, kernel
 `onePacketKernel` (Eqs. 9a–9c), admissible policies `\Pi_{1-Packet}` and Eq. (10)/(11) equivalence
 (`onePacketAvgAoI_eq_limsup_cost`), weak accessibility (Lemma 1), Bellman optimality

@@ -20,11 +20,11 @@ public import Papers.arxiv_2206_00887.BiAdmissibleSaks
 
 This module formalizes the six canonical families of Saks spaces in Remarks 3.13, 3.19, and 3.24
 of Karsten Kruse and Christian Seifert, *A note on the Lumer--Phillips theorem for bi-continuous
-semigroups* (`arXiv:2206.00887v1`, `lumer_phillips-rev01.tex`, lines
+semigroups* (`arXiv:2206.00887v2`, `lumer_phillips-rev01.tex`, lines
 680–772, 915–945, 1050–1072), using only standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
-## Source correspondence (`arXiv:2206.00887v1`)
+## Source correspondence (`arXiv:2206.00887v2`)
 
 * Remark 3.13 (`rem:complete_saks`), parts (a)–(e) and sharp compact-metric repair of (f):
   `remark3_13_a_complete_saks`, `remark3_13_a_locallyCompact_c0`, `remark3_13_a_nat_mackey`,

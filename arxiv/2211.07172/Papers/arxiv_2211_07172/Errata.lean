@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 # Formalization Notes Counterexamples and Joint Non-Vacuity Witnesses
 
 Formalizes under standard Lean axioms genuine-carrier counterexamples and repaired identities for
-all discrepancies in `README.md#formalization-notes` (`arXiv:2211.07172v1`, `JournalSC.tex`:
+all discrepancies in `README.md#formalization-notes` (`arXiv:2211.07172v2`, `JournalSC.tex`:
 Proposition 1 `pro:1` lines 426–465, `eq:localMMSE` line 535, Theorem 1 `th:disStepDis` lines
 564–589, Theorem 2 `th:grEqui`, `eq:Disulrx3`–`eq:bsbflocal` lines 716–734, Theorem 3 `th:disGsud`
 lines 753–774), plus a `B = 2, G = 2, K = 4, M = 2, N = 2` joint non-vacuity witness.

@@ -1,11 +1,13 @@
 # Formalization of *Only Tails Matter: Average-Case Universality and Robustness in the Convex Regime*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Only Tails Matter: Average-Case Universality and Robustness in the Convex Regime*
 - **Author(s)**: Leonardo Cunha, Gauthier Gidel, Fabian Pedregosa, Damien Scieur, Courtney Paquette
 - **Copyright**: Copyright © 2022 Leonardo Cunha, Gauthier Gidel, Fabian Pedregosa, Damien Scieur, Courtney Paquette (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.09901 (`arXiv:2206.09901v1`); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2206.09901 (`arXiv:2206.09901v2`); arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -13,7 +15,7 @@
 ## Summary & Scope
 
 This directory contains a complete, `sorry`-free Lean 4 formalization of every mathematical
-definition, algorithm, lemma, proposition, theorem, and proof in `arXiv:2206.09901v1`
+definition, algorithm, lemma, proposition, theorem, and proof in `arXiv:2206.09901v2`
 (`2022-06-20`), constructed from `main.tex` (with `preamble.tex`;
 orphan `ICML/example_paper.tex` excluded). All theorems in `Papers/arxiv_2206_09901/` live
 strictly inside `namespace Papers.arxiv_2206_09901` and are verified under **standard Lean axioms**
@@ -21,7 +23,7 @@ strictly inside `namespace Papers.arxiv_2206_09901` and are verified under **sta
 
 Experimental plots and empirical benchmarks (`Section 5` and `Appendix D` figures in `.source/final_imgs/`
 and `.source/new_imgs/`) are outside the mathematical theorem scope and are not formalized as
-synthetic data wrappers. Where compiled `arXiv:2206.09901v1` claims contain missing
+synthetic data wrappers. Where compiled `arXiv:2206.09901v2` claims contain missing
 factors, inverted substitutions, sign/index typos, missing boundary terms, or strict asymptotic
 equivalences (`∼`) that fail under Standing Assumption 4.1, those discrepancies are repaired in the
 main theorems and witnessed by compiling counterexamples documented in
@@ -113,7 +115,7 @@ Lean axioms in `PaperLib.Analysis.OrthogonalPolynomials.JacobiAsymptotics`:
 ## Formalization Notes
 
 This document records mathematical discrepancies found in the compiled LaTeX source
-`main.tex` (`arXiv:2206.09901v1`, *Only Tails Matter:
+`main.tex` (`arXiv:2206.09901v2`, *Only Tails Matter:
 Average-Case Universality and Robustness in the Convex Regime*, Leonardo Cunha, Gauthier
 Gidel, Fabian Pedregosa, Damien Scieur, Courtney Paquette, 2022-06-20) under the paper's
 standing assumptions, together with the verified Lean 4 repairs and compiling counterexamples
@@ -121,7 +123,7 @@ under standard Lean axioms.
 
 ### 1. Missing dimension factor $d$ in Theorem 2.5 (`thm: metrics`, `main.tex:350–358, 700–726`)
 
-- **Compiled statement (`arXiv:2206.09901v1`)**: Under
+- **Compiled statement (`arXiv:2206.09901v2`)**: Under
   $\mathbb{E}[(\mathbf{x}_0 - \mathbf{x}^\star)(\mathbf{x}_0 - \mathbf{x}^\star)^\top] = R^2 I_d$
   and the normalized empirical spectral distribution
   $\mu_H = \frac{1}{d}\sum_{i=1}^d \delta_{\lambda_i}$, $\mu = \mathbb{E}_H[\mu_H]$, Theorem 2.5
@@ -151,7 +153,7 @@ under standard Lean axioms.
 
 ### 2. Omitted reciprocal in Lemma B.1 (`lemma: to residual`, `main.tex:757–771`)
 
-- **Compiled statement (`arXiv:2206.09901v1`)**: Line 769 writes
+- **Compiled statement (`arXiv:2206.09901v2`)**: Line 769 writes
   $\delta_t = (\alpha_t + \gamma_t \delta_{t-1})$ ($\delta_0 = 0$) instead of
   $\delta_t = (\alpha_t + \gamma_t \delta_{t-1})^{-1}$, matching Algorithm 1 (line 429).
 - **Lean repair and counterexample**:
@@ -162,7 +164,7 @@ under standard Lean axioms.
 
 ### 3. Inverted affine substitution in Lemma B.2 (`jacobi recurrence`, `main.tex:773–801`)
 
-- **Compiled statement (`arXiv:2206.09901v1`)**: Lemma B.2 assumes $P_t(a\lambda + b) = \tilde{P}_t(\lambda)$
+- **Compiled statement (`arXiv:2206.09901v2`)**: Lemma B.2 assumes $P_t(a\lambda + b) = \tilde{P}_t(\lambda)$
   and asserts $\alpha'_t = \alpha_t + b\beta_t$, $\beta'_t = a\beta_t$, $\gamma'_t = \gamma_t$.
   Lines 798–801 also invert the notation $\alpha_t, \beta_t$ relative to line 760 and use $n$ in
   place of $t$.
@@ -180,7 +182,7 @@ under standard Lean axioms.
 
 ### 4. Typo and loop-index shift in Algorithm 1 (`algo: chebyshev`, `main.tex:414–435`)
 
-- **Compiled statement (`arXiv:2206.09901v1`)**: In the numerator of $a_t$ (line 423),
+- **Compiled statement (`arXiv:2206.09901v2`)**: In the numerator of $a_t$ (line 423),
   the final term inside the parentheses is written $2t^2 + 2$ instead of $2t^2 + 2t$. In
   addition, running the loop `t = 1, ..., T` evaluates the degree-$(t-1)$ ($k = t - 1$) coefficient
   formulas at index `t`, leaving step $t = 1$ using the $k = 1$ coefficients; conversely, the
@@ -197,7 +199,7 @@ under standard Lean axioms.
 
 ### 5. Sign and index typos in Laguerre formulas (`main.tex:807–809, 1066–1078`)
 
-- **Compiled statement (`arXiv:2206.09901v1`)**: Line 808 writes
+- **Compiled statement (`arXiv:2206.09901v2`)**: Line 808 writes
   $+\frac{t+\alpha-1}{t} L_{t-2}^\alpha(\lambda)$ instead of
   $-\frac{t+\alpha-1}{t} L_{t-2}^\alpha(\lambda)$ in the Laguerre three-term recurrence. In
   Appendix C, line 1068 writes $\sum_{k=0}^T L_t^\alpha(x) = L_t^{\alpha+1}(x)$ instead of
@@ -210,7 +212,7 @@ under standard Lean axioms.
 
 ### 6. Exponent/boundary typos and `Θ` vs `∼` in Theorem 4.1 (`thm: jacobirates`, `main.tex:465–484, 831–845`)
 
-- **Compiled statement (`arXiv:2206.09901v1`)**:
+- **Compiled statement (`arXiv:2206.09901v2`)**:
   1. In the double-critical case $\alpha = \tau + 1/2 \land \beta = \xi + l + 1/2$, lines 471 and 478
      write $t^{-2(\xi+2)\log t}$ and $t^{-2(\xi+3)\log t}$ (with $\log t$ inside the exponent)
      instead of $t^{-2(\xi+2)} \log t$ and $t^{-2(\xi+3)} \log t$ (cf. line 839).
@@ -238,7 +240,7 @@ under standard Lean axioms.
 
 ### 7. Unconstrained $\alpha < -1/2$ boundary in Proposition 4.3 (`main.tex:552–572, 936–971`)
 
-- **Compiled statement (`arXiv:2206.09901v1`)**: Proposition 4.3 defines $e_3$ (and $v(\alpha,\beta,l)$
+- **Compiled statement (`arXiv:2206.09901v2`)**: Proposition 4.3 defines $e_3$ (and $v(\alpha,\beta,l)$
   at line 942) with first branch $2(\alpha - \beta)$ whenever $\alpha > \beta - l$ (and
   $e_4 = 2(\alpha - \beta)$ for $\alpha > \beta - 2$). Line 553 also writes $\|\nabla f(\mathbf{x}_t) - f(\mathbf{x}^\star)\|$
   where $\|\nabla f(\mathbf{x}_t)\|^2$ (with initial factor $\|\mathbf{x}_0 - \mathbf{x}^\star\|^2$,
@@ -262,7 +264,7 @@ under standard Lean axioms.
 
 ### 8. `Θ` vs `∼` in Theorem 4.4 (`the: neste rates`, `main.tex:579–594, 974–1038`)
 
-- **Compiled statement (`arXiv:2206.09901v1`)**: Theorem 4.4 states strict asymptotic
+- **Compiled statement (`arXiv:2206.09901v2`)**: Theorem 4.4 states strict asymptotic
   equivalence $\mathbb{E}[f(\mathbf{x}_t) - f(\mathbf{x}^\star)] \sim C'_{1,\nu} \cdot \mathrm{rate}(t)$
   and $\mathbb{E}[\|\nabla f(\mathbf{x}_t)\|^2] \sim C'_{2,\nu} t^{-(\xi + 9/2)}$ under
   Standing Assumption 4.1 (`HasEdgeConcentration L τ ξ ν`).
@@ -280,7 +282,7 @@ under standard Lean axioms.
 
 ### 9. Standing Assumption 4.1 domain and regularity (`main.tex:452–454, 885–905`)
 
-- **Compiled statement (`arXiv:2206.09901v1`)**: The unnumbered Assumption at `main.tex:452–454`
+- **Compiled statement (`arXiv:2206.09901v2`)**: The unnumbered Assumption at `main.tex:452–454`
   asks for a probability distribution $\nu_{\tau,\xi}$ supported in $(0, L]$ with
   $\nu'_{\tau,\xi}(x) > 0$ for $x \in [0, L]$, $d\nu_{\tau,\xi} = \Theta(\lambda^\xi)$ near $0$,
   and $d\nu_{\tau,\xi} = \Theta((L - \lambda)^\tau)$ near $L$.
@@ -293,7 +295,7 @@ under standard Lean axioms.
 
 ### 10. Degree bound and FOM correspondence in Proposition 2.2 (`main.tex:278, 306–312`)
 
-- **Compiled statement (`arXiv:2206.09901v1`)**: Proposition 2.2 states that for iterates $\mathbf{x}_t$
+- **Compiled statement (`arXiv:2206.09901v2`)**: Proposition 2.2 states that for iterates $\mathbf{x}_t$
   generated by a first-order method there exists a residual polynomial $P_t$ of degree $t$ with
   $\mathbf{x}_t - \mathbf{x}^\star = P_t(H)(\mathbf{x}_0 - \mathbf{x}^\star)$, and line 278 describes a one-to-one
   correspondence between residual polynomials and first-order methods.

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sam Armon, "A proof of the $\frac{n!}{2}$
-   conjecture for hook shapes", arXiv:2203.15146 (v1), https://arxiv.org/abs/2203.15146.
+   conjecture for hook shapes", arXiv:2203.15146 (v2), https://arxiv.org/abs/2203.15146.
    Original paper copyright (c) 2022 Sam Armon, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -51,22 +51,21 @@ row and column inversion multiplicity identities over arbitrary linearly ordered
 
 ## Source correspondence
 
-* Section 4 (`\sec:n-fact`, lines 356–478 of `half-n-fact-hooks-short.tex`, `arXiv:2203.15146v1`):
+* Section 4 (lines 356–478 of `half-n-fact-hooks-short.tex`, `arXiv:2203.15146v2`):
   $\mathcal{W}$, $\mathcal{A}_u$, $\mathsf{arm}_u$, Example 4.1 (`armMap_example`), $\mathcal{L}_v$,
   $\mathsf{leg}_v$, and Example 4.2 (`legMap_example`).
-* Section 4, proof of Theorem  (lines 539–575, `\eqref{eq:row-invs}` and
-  `\eqref{eq:col-invs}`): per-element row and column inversion multiplicity preservation
-  (`wordRowInvCount_armMap_eq_cons`, `wordColInvCount_cons_legMap_eq`).
+* Section 4, proof of Theorem 4.2 (lines 539–575, Equations (2) and (3)): per-element row and column
+  inversion multiplicity preservation (`wordRowInvCount_armMap_eq_cons`,
+  `wordColInvCount_cons_legMap_eq`).
 
 ## Formalization Notes
 
-None. Equations `\eqref{eq:row-invs}` and `\eqref{eq:col-invs}` write set-builder notation while the
-immediately following proof (lines 550–574) establishes and uses exact per-element multiplicity
-equality so all $y_r$ and $x_d$ exponents agree; both multiplicity and support-set equalities are
-proved below.
+Equations (2) and (3) of Theorem 4.2 write set-builder notation while the immediately following
+proof (lines 550–574) establishes and uses exact per-element multiplicity equality so all $y_r$ and
+$x_d$ exponents agree; both multiplicity and support-set equalities are proved below.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_15146
 
@@ -143,7 +142,7 @@ section Domains
 variable {α : Type*} [LinearOrder α]
 
 /-- Domain predicate $\mathcal{A}_u$: words avoiding $u$ that are nonempty and end with $> u$. -/
-def IsArmWord (u : α) (w : List α) : Prop := u ∉ w ∧ ∃ hw : w ≠ [], u < w.getLast hw
+@[expose] def IsArmWord (u : α) (w : List α) : Prop := u ∉ w ∧ ∃ hw : w ≠ [], u < w.getLast hw
 
 /-- Unfolding equation for `IsArmWord`. -/
 theorem isArmWord_def (u : α) (w : List α) :
@@ -170,7 +169,7 @@ theorem IsArmWord.of_suffix {u : α} {s w : List α} (hw : IsArmWord u w) (hs : 
   rcases hsuff with ⟨pref, rfl⟩; exact getLast_append_right hs hw.ne_nil ▸ hw.lt_getLast
 
 /-- Domain predicate $\mathcal{L}_v$: words avoiding $v$ that are nonempty and start with $< v$. -/
-def IsLegWord (v : α) (w : List α) : Prop := v ∉ w ∧ ∃ hw : w ≠ [], w.head hw < v
+@[expose] def IsLegWord (v : α) (w : List α) : Prop := v ∉ w ∧ ∃ hw : w ≠ [], w.head hw < v
 
 /-- Unfolding equation for `IsLegWord`. -/
 theorem isLegWord_def (v : α) (w : List α) :
@@ -205,14 +204,14 @@ theorem isLegWord_iff_isArmWord_reverse_orderDual {v : α} {w : List α} :
 /-- Set $\mathcal{A}_u \subseteq \mathcal{W}$ of natural-number arm words for pivot $u$. -/
 def armWordSet (u : ℕ) : Set (List ℕ) := {w | IsArmWord u w}
 /-- Unfolding equation for `armWordSet`. -/
-theorem armWordSet_def (u : ℕ) : armWordSet u = {w | IsArmWord u w} := rfl
+theorem armWordSet_def (u : ℕ) : armWordSet u = {w | IsArmWord u w} := by rfl
 @[simp, grind =] theorem mem_armWordSet_iff {u : ℕ} {w : List ℕ} :
     w ∈ armWordSet u ↔ IsArmWord u w := Iff.rfl
 
 /-- Set $\mathcal{L}_v \subseteq \mathcal{W}$ of natural-number leg words for pivot $v$. -/
 def legWordSet (v : ℕ) : Set (List ℕ) := {w | IsLegWord v w}
 /-- Unfolding equation for `legWordSet`. -/
-theorem legWordSet_def (v : ℕ) : legWordSet v = {w | IsLegWord v w} := rfl
+theorem legWordSet_def (v : ℕ) : legWordSet v = {w | IsLegWord v w} := by rfl
 @[simp, grind =] theorem mem_legWordSet_iff {v : ℕ} {w : List ℕ} :
     w ∈ legWordSet v ↔ IsLegWord v w := Iff.rfl
 
@@ -236,7 +235,7 @@ def firstGt (u : α) (w : List α) (hw : IsArmWord u w) : α :=
   (w.filter (u < ·)).head (filter_gt_ne_nil_of_isArmWord hw)
 /-- Unfolding equation for `firstGt`. -/
 theorem firstGt_def (u : α) (w : List α) (hw : IsArmWord u w) :
-    firstGt u w hw = (w.filter (u < ·)).head (filter_gt_ne_nil_of_isArmWord hw) := rfl
+    firstGt u w hw = (w.filter (u < ·)).head (filter_gt_ne_nil_of_isArmWord hw) := by rfl
 /-- `firstGt u w hw` is strictly greater than $u$. -/
 theorem u_lt_firstGt {u : α} {w : List α} (hw : IsArmWord u w) : u < firstGt u w hw :=
   of_decide_eq_true (List.mem_filter.mp (List.head_mem (filter_gt_ne_nil_of_isArmWord hw))).2
@@ -257,7 +256,7 @@ def lastLt (v : α) (w : List α) (hw : IsLegWord v w) : α :=
   (w.filter (· < v)).getLast (filter_lt_ne_nil_of_isLegWord hw)
 /-- Unfolding equation for `lastLt`. -/
 theorem lastLt_def (v : α) (w : List α) (hw : IsLegWord v w) :
-    lastLt v w hw = (w.filter (· < v)).getLast (filter_lt_ne_nil_of_isLegWord hw) := rfl
+    lastLt v w hw = (w.filter (· < v)).getLast (filter_lt_ne_nil_of_isLegWord hw) := by rfl
 /-- `lastLt v w hw` is strictly less than $v$. -/
 theorem lastLt_lt {v : α} {w : List α} (hw : IsLegWord v w) : lastLt v w hw < v :=
   of_decide_eq_true (List.mem_filter.mp (List.getLast_mem (filter_lt_ne_nil_of_isLegWord hw))).2
@@ -270,7 +269,7 @@ section ArmMap
 variable {α : Type*} [LinearOrder α]
 
 /-- Fuel-indexed structural recursion underlying `armMap`. -/
-def armMapFuel (u : α) : ℕ → List α → List α
+@[expose] def armMapFuel (u : α) : ℕ → List α → List α
   | 0, _ => []
   | _ + 1, [] => []
   | fuel + 1, x :: xs =>
@@ -299,9 +298,9 @@ private theorem armMapFuel_eq (u : α) : ∀ {f₁ f₂ : ℕ} {w : List α},
 
 /-- Foata-like arm rearrangement map $\mathsf{arm}_u$: leaves leading entries $\ge u$ fixed, and
 within each maximal active block moves the leftmost entry $\ge u$ to the front of the block. -/
-def armMap (u : α) (w : List α) : List α := armMapFuel u w.length w
+@[expose] def armMap (u : α) (w : List α) : List α := armMapFuel u w.length w
 
-@[simp, grind =] theorem armMap_nil (u : α) : armMap u [] = [] := rfl
+@[simp, grind =] theorem armMap_nil (u : α) : armMap u [] = [] := by rfl
 
 private theorem armMap_cons (u x : α) (xs : List α) :
     armMap u (x :: xs) = if x < u then
@@ -539,7 +538,7 @@ theorem u_lt_head_armMap {u : α} {w : List α} (hw : IsArmWord u w)
   rw [head_armMap hw hne]; exact u_lt_firstGt hw
 
 /-- Vertical-bar index predicate for $\mathsf{arm}_u$. -/
-def isArmBarIndex (u : α) (w : List α) (b : ℕ) : Prop :=
+@[expose] def isArmBarIndex (u : α) (w : List α) (b : ℕ) : Prop :=
   ∃ hb : b < w.length, w[b] < u ∧ (b = 0 ∨ ∃ _ : 0 < b, u < w[b - 1])
 
 /-- Block-level shuffle moving the leftmost entry $> u$ in an active block $B$ to the front. -/
@@ -710,7 +709,7 @@ section LegMap
 variable {α : Type*} [LinearOrder α]
 
 /-- Fuel-indexed structural recursion underlying `legMap`. -/
-def legMapFuel (v : α) : ℕ → List α → List α
+@[expose] def legMapFuel (v : α) : ℕ → List α → List α
   | 0, _ => []
   | _ + 1, [] => []
   | fuel + 1, x :: xs =>
@@ -747,9 +746,9 @@ private theorem legMapFuel_eq (v : α) : ∀ {f₁ f₂ : ℕ} {w : List α},
           ((legRest_length_le v x xs).trans h₂)]
 
 /-- Foata-like leg rearrangement map $\mathsf{leg}_v$. -/
-def legMap (v : α) (w : List α) : List α := legMapFuel v w.length w
+@[expose] def legMap (v : α) (w : List α) : List α := legMapFuel v w.length w
 
-@[simp, grind =] theorem legMap_nil (v : α) : legMap v [] = [] := rfl
+@[simp, grind =] theorem legMap_nil (v : α) : legMap v [] = [] := by rfl
 
 private theorem legMap_cons (v x : α) (xs : List α) :
     legMap v (x :: xs) =
@@ -1002,7 +1001,7 @@ theorem getLast_legMap_lt {v : α} {w : List α} (hw : IsLegWord v w)
   rw [getLast_legMap hw hne]; exact lastLt_lt hw
 
 /-- Vertical-bar index predicate for $\mathsf{leg}_v$. -/
-def isLegBarIndex (v : α) (w : List α) (c : ℕ) : Prop :=
+@[expose] def isLegBarIndex (v : α) (w : List α) (c : ℕ) : Prop :=
   ∃ hc : c < w.length, v < w[c] ∧ (c + 1 = w.length ∨ ∃ hc1 : c + 1 < w.length, w[c + 1] < v)
 
 /-- Block-level shuffle moving the rightmost entry $< v$ in an active block $B$ to the end. -/
@@ -1088,7 +1087,7 @@ section Inversions
 variable {α : Type*} [LinearOrder α]
 
 /-- Row inversions of $w$: pairs $(t, r)$ with $t > r$ and $t$ to the left of $r$ in $w$. -/
-def wordRowInv (w : List α) : Finset (α × α) :=
+@[expose] def wordRowInv (w : List α) : Finset (α × α) :=
   ((Finset.univ : Finset (Fin w.length × Fin w.length)).filter
     (fun p ↦ p.1 < p.2 ∧ w[p.2.1] < w[p.1.1])).image (fun p ↦ (w[p.1.1], w[p.2.1]))
 
@@ -1133,7 +1132,7 @@ def wordRowInvCount (w : List α) (r : α) : ℕ := ((wordRowInv w).filter (fun 
 
 /-- Unfolding equation for `wordRowInvCount`. -/
 theorem wordRowInvCount_def (w : List α) (r : α) :
-    wordRowInvCount w r = ((wordRowInv w).filter (fun p ↦ p.2 = r)).card := rfl
+    wordRowInvCount w r = ((wordRowInv w).filter (fun p ↦ p.2 = r)).card := by rfl
 
 @[simp] theorem wordRowInvCount_nil (r : α) : wordRowInvCount ([] : List α) r = 0 := by
   simp [wordRowInvCount]
@@ -1304,7 +1303,7 @@ theorem wordRowInv_rightSupport_armMap_eq_cons {u : α} {w : List α} (hnodup : 
   rw [hpos_iff, hpos_iff, wordRowInvCount_armMap_eq_cons hnodup hw r]
 
 /-- Column inversions of $w$ (read bottom-to-top): pairs $(d, c)$ with $d > c$ and $d$ above $c$. -/
-def wordColInv (w : List α) : Finset (α × α) :=
+@[expose] def wordColInv (w : List α) : Finset (α × α) :=
   ((Finset.univ : Finset (Fin w.length × Fin w.length)).filter
     (fun p ↦ p.1 < p.2 ∧ w[p.1.1] < w[p.2.1])).image (fun p ↦ (w[p.2.1], w[p.1.1]))
 /-- Unfolding equation for `wordColInv`. -/
@@ -1337,7 +1336,7 @@ theorem mem_wordColInv_iff_orderDual {w : List α} {d c : α} :
 def wordColInvCount (w : List α) (d : α) : ℕ := ((wordColInv w).filter (fun p ↦ p.1 = d)).card
 /-- Unfolding equation for `wordColInvCount`. -/
 theorem wordColInvCount_def (w : List α) (d : α) :
-    wordColInvCount w d = ((wordColInv w).filter (fun p ↦ p.1 = d)).card := rfl
+    wordColInvCount w d = ((wordColInv w).filter (fun p ↦ p.1 = d)).card := by rfl
 
 /-- Order-dual identity expressing `wordColInvCount` in terms of `wordRowInvCount`. -/
 theorem wordColInvCount_eq_wordRowInvCount_orderDual (w : List α) (d : α) :

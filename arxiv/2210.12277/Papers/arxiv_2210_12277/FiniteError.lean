@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haoyu Jiang, Jason Xu, "The Stochastic
-   Proximal Distance Algorithm", arXiv:2210.12277 (v1), https://arxiv.org/abs/2210.12277.
+   Proximal Distance Algorithm", arXiv:2210.12277 (v4), https://arxiv.org/abs/2210.12277.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,12 +19,12 @@ public import Papers.arxiv_2210_12277.Convergence
 import Mathlib.Data.Finset.Powerset
 
 /-!
-# Finite-Sample Parameter and Objective Error Bounds (`arXiv:2210.12277v1`)
+# Finite-Sample Parameter and Objective Error Bounds (`arXiv:2210.12277v4`)
 
 Non-asymptotic parameter-error and objective-gap bounds (Theorems `\ref{finite_para}` and
 `\ref{finite_F}`), asymptotic convergence rate regimes (Table `\ref{cov_rates}`), and
 without-replacement mini-batch transfer properties (Algorithm `\ref{stoalgo}`) for
-*The Stochastic Proximal Distance Algorithm* (`arXiv:2210.12277v1`).
+*The Stochastic Proximal Distance Algorithm* (`arXiv:2210.12277v4`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ without-replacement mini-batch transfer properties (Algorithm `\ref{stoalgo}`) f
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2210.12277v1`):
+Read against `main.tex` (`arXiv:2210.12277v4`):
 
 * Theorem `\ref{finite_para}` (lines 278–287, proof lines 753–872): `finiteParaConstM`,
   `finiteParaConstA`, `expected_proj_dist_sq_contraction_le`, `expected_proj_dist_sq_bound`.

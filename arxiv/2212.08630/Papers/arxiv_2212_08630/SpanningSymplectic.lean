@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edward Pearce-Crump, "Brauer's Group
-   Equivariant Neural Networks", arXiv:2212.08630 (v1), https://arxiv.org/abs/2212.08630.
+   Equivariant Neural Networks", arXiv:2212.08630 (v2), https://arxiv.org/abs/2212.08630.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Algebra.MvPolynomial.Rename
 
 Formalization of all symplectic-group ($Sp(2m)$) results from Section 6 (Theorem 6.7), Appendix
 B.2 (Theorem B.2), and Appendix C.2 (Theorem C.2) of Edward Pearce-Crump, *"Brauer's Group
-Equivariant Neural Networks"* (`arXiv:2212.08630v1`), unconditionally under standard Lean axioms.
+Equivariant Neural Networks"* (`arXiv:2212.08630v2`), unconditionally under standard Lean axioms.
 
 ## Main declarations
 

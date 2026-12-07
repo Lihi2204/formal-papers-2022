@@ -1,8 +1,10 @@
 # Systematic Review of Newton-Schulz Iterations with Unified Factorizations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
-> Alexander Stotsky, *Systematic Review of Newton-Schulz Iterations with Unified Factorizations: Integration in the Richardson Method and Application to Robust Failure Detection in Electrical Networks*, `arXiv:2208.04068 (2022-08-08)`, <https://arxiv.org/abs/2208.04068>.
+> Alexander Stotsky, *Systematic Review of Newton-Schulz Iterations with Unified Factorizations: Integration in the Richardson Method and Application to Robust Failure Detection in Electrical Networks*, `arXiv:2208.04068v1 (2022-08-08)`, <https://arxiv.org/abs/2208.04068>.
 
 ## Formalization Notes
 

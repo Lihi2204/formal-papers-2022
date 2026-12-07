@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John K. Aceti, Jeremy Brazas, "Elements of
-   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v1),
+   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v2),
    https://arxiv.org/abs/2208.06645, DOI: https://doi.org/10.2140/pjm.2023.322.221. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ Normal pointed open covers `Λ`, the `n`-th Čech (shape) homotopy group `π̌_n
 homomorphism `Ψ_n : π_n(X, x₀) →* π̌_n(X, x₀)`, the `n`-th shape kernel `ker(Ψ_n)`, `π_n`-shape
 injectivity, functoriality and naturality along based continuous maps, and the general-space
 polyhedral approximation characterization of `ker(Ψ_n)` from Section 1 and Section 2.2 of
-Aceti–Brazas (`arXiv:2208.06645v1`).
+Aceti–Brazas (`arXiv:2208.06645v2`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Aceti–Brazas (`arXiv:2208.06645v1`).
 
 ## Source correspondence
 
-- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v1`,
+- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v2`,
   Section 1, line 202; Section 2.2, lines 259–275): normal pointed open covers `Λ`, inverse limit
   `π̌_n(X, x₀)`, canonical homomorphism `Ψ_n`, shape kernel `ker(Ψ_n)`, polyhedral approximation
   characterization, and `π_n`-shape injectivity.

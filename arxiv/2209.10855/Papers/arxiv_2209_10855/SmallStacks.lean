@@ -18,7 +18,7 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 # Induced Matching Numbers of Small Stacked-Book Graphs `G_{m,2}`, `G_{m,3}`, and `G_{m,4}`
 
 Central-vertex saturation restrictions and exact induced matching numbers for
-`stackedBookGraph m n = finStarGraph m □ pathGraph n` (`n ∈ {2, 3, 4}`, `arXiv:2209.10855v1`):
+`stackedBookGraph m n = finStarGraph m □ pathGraph n` (`n ∈ {2, 3, 4}`, `arXiv:2209.10855v2`):
 `im(G_{m,2}) = m - 1` (`2 ≤ m`), `im(G_{m,3}) = m - 1` (`3 ≤ m`), and `im(G_{m,4}) = m` (`2 ≤ m`).
 
 ## Main declarations
@@ -37,7 +37,7 @@ Central-vertex saturation restrictions and exact induced matching numbers for
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2209.10855v1`), Section 3:
+Corresponds to `main.tex` (`arXiv:2209.10855v2`), Section 3:
 - `\label{lem1}` (`main.tex:166-172`): `ncard_le_one_of_center_saturated_two`,
   `centers_unsaturated_of_isMaximumInducedMatching_two`, `lem1_double_negation_counterexample`,
   `lem1_general_n_counterexample`.

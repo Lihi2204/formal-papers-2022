@@ -7,8 +7,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob Führer, "Filling space with
-   hypercubes of two sizes -- The pythagorean tiling in higher dimensions", arXiv:2204.11529,
-   https://arxiv.org/abs/2204.11529, DOI: https://doi.org/10.1112/mtk.12152. Original paper
+   hypercubes of two sizes -- The pythagorean tiling in higher dimensions", arXiv:2204.11529v2,
+   https://arxiv.org/abs/2204.11529v2, DOI: https://doi.org/10.1112/mtk.12152. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 # Section 2 (Existence) of Führer's Higher-Dimensional Pythagorean Tiling
 
 Formalizes Section 2 of Jakob Führer, *Filling space with hypercubes of two sizes -- The
-pythagorean tiling in higher dimensions* (`arXiv:2204.11529`) under standard Lean axioms,
+pythagorean tiling in higher dimensions* (`arXiv:2204.11529v2`) under standard Lean axioms,
 establishing the existence of a unilateral lattice hypercube tiling of `ℝⁿ` (`n ≥ 2`) by
 hypercubes of any two distinct positive side lengths.
 
@@ -61,15 +61,15 @@ Following the paper's notation:
 
 ## Source correspondence
 
-- `paper.tex`: Section 2 (Theorem 2 , Matrix `A`,
-  Lemma 1  with Claims 1–4, Remark 3, Lemma 2).
+- `paper.tex`: Section 2 (Theorem 2, Matrix `A`,
+  Lemma 1 with Claims 1–4, Remark 3, Lemma 2).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -172,7 +172,7 @@ theorem pythagoreanMatrix_det_ne_zero {n : ℕ} (hn : 1 ≤ n) {p q : ℝ} (hp :
 /-! ### Columns `a_k` of `A` and `b_l` of `A₁` -/
 
 /-- Column `j` of `pythagoreanMatrix n p q`. -/
-def pythagoreanColA (n : ℕ) (p q : ℝ) (j : Fin n) : Fin n → ℝ :=
+@[expose] def pythagoreanColA (n : ℕ) (p q : ℝ) (j : Fin n) : Fin n → ℝ :=
   fun i ↦ pythagoreanMatrix n p q i j
 
 theorem pythagoreanColA_def (n : ℕ) (p q : ℝ) (j : Fin n) :
@@ -195,7 +195,7 @@ theorem pythagoreanColA_mem_matrixLattice {n : ℕ} (p q : ℝ) (j : Fin n) :
 
 /-- Auxiliary lattice column vector `b_l` with coordinates `p - q` for `i < l`, `p` at `i = l`,
 `0` for `l < i < n - 1`, and an additional `q` in the last coordinate `n - 1`. -/
-def pythagoreanColB (n : ℕ) (p q : ℝ) (l : Fin n) : Fin n → ℝ :=
+@[expose] def pythagoreanColB (n : ℕ) (p q : ℝ) (l : Fin n) : Fin n → ℝ :=
   fun i ↦
     (if i.val < l.val then p - q else if i.val = l.val then p else 0) +
       (if i.val + 1 = n then q else 0)

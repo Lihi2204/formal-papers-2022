@@ -23,7 +23,7 @@ import Mathlib.Topology.MetricSpace.ProperSpace.Real
 This module formalizes determined polynomial poisedness, Lagrange interpolation polynomials,
 $\Lambda$-poisedness, shift/scale and basis invariance, unit-ball supremum lower bounds for
 general and natural polynomial bases, and the inverse operator-norm bounds for the scaled
-determined linear and quadratic step matrices in Schwertner and Sobral (`arXiv:2205.11358v1`):
+determined linear and quadratic step matrices in Schwertner and Sobral (`arXiv:2205.11358v2`):
 
 1. Determined poisedness `IsDetPoised`, Lagrange polynomials `detLagrangePoly`, the Kronecker
    interpolation identity `detLagrangePoly_apply_sample`, basis invariance
@@ -52,7 +52,7 @@ determined linear and quadratic step matrices in Schwertner and Sobral (`arXiv:2
 
 ## Source correspondence
 
-- `arxiv_paper.tex` (`arXiv:2205.11358v1`):
+- `arxiv_paper.tex` (`arXiv:2205.11358v2`):
   - Section 2 (`\label{sec:determined}`, L198–207): determined poisedness, $\Lambda$-poisedness,
     and Lemma `\label{lema_08}` (`norm_inv_scaledLinearStepMatrix_le`,
     `norm_inv_scaledQuadStepMatrix_le`).
@@ -63,7 +63,7 @@ determined linear and quadratic step matrices in Schwertner and Sobral (`arXiv:2
 
 ## Formalization Notes
 
-- In Remark `\label{obs_01}` (`arxiv_paper.tex` L357, `arXiv:2205.11358v1`), the scaling factor
+- In Remark `\label{obs_01}` (`arxiv_paper.tex` L357, `arXiv:2205.11358v2`), the scaling factor
   for $\overline{v} \in \mathbb{R}^{n+1}$ with $\|\overline{v}\|_2 = 1$ and $v = \beta \overline{v}$
   satisfying $\|v\|_\infty = 1$ is written with open upper endpoint $\beta \in (0, \sqrt{n+1})$.
   When all $n + 1$ coordinates of $\overline{v}$ equal $(n + 1)^{-1/2}$, one has

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edward Pearce-Crump, "Brauer's Group
-   Equivariant Neural Networks", arXiv:2212.08630 (v1), https://arxiv.org/abs/2212.08630.
+   Equivariant Neural Networks", arXiv:2212.08630 (v2), https://arxiv.org/abs/2212.08630.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 # Orthogonal Group Invariants and Brauer Diagram Spanning Sets
 
 This module formalizes the orthogonal-group results of Edward Pearce-Crump, *"Brauer's Group
-Equivariant Neural Networks"* (`arXiv:2212.08630v1`): the First Fundamental Theorem for $O(n)$ on
+Equivariant Neural Networks"* (`arXiv:2212.08630v2`): the First Fundamental Theorem for $O(n)$ on
 mixed vector tuples (Appendix B.1, Theorem B.1), the complete inner-product pairing spanning set for
 $O(n)$-invariant linear functionals on $(\mathbb{R}^n)^{\otimes (l+k)}$ (Appendix C.1, Theorem C.1),
 and the Brauer diagram spanning set, surjection $\Phi_{k,n}^l$, and Lehrer–Zhang basis isomorphism
@@ -65,14 +65,14 @@ l})$
 ## Source correspondence
 
 * Appendix B.1 (Theorem B.1, self-duality of $\mathbb{R}^n$) of
-  `arXiv:2212.08630v1`: `exists_mvPolynomial_orthogonalMixedDot_iff`,
+  `arXiv:2212.08630v2`: `exists_mvPolynomial_orthogonalMixedDot_iff`,
   `contragredientRep_orthogonalGroupToGL`, `stdOrthogonalRepEquivDual`,
   `stdOrthogonalRepEquivContragredient`.
-* Appendix C.1 (Theorem C.1) of `arXiv:2212.08630v1`:
+* Appendix C.1 (Theorem C.1) of `arXiv:2212.08630v2`:
   `orthogonalDiagramMultilinear`, `orthogonalDiagramLinearInvariant`,
   `isInvariantMap_orthogonalDiagramLinearInvariant`, `brauerDiagramOfPairingPerm`,
   `span_orthogonalDiagramLinearInvariant_eq`, `orthogonalLinearInvariants_subsingleton_of_odd`.
-* Section 6, Theorem 6.6 (Eqs. (22)–(25)) of `arXiv:2212.08630v1`:
+* Section 6, Theorem 6.6 (Eqs. (22)–(25)) of `arXiv:2212.08630v2`:
   `orthogonalDiagramMatrix`, `orthogonalDiagramMatrix_eq_sum_matrixUnit_of_blocks`,
   `orthogonalDiagramHom`, `orthogonalSpanningMap`, `orthogonalSpanningMap_surjective`,
   `span_orthogonalDiagramMatrix_eq`, `intertwiningMap_orthogonal_subsingleton_of_odd`,

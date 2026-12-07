@@ -32,7 +32,7 @@ import TauCeti.Probability.Moments.Variance
 
 This module formalizes Appendix 2.3 (`lines 646–651`, Proposition ,
 equations  and ) of Florent Benaych-Georges, *A short proof of
-Ledoit-Péché's RIE formula for covariance matrices*, `arXiv:2201.05690v1`, under standard Lean
+Ledoit-Péché's RIE formula for covariance matrices*, `arXiv:2201.05690v5`, under standard Lean
 axioms:
 
 1. **Euclidean gradient norm identity**: for any `L : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ`,
@@ -74,7 +74,7 @@ axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2201.05690v1`, lines 646–651):
+* `main.tex` (`arXiv:2201.05690v5`, lines 646–651):
   * Proposition , equation :
     `variance_le_integral_fderiv_sq_stdGaussian`, `variance_comp_le_integral_fderiv_sq_gaussian`,
     `variance_comp_le_sum_integral_partial_sq_gaussian`.

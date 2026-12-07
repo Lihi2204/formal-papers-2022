@@ -21,7 +21,7 @@ import Mathlib.Analysis.Normed.Module.HahnBanach
 # Property-$(R_1)$ for Locally Constrained Subspaces
 
 This module formalizes Section 5 of Syamantak Das and Tanmoy Paul, *On property-$(R_1)$ and
-relative Chebyshev centers in Banach spaces-II* (`arXiv:2207.09623v1`), under standard Lean
+relative Chebyshev centers in Banach spaces-II* (`arXiv:2207.09623v2`), under standard Lean
 axioms.
 
 ## Main declarations

@@ -40,19 +40,17 @@ model defined in `Papers/arxiv_2208_02926/SupplyChainCore.lean`.
 ## Source correspondence
 
 Corresponds to `main.tex` Section 3.2 and Section 4:
-- Truck-category breakpoint constraints:  through
-  .
-- Compound interest cost inflation constraints:  through
-  .
-- Benchmark data and order solution:  and
-  .
+- Truck-category breakpoint constraints: Eqs. (27)–(33) (`main.tex:446-452`).
+- Compound interest cost inflation constraints: Eqs. (34)–(42) (`main.tex:453-461`).
+- Benchmark data and order solution: Table 2 (`main.tex:482-637`) and Table 3
+  (`main.tex:642-714`).
 
 ## Formalization Notes
 
 Recorded separately in `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_02926
 
@@ -72,9 +70,9 @@ lemma isLiteralTruckOne_def {m : ℕ} (W q : Fin (m + 2) → ℝ) :
     IsLiteralTruckOne W q = ((∀ k, Optimization.IsBinary (q k)) ∧ W 0 ≤ q 0 ∧
       (∀ k : Fin (m + 1), W k.succ ≤ q k.succ + q k.castSucc) ∧
       W (Fin.last (m + 1)) ≤ q (Fin.castSucc (Fin.last m)) ∧
-      ∑ k, q k = 1 ∧ ∑ k, W k = 1 ∧ (∀ k, 0 ≤ W k ∧ W k ≤ 1)) := rfl
+      ∑ k, q k = 1 ∧ ∑ k, W k = 1 ∧ (∀ k, 0 ≤ W k ∧ W k ≤ 1)) := by rfl
 
-@[simp, grind =] lemma isLiteralTruckOne_iff {m : ℕ} (W q : Fin (m + 2) → ℝ) :
+@[grind =] lemma isLiteralTruckOne_iff {m : ℕ} (W q : Fin (m + 2) → ℝ) :
     IsLiteralTruckOne W q ↔ (∀ k, Optimization.IsBinary (q k)) ∧ W 0 ≤ q 0 ∧
       (∀ k : Fin (m + 1), W k.succ ≤ q k.succ + q k.castSucc) ∧
       W (Fin.last (m + 1)) ≤ q (Fin.castSucc (Fin.last m)) ∧
@@ -90,9 +88,9 @@ lemma isLiteralTruckFeasible_def {I J T m S M : ℕ} (P : SupplyChainParams I J 
     (u : DecisionState I J T (m + 2) S) :
     IsLiteralTruckFeasible P u =
       ((∀ j t, ∑ i, u.x i j t = ∑ k, P.Mload k * ∑ n, u.W j t k n) ∧
-        (∀ j t n, IsLiteralTruckOne (fun k ↦ u.W j t k n) (fun k ↦ u.q j t k n))) := rfl
+        (∀ j t n, IsLiteralTruckOne (fun k ↦ u.W j t k n) (fun k ↦ u.q j t k n))) := by rfl
 
-@[simp, grind =] lemma isLiteralTruckFeasible_iff {I J T m S M : ℕ}
+@[grind =] lemma isLiteralTruckFeasible_iff {I J T m S M : ℕ}
     (P : SupplyChainParams I J T (m + 2) S M) (u : DecisionState I J T (m + 2) S) :
     IsLiteralTruckFeasible P u ↔
       (∀ j t, ∑ i, u.x i j t = ∑ k, P.Mload k * ∑ n, u.W j t k n) ∧
@@ -123,13 +121,13 @@ def anchoredBreakpoints {m : ℕ} (Mload : Fin (m + 1) → ℝ) : Fin (m + 2) �
   Fin.cases 0 Mload
 
 lemma anchoredBreakpoints_def {m : ℕ} (Mload : Fin (m + 1) → ℝ) :
-    anchoredBreakpoints Mload = Fin.cases 0 Mload := rfl
+    anchoredBreakpoints Mload = Fin.cases 0 Mload := by rfl
 
 @[simp, grind =] lemma anchoredBreakpoints_zero {m : ℕ} (Mload : Fin (m + 1) → ℝ) :
-    anchoredBreakpoints Mload 0 = 0 := rfl
+    anchoredBreakpoints Mload 0 = 0 := by rfl
 
 @[simp, grind =] lemma anchoredBreakpoints_succ {m : ℕ} (Mload : Fin (m + 1) → ℝ)
-    (k : Fin (m + 1)) : anchoredBreakpoints Mload k.succ = Mload k := rfl
+    (k : Fin (m + 1)) : anchoredBreakpoints Mload k.succ = Mload k := by rfl
 
 @[simp, grind =] lemma anchoredBreakpoints_last {m : ℕ} (Mload : Fin (m + 1) → ℝ) :
     anchoredBreakpoints Mload (Fin.last (m + 1)) = Mload (Fin.last m) := by
@@ -173,9 +171,9 @@ lemma isAnchoredTruckSlot_def {m : ℕ}
       ((∀ d n, 0 ≤ W d n) ∧ (∀ k n, Optimization.IsBinary (q k n)) ∧ (∑ n, ∑ k, q k n ≤ 1) ∧
         (∀ n, ∑ d, W d n = ∑ k, q k n) ∧ (∀ n, W 0 n ≤ q 0 n) ∧
         (∀ (n : Fin 2) (k : Fin m), W k.succ.castSucc n ≤ q k.castSucc n + q k.succ n) ∧
-        (∀ n, W (Fin.last (m + 1)) n ≤ q (Fin.last m) n)) := rfl
+        (∀ n, W (Fin.last (m + 1)) n ≤ q (Fin.last m) n)) := by rfl
 
-@[simp, grind =] lemma isAnchoredTruckSlot_iff {m : ℕ}
+@[grind =] lemma isAnchoredTruckSlot_iff {m : ℕ}
     (W : Fin (m + 2) → Fin 2 → ℝ) (q : Fin (m + 1) → Fin 2 → ℝ) :
     IsAnchoredTruckSlot W q ↔
       (∀ d n, 0 ≤ W d n) ∧ (∀ k n, Optimization.IsBinary (q k n)) ∧ (∑ n, ∑ k, q k n ≤ 1) ∧
@@ -194,15 +192,16 @@ lemma isAnchoredTruckFeasible_def {I J T m S M : ℕ} (P : SupplyChainParams I J
     IsAnchoredTruckFeasible P st =
       ((∀ j t,
           ∑ i, st.base.x i j t = ∑ d, anchoredBreakpoints P.Mload d * ∑ n, st.Wanchor j t d n) ∧
-        (∀ j t, IsAnchoredTruckSlot (st.Wanchor j t) (st.base.q j t))) := rfl
+        (∀ j t, IsAnchoredTruckSlot (st.Wanchor j t) (st.base.q j t))) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isAnchoredTruckFeasible_iff {I J T m S M : ℕ} (P : SupplyChainParams I J T (m + 1) S M)
     (st : AnchoredDecisionState I J T (m + 1) S) :
     IsAnchoredTruckFeasible P st ↔
       (∀ j t,
           ∑ i, st.base.x i j t = ∑ d, anchoredBreakpoints P.Mload d * ∑ n, st.Wanchor j t d n) ∧
-        (∀ j t, IsAnchoredTruckSlot (st.Wanchor j t) (st.base.q j t)) := Iff.rfl
+        (∀ j t, IsAnchoredTruckSlot (st.Wanchor j t) (st.base.q j t)) := by
+  rw [isAnchoredTruckFeasible_def P st]
 
 /-- Structural equivalence between `IsAnchoredTruckSlot` and either total inactivity (`W = 0`,
 `q = 0`) or a single active echelon forming `Optimization.IsSOS2Pair` with the opposite echelon
@@ -419,7 +418,7 @@ lemma isCostInflated_def {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
         (∀ i (t : Fin T) (ht : t.1 + 1 < T), P.RC i ⟨t.1 + 1, ht⟩ = P.RC i t * (1 + P.ir)) ∧
         (∀ i (t : Fin T) (ht : t.1 + 1 < T), P.DP i ⟨t.1 + 1, ht⟩ = P.DP i t * (1 + P.ir)) ∧
         (∀ j (t : Fin T) (ht : t.1 + 1 < T) k n,
-          P.TC j ⟨t.1 + 1, ht⟩ k n = P.TC j t k n * (1 + P.ir))) := rfl
+          P.TC j ⟨t.1 + 1, ht⟩ k n = P.TC j t k n * (1 + P.ir))) := by rfl
 
 private lemma fin_step_mul_iff_pow {T : ℕ} [NeZero T] (A : Fin T → ℝ) (r : ℝ) :
     (∀ (t : Fin T) (ht : (t : ℕ) + 1 < T), A ⟨(t : ℕ) + 1, ht⟩ = A t * r) ↔
@@ -504,75 +503,75 @@ lemma basePeriodCostParams_def {I J T K S M : ℕ} [NeZero T]
         DC := fun i _ ↦ P.DC i 0
         RC := fun i _ ↦ P.RC i 0
         DP := fun i _ ↦ P.DP i 0
-        TC := fun j _ k n ↦ P.TC j 0 k n } := rfl
+        TC := fun j _ k n ↦ P.TC j 0 k n } := by rfl
 
 @[simp, grind =] lemma basePeriodCostParams_Pr {I J T K S M : ℕ} [NeZero T]
-    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).Pr = P.Pr := rfl
+    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).Pr = P.Pr := by rfl
 @[simp, grind =] lemma basePeriodCostParams_C {I J T K S M : ℕ} [NeZero T]
     (P : SupplyChainParams I J T K S M) (s : Fin S) (i : Fin I) (j : Fin J) (t : Fin T) :
-    (basePeriodCostParams P).C s i j t = P.C s i j 0 := rfl
+    (basePeriodCostParams P).C s i j t = P.C s i j 0 := by rfl
 @[simp, grind =] lemma basePeriodCostParams_ir {I J T K S M : ℕ} [NeZero T]
-    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).ir = P.ir := rfl
+    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).ir = P.ir := by rfl
 @[simp, grind =] lemma basePeriodCostParams_h {I J T K S M : ℕ} [NeZero T]
     (P : SupplyChainParams I J T K S M) (i : Fin I) (t : Fin T) :
-    (basePeriodCostParams P).h i t = P.h i 0 := rfl
+    (basePeriodCostParams P).h i t = P.h i 0 := by rfl
 @[simp, grind =] lemma basePeriodCostParams_f {I J T K S M : ℕ} [NeZero T]
     (P : SupplyChainParams I J T K S M) (i : Fin I) (t : Fin T) :
-    (basePeriodCostParams P).f i t = P.f i 0 := rfl
+    (basePeriodCostParams P).f i t = P.f i 0 := by rfl
 @[simp, grind =] lemma basePeriodCostParams_L {I J T K S M : ℕ} [NeZero T]
-    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).L = P.L := rfl
+    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).L = P.L := by rfl
 @[simp, grind =] lemma basePeriodCostParams_G {I J T K S M : ℕ} [NeZero T]
     (P : SupplyChainParams I J T K S M) (i : Fin I) (j : Fin J) (t : Fin T) :
-    (basePeriodCostParams P).G i j t = P.G i j 0 := rfl
+    (basePeriodCostParams P).G i j t = P.G i j 0 := by rfl
 @[simp, grind =] lemma basePeriodCostParams_e {I J T K S M : ℕ} [NeZero T]
-    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).e = P.e := rfl
+    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).e = P.e := by rfl
 @[simp, grind =] lemma basePeriodCostParams_u {I J T K S M : ℕ} [NeZero T]
-    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).u = P.u := rfl
+    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).u = P.u := by rfl
 @[simp, grind =] lemma basePeriodCostParams_p {I J T K S M : ℕ} [NeZero T]
-    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).p = P.p := rfl
+    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).p = P.p := by rfl
 @[simp, grind =] lemma basePeriodCostParams_v {I J T K S M : ℕ} [NeZero T]
-    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).v = P.v := rfl
+    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).v = P.v := by rfl
 @[simp, grind =] lemma basePeriodCostParams_O {I J T K S M : ℕ} [NeZero T]
     (P : SupplyChainParams I J T K S M) (i : Fin I) (j : Fin J) (t : Fin T) :
-    (basePeriodCostParams P).O i j t = P.O i j 0 := rfl
+    (basePeriodCostParams P).O i j t = P.O i j 0 := by rfl
 @[simp, grind =] lemma basePeriodCostParams_SP {I J T K S M : ℕ} [NeZero T]
-    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).SP = P.SP := rfl
+    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).SP = P.SP := by rfl
 @[simp, grind =] lemma basePeriodCostParams_BP {I J T K S M : ℕ} [NeZero T]
-    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).BP = P.BP := rfl
+    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).BP = P.BP := by rfl
 @[simp, grind =] lemma basePeriodCostParams_DC {I J T K S M : ℕ} [NeZero T]
     (P : SupplyChainParams I J T K S M) (i : Fin I) (t : Fin T) :
-    (basePeriodCostParams P).DC i t = P.DC i 0 := rfl
+    (basePeriodCostParams P).DC i t = P.DC i 0 := by rfl
 @[simp, grind =] lemma basePeriodCostParams_RC {I J T K S M : ℕ} [NeZero T]
     (P : SupplyChainParams I J T K S M) (i : Fin I) (t : Fin T) :
-    (basePeriodCostParams P).RC i t = P.RC i 0 := rfl
+    (basePeriodCostParams P).RC i t = P.RC i 0 := by rfl
 @[simp, grind =] lemma basePeriodCostParams_DP {I J T K S M : ℕ} [NeZero T]
     (P : SupplyChainParams I J T K S M) (i : Fin I) (t : Fin T) :
-    (basePeriodCostParams P).DP i t = P.DP i 0 := rfl
+    (basePeriodCostParams P).DP i t = P.DP i 0 := by rfl
 @[simp, grind =] lemma basePeriodCostParams_TC {I J T K S M : ℕ} [NeZero T]
     (P : SupplyChainParams I J T K S M) (j : Fin J) (t : Fin T) (k : Fin K) (n : Fin 2) :
-    (basePeriodCostParams P).TC j t k n = P.TC j 0 k n := rfl
+    (basePeriodCostParams P).TC j t k n = P.TC j 0 k n := by rfl
 @[simp, grind =] lemma basePeriodCostParams_DE {I J T K S M : ℕ} [NeZero T]
-    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).DE = P.DE := rfl
+    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).DE = P.DE := by rfl
 @[simp, grind =] lemma basePeriodCostParams_d {I J T K S M : ℕ} [NeZero T]
-    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).d = P.d := rfl
+    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).d = P.d := by rfl
 @[simp, grind =] lemma basePeriodCostParams_CET {I J T K S M : ℕ} [NeZero T]
-    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).CET = P.CET := rfl
+    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).CET = P.CET := by rfl
 @[simp, grind =] lemma basePeriodCostParams_CEP {I J T K S M : ℕ} [NeZero T]
-    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).CEP = P.CEP := rfl
+    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).CEP = P.CEP := by rfl
 @[simp, grind =] lemma basePeriodCostParams_CER {I J T K S M : ℕ} [NeZero T]
-    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).CER = P.CER := rfl
+    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).CER = P.CER := by rfl
 @[simp, grind =] lemma basePeriodCostParams_EM {I J T K S M : ℕ} [NeZero T]
-    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).EM = P.EM := rfl
+    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).EM = P.EM := by rfl
 @[simp, grind =] lemma basePeriodCostParams_GP {I J T K S M : ℕ} [NeZero T]
-    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).GP = P.GP := rfl
+    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).GP = P.GP := by rfl
 @[simp, grind =] lemma basePeriodCostParams_RE {I J T K S M : ℕ} [NeZero T]
-    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).RE = P.RE := rfl
+    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).RE = P.RE := by rfl
 @[simp, grind =] lemma basePeriodCostParams_PT {I J T K S M : ℕ} [NeZero T]
-    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).PT = P.PT := rfl
+    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).PT = P.PT := by rfl
 @[simp, grind =] lemma basePeriodCostParams_CAP {I J T K S M : ℕ} [NeZero T]
-    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).CAP = P.CAP := rfl
+    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).CAP = P.CAP := by rfl
 @[simp, grind =] lemma basePeriodCostParams_Mload {I J T K S M : ℕ} [NeZero T]
-    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).Mload = P.Mload := rfl
+    (P : SupplyChainParams I J T K S M) : (basePeriodCostParams P).Mload = P.Mload := by rfl
 
 /-- Under `IsCostInflated P`, the period-`t` operational cost equals `(1 + P.ir) ^ (t : ℕ)` times
 the operational cost of period `t`'s decisions evaluated at period-`0` cost rates. -/
@@ -644,63 +643,63 @@ noncomputable def table2Params : SupplyChainParams 4 5 4 3 3 3 where
   CAP := fun _ ↦ 185
   Mload := ![(3000 : ℝ), 6000, 14000]
 
-@[simp, grind =] lemma table2Params_Pr : table2Params.Pr = ![(1 : ℝ) / 5, 3 / 5, 1 / 5] := rfl
+@[simp, grind =] lemma table2Params_Pr : table2Params.Pr = ![(1 : ℝ) / 5, 3 / 5, 1 / 5] := by rfl
 @[simp, grind =] lemma table2Params_C (s : Fin 3) (i : Fin 4) (j : Fin 5) (t : Fin 4) :
     table2Params.C s i j t =
-      (11 + 2 * (s : ℝ) + (i : ℝ) + (j : ℝ)) * (26 / 25 : ℝ) ^ (t : ℕ) := rfl
-@[simp, grind =] lemma table2Params_ir : table2Params.ir = 1 / 25 := rfl
+      (11 + 2 * (s : ℝ) + (i : ℝ) + (j : ℝ)) * (26 / 25 : ℝ) ^ (t : ℕ) := by rfl
+@[simp, grind =] lemma table2Params_ir : table2Params.ir = 1 / 25 := by rfl
 @[simp, grind =] lemma table2Params_h (i : Fin 4) (t : Fin 4) :
-    table2Params.h i t = (29 + (i : ℝ)) * (26 / 25 : ℝ) ^ (t : ℕ) := rfl
+    table2Params.h i t = (29 + (i : ℝ)) * (26 / 25 : ℝ) ^ (t : ℕ) := by rfl
 @[simp, grind =] lemma table2Params_f (i : Fin 4) (t : Fin 4) :
-    table2Params.f i t = (34 + (i : ℝ)) * (26 / 25 : ℝ) ^ (t : ℕ) := rfl
+    table2Params.f i t = (34 + (i : ℝ)) * (26 / 25 : ℝ) ^ (t : ℕ) := by rfl
 @[simp, grind =] lemma table2Params_L (s : Fin 3) (j : Fin 5) (t : Fin 4) :
-    table2Params.L s j t = 1 + ((s : ℝ) + (j : ℝ)) / 4 := rfl
+    table2Params.L s j t = 1 + ((s : ℝ) + (j : ℝ)) / 4 := by rfl
 @[simp, grind =] lemma table2Params_G (i : Fin 4) (j : Fin 5) (t : Fin 4) :
-    table2Params.G i j t = (7 + ((i : ℝ) + (j : ℝ)) / 2) * (26 / 25 : ℝ) ^ (t : ℕ) := rfl
+    table2Params.G i j t = (7 + ((i : ℝ) + (j : ℝ)) / 2) * (26 / 25 : ℝ) ^ (t : ℕ) := by rfl
 @[simp, grind =] lemma table2Params_e (s : Fin 3) (i : Fin 4) (t : Fin 4) :
-    table2Params.e s i t = ![(1 : ℝ) / 20, 7 / 100, 9 / 100] s := rfl
+    table2Params.e s i t = ![(1 : ℝ) / 20, 7 / 100, 9 / 100] s := by rfl
 @[simp, grind =] lemma table2Params_u (s : Fin 3) (i : Fin 4) (t : Fin 4) :
-    table2Params.u s i t = ![(7 : ℝ) / 10, 3 / 4, 4 / 5] s := rfl
+    table2Params.u s i t = ![(7 : ℝ) / 10, 3 / 4, 4 / 5] s := by rfl
 @[simp, grind =] lemma table2Params_p (s : Fin 3) (i : Fin 4) (t : Fin 4) :
-    table2Params.p s i t = ![(1 : ℝ) / 25, 1 / 20, 3 / 50] s := rfl
+    table2Params.p s i t = ![(1 : ℝ) / 25, 1 / 20, 3 / 50] s := by rfl
 @[simp, grind =] lemma table2Params_v (s : Fin 3) (i : Fin 4) (t : Fin 4) :
-    table2Params.v s i t = ![(7 : ℝ) / 10, 4 / 5, 17 / 20] s := rfl
+    table2Params.v s i t = ![(7 : ℝ) / 10, 4 / 5, 17 / 20] s := by rfl
 @[simp, grind =] lemma table2Params_O (i : Fin 4) (j : Fin 5) (t : Fin 4) :
-    table2Params.O i j t = (6 + ((i : ℝ) + (j : ℝ)) / 2) * (26 / 25 : ℝ) ^ (t : ℕ) := rfl
+    table2Params.O i j t = (6 + ((i : ℝ) + (j : ℝ)) / 2) * (26 / 25 : ℝ) ^ (t : ℕ) := by rfl
 @[simp, grind =] lemma table2Params_SP (t : Fin 4) :
-    table2Params.SP t = ![(4005 : ℝ), 4010, 4015] := rfl
+    table2Params.SP t = ![(4005 : ℝ), 4010, 4015] := by rfl
 @[simp, grind =] lemma table2Params_BP (t : Fin 4) :
-    table2Params.BP t = ![(3985 : ℝ), 3990, 3995] := rfl
+    table2Params.BP t = ![(3985 : ℝ), 3990, 3995] := by rfl
 @[simp, grind =] lemma table2Params_DC (i : Fin 4) (t : Fin 4) :
-    table2Params.DC i t = (5 + (i : ℝ) / 3) * (26 / 25 : ℝ) ^ (t : ℕ) := rfl
+    table2Params.DC i t = (5 + (i : ℝ) / 3) * (26 / 25 : ℝ) ^ (t : ℕ) := by rfl
 @[simp, grind =] lemma table2Params_RC (i : Fin 4) (t : Fin 4) :
-    table2Params.RC i t = (11 + (i : ℝ)) * (26 / 25 : ℝ) ^ (t : ℕ) := rfl
+    table2Params.RC i t = (11 + (i : ℝ)) * (26 / 25 : ℝ) ^ (t : ℕ) := by rfl
 @[simp, grind =] lemma table2Params_DP (i : Fin 4) (t : Fin 4) :
-    table2Params.DP i t = (7 / 2 + (i : ℝ) / 3) * (26 / 25 : ℝ) ^ (t : ℕ) := rfl
+    table2Params.DP i t = (7 / 2 + (i : ℝ) / 3) * (26 / 25 : ℝ) ^ (t : ℕ) := by rfl
 @[simp, grind =] lemma table2Params_TC (j : Fin 5) (t : Fin 4) (k : Fin 3) (n : Fin 2) :
     table2Params.TC j t k n =
-      ![![(32 : ℝ), 33], ![37, 38], ![45, 46]] k n * (26 / 25 : ℝ) ^ (t : ℕ) := rfl
+      ![![(32 : ℝ), 33], ![37, 38], ![45, 46]] k n * (26 / 25 : ℝ) ^ (t : ℕ) := by rfl
 @[simp, grind =] lemma table2Params_DE (s : Fin 3) (i : Fin 4) (t : Fin 4) :
-    table2Params.DE s i t = ![(3500 : ℝ), 3800, 4100] s + 100 * (i : ℝ) := rfl
+    table2Params.DE s i t = ![(3500 : ℝ), 3800, 4100] s + 100 * (i : ℝ) := by rfl
 @[simp, grind =] lemma table2Params_d (j : Fin 5) :
-    table2Params.d j = 4 + (j : ℝ) / 2 := rfl
+    table2Params.d j = 4 + (j : ℝ) / 2 := by rfl
 @[simp, grind =] lemma table2Params_CET (j : Fin 5) (t : Fin 4) (k : Fin 3) (n : Fin 2) :
-    table2Params.CET j t k n = ![(33 : ℝ) / 100, 39 / 100, 9 / 20] k := rfl
+    table2Params.CET j t k n = ![(33 : ℝ) / 100, 39 / 100, 9 / 20] k := by rfl
 @[simp, grind =] lemma table2Params_CEP (i : Fin 4) (j : Fin 5) (t : Fin 4) :
-    table2Params.CEP i j t = 9 / 1000 := rfl
+    table2Params.CEP i j t = 9 / 1000 := by rfl
 @[simp, grind =] lemma table2Params_CER (i : Fin 4) (t : Fin 4) :
-    table2Params.CER i t = 9 / 1000 := rfl
+    table2Params.CER i t = 9 / 1000 := by rfl
 @[simp, grind =] lemma table2Params_EM (i : Fin 4) (j : Fin 5) (t : Fin 4) :
-    table2Params.EM i j t = 3 + (j : ℝ) := rfl
+    table2Params.EM i j t = 3 + (j : ℝ) := by rfl
 @[simp, grind =] lemma table2Params_GP (i : Fin 4) (j : Fin 5) (t : Fin 4) :
-    table2Params.GP i j t = 4 + (j : ℝ) := rfl
+    table2Params.GP i j t = 4 + (j : ℝ) := by rfl
 @[simp, grind =] lemma table2Params_RE (i : Fin 4) (j : Fin 5) (t : Fin 4) :
-    table2Params.RE i j t = 8 - (j : ℝ) := rfl
+    table2Params.RE i j t = 8 - (j : ℝ) := by rfl
 @[simp, grind =] lemma table2Params_PT (i : Fin 4) (j : Fin 5) (t : Fin 4) :
-    table2Params.PT i j t = 9 - (j : ℝ) := rfl
-@[simp, grind =] lemma table2Params_CAP (t : Fin 4) : table2Params.CAP t = 185 := rfl
+    table2Params.PT i j t = 9 - (j : ℝ) := by rfl
+@[simp, grind =] lemma table2Params_CAP (t : Fin 4) : table2Params.CAP t = 185 := by rfl
 @[simp, grind =] lemma table2Params_Mload :
-    table2Params.Mload = ![(3000 : ℝ), 6000, 14000] := rfl
+    table2Params.Mload = ![(3000 : ℝ), 6000, 14000] := by rfl
 
 /-- The scenario probability weights in `table2Params` satisfy `Optimization.IsProbWeights`. -/
 theorem isProbWeights_table2Params_Pr : Optimization.IsProbWeights table2Params.Pr :=
@@ -730,7 +729,7 @@ lemma table3Orders_def (i : Fin 4) (j : Fin 5) (t : Fin 4) :
       | 0, 4, 2 => 4091 | 1, 0, 0 => 2558 | 1, 0, 1 => 381  | 1, 0, 3 => 3121
       | 1, 2, 0 => 126  | 1, 3, 2 => 810  | 1, 4, 1 => 2340 | 1, 4, 2 => 1908
       | 2, 0, 0 => 2962 | 2, 0, 1 => 2756 | 2, 3, 2 => 2813 | 3, 0, 1 => 2861
-      | 3, 0, 3 => 2690 | 3, 1, 0 => 3382 | _, _, _ => 0 := rfl
+      | 3, 0, 3 => 2690 | 3, 1, 0 => 3382 | _, _, _ => 0 := by rfl
 
 /-- Every order quantity in the benchmark solution `table3Orders` is nonnegative. -/
 theorem table3Orders_nonneg (i : Fin 4) (j : Fin 5) (t : Fin 4) : 0 ≤ table3Orders i j t := by
@@ -773,7 +772,7 @@ lemma table3Slot_def (Q : ℝ) :
           fun k n ↦ if n = 0 then (Pi.single 1 1 : Fin 3 → ℝ) k else 0)
       else
         (fun d n ↦ if n = 0 then Optimization.sos2SegmentWeight 2 ((Q - 6000) / 8000) d else 0,
-          fun k n ↦ if n = 0 then (Pi.single 2 1 : Fin 3 → ℝ) k else 0) := rfl
+          fun k n ↦ if n = 0 then (Pi.single 2 1 : Fin 3 → ℝ) k else 0) := by rfl
 
 @[simp, grind =] lemma table3Slot_snd_one (Q : ℝ) (k : Fin 3) : (table3Slot Q).2 k 1 = 0 := by
   rw [table3Slot_def]
@@ -828,29 +827,29 @@ noncomputable def table3AnchoredState : AnchoredDecisionState 4 5 4 3 3 where
   Wanchor := fun j t ↦ (table3Slot (∑ i, table3Orders i j t)).1
 
 @[simp, grind =] lemma table3AnchoredState_base_x :
-    table3AnchoredState.base.x = table3Orders := rfl
-@[simp, grind =] lemma table3AnchoredState_base_r : table3AnchoredState.base.r = 0 := rfl
-@[simp, grind =] lemma table3AnchoredState_base_b : table3AnchoredState.base.b = 0 := rfl
+    table3AnchoredState.base.x = table3Orders := by rfl
+@[simp, grind =] lemma table3AnchoredState_base_r : table3AnchoredState.base.r = 0 := by rfl
+@[simp, grind =] lemma table3AnchoredState_base_b : table3AnchoredState.base.b = 0 := by rfl
 @[simp, grind =] lemma table3AnchoredState_base_alpha :
-    table3AnchoredState.base.alpha = 0 := rfl
-@[simp, grind =] lemma table3AnchoredState_base_beta : table3AnchoredState.base.beta = 0 := rfl
+    table3AnchoredState.base.alpha = 0 := by rfl
+@[simp, grind =] lemma table3AnchoredState_base_beta : table3AnchoredState.base.beta = 0 := by rfl
 @[simp, grind =] lemma table3AnchoredState_base_tau (t : Fin 4) :
-    table3AnchoredState.base.tau t = maxBuyerPrice table2Params t := rfl
+    table3AnchoredState.base.tau t = maxBuyerPrice table2Params t := by rfl
 @[simp, grind =] lemma table3AnchoredState_base_phi (t : Fin 4) :
-    table3AnchoredState.base.phi t = minSellerPrice table2Params t := rfl
+    table3AnchoredState.base.phi t = minSellerPrice table2Params t := by rfl
 @[simp, grind =] lemma table3AnchoredState_base_q (j : Fin 5) (t : Fin 4) :
-    table3AnchoredState.base.q j t = (table3Slot (∑ i, table3Orders i j t)).2 := rfl
-@[simp, grind =] lemma table3AnchoredState_base_W : table3AnchoredState.base.W = 0 := rfl
+    table3AnchoredState.base.q j t = (table3Slot (∑ i, table3Orders i j t)).2 := by rfl
+@[simp, grind =] lemma table3AnchoredState_base_W : table3AnchoredState.base.W = 0 := by rfl
 @[simp, grind =] lemma table3AnchoredState_base_deltaPos :
-    table3AnchoredState.base.deltaPos = 0 := rfl
+    table3AnchoredState.base.deltaPos = 0 := by rfl
 @[simp, grind =] lemma table3AnchoredState_base_deltaNeg :
-    table3AnchoredState.base.deltaNeg = 0 := rfl
+    table3AnchoredState.base.deltaNeg = 0 := by rfl
 @[simp, grind =] lemma table3AnchoredState_base_theta1 :
-    table3AnchoredState.base.theta1 = 0 := rfl
+    table3AnchoredState.base.theta1 = 0 := by rfl
 @[simp, grind =] lemma table3AnchoredState_base_theta2 :
-    table3AnchoredState.base.theta2 = 0 := rfl
+    table3AnchoredState.base.theta2 = 0 := by rfl
 @[simp, grind =] lemma table3AnchoredState_Wanchor (j : Fin 5) (t : Fin 4) :
-    table3AnchoredState.Wanchor j t = (table3Slot (∑ i, table3Orders i j t)).1 := rfl
+    table3AnchoredState.Wanchor j t = (table3Slot (∑ i, table3Orders i j t)).1 := by rfl
 
 /-- Concrete truck-dispatch feasibility witness for `table3Orders` under `table2Params`. -/
 theorem table3AnchoredTruckWitness :

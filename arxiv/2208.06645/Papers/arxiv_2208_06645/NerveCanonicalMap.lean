@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John K. Aceti, Jeremy Brazas, "Elements of
-   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v1),
+   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v2),
    https://arxiv.org/abs/2208.06645, DOI: https://doi.org/10.2140/pjm.2023.322.221. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,7 +31,7 @@ import TauCeti.Topology.Homotopy.HomotopyGroup.Homotopy
 
 Nerves of open covers, pointed nerve refinement projections, simplicial contiguity homotopies,
 canonical bonding homomorphisms, pointed canonical maps, and normal pointed open covers from
-Section 2.2 of Aceti–Brazas (`arXiv:2208.06645v1`), equipped with the weak realization topology.
+Section 2.2 of Aceti–Brazas (`arXiv:2208.06645v2`), equipped with the weak realization topology.
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ Section 2.2 of Aceti–Brazas (`arXiv:2208.06645v1`), equipped with the weak rea
 
 ## Source correspondence
 
-- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v1`,
+- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v2`,
   Section 1, line 202; Section 2.2, lines 244–265).
 
 ## Formalization Notes

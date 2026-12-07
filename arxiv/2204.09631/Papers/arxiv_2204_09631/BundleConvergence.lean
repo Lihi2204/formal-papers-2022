@@ -42,8 +42,7 @@ LICQ multiplier boundedness, step vanishing via summation by parts, and Clarke K
 
 ## Source correspondence
 Anchored to `arXiv:2204.09631v1`, `Sections_journal/Algorithm2.tex` (under standard Lean axioms):
-`\label{lem:sufficientdecrease}`, `\label{lem:line-search-merit}`,
-`\label{lem:sufficientdecrease-merit}`, `\label{lem:bounded-lp}`, `\label{thm:simp-KKT}`.
+Lemma 3.3, Lemma 3.4, Lemma 3.6, Lemma 3.7, and Theorem 3.8.
 
 ## Formalization note
 In `arXiv:2204.09631v1` (`Sections_journal/Algorithm2.tex`), subproblem bound complementarity is
@@ -62,7 +61,7 @@ open Filter Set
 open scoped Topology BigOperators Gradient InnerProductSpace ContDiff NNReal
 
 namespace Papers.arxiv_2204_09631
-open Optimization VariationalAnalysis NonsmoothOptimization
+open Optimization VariationalAnalysis
 
 variable {n m : ℕ} {P : BoxEqProblem n m} {cfg : BundleThresholds} {tr : BundleTrajectory n m}
   {C Hc : ℝ} {L : NNReal} {xk gk dk zetaL zetaU : EuclideanSpace ℝ (Fin n)} {lam : Fin m → ℝ}
@@ -155,14 +154,16 @@ end RatioBounds
 
 /-- At every iteration of a valid bundle run, `tr.x k + tr.d k ∈ zeroBox P.xUpper`. -/
 theorem IsBundleRun.add_d_mem_zeroBox (hrun : IsBundleRun P cfg tr) (k : ℕ) :
-    tr.x k + tr.d k ∈ zeroBox P.xUpper :=
-  ((isBundleSubproblemFeasible_iff_add_mem_zeroBox P (tr.x k) (tr.d k)).1
-    ((hrun.2.2.2 k).2.2.2.1).feasible).2
+    tr.x k + tr.d k ∈ zeroBox P.xUpper := by
+  obtain ⟨_, _, _, hstep⟩ := isBundleRun_def P cfg tr ▸ hrun
+  exact ((isBundleSubproblemFeasible_iff_add_mem_zeroBox P (tr.x k) (tr.d k)).1
+    ((hstep k).2.2.2.1).feasible).2
 
 /-- Monotonicity of the proximal parameter sequence `tr.α` along any valid bundle run. -/
 theorem IsBundleRun.monotone_α (hrun : IsBundleRun P cfg tr) : Monotone tr.α :=
   monotone_nat_of_le_succ fun k ↦ by
-    obtain ⟨_, hα_pos, _, _, _, _, hpos, hneg⟩ := hrun.2.2.2 k; cases hser : tr.isSerious k
+    obtain ⟨_, _, _, hstep⟩ := isBundleRun_def P cfg tr ▸ hrun
+    obtain ⟨_, hα_pos, _, _, _, _, hpos, hneg⟩ := hstep k; cases hser : tr.isSerious k
     · rw [(hneg hser).2.2]; nlinarith [cfg.ηα_gt_one]
     · rw [(hpos hser).2.2.2]
 
@@ -175,8 +176,9 @@ theorem IsBundleRun.α_zero_le (hrun : IsBundleRun P cfg tr) (k : ℕ) : tr.α 0
 theorem IsBundleRun.isSerious_and_α_eq_of_two_mul_lt (hrun : IsBundleRun P cfg tr)
     (huc2 : IsUpperC2OnBox P.xUpper C L P.r) {k : ℕ} (hαk : 2 * C < tr.α k) :
     ∀ t ≥ k, tr.isSerious t = true ∧ tr.α t = tr.α k := by
+  obtain ⟨_, _, _, hrun_step⟩ := isBundleRun_def P cfg tr ▸ hrun
   have hstep : ∀ t : ℕ, 2 * C < tr.α t → tr.isSerious t = true ∧ tr.α (t + 1) = tr.α t := by
-    intro t hαt; obtain ⟨hgt, _, hdt, _, _, hls, hpos, hneg⟩ := hrun.2.2.2 t
+    intro t hαt; obtain ⟨hgt, _, hdt, _, _, hls, hpos, hneg⟩ := hrun_step t
     have hrho := bundleRatio_pos_of_two_mul_lt huc2 (hrun.x_mem_zeroBox t)
       (hrun.add_d_mem_zeroBox t) hgt hdt hαt cfg.ηlp_le_one cfg.ηlm_ge_one
     obtain ⟨j, hβ_eq, _, _⟩ := hls hrho; have hβ := hβ_eq ▸ half_pow_mem_Ioc j
@@ -194,7 +196,8 @@ private lemma α_eq_ηα_pow_rejected_card (hrun : IsBundleRun P cfg tr) : ∀ K
   | 0 => by simp
   | K + 1 => by
       have ih := α_eq_ηα_pow_rejected_card hrun K
-      obtain ⟨_, _, _, _, _, _, hpos, hneg⟩ := hrun.2.2.2 K
+      obtain ⟨_, _, _, hstep⟩ := isBundleRun_def P cfg tr ▸ hrun
+      obtain ⟨_, _, _, _, _, _, hpos, hneg⟩ := hstep K
       rw [Finset.range_add_one, Finset.filter_insert]; cases hser : tr.isSerious K
       · rw [(hneg hser).2.2, ite_eq_left_iff.2 fun h ↦ absurd rfl h,
           Finset.card_insert_of_notMem (by simp), pow_succ', ih]; ring
@@ -204,15 +207,16 @@ private lemma α_eq_ηα_pow_rejected_card (hrun : IsBundleRun P cfg tr) : ∀ K
 theorem IsBundleRun.finite_rejectedSteps (hrun : IsBundleRun P cfg tr)
     (huc2 : IsUpperC2OnBox P.xUpper C L P.r) : {k : ℕ | tr.isSerious k = false}.Finite := by
   by_contra hinf; change Set.Infinite {k : ℕ | tr.isSerious k = false} at hinf
+  obtain ⟨hα0, _, _, _⟩ := isBundleRun_def P cfg tr ▸ hrun
   obtain ⟨N, hN⟩ := (((tendsto_pow_atTop_atTop_of_one_lt cfg.ηα_gt_one).atTop_mul_const
-    hrun.1).eventually_gt_atTop (2 * C)).exists
+    hα0).eventually_gt_atTop (2 * C)).exists
   obtain ⟨F, hF_sub, hF_card⟩ := hinf.exists_subset_card_eq N; let K : ℕ := F.sup id + 1
   have hF_filt : F ⊆ (Finset.range K).filter (tr.isSerious · = false) := fun t ht ↦
     Finset.mem_filter.2 ⟨Finset.mem_range.2 (Nat.lt_succ_of_le (Finset.le_sup (f := id) ht)),
       hF_sub ht⟩
   have hαK_gt : 2 * C < tr.α K := (α_eq_ηα_pow_rejected_card hrun K).symm ▸ hN.trans_le
     (mul_le_mul_of_nonneg_right
-      (pow_le_pow_right₀ cfg.ηα_gt_one.le (hF_card ▸ Finset.card_le_card hF_filt)) hrun.1.le)
+      (pow_le_pow_right₀ cfg.ηα_gt_one.le (hF_card ▸ Finset.card_le_card hF_filt)) hα0.le)
   have hall := hrun.isSerious_and_α_eq_of_two_mul_lt huc2 hαK_gt
   refine hinf ((Set.finite_Iio K).subset fun t ht ↦ Set.mem_Iio.2 (not_le.1 fun hge ↦ ?_))
   exact Bool.noConfusion (Eq.trans (ht : tr.isSerious t = false).symm (hall t hge).1)
@@ -223,20 +227,22 @@ theorem IsBundleRun.exists_eventually_const_α (hrun : IsBundleRun P cfg tr)
     (huc2 : IsUpperC2OnBox P.xUpper C L P.r) :
     ∃ k₀ : ℕ, ∀ t ≥ k₀, tr.α t = tr.α k₀ ∧ tr.isSerious t = true := by
   classical
+  obtain ⟨_, _, _, hstep⟩ := isBundleRun_def P cfg tr ▸ hrun
   have hfin := hrun.finite_rejectedSteps huc2; let k₀ : ℕ := hfin.toFinset.sup (· + 1)
   have hser_ge : ∀ t ≥ k₀, tr.isSerious t = true := fun t ht ↦
     Bool.eq_true_of_not_eq_false fun h ↦ absurd
       (Finset.le_sup (f := (· + 1)) (hfin.mem_toFinset.2 h)) (by dsimp [k₀] at ht; omega)
   exact ⟨k₀, fun t ht ↦ ⟨Nat.le_induction rfl
-    (fun s hsk ih ↦ (((hrun.2.2.2 s).2.2.2.2.2.2.1 (hser_ge s hsk)).2.2.2).trans ih) t ht,
+    (fun s hsk ih ↦ (((hstep s).2.2.2.2.2.2.1 (hser_ge s hsk)).2.2.2).trans ih) t ht,
     hser_ge t ht⟩⟩
 
 /-- Under `IsUpperC2OnBox`, `tr.α` admits a positive uniform upper bound `αBar`. -/
 theorem IsBundleRun.exists_upperBound_α (hrun : IsBundleRun P cfg tr)
     (huc2 : IsUpperC2OnBox P.xUpper C L P.r) :
     ∃ αBar > 0, ∀ k : ℕ, tr.α 0 ≤ tr.α k ∧ tr.α k ≤ αBar := by
+  obtain ⟨_, _, _, hstep⟩ := isBundleRun_def P cfg tr ▸ hrun
   obtain ⟨k₀, hk₀⟩ := hrun.exists_eventually_const_α huc2
-  exact ⟨tr.α k₀, (hrun.2.2.2 k₀).2.1, fun k ↦ ⟨hrun.α_zero_le k,
+  exact ⟨tr.α k₀, (hstep k₀).2.1, fun k ↦ ⟨hrun.α_zero_le k,
     (le_or_gt k k₀).elim (fun hle ↦ hrun.monotone_α hle) fun hgt ↦ (hk₀ k hgt.le).1.le⟩⟩
 
 /-! ### 2. Backtracking Line Search Well-Definedness and Penalty Monotonicity -/
@@ -245,10 +251,10 @@ theorem IsBundleRun.exists_upperBound_α (hrun : IsBundleRun P cfg tr)
 theorem BoxEqProblem.HasBoundedConstraintHessian.vecL1Norm_c_add_smul_le
     (hHc : P.HasBoundedConstraintHessian Hc) (hxk : xk ∈ zeroBox P.xUpper)
     (hfeas : IsBundleSubproblemFeasible P xk dk) {β : ℝ} (hβ : β ∈ Icc (0 : ℝ) 1) :
-    Matrix.vecL1Norm (P.c (xk + β • dk)) ≤
-      (1 - β) * Matrix.vecL1Norm (P.c xk) + (m : ℝ) * β ^ 2 * Hc * ‖dk‖ ^ 2 := by
+    PaperLib.Matrix.vecL1Norm (P.c (xk + β • dk)) ≤
+      (1 - β) * PaperLib.Matrix.vecL1Norm (P.c xk) + (m : ℝ) * β ^ 2 * Hc * ‖dk‖ ^ 2 := by
   obtain ⟨hlin, hxd⟩ := (isBundleSubproblemFeasible_iff_add_mem_zeroBox P xk dk).1 hfeas
-  rw [Matrix.vecL1Norm_def]; refine (Finset.sum_le_sum
+  rw [PaperLib.Matrix.vecL1Norm_def]; refine (Finset.sum_le_sum
     (g := fun j ↦ (1 - β) * |P.c xk j| + β ^ 2 * Hc * ‖dk‖ ^ 2) fun j _ ↦ ?_).trans_eq ?_
   · have hrem := hHc.abs_c_add_smul_sub_le hxk hxd hβ.1 hβ.2 j
     rw [show P.c xk j + β * ⟪∇ (fun z ↦ P.c z j) xk, dk⟫_ℝ = (1 - β) * P.c xk j by
@@ -256,7 +262,7 @@ theorem BoxEqProblem.HasBoundedConstraintHessian.vecL1Norm_c_add_smul_le
     have htri := abs_add_le (P.c (xk + β • dk) j - (1 - β) * P.c xk j) ((1 - β) * P.c xk j)
     rw [sub_add_cancel, abs_mul, abs_of_nonneg (sub_nonneg.2 hβ.2)] at htri; linarith
   · rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ,
-      Fintype.card_fin, nsmul_eq_mul, Matrix.vecL1Norm_def]; ring
+      Fintype.card_fin, nsmul_eq_mul, PaperLib.Matrix.vecL1Norm_def]; ring
 
 /-- Division-free step-size threshold sufficiency for `IsAltBundleLineSearchStep`. -/
 theorem isAltBundleLineSearchStep_of_le_threshold (hHc : P.HasBoundedConstraintHessian Hc)
@@ -269,7 +275,7 @@ theorem isAltBundleLineSearchStep_of_le_threshold (hHc : P.HasBoundedConstraintH
   have hdot := mul_le_mul_of_nonneg_left (abs_dotProduct_le_norm_mul_vecL1Norm lam (P.c xk))
     (mul_nonneg hηgm hβ0.le)
   have hpen := mul_nonneg (mul_nonneg hβ0.le (by linarith : 0 ≤ θ - ηgm * ‖lam‖))
-    (Matrix.vecL1Norm_nonneg (P.c xk))
+    (PaperLib.Matrix.vecL1Norm_nonneg (P.c xk))
   rw [isAltBundleLineSearchStep_iff]
   linarith [mul_le_mul_of_nonneg_right hβ_le (by positivity : 0 ≤ (1 / 2 : ℝ) * β * ‖dk‖ ^ 2)]
 
@@ -292,16 +298,19 @@ theorem exists_minimal_halving_altBundleLineSearchStep (hHc : P.HasBoundedConstr
 
 /-- Monotonicity of the exact $\ell_1$ penalty sequence `tr.θ` along any valid bundle run. -/
 theorem IsBundleRun.monotone_θ (hrun : IsBundleRun P cfg tr) : Monotone tr.θ :=
-  monotone_nat_of_le_succ fun k ↦ by rw [(hrun.2.2.2 k).2.2.2.2.1]; exact le_max_left _ _
+  monotone_nat_of_le_succ fun k ↦ by
+    obtain ⟨_, _, _, hstep⟩ := isBundleRun_def P cfg tr ▸ hrun
+    rw [(hstep k).2.2.2.2.1]; exact le_max_left _ _
 
 /-- Under bounded `tr.lam`, `tr.θ` is bounded above by `θBar > 0` and converges monotonically. -/
 theorem IsBundleRun.exists_upperBound_and_tendsto_θ (hrun : IsBundleRun P cfg tr)
     (hΛ : ∃ Λ ≥ 0, ∀ k : ℕ, ‖tr.lam k‖ ≤ Λ) :
     ∃ θBar > 0, (∀ k : ℕ, tr.θ k ≤ θBar) ∧ ∃ θLim : ℝ, Tendsto tr.θ atTop (𝓝 θLim) := by
   obtain ⟨Λ, hΛ0, hΛ_bdd⟩ := hΛ; let θBar : ℝ := max (tr.θ 0) (cfg.ηgm * Λ + cfg.γ)
+  obtain ⟨_, _, _, hstep⟩ := isBundleRun_def P cfg tr ▸ hrun
   have hηgm0 : 0 ≤ cfg.ηgm := by linarith [cfg.ηgm_ge_one]
   have hθ_le : ∀ k : ℕ, tr.θ k ≤ θBar := Nat.rec (le_max_left _ _) fun k ih ↦ by
-    rw [(hrun.2.2.2 k).2.2.2.2.1]; exact max_le ih (by
+    rw [(hstep k).2.2.2.2.1]; exact max_le ih (by
       linarith [mul_le_mul_of_nonneg_left (hΛ_bdd k) hηgm0,
         le_max_right (tr.θ 0) (cfg.ηgm * Λ + cfg.γ)])
   exact ⟨θBar, lt_of_lt_of_le (add_pos_of_nonneg_of_pos (mul_nonneg hηgm0 hΛ0) cfg.γ_pos)
@@ -314,12 +323,13 @@ theorem IsBundleRun.exists_lowerBound_β_of_bdd_lam (hrun : IsBundleRun P cfg tr
     (hHc : P.HasBoundedConstraintHessian Hc) (hΛ : ∃ Λ ≥ 0, ∀ k : ℕ, ‖tr.lam k‖ ≤ Λ) :
     ∃ βBar > 0, ∀ k, 0 < bundleRatio P.r (tr.x k) (tr.g k) (tr.d k) (tr.α k) cfg.ηlp cfg.ηlm →
       βBar ≤ tr.β k := by
+  obtain ⟨hα0, _, _, hstep⟩ := isBundleRun_def P cfg tr ▸ hrun
   obtain ⟨θBar, hθBar_pos, hθ_le, _⟩ := hrun.exists_upperBound_and_tendsto_θ hΛ
   have hHc0 : 0 ≤ Hc := ((BoxEqProblem.hasBoundedConstraintHessian_iff P Hc).1 hHc).1
   let D : ℝ := 4 * Hc * θBar * (m : ℝ) + 1; have hD_pos : 0 < D := by dsimp [D]; positivity
   refine ⟨min 1 ((cfg.ηβ * tr.α 0) / D),
-    lt_min zero_lt_one (div_pos (mul_pos cfg.ηβ_pos hrun.1) hD_pos), fun k hrho ↦ ?_⟩
-  obtain ⟨_, _, _, hkkt, hθ_eq, hls, _, _⟩ := hrun.2.2.2 k; obtain ⟨j, hβ_eq, _, hmin⟩ := hls hrho
+    lt_min zero_lt_one (div_pos (mul_pos cfg.ηβ_pos hα0) hD_pos), fun k hrho ↦ ?_⟩
+  obtain ⟨_, _, _, hkkt, hθ_eq, hls, _, _⟩ := hstep k; obtain ⟨j, hβ_eq, _, hmin⟩ := hls hrho
   rcases Nat.eq_zero_or_pos j with rfl | hj_pos
   · rw [hβ_eq, pow_zero]; exact min_le_left 1 _
   · have hgt : cfg.ηβ * tr.α k < 2 * Hc * tr.θ (k + 1) * (m : ℝ) * (1 / 2 : ℝ) ^ (j - 1) := by
@@ -375,14 +385,16 @@ theorem IsBundleRun.merit_sub_gt_of_two_mul_lt_isSerious (hrun : IsBundleRun P c
     (huc2 : IsUpperC2OnBox P.xUpper C L P.r) {k : ℕ} (hαk : 2 * C < tr.α k)
     (hser : tr.isSerious k = true) : (1 - cfg.ηβ) * (1 / 2 : ℝ) * tr.α k * tr.β k * ‖tr.d k‖ ^ 2 <
     bundleL1Merit P (tr.θ (k + 1)) (tr.x k) - bundleL1Merit P (tr.θ (k + 1)) (tr.x (k + 1)) := by
-  obtain ⟨hgk, hα_pos, hdk, hkkt, _, hls, hser_pos, _⟩ := hrun.2.2.2 k
+  obtain ⟨_, _, _, hstep⟩ := isBundleRun_def P cfg tr ▸ hrun
+  obtain ⟨hgk, hα_pos, hdk, hkkt, _, hls, hser_pos, _⟩ := hstep k
   obtain ⟨hrho, _, hx_next, _⟩ := hser_pos hser
   obtain ⟨j, hβ_eq, halt, _⟩ := hls hrho; have hβ := hβ_eq ▸ half_pow_mem_Ioc j
   have hobj := sub_lt_bundleStepPredChange_of_two_mul_lt huc2 (hrun.x_mem_zeroBox k)
     (hrun.add_d_mem_zeroBox k) hgk hdk hαk hβ.1 hβ.2
   have hpred := hkkt.le_bundleStepPredChange (hrun.x_mem_zeroBox k) hα_pos.le hβ
-  have hls1 := (isBundleLineSearchStep_of_alt hβ.1.le (cfg.ηβ_pos.trans cfg.ηβ_lt_ηgp)
-    cfg.ηgp_le_one cfg.ηgm_ge_one halt).1
+  have hls1 := (isBundleLineSearchStep_def P (tr.x k) (tr.d k) (tr.lam k) (tr.θ (k + 1)) (tr.α k)
+    (tr.β k) cfg.ηgp cfg.ηgm cfg.ηβ ▸ isBundleLineSearchStep_of_alt hβ.1.le
+    (cfg.ηβ_pos.trans cfg.ηβ_lt_ηgp) cfg.ηgp_le_one cfg.ηgm_ge_one halt).1
   rw [hx_next, bundleL1Merit_apply, bundleL1Merit_apply]; linarith
 
 /-- Exact $\ell_1$ merit decrease lower bound on every serious step `tr.isSerious k = true`. -/
@@ -390,12 +402,15 @@ theorem IsBundleRun.merit_sub_ge_of_isSerious (hrun : IsBundleRun P cfg tr) {k :
     (hser : tr.isSerious k = true) :
     (cfg.ηgp - cfg.ηβ) * (1 / 2 : ℝ) * tr.α k * tr.β k * ‖tr.d k‖ ^ 2 ≤
     bundleL1Merit P (tr.θ (k + 1)) (tr.x k) - bundleL1Merit P (tr.θ (k + 1)) (tr.x (k + 1)) := by
-  obtain ⟨_, hα_pos, _, hkkt, _, hls, hser_pos, _⟩ := hrun.2.2.2 k
+  obtain ⟨_, _, _, hstep⟩ := isBundleRun_def P cfg tr ▸ hrun
+  obtain ⟨_, hα_pos, _, hkkt, _, hls, hser_pos, _⟩ := hstep k
   obtain ⟨hrho, hrhoβ, hx_next, _⟩ := hser_pos hser
   obtain ⟨j, hβ_eq, halt, _⟩ := hls hrho; have hβ := hβ_eq ▸ half_pow_mem_Ioc j
   have hβ0 : 0 < tr.β k := hβ.1; have hηgp_pos : 0 < cfg.ηgp := cfg.ηβ_pos.trans cfg.ηβ_lt_ηgp
   have hpred := hkkt.le_bundleStepPredChange (hrun.x_mem_zeroBox k) hα_pos.le hβ
-  have hls_all := isBundleLineSearchStep_of_alt hβ0.le hηgp_pos cfg.ηgp_le_one cfg.ηgm_ge_one halt
+  have hls_all := isBundleLineSearchStep_def P (tr.x k) (tr.d k) (tr.lam k) (tr.θ (k + 1))
+    (tr.α k) (tr.β k) cfg.ηgp cfg.ηgm cfg.ηβ ▸
+    isBundleLineSearchStep_of_alt hβ0.le hηgp_pos cfg.ηgp_le_one cfg.ηgm_ge_one halt
   rw [bundleStepRatio_def] at hrhoβ; dsimp only at hrhoβ
   rw [hx_next, bundleL1Merit_apply, bundleL1Merit_apply]; split_ifs at hrhoβ with hδ
   · linarith [mul_le_mul_of_nonneg_left hpred hηgp_pos.le, hls_all.2.1]
@@ -407,7 +422,8 @@ theorem IsBundleRun.merit_sub_ge_of_isSerious (hrun : IsBundleRun P cfg tr) {k :
 theorem IsBundleRun.merit_lt_of_isSerious (hrun : IsBundleRun P cfg tr) {k : ℕ}
     (hser : tr.isSerious k = true) :
     bundleL1Merit P (tr.θ (k + 1)) (tr.x (k + 1)) < bundleL1Merit P (tr.θ (k + 1)) (tr.x k) := by
-  obtain ⟨_, hα_pos, hdk, _, _, hls, hser_pos, _⟩ := hrun.2.2.2 k
+  obtain ⟨_, _, _, hstep⟩ := isBundleRun_def P cfg tr ▸ hrun
+  obtain ⟨_, hα_pos, hdk, _, _, hls, hser_pos, _⟩ := hstep k
   obtain ⟨j, hβ_eq, _, _⟩ := hls (hser_pos hser).1
   linarith [hrun.merit_sub_ge_of_isSerious hser, mul_pos (mul_pos (mul_pos (mul_pos
     (sub_pos.2 cfg.ηβ_lt_ηgp) (by norm_num : (0 : ℝ) < 1 / 2)) hα_pos)
@@ -418,14 +434,15 @@ theorem IsBundleRun.exists_merit_decrease_rate_of_bdd_lam (hrun : IsBundleRun P 
     (hHc : P.HasBoundedConstraintHessian Hc) (hΛ : ∃ Λ ≥ 0, ∀ k : ℕ, ‖tr.lam k‖ ≤ Λ) :
     ∃ cϕ > 0, ∀ k : ℕ, tr.isSerious k = true → cϕ * ‖tr.d k‖ ^ 2 <
     bundleL1Merit P (tr.θ (k + 1)) (tr.x k) - bundleL1Merit P (tr.θ (k + 1)) (tr.x (k + 1)) := by
+  obtain ⟨hα0, _, _, hstep⟩ := isBundleRun_def P cfg tr ▸ hrun
   obtain ⟨βBar, hβBar_pos, hβ_lb⟩ := hrun.exists_lowerBound_β_of_bdd_lam hHc hΛ
   have hgap : 0 < cfg.ηgp - cfg.ηβ := sub_pos.2 cfg.ηβ_lt_ηgp
   let cϕ : ℝ := (cfg.ηgp - cfg.ηβ) * (1 / 4 : ℝ) * tr.α 0 * βBar
-  have hcϕ_pos : 0 < cϕ := mul_pos (mul_pos (mul_pos hgap (by norm_num)) hrun.1) hβBar_pos
+  have hcϕ_pos : 0 < cϕ := mul_pos (mul_pos (mul_pos hgap (by norm_num)) hα0) hβBar_pos
   refine ⟨cϕ, hcϕ_pos, fun k hser ↦ ?_⟩
-  obtain ⟨_, _, hdk, _, _, _, hser_pos, _⟩ := hrun.2.2.2 k; have hα_ge := hrun.α_zero_le k
+  obtain ⟨_, _, hdk, _, _, _, hser_pos, _⟩ := hstep k; have hα_ge := hrun.α_zero_le k
   have hmul := mul_le_mul_of_nonneg_left
-    (mul_le_mul hα_ge (hβ_lb k (hser_pos hser).1) hβBar_pos.le (hrun.1.le.trans hα_ge))
+    (mul_le_mul hα_ge (hβ_lb k (hser_pos hser).1) hβBar_pos.le (hα0.le.trans hα_ge))
     (mul_nonneg (mul_nonneg hgap.le (by norm_num : (0 : ℝ) ≤ 1 / 2)) (sq_nonneg ‖tr.d k‖))
   have hpos_term : 0 < cϕ * ‖tr.d k‖ ^ 2 := mul_pos hcϕ_pos (sq_pos_of_pos (norm_pos_iff.2 hdk))
   dsimp only [cϕ] at hpos_term ⊢; linarith [hrun.merit_sub_ge_of_isSerious hser]
@@ -450,7 +467,7 @@ theorem BoxEqProblem.hasMixedTrialLICQ_def (P : BoxEqProblem n m)
         lam = 0 ∧ zetaL = 0 ∧ zetaU = 0) := by rfl
 
 /-- Characterization of `BoxEqProblem.HasMixedTrialLICQ`. -/
-@[simp, grind =]
+@[grind =]
 theorem BoxEqProblem.hasMixedTrialLICQ_iff (P : BoxEqProblem n m)
     (xBar yBar : EuclideanSpace ℝ (Fin n)) : P.HasMixedTrialLICQ xBar yBar ↔
       ∀ (lam : Fin m → ℝ) (zetaL zetaU : EuclideanSpace ℝ (Fin n)),
@@ -459,7 +476,7 @@ theorem BoxEqProblem.hasMixedTrialLICQ_iff (P : BoxEqProblem n m)
         lam = 0 ∧ zetaL = 0 ∧ zetaU = 0 := by rfl
 
 /-- On the diagonal `yBar = xBar`, `P.HasMixedTrialLICQ xBar xBar` coincides with `HasLICQ`. -/
-@[simp high, grind =]
+@[simp, grind =]
 theorem BoxEqProblem.hasMixedTrialLICQ_self_iff (P : BoxEqProblem n m)
     (xBar : EuclideanSpace ℝ (Fin n)) :
     P.HasMixedTrialLICQ xBar xBar ↔ P.toNonlinearProgram.HasLICQ xBar :=
@@ -562,10 +579,12 @@ private lemma bundleRun_kkt_bound_data (hrun : IsBundleRun P cfg tr)
       (∀ i, P.xUpper i - (tr.x k + tr.d k) i ≠ 0 → tr.zetaU k i = 0) ∧
       tr.g k + tr.α k • tr.d k = (1 : ℝ) • ∑ j, tr.lam k j • ∇ (fun z ↦ P.c z j) (tr.x k)
         + tr.zetaL k - tr.zetaU k := by
+  obtain ⟨_, _, _, hstep⟩ := isBundleRun_def P cfg tr ▸ hrun
   obtain ⟨αBar, hαBar_pos, hα_bdd⟩ := hrun.exists_upperBound_α huc2
   have hloc := ((isUpperC2OnBox_iff P.xUpper C L P.r).1 huc2).2.2.1
   let R := ∑ i : Fin n, |P.xUpper i|; refine ⟨(L : ℝ) + αBar * (2 * R), fun k ↦ ?_⟩
-  obtain ⟨hgk, hα_pos, _, hkkt, _, _, _, _⟩ := hrun.2.2.2 k
+  obtain ⟨hgk, hα_pos, _, hkkt, _, _, _, _⟩ := hstep k
+  rw [isBundleSubproblemKKT_iff] at hkkt
   have hdk_le : ‖tr.d k‖ ≤ 2 * R := by
     have hsub := norm_sub_le (tr.x k + tr.d k) (tr.x k); rw [add_sub_cancel_left] at hsub
     linarith [norm_le_sum_xUpper_of_mem_zeroBox (hrun.add_d_mem_zeroBox k),
@@ -603,28 +622,29 @@ theorem IsBundleRun.bounded_multipliers_of_hasMixedTrialLICQ (hrun : IsBundleRun
 theorem IsBundleRun.tendsto_norm_d_zero_of_bdd_lam (hrun : IsBundleRun P cfg tr)
     (huc2 : IsUpperC2OnBox P.xUpper C L P.r) (hHc : P.HasBoundedConstraintHessian Hc)
     (hΛ : ∃ Λ ≥ 0, ∀ k : ℕ, ‖tr.lam k‖ ≤ Λ) : Tendsto (fun k ↦ ‖tr.d k‖) atTop (𝓝 0) := by
+  obtain ⟨_, hθ0, hx0, _⟩ := isBundleRun_def P cfg tr ▸ hrun
   obtain ⟨k₀, hk₀⟩ := hrun.exists_eventually_const_α huc2
   obtain ⟨cϕ, hcϕ_pos, hcϕ⟩ := hrun.exists_merit_decrease_rate_of_bdd_lam hHc hΛ
   obtain ⟨θBar, _, hθ_le, _⟩ := hrun.exists_upperBound_and_tendsto_θ hΛ
-  have hcont_c : Continuous fun x ↦ Matrix.vecL1Norm (P.c x) := by
-    rw [funext Matrix.vecL1Norm_def]; have := hHc.continuous_gradient.2; fun_prop
-  obtain ⟨xMax, _, hc_max⟩ := (isCompact_zeroBox P.xUpper).exists_isMaxOn ⟨tr.x 0, hrun.2.2.1⟩
+  have hcont_c : Continuous fun x ↦ PaperLib.Matrix.vecL1Norm (P.c x) := by
+    rw [funext PaperLib.Matrix.vecL1Norm_def]; have := hHc.continuous_gradient.2; fun_prop
+  obtain ⟨xMax, _, hc_max⟩ := (isCompact_zeroBox P.xUpper).exists_isMaxOn ⟨tr.x 0, hx0⟩
     hcont_c.continuousOn
-  let Cc := Matrix.vecL1Norm (P.c xMax); let R := ∑ i : Fin n, |P.xUpper i|
+  let Cc := PaperLib.Matrix.vecL1Norm (P.c xMax); let R := ∑ i : Fin n, |P.xUpper i|
   let rLow := P.r (tr.x 0) - (L : ℝ) * (2 * R)
-  have hCc_ub : ∀ k, Matrix.vecL1Norm (P.c (tr.x k)) ≤ Cc := fun k ↦
+  have hCc_ub : ∀ k, PaperLib.Matrix.vecL1Norm (P.c (tr.x k)) ≤ Cc := fun k ↦
     hc_max (hrun.x_mem_zeroBox k)
-  let Φ : ℕ → ℝ := fun k ↦ P.r (tr.x k) + tr.θ (k + 1) * Matrix.vecL1Norm (P.c (tr.x k))
+  let Φ : ℕ → ℝ := fun k ↦ P.r (tr.x k) + tr.θ (k + 1) * PaperLib.Matrix.vecL1Norm (P.c (tr.x k))
   have hΦ_lb : ∀ k, rLow ≤ Φ k := fun k ↦ by
     have hd := ((isUpperC2OnBox_iff P.xUpper C L P.r).1 huc2).2.1.dist_le_mul
-      (tr.x k) (hrun.x_mem_zeroBox k) (tr.x 0) hrun.2.2.1; rw [Real.dist_eq, dist_eq_norm] at hd
+      (tr.x k) (hrun.x_mem_zeroBox k) (tr.x 0) hx0; rw [Real.dist_eq, dist_eq_norm] at hd
     have hmul := mul_le_mul_of_nonneg_left ((norm_sub_le (tr.x k) (tr.x 0)).trans (by
       linarith [norm_le_sum_xUpper_of_mem_zeroBox (hrun.x_mem_zeroBox k),
-        norm_le_sum_xUpper_of_mem_zeroBox hrun.2.2.1] : ‖tr.x k‖ + ‖tr.x 0‖ ≤ 2 * R))
+        norm_le_sum_xUpper_of_mem_zeroBox hx0] : ‖tr.x k‖ + ‖tr.x 0‖ ≤ 2 * R))
       (NNReal.coe_nonneg L)
     dsimp only [rLow, Φ]; linarith [(abs_le.1 hd).1,
-      mul_nonneg (hrun.2.1.trans (hrun.monotone_θ (Nat.zero_le (k + 1))))
-        (Matrix.vecL1Norm_nonneg (P.c (tr.x k)))]
+      mul_nonneg (hθ0.trans (hrun.monotone_θ (Nat.zero_le (k + 1))))
+        (PaperLib.Matrix.vecL1Norm_nonneg (P.c (tr.x k)))]
   have hstep_le : ∀ i, cϕ * ‖tr.d (k₀ + i)‖ ^ 2 ≤ (Φ (k₀ + i) - Φ (k₀ + (i + 1))) +
       (tr.θ (k₀ + (i + 1) + 1) - tr.θ (k₀ + i + 1)) * Cc := fun i ↦ by
     have hdec := (hcϕ (k₀ + i) (hk₀ (k₀ + i) (Nat.le_add_right k₀ i)).2).le
@@ -642,7 +662,7 @@ theorem IsBundleRun.tendsto_norm_d_zero_of_bdd_lam (hrun : IsBundleRun P cfg tr)
     exact (Finset.sum_le_sum fun i _ ↦ hstep_le i).trans (htel.le.trans (by
       dsimp [B]; linarith [hΦ_lb (k₀ + N), mul_le_mul_of_nonneg_right
         (sub_le_sub_right (hθ_le (k₀ + N + 1)) (tr.θ (k₀ + 1)))
-        ((Matrix.vecL1Norm_nonneg (P.c (tr.x 0))).trans (hCc_ub 0))]))
+        ((PaperLib.Matrix.vecL1Norm_nonneg (P.c (tr.x 0))).trans (hCc_ub 0))]))
   have hsq0 : Tendsto (fun k ↦ ‖tr.d k‖ ^ 2) atTop (𝓝 0) := (tendsto_add_atTop_iff_nat k₀).1
     (by simpa [Nat.add_comm] using
       (summable_of_sum_range_le (fun i ↦ sq_nonneg _) hsum_bdd).tendsto_atTop_zero)
@@ -667,6 +687,7 @@ theorem IsBundleRun.isClarkeKKTPoint_of_bdd_lam_hasLICQ (hrun : IsBundleRun P cf
         ∃ (φ : ℕ → ℕ) (lamBar : Fin m → ℝ) (zetaLBar zetaUBar : EuclideanSpace ℝ (Fin n)),
           StrictMono φ ∧ Tendsto (tr.x ∘ φ) atTop (𝓝 xBar) ∧
             P.IsClarkeKKTAt xBar lamBar zetaLBar zetaUBar := by
+  obtain ⟨_, _, _, hstep⟩ := isBundleRun_def P cfg tr ▸ hrun
   obtain ⟨x₀, _, hx₀⟩ := hrun.exists_mapClusterPt_x
   have hd_zero := hrun.tendsto_norm_d_zero_of_bdd_lam huc2 hHc hΛ
   refine ⟨⟨x₀, hx₀⟩, fun xBar hxcl ↦ ?_⟩; obtain ⟨φ₀, hφ₀_strict, hx_φ₀⟩ := hxcl.tendsto_subseq
@@ -690,22 +711,23 @@ theorem IsBundleRun.isClarkeKKTPoint_of_bdd_lam_hasLICQ (hrun : IsBundleRun P cf
     (R := max (L : ℝ) M) fun s ↦ by
       simp only [Prod.norm_def, max_le_iff]
       exact ⟨((hloc _ (hrun.x_mem_zeroBox (φ₀ s))).norm_le_of_mem_clarkeGradSubdiff
-        (hrun.2.2.2 (φ₀ s)).1).trans (le_max_left _ _), (hM s).1.trans (le_max_right _ _),
+        (hstep (φ₀ s)).1).trans (le_max_left _ _), (hM s).1.trans (le_max_right _ _),
         (hM s).2.1.trans (le_max_right _ _), (hM s).2.2.trans (le_max_right _ _)⟩
   simp only [Function.comp_def, Prod.tendsto_iff] at htup
   rcases htup with ⟨hg_φ, hlam_φ, hzL_φ, hzU_φ⟩
-  let φ : ℕ → ℕ := φ₀ ∘ ψ; have hkkt_s := fun s ↦ (hrun.2.2.2 (φ s)).2.2.2.1
+  let φ : ℕ → ℕ := φ₀ ∘ ψ
+  have hkkt_s := fun s ↦ (isBundleSubproblemKKT_iff P _ _ _ _ _ _ _).1 (hstep (φ s)).2.2.2.1
   have hx_φ : Tendsto (tr.x ∘ φ) atTop (𝓝 xBar) := hx_φ₀.comp hψ_strict.tendsto_atTop
   have hd_φ : Tendsto (tr.d ∘ φ) atTop (𝓝 0) := hd_φ₀.comp hψ_strict.tendsto_atTop
   have hxBar_mem : xBar ∈ zeroBox P.xUpper := (isClosed_zeroBox P.xUpper).mem_of_tendsto hx_φ
     (Eventually.of_forall fun s ↦ hrun.x_mem_zeroBox (φ s))
   have hgBar_mem : gBar ∈ clarkeGradSubdiff P.r xBar := mem_clarkeGradSubdiff_of_tendsto
-    ⟨(L : ℝ), hloc xBar hxBar_mem⟩ hx_φ hg_φ (Eventually.of_forall fun s ↦ (hrun.2.2.2 (φ s)).1)
+    ⟨(L : ℝ), hloc xBar hxBar_mem⟩ hx_φ hg_φ (Eventually.of_forall fun s ↦ (hstep (φ s)).1)
   obtain ⟨αBar, _, hα_bdd⟩ := hrun.exists_upperBound_α huc2
   have h0_αd : Tendsto (fun s ↦ αBar * ‖tr.d (φ s)‖) atTop (𝓝 0) := by
     simpa using (tendsto_zero_iff_norm_tendsto_zero.1 hd_φ).const_mul αBar
   have hαd_zero : Tendsto (fun s ↦ tr.α (φ s) • tr.d (φ s)) atTop (𝓝 0) := squeeze_zero_norm
-    (fun s ↦ by rw [norm_smul, Real.norm_of_nonneg (hrun.2.2.2 (φ s)).2.1.le]
+    (fun s ↦ by rw [norm_smul, Real.norm_of_nonneg (hstep (φ s)).2.1.le]
                 exact mul_le_mul_of_nonneg_right (hα_bdd (φ s)).2 (norm_nonneg _)) h0_αd
   have hc_zero : ∀ j : Fin m, P.c xBar j = 0 := fun j ↦ by
     simpa using eq_zero_of_tendsto_eventually_zero
@@ -730,8 +752,8 @@ theorem IsBundleRun.isClarkeKKTPoint_of_bdd_lam_hasLICQ (hrun : IsBundleRun P cf
     · exact ⟨ge_of_tendsto' (tendsto_coord hzL_φ i) fun s ↦ ((hkkt_s s).2.2.2.2.1 i).1,
         ge_of_tendsto' (tendsto_coord hzU_φ i) fun s ↦ ((hkkt_s s).2.2.2.2.1 i).2.1,
         sub_nonneg.2 (hxBar_mem i).2, (hxBar_mem i).1⟩
-  exact ⟨⟨-lamLim, zetaLBar, zetaUBar, hkkt_bar⟩, φ, -lamLim, zetaLBar, zetaUBar,
-    hφ₀_strict.comp hψ_strict, hx_φ, hkkt_bar⟩
+  exact ⟨(P.isClarkeKKTPoint_iff xBar).2 ⟨-lamLim, zetaLBar, zetaUBar, hkkt_bar⟩, φ, -lamLim,
+    zetaLBar, zetaUBar, hφ₀_strict.comp hψ_strict, hx_φ, hkkt_bar⟩
 
 /-- Global Clarke KKT convergence under `HasMixedTrialLICQ` at every accumulation pair of
 `(tr.x k, tr.x k + tr.d k)`. -/

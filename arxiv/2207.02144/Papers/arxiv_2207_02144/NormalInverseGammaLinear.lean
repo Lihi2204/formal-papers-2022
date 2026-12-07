@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Edinburgh, Ari Ercole, Stephen J.
    Eglen, "Bayesian model selection for multilevel models using integrated likelihoods",
-   arXiv:2207.02144 (v1), https://arxiv.org/abs/2207.02144. Original paper copyright (c) 2022
+   arXiv:2207.02144 (v3), https://arxiv.org/abs/2207.02144. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import TauCeti.Probability.Distributions.InverseGamma.Basic
 /-!
 # Bayesian Linear Model with Conjugate Normal-Inverse-Gamma Prior
 
-Formalizes Section 2.3 of Edinburgh, Ercole, and Eglen (`arXiv:2207.02144v1`): the conjugate
+Formalizes Section 2.3 of Edinburgh, Ercole, and Eglen (`arXiv:2207.02144v3`): the conjugate
 normal-inverse-gamma prior $\mathcal{NIG}(a, b, \mu, \Sigma)$ (with $\beta \mid \sigma^2 \sim
 \mathcal{N}(\mu, \sigma^2 \Sigma)$ and $\sigma^2 \sim \mathcal{IG}(a, b)$, specializing to
 $\mu = 0$), posterior hyperparameters $(\hat{\Sigma}^{-1}, \hat{\Sigma}, \hat{\mu}, b')$,
@@ -49,7 +49,7 @@ $p(\mathcal{D} \mid \mathcal{M})$ and $\log p(\mathcal{D} \mid \mathcal{M})$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2207.02144v1`): Section 2.3 (lines 113–127).
+* `main.tex` (`arXiv:2207.02144v3`): Section 2.3 (lines 113–127).
 
 ## Formalization Notes
 

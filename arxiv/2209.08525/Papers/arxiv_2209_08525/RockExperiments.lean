@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Balázs Tóth, Zsombor Molnár, Róbert Kovács,
    "Two-field mixed hp-finite elements for time-dependent problems in the refined theories of
-   thermodynamics", arXiv:2209.08525 (v1), https://arxiv.org/abs/2209.08525. Original paper
+   thermodynamics", arXiv:2209.08525 (v2), https://arxiv.org/abs/2209.08525. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2209_08525.PureNeumannTransient
 public import Papers.arxiv_2209_08525.TransientAnalysis
 
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -26,15 +27,16 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 This module formalizes under standard Lean axioms the problem-data properties, benchmark
 parameters, and joint intended-domain non-vacuity from Section 3 ("Numerical experiments") of Balázs
 Tóth, Zsombor Molnár, and Róbert Kovács, *Two-field mixed hp-finite elements for time-dependent
-problems in the refined theories of thermodynamics* (`arXiv:2209.08525v1`). It covers:
+problems in the refined theories of thermodynamics* (`arXiv:2209.08525v2`). It covers:
 
 * The Section 3 Neumann heat-pulse excitation `\tilde{q}_0(t)`, its positivity, smoothness,
   exponential decay, closed-form integral and total heat input (`80` J/m²), peak time, and
   equilibrium initial conditions `T_0(x) = 293` K, `q_0(x) = 0` (`\tilde{q}_\ell(t) = 0`).
 * Section 3 rock-material parameters, $h$- and $p$-refinement schedules, and joint
-  intended-domain non-vacuity instantiating the Section 2 `HpHomogLeftDOF` operators (`q_ℓ = 0`)
-  across all benchmark meshes, polynomial degrees, relaxation times, nonlocal parameters, and
-  $\theta \in [0, 1]$.
+  intended-domain non-vacuity instantiating both the Section 2 `HpHomogLeftDOF` operators
+  (`section3_rock_joint_nonvacuity`) and the Section 3 pure-Neumann operators driven by
+  `heatPulseFlux` / `rearPulseFlux` (`section3_neumann_rock_joint_nonvacuity`) across all benchmark
+  meshes, polynomial degrees, relaxation times, nonlocal parameters, and $\theta \in [0, 1]$.
 
 ## Main declarations
 
@@ -47,7 +49,8 @@ problems in the refined theories of thermodynamics* (`arXiv:2209.08525v1`). It c
 * Rock-material parameters & joint non-vacuity: `rockLength`, `rockSpecificHeat`, `rockDensity`,
   `section3Dt`, `section3Nt`, `section3FinalTime`, `section3Nt_mul_section3Dt`, `section3TauSet`,
   `section3KappaSqSet`, `gkLargeHRefineSchedule`, `gkSmallHRefineSchedule`, `mcvHRefineSchedule`,
-  `hRefineSchedules_endpoints_and_strictMono`, `section3_rock_joint_nonvacuity`.
+  `hRefineSchedules_endpoints_and_strictMono`, `section3_rock_joint_nonvacuity`,
+  `section3_neumann_rock_joint_nonvacuity`.
 
 ## Source correspondence
 
@@ -57,14 +60,14 @@ problems in the refined theories of thermodynamics* (`arXiv:2209.08525v1`). It c
 * Section 3 (rock parameters, $h$/$p$ schedules): `rockLength`, `rockSpecificHeat`,
   `rockDensity`, `section3Dt`, `section3Nt`, `section3FinalTime`, `section3TauSet`,
   `section3KappaSqSet`, `gkLargeHRefineSchedule`, `gkSmallHRefineSchedule`, `mcvHRefineSchedule`,
-  `section3_rock_joint_nonvacuity`.
+  `section3_rock_joint_nonvacuity`, `section3_neumann_rock_joint_nonvacuity`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,27 +81,27 @@ open scoped Topology
 section HeatPulseAndEquilibrium
 
 /-- First exponential decay constant `c₁ = 1 / 0.075` in the Section 3 heat pulse. -/
-def pulseC₁ : ℝ := 1 / (75 / 1000 : ℝ)
+@[expose] def pulseC₁ : ℝ := 1 / (75 / 1000 : ℝ)
 /-- Second exponential decay constant `c₂ = 6` in the Section 3 heat pulse. -/
-def pulseC₂ : ℝ := (6 : ℝ)
+@[expose] def pulseC₂ : ℝ := (6 : ℝ)
 /-- Pulse characteristic duration `t_p = 0.008` s in the Section 3 heat pulse. -/
-def pulseDuration : ℝ := (8 / 1000 : ℝ)
+@[expose] def pulseDuration : ℝ := (8 / 1000 : ℝ)
 /-- Heat-pulse prefactor `10000` in the Section 3 Neumann excitation. -/
-def pulseAmp : ℝ := (10000 : ℝ)
+@[expose] def pulseAmp : ℝ := (10000 : ℝ)
 /-- Uniform initial rock temperature `T_0 = 293` K. -/
-def rockInitTemp : ℝ := (293 : ℝ)
+@[expose] def rockInitTemp : ℝ := (293 : ℝ)
 /-- Uniform initial heat flux `q_0 = 0`. -/
-def rockInitFlux : ℝ := (0 : ℝ)
+@[expose] def rockInitFlux : ℝ := (0 : ℝ)
 /-- Insulated rear-boundary Neumann flux `\tilde{q}_\ell(t) = 0`. -/
-def rearPulseFlux (_ : ℝ) : ℝ := 0
+@[expose] def rearPulseFlux (_ : ℝ) : ℝ := 0
 /-- Front-boundary Neumann heat-pulse excitation `\tilde{q}_0(t)`. -/
-def heatPulseFlux (t : ℝ) : ℝ :=
+@[expose] def heatPulseFlux (t : ℝ) : ℝ :=
   pulseAmp * (pulseC₁ * pulseC₂ / (pulseC₂ - pulseC₁)) *
     (Real.exp (-pulseC₁ * t / pulseDuration) - Real.exp (-pulseC₂ * t / pulseDuration))
 theorem heatPulseFlux_def (t : ℝ) :
     heatPulseFlux t = pulseAmp * (pulseC₁ * pulseC₂ / (pulseC₂ - pulseC₁)) *
       (Real.exp (-pulseC₁ * t / pulseDuration) - Real.exp (-pulseC₂ * t / pulseDuration)) := rfl
-@[simp] theorem rearPulseFlux_apply (t : ℝ) : rearPulseFlux t = 0 := rfl
+theorem rearPulseFlux_apply (t : ℝ) : rearPulseFlux t = 0 := rfl
 private lemma pulseC₂_lt_pulseC₁ : pulseC₂ < pulseC₁ := by rw [pulseC₁, pulseC₂]; norm_num
 private lemma pulseC₁_pos : 0 < pulseC₁ := by rw [pulseC₁]; norm_num
 private lemma pulseC₂_pos : 0 < pulseC₂ := by rw [pulseC₂]; norm_num
@@ -191,6 +194,7 @@ theorem integral_Ioi_heatPulseFlux_eq_80 : ∫ t in Set.Ioi 0, heatPulseFlux t =
   rw [integral_Ioi_heatPulseFlux, pulseAmp, pulseDuration]; norm_num
 
 /-- Peak time `t_peak = t_p log(c₁ / c₂) / (c₁ - c₂)` of the heat-pulse excitation. -/
+@[expose]
 def heatPulsePeakTime : ℝ := pulseDuration * Real.log (pulseC₁ / pulseC₂) / (pulseC₁ - pulseC₂)
 
 theorem heatPulsePeakTime_def :
@@ -287,42 +291,42 @@ end HeatPulseAndEquilibrium
 section RockParametersAndNonVacuity
 
 /-- Sample length `ℓ = 0.005` m for Section 3 rock-like specimens. -/
-def rockLength : ℝ := (5 / 1000 : ℝ)
+@[expose] def rockLength : ℝ := (5 / 1000 : ℝ)
 /-- Specific heat `c_V = 800` J/(kg K) for Section 3 rock-like specimens. -/
-def rockSpecificHeat : ℝ := (800 : ℝ)
+@[expose] def rockSpecificHeat : ℝ := (800 : ℝ)
 /-- Mass density `ρ = 2600` kg/m³ for Section 3 rock-like specimens. -/
-def rockDensity : ℝ := (2600 : ℝ)
+@[expose] def rockDensity : ℝ := (2600 : ℝ)
 /-- Time step size `Δt = 0.001` s in Section 3. -/
-def section3Dt : ℝ := (1 / 1000 : ℝ)
+@[expose] def section3Dt : ℝ := (1 / 1000 : ℝ)
 /-- Number of uniform time steps `n_t = 10000` in Section 3. -/
-def section3Nt : ℕ := 10000
+@[expose] def section3Nt : ℕ := 10000
 /-- Final simulation time `t_1 = 10` s in Section 3. -/
-def section3FinalTime : ℝ := (10 : ℝ)
+@[expose] def section3FinalTime : ℝ := (10 : ℝ)
 /-- Exact Section 3 time-grid relation `n_t * Δt = 10` s. -/
 theorem section3Nt_mul_section3Dt : (section3Nt : ℝ) * section3Dt = section3FinalTime := by
   rw [section3Nt, section3Dt, section3FinalTime]; norm_num
 /-- Set of Section 3 relaxation times `τ ∈ {0.05, 0.15, 0.3}` s. -/
-def section3TauSet : Set ℝ := {1 / 20, 3 / 20, 3 / 10}
+@[expose] def section3TauSet : Set ℝ := {1 / 20, 3 / 20, 3 / 10}
 /-- Set of Section 3 nonlocal GK squared parameters `κ² ∈ {8 × 10⁻⁶, 0.8}` m². -/
-def section3KappaSqSet : Set ℝ := {8 / 1000000, 4 / 5}
+@[expose] def section3KappaSqSet : Set ℝ := {8 / 1000000, 4 / 5}
 /-- Fixed polynomial degree `p = 2` for the 7-step `h`-convergence studies. -/
-def section3HRefineDegree : ℕ := 2
+@[expose] def section3HRefineDegree : ℕ := 2
 /-- 7-step `h`-refinement element schedule `n = 8, 10, ..., 20` for GK with `κ² = 0.8` m². -/
-def gkLargeHRefineSchedule (k : Fin 7) : ℕ := 8 + 2 * k.val
+@[expose] def gkLargeHRefineSchedule (k : Fin 7) : ℕ := 8 + 2 * k.val
 /-- 7-step `h`-refinement element schedule `n = 52, 58, ..., 88` for GK with `κ² = 8×10⁻⁶` m². -/
-def gkSmallHRefineSchedule (k : Fin 7) : ℕ := 52 + 6 * k.val
+@[expose] def gkSmallHRefineSchedule (k : Fin 7) : ℕ := 52 + 6 * k.val
 /-- 7-step `h`-refinement element schedule `n = 20, 24, ..., 44` for the MCV model. -/
-def mcvHRefineSchedule (k : Fin 7) : ℕ := 20 + 4 * k.val
+@[expose] def mcvHRefineSchedule (k : Fin 7) : ℕ := 20 + 4 * k.val
 /-- Fixed uniform element count `n = 8` for `p`-convergence (`κ² = 0.8` m² GK). -/
-def gkLargePMeshElems : ℕ := 8
+@[expose] def gkLargePMeshElems : ℕ := 8
 /-- Fixed uniform element count `n = 52` for `p`-convergence (`κ² = 8×10⁻⁶` m² GK). -/
-def gkSmallPMeshElems : ℕ := 52
+@[expose] def gkSmallPMeshElems : ℕ := 52
 /-- Fixed uniform element count `n = 20` for `p`-convergence (MCV). -/
-def mcvPMeshElems : ℕ := 20
+@[expose] def mcvPMeshElems : ℕ := 20
 /-- Fixed uniform element count `n = 100` for Section 3 solution time-series illustrations. -/
-def section3IllustrationElems : ℕ := 100
+@[expose] def section3IllustrationElems : ℕ := 100
 /-- Polynomial degree `p = 10` for Section 3 solution time-series illustrations. -/
-def section3IllustrationDegree : ℕ := 10
+@[expose] def section3IllustrationDegree : ℕ := 10
 
 /-- Strict positivity of `rockLength`. -/
 theorem rockLength_pos : 0 < rockLength := by rw [rockLength]; norm_num
@@ -441,6 +445,152 @@ theorem section3_rock_joint_nonvacuity {lam τ κ_sq κ : ℝ} (hlam : 0 < lam)
     refine ⟨α_gk, hα₀_ne, gkDiscreteEnergy_pos rockDensity_pos rockSpecificHeat_pos hτ_pos hlam
       hn hmesh p hα₀_ne, fun k ↦ by simpa [rearPulseFlux_apply] using hsteps k,
       gkDiscreteEnergy_telescoping_le κ rockDensity_pos rockSpecificHeat_pos hτ_pos hlam
+        section3Dt_pos hθ.1 hn hmesh p hsteps⟩
+
+/-- Pure-Neumann joint intended-domain non-vacuity instantiating the Section 3 pure-Neumann
+operators (`HpConformingDOF` temperature, broken MCV flux, essential boundary-lifted GK flux on
+`HpHomogBothDOF`) across all Section 3 rock-material parameters, benchmark uniform meshes,
+polynomial degrees (`2 ≤ p ≤ 10`), and implicit weights `θ ∈ [0, 1]`, including heat-pulse
+(`heatPulseFlux`, `rearPulseFlux`) trajectories from equilibrium `(rockInitTemp, rockInitFlux)` and
+homogeneous energy-dissipative trajectories. -/
+theorem section3_neumann_rock_joint_nonvacuity {lam τ κ_sq κ : ℝ} (hlam : 0 < lam)
+    (hτ : τ ∈ section3TauSet) (hκ_sq : κ_sq ∈ section3KappaSqSet) (hκ : κ ^ 2 = κ_sq)
+    {n p : ℕ} (hn_mem : n ∈ ({8, 20, 44, 52, 88, 100} : Set ℕ)) (hp : 2 ≤ p ∧ p ≤ 10)
+    {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1) :
+    have hn : 0 < n := by rcases hn_mem with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    let hmesh := uniformMesh_isStrictIntervalSubdivision hn rockLength_pos
+    0 < κ ^ 2 ∧ 3 ≤ tempPolyDegree .mcv p ∧ tempPolyDegree .mcv p ≤ 11 ∧
+      2 ≤ fluxPolyDegree .mcv p ∧
+      (mcvNeumannPosBlockMatrixA rockDensity rockSpecificHeat τ lam hn hmesh p).PosDef ∧
+      (gkNeumannPosBlockMatrixA rockDensity rockSpecificHeat τ lam hn hmesh p).PosDef ∧
+      (gkNeumannConductivityMatrix κ hn hmesh p).PosDef ∧
+      (∀ c : ℝ, (mcvNeumannCouplingMatrix lam hn hmesh p).mulVec
+        (constTempCoeff n (fun _ ↦ p + 1) c) = 0) ∧
+      Function.Bijective
+        (mcvNeumannStepMatrix rockDensity rockSpecificHeat τ lam section3Dt θ hn hmesh p).mulVec ∧
+      IsUnit
+        (mcvNeumannStepMatrix rockDensity rockSpecificHeat τ lam section3Dt θ hn hmesh p).det ∧
+      Function.Bijective
+        (gkNeumannStepMatrix rockDensity rockSpecificHeat τ lam κ section3Dt θ hn hmesh p).mulVec ∧
+      IsUnit
+        (gkNeumannStepMatrix rockDensity rockSpecificHeat τ lam κ section3Dt θ hn hmesh p).det ∧
+      (∃ α_mcv : ℕ → HpConformingDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p) → ℝ,
+        α_mcv 0 = Sum.elim (constTempCoeff n (fun _ ↦ p + 1) rockInitTemp) 0 ∧
+          0 < mcvNeumannDiscreteEnergy rockDensity rockSpecificHeat τ lam hn hmesh p (α_mcv 0) ∧
+          (∀ k : ℕ, mcvNeumannThetaStep rockDensity rockSpecificHeat τ lam section3Dt θ hn hmesh p
+            (NumericalAnalysis.thetaWeight θ (heatPulseFlux ((k : ℝ) * section3Dt))
+              (heatPulseFlux (((k + 1 : ℕ) : ℝ) * section3Dt)))
+            (NumericalAnalysis.thetaWeight θ (rearPulseFlux ((k : ℝ) * section3Dt))
+              (rearPulseFlux (((k + 1 : ℕ) : ℝ) * section3Dt)))
+            (α_mcv k) (α_mcv (k + 1)))) ∧
+      (∃ α_gk : ℕ → HpConformingDOF n (fun _ ↦ p + 1) ⊕ HpHomogBothDOF n (fun _ ↦ p + 1) → ℝ,
+        α_gk 0 = Sum.elim (constTempCoeff n (fun _ ↦ p + 1) rockInitTemp) 0 ∧
+          0 < gkNeumannDiscreteEnergy rockDensity rockSpecificHeat τ lam hn hmesh p (α_gk 0) ∧
+          (∀ k : ℕ, gkNeumannThetaStep rockDensity rockSpecificHeat τ lam κ section3Dt θ hn hmesh p
+            (heatPulseFlux ((k : ℝ) * section3Dt))
+            (heatPulseFlux (((k + 1 : ℕ) : ℝ) * section3Dt))
+            (rearPulseFlux ((k : ℝ) * section3Dt))
+            (rearPulseFlux (((k + 1 : ℕ) : ℝ) * section3Dt))
+            (α_gk k) (α_gk (k + 1)))) ∧
+      (∃ α_mcv0 : ℕ → HpConformingDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p) → ℝ,
+        α_mcv0 0 ≠ 0 ∧
+          0 < mcvNeumannDiscreteEnergy rockDensity rockSpecificHeat τ lam hn hmesh p (α_mcv0 0) ∧
+          (∀ k : ℕ, mcvNeumannThetaStep rockDensity rockSpecificHeat τ lam section3Dt θ hn hmesh p
+            0 0 (α_mcv0 k) (α_mcv0 (k + 1))) ∧
+          (∀ k : ℕ, mcvNeumannDiscreteEnergy rockDensity rockSpecificHeat τ lam hn hmesh p
+            (α_mcv0 k) ≤
+            mcvNeumannDiscreteEnergy rockDensity rockSpecificHeat τ lam hn hmesh p (α_mcv0 0))) ∧
+      (∃ α_gk0 : ℕ → HpConformingDOF n (fun _ ↦ p + 1) ⊕ HpHomogBothDOF n (fun _ ↦ p + 1) → ℝ,
+        α_gk0 0 ≠ 0 ∧
+          0 < gkNeumannDiscreteEnergy rockDensity rockSpecificHeat τ lam hn hmesh p (α_gk0 0) ∧
+          (∀ k : ℕ, gkNeumannThetaStep rockDensity rockSpecificHeat τ lam κ section3Dt θ hn hmesh p
+            0 0 0 0 (α_gk0 k) (α_gk0 (k + 1))) ∧
+          (∀ k : ℕ, gkNeumannDiscreteEnergy rockDensity rockSpecificHeat τ lam hn hmesh p
+            (α_gk0 k) ≤
+            gkNeumannDiscreteEnergy rockDensity rockSpecificHeat τ lam hn hmesh p (α_gk0 0))) := by
+  have hn : 0 < n := by rcases hn_mem with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  let hmesh := uniformMesh_isStrictIntervalSubdivision hn rockLength_pos
+  have hτ_pos : 0 < τ := section3Tau_pos hτ
+  have hκ_pos : 0 < κ ^ 2 := hκ ▸ section3KappaSq_pos hκ_sq
+  have hθ_gt : -1 < θ := by linarith [hθ.1]
+  have hp_deg : 3 ≤ tempPolyDegree .mcv p ∧ tempPolyDegree .mcv p ≤ 11 ∧
+      2 ≤ fluxPolyDegree .mcv p := by rw [tempPolyDegree_mcv, fluxPolyDegree_mcv]; omega
+  refine ⟨hκ_pos, hp_deg.1, hp_deg.2.1, hp_deg.2.2,
+    posDef_mcvNeumannPosBlockMatrixA rockDensity_pos rockSpecificHeat_pos hτ_pos hlam hn hmesh p,
+    posDef_gkNeumannPosBlockMatrixA rockDensity_pos rockSpecificHeat_pos hτ_pos hlam hn hmesh p,
+    posDef_gkNeumannConductivityMatrix κ hn hmesh p,
+    fun c ↦ (mcvNeumannCouplingMatrix_mulVec_eq_zero_iff hlam.ne' hn hmesh p _).mpr ⟨c, rfl⟩,
+    mcvNeumannStepMatrix_mulVec_bijective rockDensity_pos rockSpecificHeat_pos hτ_pos hlam
+      section3Dt_pos hθ_gt hn hmesh p,
+    isUnit_mcvNeumannStepMatrix_det rockDensity_pos rockSpecificHeat_pos hτ_pos hlam
+      section3Dt_pos hθ_gt hn hmesh p,
+    gkNeumannStepMatrix_mulVec_bijective κ rockDensity_pos rockSpecificHeat_pos hτ_pos hlam
+      section3Dt_pos hθ_gt hn hmesh p,
+    isUnit_gkNeumannStepMatrix_det κ rockDensity_pos rockSpecificHeat_pos hτ_pos hlam
+      section3Dt_pos hθ_gt hn hmesh p, ?_, ?_, ?_, ?_⟩
+  · let α₀ : HpConformingDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p) → ℝ :=
+      Sum.elim (constTempCoeff n (fun _ ↦ p + 1) rockInitTemp) 0
+    have hα₀_ne : α₀ ≠ 0 := fun h0 ↦ by
+      have h1 := congrFun h0 (Sum.inl (Sum.inl 0)); simp [α₀, rockInitTemp] at h1
+    let α_mcv : ℕ → HpConformingDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p) → ℝ :=
+      Nat.rec α₀ fun k u ↦ Classical.choose (existsUnique_mcvNeumannThetaStep rockDensity_pos
+        rockSpecificHeat_pos hτ_pos hlam section3Dt_pos hθ_gt hn hmesh p
+        (NumericalAnalysis.thetaWeight θ (heatPulseFlux ((k : ℝ) * section3Dt))
+          (heatPulseFlux (((k + 1 : ℕ) : ℝ) * section3Dt)))
+        (NumericalAnalysis.thetaWeight θ (rearPulseFlux ((k : ℝ) * section3Dt))
+          (rearPulseFlux (((k + 1 : ℕ) : ℝ) * section3Dt))) u)
+    refine ⟨α_mcv, rfl, mcvNeumannDiscreteEnergy_pos rockDensity_pos rockSpecificHeat_pos hτ_pos
+      hlam hn hmesh p hα₀_ne, fun k ↦ (Classical.choose_spec (existsUnique_mcvNeumannThetaStep
+        rockDensity_pos rockSpecificHeat_pos hτ_pos hlam section3Dt_pos hθ_gt hn hmesh p
+        (NumericalAnalysis.thetaWeight θ (heatPulseFlux ((k : ℝ) * section3Dt))
+          (heatPulseFlux (((k + 1 : ℕ) : ℝ) * section3Dt)))
+        (NumericalAnalysis.thetaWeight θ (rearPulseFlux ((k : ℝ) * section3Dt))
+          (rearPulseFlux (((k + 1 : ℕ) : ℝ) * section3Dt))) (α_mcv k))).1⟩
+  · let α₀ : HpConformingDOF n (fun _ ↦ p + 1) ⊕ HpHomogBothDOF n (fun _ ↦ p + 1) → ℝ :=
+      Sum.elim (constTempCoeff n (fun _ ↦ p + 1) rockInitTemp) 0
+    have hα₀_ne : α₀ ≠ 0 := fun h0 ↦ by
+      have h1 := congrFun h0 (Sum.inl (Sum.inl 0)); simp [α₀, rockInitTemp] at h1
+    let α_gk : ℕ → HpConformingDOF n (fun _ ↦ p + 1) ⊕ HpHomogBothDOF n (fun _ ↦ p + 1) → ℝ :=
+      Nat.rec α₀ fun k u ↦ Classical.choose (existsUnique_gkNeumannThetaStep κ rockDensity_pos
+        rockSpecificHeat_pos hτ_pos hlam section3Dt_pos hθ_gt hn hmesh p
+        (heatPulseFlux ((k : ℝ) * section3Dt)) (heatPulseFlux (((k + 1 : ℕ) : ℝ) * section3Dt))
+        (rearPulseFlux ((k : ℝ) * section3Dt)) (rearPulseFlux (((k + 1 : ℕ) : ℝ) * section3Dt))
+        u)
+    refine ⟨α_gk, rfl, gkNeumannDiscreteEnergy_pos rockDensity_pos rockSpecificHeat_pos hτ_pos
+      hlam hn hmesh p hα₀_ne, fun k ↦ (Classical.choose_spec (existsUnique_gkNeumannThetaStep κ
+        rockDensity_pos rockSpecificHeat_pos hτ_pos hlam section3Dt_pos hθ_gt hn hmesh p
+        (heatPulseFlux ((k : ℝ) * section3Dt)) (heatPulseFlux (((k + 1 : ℕ) : ℝ) * section3Dt))
+        (rearPulseFlux ((k : ℝ) * section3Dt)) (rearPulseFlux (((k + 1 : ℕ) : ℝ) * section3Dt))
+        (α_gk k))).1⟩
+  · let α₀ : HpConformingDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p) → ℝ :=
+      Sum.elim (constTempCoeff n (fun _ ↦ p + 1) rockInitTemp) 0
+    have hα₀_ne : α₀ ≠ 0 := fun h0 ↦ by
+      have h1 := congrFun h0 (Sum.inl (Sum.inl 0)); simp [α₀, rockInitTemp] at h1
+    let α_mcv0 : ℕ → HpConformingDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p) → ℝ :=
+      Nat.rec α₀ fun _ u ↦ Classical.choose (existsUnique_mcvNeumannThetaStep rockDensity_pos
+        rockSpecificHeat_pos hτ_pos hlam section3Dt_pos hθ_gt hn hmesh p 0 0 u)
+    have hsteps : ∀ k, mcvNeumannThetaStep rockDensity rockSpecificHeat τ lam section3Dt θ hn
+        hmesh p 0 0 (α_mcv0 k) (α_mcv0 (k + 1)) := fun k ↦
+      (Classical.choose_spec (existsUnique_mcvNeumannThetaStep rockDensity_pos
+        rockSpecificHeat_pos hτ_pos hlam section3Dt_pos hθ_gt hn hmesh p 0 0 (α_mcv0 k))).1
+    refine ⟨α_mcv0, hα₀_ne, mcvNeumannDiscreteEnergy_pos rockDensity_pos rockSpecificHeat_pos
+      hτ_pos hlam hn hmesh p hα₀_ne, hsteps,
+      mcvNeumannDiscreteEnergy_telescoping_le rockDensity_pos rockSpecificHeat_pos hτ_pos hlam
+        section3Dt_pos hθ.1 hn hmesh p hsteps⟩
+  · let α₀ : HpConformingDOF n (fun _ ↦ p + 1) ⊕ HpHomogBothDOF n (fun _ ↦ p + 1) → ℝ :=
+      Sum.elim (constTempCoeff n (fun _ ↦ p + 1) rockInitTemp) 0
+    have hα₀_ne : α₀ ≠ 0 := fun h0 ↦ by
+      have h1 := congrFun h0 (Sum.inl (Sum.inl 0)); simp [α₀, rockInitTemp] at h1
+    let α_gk0 : ℕ → HpConformingDOF n (fun _ ↦ p + 1) ⊕ HpHomogBothDOF n (fun _ ↦ p + 1) → ℝ :=
+      Nat.rec α₀ fun _ u ↦ Classical.choose (existsUnique_gkNeumannThetaStep κ rockDensity_pos
+        rockSpecificHeat_pos hτ_pos hlam section3Dt_pos hθ_gt hn hmesh p 0 0 0 0 u)
+    have hsteps : ∀ k, gkNeumannThetaStep rockDensity rockSpecificHeat τ lam κ section3Dt θ hn
+        hmesh p 0 0 0 0 (α_gk0 k) (α_gk0 (k + 1)) := fun k ↦
+      (Classical.choose_spec (existsUnique_gkNeumannThetaStep κ rockDensity_pos
+        rockSpecificHeat_pos hτ_pos hlam section3Dt_pos hθ_gt hn hmesh p 0 0 0 0 (α_gk0 k))).1
+    refine ⟨α_gk0, hα₀_ne, gkNeumannDiscreteEnergy_pos rockDensity_pos rockSpecificHeat_pos hτ_pos
+      hlam hn hmesh p hα₀_ne, hsteps,
+      gkNeumannDiscreteEnergy_telescoping_le κ rockDensity_pos rockSpecificHeat_pos hτ_pos hlam
         section3Dt_pos hθ.1 hn hmesh p hsteps⟩
 
 end RockParametersAndNonVacuity

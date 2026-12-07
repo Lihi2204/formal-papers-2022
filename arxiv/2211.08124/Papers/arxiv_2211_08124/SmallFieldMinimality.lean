@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mátyás Domokos, Botond Miklósi, "Symmetric
-   polynomials over finite fields", arXiv:2211.08124, https://arxiv.org/abs/2211.08124v1. Original
+   polynomials over finite fields", arXiv:2211.08124, https://arxiv.org/abs/2211.08124v2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
 # Minimality for Small Finite Fields (`q = 3, 4, 5, 7`)
 
 This module formalizes Corollary `cor:p=3,5,7` of Domokos and Miklósi, *Symmetric polynomials over
-finite fields* (`arXiv:2211.08124v1`):
+finite fields* (`arXiv:2211.08124v2`):
 
 * `cor_minimality_card_three`, `cor_minimality_card_four`, `cor_minimality_card_five`: for every
   finite field `F` of cardinality `3`, `4`, or `5` and every `n : ℕ`, the separating set
@@ -38,7 +38,7 @@ finite fields* (`arXiv:2211.08124v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2211.08124v1`):
+* `main.tex` (`arXiv:2211.08124v2`):
   * Section 4: `cor_minimality_card_three`, `cor_minimality_card_four`,
     `cor_minimality_card_five`, `cor_minimality_card_seven_nat`, `cor_minimality_card_seven`,
     `cor_minimality_seven_five`.

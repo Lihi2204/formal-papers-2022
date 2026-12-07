@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jian-Feng Cai, Jae Kyu Choi, Jianbin Yang,
-   "Approximation Theory of Wavelet Frame Based Image Restoration", arXiv:2208.10416,
+   "Approximation Theory of Wavelet Frame Based Image Restoration", arXiv:2208.10416v1,
    https://arxiv.org/abs/2208.10416, DOI: https://doi.org/10.1016/j.acha.2024.101712. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -27,8 +27,8 @@ Order-$r$ univariate and tensor-product 2D B-spline wavelet frame masks, trigono
 series representations, verification of the Unitary Extension Principle (UEP) and multi-level
 perfect reconstruction, explicit $r = 2$ piecewise linear B-spline filters, filter $\ell_1$-norm
 bounds, the low-pass difference factorization identity, and discrete total variation domination
-by the wavelet frame $\ell_1$-norm (`Lemma 1`) for Jian-Feng Cai, Jae Kyu Choi, and Jianbin Yang,
-*Approximation Theory of Wavelet Frame Based Image Restoration* (`arXiv:2208.10416`), proved under
+by the wavelet frame $\ell_1$-norm (`Lemma 2.2`) for Jian-Feng Cai, Jae Kyu Choi, and Jianbin Yang,
+*Approximation Theory of Wavelet Frame Based Image Restoration* (`arXiv:2208.10416v1`), proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -36,7 +36,7 @@ standard Lean axioms.
 * `Papers.arxiv_2208_10416.avgFilter1D`, `Papers.arxiv_2208_10416.diffFilter1D`,
   `Papers.arxiv_2208_10416.iterConv1D`: univariate first-order averaging filter $\mathbf{p}$,
   first-order difference filter $\mathbf{q}$, and iterated discrete convolution powers.
-* `Papers.arxiv_2208_10416.diffFilter2D_e1`, `Papers.arxiv_2208_10416.diffFilter2D_e2`:
+* `Papers.arxiv_2208_10416.diffFilter2DE1`, `Papers.arxiv_2208_10416.diffFilter2DE2`:
   two-dimensional coordinate difference filters $\mathbf{q}_{\mathbf{e}_1}$ and
   $\mathbf{q}_{\mathbf{e}_2}$.
 * `Papers.arxiv_2208_10416.bsplineMask1D`, `Papers.arxiv_2208_10416.bsplineMask2D`,
@@ -53,16 +53,15 @@ standard Lean axioms.
 * `Papers.arxiv_2208_10416.bsplineTVConst`,
   `Papers.arxiv_2208_10416.discreteTV_le_sum_pconv_diff`,
   `Papers.arxiv_2208_10416.lemma1_discreteTV_le_waveletL1Norm`: discrete total variation bound
-  $\|\nabla \mathbf{u}\|_1 \le C_{\mathbf{W}} \|\mathbf{W}\mathbf{u}\|_1$ (`Lemma 1`).
+  $\|\nabla \mathbf{u}\|_1 \le C_{\mathbf{W}} \|\mathbf{W}\mathbf{u}\|_1$ (`Lemma 2.2`).
 
 ## Source correspondence
 
-* `FrameApproximation_ArXiv.tex` (`arXiv:2208.10416`):
-  - Piecewise linear B-spline filters (Section 2.1, eq. (2.6), lines 678–688).
-  - Discrete gradient `\label{DiscreteGradient}`, discrete total variation `\label{DiscreteTV}`,
-    and `Lemma 1` `\label{Lemma1}`, `\label{Lemma1Result}` (Section 2.2, lines 822–837).
-  - Proof of `Lemma 1` `\label{ProofLemma1}`,
-    `\label{1DFilterExplicitHigh}` (Section 3.2, lines 1249–1340).
+* `FrameApproximation_ArXiv.tex` (`arXiv:2208.10416v1`):
+  - Piecewise linear B-spline filters (Section 2.1, lines 678–688).
+  - Discrete gradient Eq. (2.18), discrete total variation Eq. (2.19), and `Lemma 2.2` Eq. (2.20)
+    (Section 2.2, lines 822–837).
+  - Proof of `Lemma 2.2` and Eq. (3.15)–Eq. (3.16) (Section 3.2, lines 1249–1340).
 
 ## Formalization Notes
 
@@ -369,29 +368,29 @@ theorem filter1DL1Norm_iterConv1D_avgFilter1D (m : ℕ) :
 
 /-- Two-dimensional horizontal first-order difference filter $\mathbf{q}_{\mathbf{e}_1} =
 \mathbf{q} \otimes \boldsymbol{\delta}$. -/
-noncomputable def diffFilter2D_e1 : Filter2D :=
+noncomputable def diffFilter2DE1 : Filter2D :=
   tensorFilter diffFilter1D dirac1D
 
-theorem diffFilter2D_e1_def : diffFilter2D_e1 = tensorFilter diffFilter1D dirac1D := by
-  rw [diffFilter2D_e1]
+theorem diffFilter2D_e1_def : diffFilter2DE1 = tensorFilter diffFilter1D dirac1D := by
+  rw [diffFilter2DE1]
 
 /-- Two-dimensional vertical first-order difference filter $\mathbf{q}_{\mathbf{e}_2} =
 \boldsymbol{\delta} \otimes \mathbf{q}$. -/
-noncomputable def diffFilter2D_e2 : Filter2D :=
+noncomputable def diffFilter2DE2 : Filter2D :=
   tensorFilter dirac1D diffFilter1D
 
-theorem diffFilter2D_e2_def : diffFilter2D_e2 = tensorFilter dirac1D diffFilter1D := by
-  rw [diffFilter2D_e2]
+theorem diffFilter2D_e2_def : diffFilter2DE2 = tensorFilter dirac1D diffFilter1D := by
+  rw [diffFilter2DE2]
 
 private lemma filter1DL1Norm_dirac1D : filter1DL1Norm dirac1D = 1 := by
   rw [dirac1D_def, filter1DL1Norm_eq_sum_of_support_subset _ Finsupp.support_single_subset]
   simp
 
-theorem filter2DL1Norm_diffFilter2D_e1 : filter2DL1Norm diffFilter2D_e1 = 2 := by
+theorem filter2DL1Norm_diffFilter2D_e1 : filter2DL1Norm diffFilter2DE1 = 2 := by
   rw [diffFilter2D_e1_def, filter2DL1Norm_tensorFilter, filter1DL1Norm_diffFilter1D,
     filter1DL1Norm_dirac1D, mul_one]
 
-theorem filter2DL1Norm_diffFilter2D_e2 : filter2DL1Norm diffFilter2D_e2 = 2 := by
+theorem filter2DL1Norm_diffFilter2D_e2 : filter2DL1Norm diffFilter2DE2 = 2 := by
   rw [diffFilter2D_e2_def, filter2DL1Norm_tensorFilter, filter1DL1Norm_dirac1D,
     filter1DL1Norm_diffFilter1D, one_mul]
 
@@ -399,7 +398,7 @@ theorem filter2DL1Norm_diffFilter2D_e2 : filter2DL1Norm diffFilter2D_e2 = 2 := b
 
 /-- Univariate B-spline wavelet frame mask $\mathbf{a}_\alpha$ of order $r$ for
 $\alpha \in \{0, \dots, r\}$, centered by the half-order shift $\lfloor r / 2 \rfloor$
-(`\label{1DFilterExplicitLow}`–`\label{1DFilterExplicitHigh}`). -/
+(Eq. (3.15)–Eq. (3.16)). -/
 noncomputable def bsplineMask1D (r : ℕ) (α : Fin (r + 1)) : Filter1D :=
   if α.val = 0 then
     (2 : ℝ) ^ (-(r : ℤ)) • shift1D ((r / 2 : ℕ) : ℤ) (iterConv1D r avgFilter1D)
@@ -882,7 +881,7 @@ private lemma pconv_smul_left {N : ℕ} (c : ℝ) (a : Filter2D) (u : Grid N →
 
 /-- Two-dimensional horizontal low-pass difference factorization. -/
 theorem conv2D_reflect2D_bsplineMask2D_zero_diffFilter2D_e1 {r : ℕ} (hr : 1 ≤ r) :
-    conv2D (reflect2D (bsplineMask2D r (0, 0))) (reflect2D diffFilter2D_e1) =
+    conv2D (reflect2D (bsplineMask2D r (0, 0))) (reflect2D diffFilter2DE1) =
       (r : ℝ) ^ (-(1 / 2 : ℝ)) •
         conv2D (reflect2D (tensorFilter avgFilter1D dirac1D))
           (reflect2D (bsplineMask2D r (⟨1, by omega⟩, 0))) := by
@@ -895,7 +894,7 @@ theorem conv2D_reflect2D_bsplineMask2D_zero_diffFilter2D_e1 {r : ℕ} (hr : 1 �
 
 /-- Two-dimensional vertical low-pass difference factorization. -/
 theorem conv2D_reflect2D_bsplineMask2D_zero_diffFilter2D_e2 {r : ℕ} (hr : 1 ≤ r) :
-    conv2D (reflect2D (bsplineMask2D r (0, 0))) (reflect2D diffFilter2D_e2) =
+    conv2D (reflect2D (bsplineMask2D r (0, 0))) (reflect2D diffFilter2DE2) =
       (r : ℝ) ^ (-(1 / 2 : ℝ)) •
         conv2D (reflect2D (tensorFilter dirac1D avgFilter1D))
           (reflect2D (bsplineMask2D r (0, ⟨1, by omega⟩))) := by
@@ -909,7 +908,7 @@ theorem conv2D_reflect2D_bsplineMask2D_zero_diffFilter2D_e2 {r : ℕ} (hr : 1 �
 theorem gridL1Norm_pconv_bsplineMask2D_zero_diffFilter2D_e1_le {r N : ℕ} (hr : 1 ≤ r)
     (u : Grid N → ℝ) :
     gridL1Norm
-        (pconv (conv2D (reflect2D (bsplineMask2D r (0, 0))) (reflect2D diffFilter2D_e1)) u) ≤
+        (pconv (conv2D (reflect2D (bsplineMask2D r (0, 0))) (reflect2D diffFilter2DE1)) u) ≤
       (2 / Real.sqrt (r : ℝ)) *
         gridL1Norm (waveletAnalysis (bsplineMask2D r) 0 (⟨1, by omega⟩, 0) u) := by
   have hrpos : (0 : ℝ) < (r : ℝ) := Nat.cast_pos.mpr hr
@@ -940,7 +939,7 @@ theorem gridL1Norm_pconv_bsplineMask2D_zero_diffFilter2D_e1_le {r N : ℕ} (hr :
 theorem gridL1Norm_pconv_bsplineMask2D_zero_diffFilter2D_e2_le {r N : ℕ} (hr : 1 ≤ r)
     (u : Grid N → ℝ) :
     gridL1Norm
-        (pconv (conv2D (reflect2D (bsplineMask2D r (0, 0))) (reflect2D diffFilter2D_e2)) u) ≤
+        (pconv (conv2D (reflect2D (bsplineMask2D r (0, 0))) (reflect2D diffFilter2DE2)) u) ≤
       (2 / Real.sqrt (r : ℝ)) *
         gridL1Norm (waveletAnalysis (bsplineMask2D r) 0 (0, ⟨1, by omega⟩) u) := by
   have hrpos : (0 : ℝ) < (r : ℝ) := Nat.cast_pos.mpr hr
@@ -968,7 +967,7 @@ theorem gridL1Norm_pconv_bsplineMask2D_zero_diffFilter2D_e2_le {r N : ℕ} (hr :
           gridL1Norm (pconv (reflect2D (bsplineMask2D r (0, ⟨1, by omega⟩))) u) := by
         rw [habs]
 
-/-! ### 4. Discrete Total Variation Bound (`Lemma 1`) -/
+/-! ### 4. Discrete Total Variation Bound (`Lemma 2.2`) -/
 
 /-- Constant $C_{\mathbf{W}} = 6 \max_{\boldsymbol{\alpha} \in \mathbb{B}}
 \sqrt{\binom{\mathbf{r}}{\boldsymbol{\alpha}}} \ge 6$ governing the total variation bound of
@@ -1039,11 +1038,11 @@ private lemma modEq_neg_one_iff_eq_succ_of_lt {N a b : ℕ} (ha : a + 1 < N) (hb
     · have hm := mul_le_mul_of_nonneg_left (by omega : 1 ≤ c) hN; linarith
   · rintro rfl; refine ⟨0, ?_⟩; push_cast; ring
 
-private lemma pconv_reflect2D_diffFilter2D_e1_step {N : ℕ} {i : ℕ} (hi : i + 1 < N) (j : Fin N)
+private lemma pconv_reflect2D_diffFilter2DE1_step {N : ℕ} {i : ℕ} (hi : i + 1 < N) (j : Fin N)
     (u : Grid N → ℝ) :
-    pconv (reflect2D diffFilter2D_e1) u (⟨i, by omega⟩, j) =
+    pconv (reflect2D diffFilter2DE1) u (⟨i, by omega⟩, j) =
       u (⟨i, by omega⟩, j) - u (⟨i + 1, hi⟩, j) := by
-  have hsub : (reflect2D diffFilter2D_e1).support ⊆ ({(0, 0), (-1, 0)} : Finset (ℤ × ℤ)) := by
+  have hsub : (reflect2D diffFilter2DE1).support ⊆ ({(0, 0), (-1, 0)} : Finset (ℤ × ℤ)) := by
     intro m hm
     rw [Finsupp.mem_support_iff, reflect2D_apply, diffFilter2D_e1_def, tensorFilter_apply,
       diffFilter1D_apply, dirac1D_def, Finsupp.single_apply] at hm
@@ -1053,7 +1052,7 @@ private lemma pconv_reflect2D_diffFilter2D_e1_step {N : ℕ} {i : ℕ} (hi : i +
   rw [pconv_def]
   have hterm :
       ∀ n : Grid N,
-        periodize2D N (reflect2D diffFilter2D_e1)
+        periodize2D N (reflect2D diffFilter2DE1)
           ((i : ℤ) - (n.1 : ℤ), (j : ℤ) - (n.2 : ℤ)) * u n =
         (if n = (⟨i, by omega⟩, j) then u (⟨i, by omega⟩, j) else 0) +
         (if n = (⟨i + 1, hi⟩, j) then -u (⟨i + 1, hi⟩, j) else 0) := by
@@ -1075,9 +1074,9 @@ private lemma pconv_reflect2D_diffFilter2D_e1_step {N : ℕ} {i : ℕ} (hi : i +
       rw [modEq_neg_one_iff_eq_succ_of_lt hi n.1.isLt, modEq_iff_eq_of_lt j.isLt n.2.isLt,
         Prod.ext_iff, Fin.ext_iff, Fin.ext_iff]
       tauto
-    have hv0 : reflect2D diffFilter2D_e1 (0, 0) = 1 := by
+    have hv0 : reflect2D diffFilter2DE1 (0, 0) = 1 := by
       simp [reflect2D_apply, diffFilter2D_e1_def, dirac1D_def]
-    have hv1 : reflect2D diffFilter2D_e1 (-1, 0) = -1 := by
+    have hv1 : reflect2D diffFilter2DE1 (-1, 0) = -1 := by
       simp [reflect2D_apply, diffFilter2D_e1_def, dirac1D_def]
     rw [hv0, hv1, add_mul]
     congr 1
@@ -1094,11 +1093,11 @@ private lemma pconv_reflect2D_diffFilter2D_e1_step {N : ℕ} {i : ℕ} (hi : i +
   simp only [hterm, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
   ring
 
-private lemma pconv_reflect2D_diffFilter2D_e2_step {N : ℕ} (i : Fin N) {j : ℕ} (hj : j + 1 < N)
+private lemma pconv_reflect2D_diffFilter2DE2_step {N : ℕ} (i : Fin N) {j : ℕ} (hj : j + 1 < N)
     (u : Grid N → ℝ) :
-    pconv (reflect2D diffFilter2D_e2) u (i, ⟨j, by omega⟩) =
+    pconv (reflect2D diffFilter2DE2) u (i, ⟨j, by omega⟩) =
       u (i, ⟨j, by omega⟩) - u (i, ⟨j + 1, hj⟩) := by
-  have hsub : (reflect2D diffFilter2D_e2).support ⊆ ({(0, 0), (0, -1)} : Finset (ℤ × ℤ)) := by
+  have hsub : (reflect2D diffFilter2DE2).support ⊆ ({(0, 0), (0, -1)} : Finset (ℤ × ℤ)) := by
     intro m hm
     rw [Finsupp.mem_support_iff, reflect2D_apply, diffFilter2D_e2_def, tensorFilter_apply,
       diffFilter1D_apply, dirac1D_def, Finsupp.single_apply] at hm
@@ -1108,7 +1107,7 @@ private lemma pconv_reflect2D_diffFilter2D_e2_step {N : ℕ} (i : Fin N) {j : �
   rw [pconv_def]
   have hterm :
       ∀ n : Grid N,
-        periodize2D N (reflect2D diffFilter2D_e2)
+        periodize2D N (reflect2D diffFilter2DE2)
           ((i : ℤ) - (n.1 : ℤ), (j : ℤ) - (n.2 : ℤ)) * u n =
         (if n = (i, ⟨j, by omega⟩) then u (i, ⟨j, by omega⟩) else 0) +
         (if n = (i, ⟨j + 1, hj⟩) then -u (i, ⟨j + 1, hj⟩) else 0) := by
@@ -1130,9 +1129,9 @@ private lemma pconv_reflect2D_diffFilter2D_e2_step {N : ℕ} (i : Fin N) {j : �
       rw [modEq_iff_eq_of_lt i.isLt n.1.isLt, modEq_neg_one_iff_eq_succ_of_lt hj n.2.isLt,
         Prod.ext_iff, Fin.ext_iff, Fin.ext_iff]
       tauto
-    have hv0 : reflect2D diffFilter2D_e2 (0, 0) = 1 := by
+    have hv0 : reflect2D diffFilter2DE2 (0, 0) = 1 := by
       simp [reflect2D_apply, diffFilter2D_e2_def, dirac1D_def]
-    have hv1 : reflect2D diffFilter2D_e2 (0, -1) = -1 := by
+    have hv1 : reflect2D diffFilter2DE2 (0, -1) = -1 := by
       simp [reflect2D_apply, diffFilter2D_e2_def, dirac1D_def]
     rw [hv0, hv1, add_mul]
     congr 1
@@ -1168,8 +1167,8 @@ private lemma sum_range_sub_one_le_fin {N : ℕ} (f : Fin N → ℝ) (hf : ∀ x
 difference convolutions. -/
 theorem discreteTV_le_sum_pconv_diff {N : ℕ} (u : Grid N → ℝ) :
     discreteTV u ≤
-      gridL1Norm (pconv (reflect2D diffFilter2D_e1) u) +
-        gridL1Norm (pconv (reflect2D diffFilter2D_e2) u) := by
+      gridL1Norm (pconv (reflect2D diffFilter2DE1) u) +
+        gridL1Norm (pconv (reflect2D diffFilter2DE2) u) := by
   rw [discreteTV_def]
   refine add_le_add ?_ ?_
   · rw [gridL1Norm_def, Fintype.sum_prod_type]
@@ -1177,20 +1176,20 @@ theorem discreteTV_le_sum_pconv_diff {N : ℕ} (u : Grid N → ℝ) :
         ∀ j : Fin N,
           (∑ i ∈ Finset.range (N - 1),
             if h1 : i + 1 < N then |u (⟨i + 1, h1⟩, j) - u (⟨i, by omega⟩, j)| else 0) ≤
-          ∑ i : Fin N, |pconv (reflect2D diffFilter2D_e1) u (i, j)| := by
+          ∑ i : Fin N, |pconv (reflect2D diffFilter2DE1) u (i, j)| := by
       intro j
       have hterm :
           ∀ i ∈ Finset.range (N - 1),
             (if h1 : i + 1 < N then |u (⟨i + 1, h1⟩, j) - u (⟨i, by omega⟩, j)| else 0) =
-            if h : i < N then |pconv (reflect2D diffFilter2D_e1) u (⟨i, h⟩, j)| else 0 := by
+            if h : i < N then |pconv (reflect2D diffFilter2DE1) u (⟨i, h⟩, j)| else 0 := by
         intro i hi
         rw [Finset.mem_range] at hi
         have h1 : i + 1 < N := by omega
         have h0 : i < N := by omega
-        rw [dite_eq_left h1, dite_eq_left h0, pconv_reflect2D_diffFilter2D_e1_step h1 j u,
+        rw [dite_eq_left h1, dite_eq_left h0, pconv_reflect2D_diffFilter2DE1_step h1 j u,
           abs_sub_comm]
       rw [Finset.sum_congr rfl hterm]
-      exact sum_range_sub_one_le_fin (fun i : Fin N ↦ |pconv (reflect2D diffFilter2D_e1) u (i, j)|)
+      exact sum_range_sub_one_le_fin (fun i : Fin N ↦ |pconv (reflect2D diffFilter2DE1) u (i, j)|)
         (fun _ ↦ abs_nonneg _)
     conv_lhs => rw [Finset.sum_comm]
     conv_rhs => rw [Finset.sum_comm]
@@ -1200,15 +1199,15 @@ theorem discreteTV_le_sum_pconv_diff {N : ℕ} (u : Grid N → ℝ) :
     have hterm :
         ∀ j ∈ Finset.range (N - 1),
           (if h2 : j + 1 < N then |u (i, ⟨j + 1, h2⟩) - u (i, ⟨j, by omega⟩)| else 0) =
-          if h : j < N then |pconv (reflect2D diffFilter2D_e2) u (i, ⟨j, h⟩)| else 0 := by
+          if h : j < N then |pconv (reflect2D diffFilter2DE2) u (i, ⟨j, h⟩)| else 0 := by
       intro j hj
       rw [Finset.mem_range] at hj
       have h2 : j + 1 < N := by omega
       have h0 : j < N := by omega
-      rw [dite_eq_left h2, dite_eq_left h0, pconv_reflect2D_diffFilter2D_e2_step i h2 u,
+      rw [dite_eq_left h2, dite_eq_left h0, pconv_reflect2D_diffFilter2DE2_step i h2 u,
         abs_sub_comm]
     rw [Finset.sum_congr rfl hterm]
-    exact sum_range_sub_one_le_fin (fun j : Fin N ↦ |pconv (reflect2D diffFilter2D_e2) u (i, j)|)
+    exact sum_range_sub_one_le_fin (fun j : Fin N ↦ |pconv (reflect2D diffFilter2DE2) u (i, j)|)
       (fun _ ↦ abs_nonneg _)
 
 private lemma sum_highpass_add_zero {r : ℕ} {M : Type*} [AddCommMonoid M]
@@ -1294,80 +1293,80 @@ theorem lemma1_discreteTV_le_waveletL1Norm {r N L : ℕ} (hr : 1 ≤ r) (hL : 1 
             (gridL1Norm_nonneg _) (Real.sqrt_nonneg _)
       _ = 2 * Real.sqrt ((r.choose α.1.val : ℝ) * (r.choose α.2.val : ℝ)) *
             gridL1Norm (waveletAnalysis (bsplineMask2D r) 0 α u) := by ring
-  have hq_norm1 : filter2DL1Norm (reflect2D diffFilter2D_e1) = 2 := by
+  have hq_norm1 : filter2DL1Norm (reflect2D diffFilter2DE1) = 2 := by
     rw [filter2DL1Norm_reflect2D, filter2DL1Norm_diffFilter2D_e1]
-  have hq_norm2 : filter2DL1Norm (reflect2D diffFilter2D_e2) = 2 := by
+  have hq_norm2 : filter2DL1Norm (reflect2D diffFilter2DE2) = 2 := by
     rw [filter2DL1Norm_reflect2D, filter2DL1Norm_diffFilter2D_e2]
   let S1 : ℝ :=
     ∑ α : BandIdx r with α ≠ (0, 0),
       2 * Real.sqrt ((r.choose α.1.val : ℝ) * (r.choose α.2.val : ℝ)) *
         gridL1Norm (waveletAnalysis (bsplineMask2D r) 0 α u)
   have hbound1 :
-      gridL1Norm (pconv (reflect2D diffFilter2D_e1) u) ≤
+      gridL1Norm (pconv (reflect2D diffFilter2DE1) u) ≤
         S1 + (2 / Real.sqrt (r : ℝ)) *
           gridL1Norm (waveletAnalysis (bsplineMask2D r) 0 (⟨1, by omega⟩, 0) u) := by
-    rw [hdecomp diffFilter2D_e1]
+    rw [hdecomp diffFilter2DE1]
     calc gridL1Norm
             (∑ α : BandIdx r,
               pconv (bsplineMask2D r α)
-                (pconv (conv2D (reflect2D (bsplineMask2D r α)) (reflect2D diffFilter2D_e1)) u))
+                (pconv (conv2D (reflect2D (bsplineMask2D r α)) (reflect2D diffFilter2DE1)) u))
         ≤ ∑ α : BandIdx r,
             gridL1Norm
               (pconv (bsplineMask2D r α)
-                (pconv (conv2D (reflect2D (bsplineMask2D r α)) (reflect2D diffFilter2D_e1)) u)) :=
+                (pconv (conv2D (reflect2D (bsplineMask2D r α)) (reflect2D diffFilter2DE1)) u)) :=
           gridL1Norm_finset_sum_le _ _
       _ ≤ ∑ α : BandIdx r,
             filter2DL1Norm (bsplineMask2D r α) *
               gridL1Norm
-                (pconv (conv2D (reflect2D (bsplineMask2D r α)) (reflect2D diffFilter2D_e1)) u) :=
+                (pconv (conv2D (reflect2D (bsplineMask2D r α)) (reflect2D diffFilter2DE1)) u) :=
           Finset.sum_le_sum fun α _ ↦ gridL1Norm_pconv_le _ _
       _ = (∑ α : BandIdx r with α ≠ (0, 0),
             filter2DL1Norm (bsplineMask2D r α) *
               gridL1Norm
-                (pconv (conv2D (reflect2D (bsplineMask2D r α)) (reflect2D diffFilter2D_e1)) u)) +
+                (pconv (conv2D (reflect2D (bsplineMask2D r α)) (reflect2D diffFilter2DE1)) u)) +
           filter2DL1Norm (bsplineMask2D r (0, 0)) *
             gridL1Norm
               (pconv (conv2D (reflect2D (bsplineMask2D r (0, 0)))
-                (reflect2D diffFilter2D_e1)) u) :=
+                (reflect2D diffFilter2DE1)) u) :=
           (sum_highpass_add_zero _).symm
       _ ≤ S1 +
           (2 / Real.sqrt (r : ℝ)) *
             gridL1Norm (waveletAnalysis (bsplineMask2D r) 0 (⟨1, by omega⟩, 0) u) := by
-          refine add_le_add (Finset.sum_le_sum fun α _ ↦ hhigh_bound diffFilter2D_e1 hq_norm1 α) ?_
+          refine add_le_add (Finset.sum_le_sum fun α _ ↦ hhigh_bound diffFilter2DE1 hq_norm1 α) ?_
           rw [filter2DL1Norm_bsplineMask2D_zero, one_mul]
           exact gridL1Norm_pconv_bsplineMask2D_zero_diffFilter2D_e1_le hr u
   have hbound2 :
-      gridL1Norm (pconv (reflect2D diffFilter2D_e2) u) ≤
+      gridL1Norm (pconv (reflect2D diffFilter2DE2) u) ≤
         S1 + (2 / Real.sqrt (r : ℝ)) *
           gridL1Norm (waveletAnalysis (bsplineMask2D r) 0 (0, ⟨1, by omega⟩) u) := by
-    rw [hdecomp diffFilter2D_e2]
+    rw [hdecomp diffFilter2DE2]
     calc gridL1Norm
             (∑ α : BandIdx r,
               pconv (bsplineMask2D r α)
-                (pconv (conv2D (reflect2D (bsplineMask2D r α)) (reflect2D diffFilter2D_e2)) u))
+                (pconv (conv2D (reflect2D (bsplineMask2D r α)) (reflect2D diffFilter2DE2)) u))
         ≤ ∑ α : BandIdx r,
             gridL1Norm
               (pconv (bsplineMask2D r α)
-                (pconv (conv2D (reflect2D (bsplineMask2D r α)) (reflect2D diffFilter2D_e2)) u)) :=
+                (pconv (conv2D (reflect2D (bsplineMask2D r α)) (reflect2D diffFilter2DE2)) u)) :=
           gridL1Norm_finset_sum_le _ _
       _ ≤ ∑ α : BandIdx r,
             filter2DL1Norm (bsplineMask2D r α) *
               gridL1Norm
-                (pconv (conv2D (reflect2D (bsplineMask2D r α)) (reflect2D diffFilter2D_e2)) u) :=
+                (pconv (conv2D (reflect2D (bsplineMask2D r α)) (reflect2D diffFilter2DE2)) u) :=
           Finset.sum_le_sum fun α _ ↦ gridL1Norm_pconv_le _ _
       _ = (∑ α : BandIdx r with α ≠ (0, 0),
             filter2DL1Norm (bsplineMask2D r α) *
               gridL1Norm
-                (pconv (conv2D (reflect2D (bsplineMask2D r α)) (reflect2D diffFilter2D_e2)) u)) +
+                (pconv (conv2D (reflect2D (bsplineMask2D r α)) (reflect2D diffFilter2DE2)) u)) +
           filter2DL1Norm (bsplineMask2D r (0, 0)) *
             gridL1Norm
               (pconv (conv2D (reflect2D (bsplineMask2D r (0, 0)))
-                (reflect2D diffFilter2D_e2)) u) :=
+                (reflect2D diffFilter2DE2)) u) :=
           (sum_highpass_add_zero _).symm
       _ ≤ S1 +
           (2 / Real.sqrt (r : ℝ)) *
             gridL1Norm (waveletAnalysis (bsplineMask2D r) 0 (0, ⟨1, by omega⟩) u) := by
-          refine add_le_add (Finset.sum_le_sum fun α _ ↦ hhigh_bound diffFilter2D_e2 hq_norm2 α) ?_
+          refine add_le_add (Finset.sum_le_sum fun α _ ↦ hhigh_bound diffFilter2DE2 hq_norm2 α) ?_
           rw [filter2DL1Norm_bsplineMask2D_zero, one_mul]
           exact gridL1Norm_pconv_bsplineMask2D_zero_diffFilter2D_e2_le hr u
   have h1r : (1 : ℝ) ≤ Real.sqrt (r : ℝ) := by
@@ -1447,8 +1446,8 @@ theorem lemma1_discreteTV_le_waveletL1Norm {r N L : ℕ} (hr : 1 ≤ r) (hL : 1 
       (fun l _ ↦ Finset.sum_nonneg fun α _ ↦ gridL1Norm_nonneg _)
       (Finset.mem_range.mpr hL)
   calc discreteTV u
-      ≤ gridL1Norm (pconv (reflect2D diffFilter2D_e1) u) +
-          gridL1Norm (pconv (reflect2D diffFilter2D_e2) u) :=
+      ≤ gridL1Norm (pconv (reflect2D diffFilter2DE1) u) +
+          gridL1Norm (pconv (reflect2D diffFilter2DE2) u) :=
         discreteTV_le_sum_pconv_diff u
     _ ≤ (S1 + (2 / Real.sqrt (r : ℝ)) * gridL1Norm (waveletAnalysis (bsplineMask2D r) 0 e1 u)) +
         (S1 + (2 / Real.sqrt (r : ℝ)) * gridL1Norm (waveletAnalysis (bsplineMask2D r) 0 e2 u)) :=

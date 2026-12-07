@@ -17,7 +17,7 @@ public import Papers.arxiv_2210_02280.MockThetaZwegersShift
 # Specializations of $\widetilde{\Phi}^{[m,0]\,\ast}$ (Section 7)
 
 This module formalizes Section 7 of Minoru Wakimoto, *Mock theta functions and indefinite modular
-forms II* (`arXiv:2210.02280v1`):
+forms II* (`arXiv:2210.02280v2`):
 
 - **Proposition 7.1, part 1** (`\label{m1:prop:2022-921b}`, Eq. `\label{m1:eqn:2022-921b}`,
   repaired): explicit theta-quotient and indefinite double-sum expansion of
@@ -30,7 +30,7 @@ forms II* (`arXiv:2210.02280v1`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.02280v1`), Section 7,
+Corresponds to `main.tex` (`arXiv:2210.02280v2`), Section 7,
 lines 3171--3980.
 
 ## Formalization Notes

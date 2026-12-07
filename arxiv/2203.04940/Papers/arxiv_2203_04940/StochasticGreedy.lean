@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marwa El Halabi, Suraj Srinivas, Simon
    Lacoste-Julien, "Data-Efficient Structured Pruning via Submodular Optimization",
-   arXiv:2203.04940 (v1), https://arxiv.org/abs/2203.04940. Original paper copyright (c) 2022
+   arXiv:2203.04940 (v4), https://arxiv.org/abs/2203.04940. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ public import Papers.arxiv_2203_04940.PruningObjectives
 Probability-mass-function model of the `Stochastic-Greedy` subset-selection algorithm, uniform
 without-replacement subset-sampling hit probabilities and single-step expected marginal gain
 bounds, weakly submodular expected approximation guarantees, pruning objective instantiations, and
-a concrete counterexample to the unadjusted `(1 - e^{-\gamma})` display for `arXiv:2203.04940v1`
+a concrete counterexample to the unadjusted `(1 - e^{-\gamma})` display for `arXiv:2203.04940v4`
 under standard Lean axioms:
 
 * **Finite-support PMF expectation and `Stochastic-Greedy` transitions**: finite expectation
@@ -73,7 +73,7 @@ under standard Lean axioms:
 
 ## Formalization Notes
 
-* **Proposition B.8 statement display (`arXiv:2203.04940v1`, `appendix-proofs.tex` L221)**: The
+* **Proposition B.8 statement display (`arXiv:2203.04940v4`, `appendix-proofs.tex` L221)**: The
   displayed inequality in Proposition B.8 writes
   `\mathbb{E}[F(\hat{S})] \ge (1 - e^{-\gamma_{\hat{S}, k}}) \max_{|S| \le k} F(S)`, omitting the
   additive `- \epsilon` term (or multiplicative `(1 - \epsilon)` exponent factor) derived at the

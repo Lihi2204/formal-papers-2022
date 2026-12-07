@@ -184,7 +184,7 @@ theorem ec_comb_nil_not_mon {a b : α} (hab : a ≠ b) :
     have hpMon := (hValid.2 p hp).2.1
     rw [mem_mon_iff] at hpMon
     rcases hpMon with ⟨U, hU⟩
-    rw [isMonoidalOn_iff] at hU
+    rcases isMonoidalOn_iff.mp hU with ⟨_, hU⟩
     rw [hU] at hxS
     have hxlen : 3 ≤ x.length := by
       have hlen := congrArg List.length hwx

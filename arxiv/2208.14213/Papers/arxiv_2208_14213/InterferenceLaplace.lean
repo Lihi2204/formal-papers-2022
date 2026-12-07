@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Harpreet
    S. Dhillon, Leandros Tassiulas, "Fundamentals of Clustered Molecular Nanonetworks",
-   arXiv:2208.14213 (v1), https://arxiv.org/abs/2208.14213. Public domain dedication under CC0
+   arXiv:2208.14213 (v2), https://arxiv.org/abs/2208.14213. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -27,7 +27,7 @@ import TauCeti.Probability.RandomMeasure.LaplaceFunctional
 # Interference Laplace Transform and Higher-Order Derivatives
 
 Formalizes Lemma 2, Appendix C, and Eqs. (21)–(27), (39)–(41) of Azimi-Abarghouyi, Dhillon, and
-Tassiulas (`arXiv:2208.14213v1`, Section V & Appendix C) under standard Lean axioms (`propext`,
+Tassiulas (`arXiv:2208.14213v2`, Section V & Appendix C) under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 -/
 

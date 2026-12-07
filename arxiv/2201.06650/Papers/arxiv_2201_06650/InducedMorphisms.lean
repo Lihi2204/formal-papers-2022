@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aziz Burak Gulen, Alexander McCleary,
-   "Galois Connections in Persistent Homology", arXiv:2201.06650,
+   "Galois Connections in Persistent Homology", arXiv:2201.06650v4,
    https://arxiv.org/abs/2201.06650. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,9 +16,9 @@ import Mathlib.Data.Finset.Max
 /-!
 # Induced Morphisms Between Interpolation Slices (Proposition 7.2 and Example 7.3)
 
-This module formalizes Proposition 7.2 (, `main.tex:1249–1274`) and
-Example 7.3 (, `main.tex:1276–1284`, `bottleneck.pdf`) of Gülen and
-McCleary, *Galois Connections in Persistent Homology* (`arXiv:2201.06650`), under standard Lean
+This module formalizes Proposition 7.2 (`main.tex:1249–1274`) and
+Example 7.3 (`main.tex:1276–1284`, `bottleneck.pdf`) of Gülen and
+McCleary, *Galois Connections in Persistent Homology* (`arXiv:2201.06650v4`), under standard Lean
 axioms:
 
 - **Order preservation along non-critical interpolation segments**: `interpFun_le_of_no_critical`
@@ -28,13 +28,13 @@ axioms:
   ($\alpha_{t,c} \dashv \beta_{c,t}$), `interpSliceRight_comp_rightAdj` ($g_t' \circ \beta_{c,t} =
   g_c'$), `interpSliceMorphism` ($K_t \to K_c$), `interpSliceToModuleMorphism` ($K_t \to M_c$),
   and the displacement bound `edist_interpSliceMap_le`.
-- **Example 7.3 (, `bottleneck.pdf`)**: explicit evaluation of
+- **Example 7.3 (`bottleneck.pdf`)**: explicit evaluation of
   $(\alpha_{0.25, 0.5}, \beta_{0.5, 0.25})$ and $K_{0.25} \circ \beta_{0.5, 0.25} \cong K_{0.5}$
   on `ex62Interleaving`.
 
 ## Source correspondence
 
-- `main.tex:1249–1284` (`arXiv:2201.06650`) and `bottleneck.pdf`.
+- `main.tex:1249–1284` (`arXiv:2201.06650v4`) and `bottleneck.pdf`.
 -/
 
 public section
@@ -418,7 +418,7 @@ theorem interpSliceRight_comp_rightAdj {R : Type*} [PartialOrder R] [Finite R]
     (LowerSet.Iic r)] at hadj
   exact hadj.symm
 
-/-- **Proposition 7.2 (, `main.tex:1249–1274`)**: morphism $K_t \to K_c$ in
+/-- **Proposition 7.2 (`main.tex:1249–1274`)**: morphism $K_t \to K_c$ in
 $\mathsf{PMod}$ induced by $\alpha_{t,c} \dashv \beta_{c,t}$ when $t \in [0, 1]$ is non-critical
 and no critical points lie strictly between $t$ and $c \in [0, 1]$. -/
 @[expose] noncomputable def interpSliceMorphism {K : Type u} [Field K]
@@ -536,7 +536,7 @@ theorem edist_interpSliceMap_le {K : Type u} [Field K]
 
 end InducedMorphisms
 
-/-! ### 3. Example 7.3 (, `bottleneck.pdf`) -/
+/-! ### 3. Example 7.3 (`bottleneck.pdf`) -/
 
 section Example73
 
@@ -573,9 +573,9 @@ private theorem ex62_no_collision_open_half (K : Type u) [Field K] {s : ℝ}
   rw [ex62_sharpCriticalPoints K] at hsharp
   rcases (by simpa using hsharp : s = 0 ∨ s = 1 / 2 ∨ s = 1) with rfl | rfl | rfl <;> linarith
 
-/-- **Example 7.3 (, `bottleneck.pdf`)**: the induced morphism
+/-- **Example 7.3 (`bottleneck.pdf`)**: the induced morphism
 $(\alpha_{0.25, 0.5}, \beta_{0.5, 0.25}) : K_{0.25} \to K_{0.5}$ for the interpolation of
-Example 6.12 (`ex62Interleaving`). -/
+Example 6.13 (`ex62Interleaving`). -/
 noncomputable def ex73InducedMorphism (K : Type u) [Field K] :
     @interpSliceModule K _ (ex62Module0 K) (ex62Module1 K) (ex62Interleaving K)
         (ex62Interleaving_finite K) _ _
@@ -634,7 +634,7 @@ private theorem ex62PtSlice_val (K : Type u) [Field K] (t : ℝ)
   interpLeft_Iic (ex62Interleaving K).leftHom.gc.monotone_l
     (ex62Interleaving K).rightHom.gc.monotone_l t r
 
-/-- **Example 7.3 (, `bottleneck.pdf`)**: explicit action of
+/-- **Example 7.3 (`bottleneck.pdf`)**: explicit action of
 $\alpha_{0.25, 0.5} : S_{0.25} \to S_{0.5}$ and its right adjoint $\beta_{0.5, 0.25} : S_{0.5} \to
 S_{0.25}$ on the marked points $\{0.25, 0.75, 1.25, 1.75, 2.25, 2.75\} \subseteq S_{0.25}$ and
 $\{0.5, 1.5, 2.5\} \subseteq S_{0.5}$. -/

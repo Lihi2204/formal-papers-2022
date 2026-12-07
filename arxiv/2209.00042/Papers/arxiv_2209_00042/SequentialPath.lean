@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Fernando H. C. Dias, Lucia Williams, Brendan Mumey, and Alexandru I. Tomescu, "Minimum Flow
-Decomposition in Graphs with Cycles using Integer Linear Programming", arXiv:2209.00042 (v1),
+Decomposition in Graphs with Cycles using Integer Linear Programming", arXiv:2209.00042 (v4),
 https://arxiv.org/abs/2209.00042. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -16,7 +16,7 @@ public import Papers.arxiv_2209_00042.Network
 
 Formalizes the Miller–Tucker–Zemlin / Taccari sequential formulation for simple directed $s$–$t$
 paths in Section 3.1 of Dias, Williams, Mumey, and Tomescu
-(`arXiv:2209.00042v1`), together with arrow-walk vertex-position and out-degree sum helpers used in
+(`arXiv:2209.00042v4`), together with arrow-walk vertex-position and out-degree sum helpers used in
 `PathCycleElement`:
 
 1. **Arrow-walk and pseudo-distance helpers**: `d_add_length_le_of_pos_arrows`,
@@ -27,7 +27,7 @@ paths in Section 3.1 of Dias, Williams, Mumey, and Tomescu
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2209.00042v1`): Section 3.1,
+- `main.tex` (`arXiv:2209.00042v4`): Section 3.1,
    (lines 308–315).
 -/
 

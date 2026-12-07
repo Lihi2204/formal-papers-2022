@@ -1,5 +1,7 @@
 # Optimal Strategies for Static Black-Peg AB Game With Two and Three Pegs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gerold Jäger and Frank Drewes, *Optimal Strategies for Static Black-Peg AB Game With Two and Three Pegs* (`arXiv:2210.04652v1`, 2022-10-10).
 
 ## Formalization Notes

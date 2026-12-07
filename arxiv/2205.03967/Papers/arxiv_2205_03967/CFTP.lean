@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Flint, Nick Golding, Peter Vesk, Yan
    Wang, Aihua Xia, "The saturated pairwise interaction Gibbs point process as a joint species
-   distribution model", arXiv:2205.03967 (v1), https://arxiv.org/abs/2205.03967, DOI:
+   distribution model", arXiv:2205.03967 (v2), https://arxiv.org/abs/2205.03967, DOI:
    https://doi.org/10.1111/rssc.12596. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,9 +14,9 @@ module
 public import Papers.arxiv_2205_03967.Simulation
 
 /-!
-# Coupling From The Past (CFTP) Factorization, Monotonicity, and Errata (`arXiv:2205.03967v1`)
+# Coupling From The Past (CFTP) Factorization, Monotonicity, and Errata (`arXiv:2205.03967v2`)
 
-Formalizes Supplementary §3 (`supplementary_material.tex` lines 196–224) of `arXiv:2205.03967v1`:
+Formalizes Supplementary §3 (`supplementary_material.tex` lines 196–224) of `arXiv:2205.03967v2`:
 the factorization $\pi(z, \omega) = \pi_{\mathrm{increasing}}(z, \omega) \cdot
 \pi_{\mathrm{decreasing}}(z, \omega)$ under Hypothesis **(H)** ($\gamma_{i_1, i_2} \le 0$), the
 upper bounds $\pi_{\mathrm{decreasing}} \le 1$ and $\pi_{\mathrm{increasing}} \le h_1$, monotonicity

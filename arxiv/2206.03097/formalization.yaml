@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2206.03097"
     source_category: "arxiv"
     arxiv: "2206.03097"
+    arxiv_version: "v2"
     doi: "10.4230/LIPIcs.WABI.2022.22"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."

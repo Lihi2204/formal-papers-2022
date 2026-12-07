@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. H. Nzokem, V. T. Montshiwa, "Fitting
    Generalized Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach",
-   arXiv:2205.00586 (v1), https://arxiv.org/abs/2205.00586. Original paper copyright (c) 2022
+   arXiv:2205.00586 (v2), https://arxiv.org/abs/2205.00586. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,7 +38,7 @@ formula (together with non-integrability of the complex integrand at the origin 
 two-sided Kolmogorov--Smirnov null distribution $D_m \mid H_0$, $p$-value, and exact
 distribution-freeness (Kolmogorov--Massey theorem) from Section 5 of A. H. Nzokem and
 V. T. Montshiwa, *Fitting Generalized Tempered Stable distribution: Fractional Fourier Transform
-(FRFT) Approach* (`arXiv:2205.00586v1`).
+(FRFT) Approach* (`arXiv:2205.00586v2`).
 
 ## Main declarations
 
@@ -75,7 +75,7 @@ V. T. Montshiwa, *Fitting Generalized Tempered Stable distribution: Fractional F
 
 ## Source correspondence
 
-- `arXiv:2205.00586v1`, Section 5:
+- `arXiv:2205.00586v2`, Section 5:
   - Eq. 5.3: `densityFourier`, `densityFourier_of_eq_withDensity`,
     `densityFourier_gtsDensity_eq_charFun`, `fourier_gtsCdf_sub_indicator_eq_densityFourier`,
     `angularSchwartzFourier`, `tendsto_fourier_cdf_temperedDistribution`,

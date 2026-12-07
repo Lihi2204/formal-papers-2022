@@ -81,20 +81,20 @@ fields* (`arXiv:2208.07781`), under standard Lean axioms.
   - Section 1 definitions (lines 92–93, 124–125) and Section 2 counting function (lines 175–176):
     `distanceSet`, `pinnedDistanceSet`, `pinnedCount`, `sum_pinnedCount_pinnedDistanceSet_eq_card`,
     `card_pinnedDistanceSet_le_card_distanceSet_insert`.
-  - Section 1.1 `\label{main}` (Theorem 1.7, lines 154–156) and proof chain (Section 2.2, lines
+  - Section 1.1 Theorem 1.7 (lines 154–156) and proof chain (Section 2.2, lines
     234–237): `theorem_1_7_main_sharper`, `theorem_1_7_main`.
   - Section 1.1 Corollary 1.8 (lines 160–168): `corollary_1_8_insert_pin`,
     `exists_proper_subset_insert_pin`.
-  - Section 2 `\eqref{PinForm}` (Eq. (2.1), line 179) and `\eqref{Pige2}` (Eq. (2.6), line 217):
+  - Section 2 Eq. (2.1) (line 179) and Eq. (2.6) (line 217):
     `card_sq_le_card_pinnedDistanceSet_mul_sum_pinnedCount_sq`,
     `card_pinnedDistanceSet_ge_div_sum_pinnedCount_sq`, `sum_pinnedCount_sq_ge_card`.
-  - Section 2.1 `\label{AVPin}` (Lemma 2.1, lines 183–185), `\eqref{Sib}` (Eq. (2.2), lines
-    190–191), and `\eqref{HPEq}` (Eq. (2.3) and Fourier proof, lines 194–200):
+  - Section 2.1 Lemma 2.1 (lines 183–185), Eq. (2.2) (lines 190–191), and Eq. (2.3)
+    (and Fourier proof, lines 194–200):
     `sum_pinnedCount_sq_eq_card_filter`, `avg_sum_pinnedCount_sq_eq_add_offDiag`,
     `addChar_mul_quadNormSq_sub_eq`, `sum_addChar_bisector_ne_zero_eq_zero`,
     `bisectorHyperplane_card_eq_addChar_sum`, `card_bisectorHyperplane_eq`,
     `lemma_2_1_avg_sum_pinnedCount_sq`.
-  - Section 2.1 `\label{CorPinForm}` (Lemma 2.2 and pigeonhole proof, lines 204–232):
+  - Section 2.1 Lemma 2.2 (and pigeonhole proof, lines 204–232):
     `lemma_2_2_exists_pins_sum_pinnedCount_sq_le`.
 
 ## Formalization Notes

@@ -24,7 +24,7 @@ import PaperLib.Optimization.NonlinearProgramming.MeritFunction
 This module completes the error-bound analysis for relaxed minimum Frobenius norm (MFN) quadratic
 interpolation models and establishes the combined geometry-explicit error estimates for determined
 linear, determined quadratic, and underdetermined MFN quadratic models from Schwertner and Sobral
-(`arXiv:2205.11358v1`), proved under standard Lean axioms:
+(`arXiv:2205.11358v2`), proved under standard Lean axioms:
 
 1. **MFN Lagrange and model Hessian operator-norm bounds** (`mfnScaleConst`,
    `mfn_lagrangePoly_hessian_norm_le`, `mfn_hessian_norm_le`): bounds the Hessian operator norm of
@@ -62,7 +62,7 @@ plays no role in these local ball estimates and is omitted from the theorem hypo
 
 ## Source correspondence
 
-- `arxiv_paper.tex` (`arXiv:2205.11358v1`):
+- `arxiv_paper.tex` (`arXiv:2205.11358v2`):
   - Section 3.1 (`\label{sec:underdetermined}`, L400–435): Theorem `\label{teo_hessiana_lim_sub}`
     (`mfnScaleConst`, `mfn_lagrangePoly_hessian_norm_le`, `mfn_hessian_norm_le`).
   - Section 3.1 (L437–536): Theorem `\label{lema_lim_matriz_quad_sub}` and
@@ -74,7 +74,7 @@ plays no role in these local ball estimates and is omitted from the theorem hypo
 ## Formalization Notes
 
 - In the proof of Theorem `\label{lema_lim_matriz_quad_sub}` (`arxiv_paper.tex` L497 and L508,
-  `arXiv:2205.11358v1`), equations `\eqref{lema_lim_matriz_quad_sub_eq_02}` and
+  `arXiv:2205.11358v2`), equations `\eqref{lema_lim_matriz_quad_sub_eq_02}` and
   `\eqref{lema_lim_matriz_quad_sub_eq_03}` write the equivalence
   $\mathbf{Q}^T (\mathbf{E}^{-T} \lambda(x)) = \overline{\phi}_L(x) \Longleftrightarrow
   \mathbf{E}^{-T} \lambda(x) = \mathbf{Q}^{\dagger T} \overline{\phi}_L(x)$ and deduce the norm

@@ -1,5 +1,7 @@
 # Lean 4 Formalization: *An approximate proximal numerical procedure concerning the generalized method of lines*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following typographical and statement discrepancies in Fabio Silva Botelho, *"An approximate proximal numerical procedure concerning the generalized method of lines"* (`arXiv:2205.15910v1`, `Numerical-LG-May-2022.tex`), were identified and resolved during formalization:

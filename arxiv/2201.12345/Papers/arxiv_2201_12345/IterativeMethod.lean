@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jemal Rogava, Mikheil Tsiklauri, Zurab
    Vashakidze, "On stability and convergence of a three-layer semi-discrete scheme for an
-   abstract analogue of the Ball integro-differential equation", arXiv:2201.12345 (v1),
+   abstract analogue of the Ball integro-differential equation", arXiv:2201.12345 (v3),
    https://arxiv.org/abs/2201.12345, DOI: https://doi.org/10.1016/j.jmaa.2022.126664. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ public import Papers.arxiv_2201_12345.PicardIteration
 # Contraction and Geometric Convergence of the Picard Iteration
 
 Uniform Lipschitz contraction and geometric convergence of the Picard-type iterative method for
-Rogava, Tsiklauri, and Vashakidze (`arXiv:2201.12345v1`,
+Rogava, Tsiklauri, and Vashakidze (`arXiv:2201.12345v3`,
 `Rogava_Tsiklauri_Vashakidze_-_Article_Ball_Eq._2022-Updt.tex`).
 Single-step Banach fixed-point solvability, multi-step global discrete existence, and the
 $\ell^2(\mathbb{N}, \mathbb{R})$ large-step divergence counterexample live in
@@ -46,7 +46,7 @@ axioms.
   $Z_{k+1}^{(m)} = B^{1/2}(v_{k+1} - v_{k+1}^{(m+1)})$, whereas `i2.43` (line 970), `i7.11`
   (line 1052), and `i7.25` (line 1071) use
   $Z_{k+1}^{(m)} = B^{1/2}(v_{k+1} - v_{k+1}^{(m)}) = w_{k+1} - w_{k+1}^{(m)}$.
-* Erratum 3c (`README.md#formalization-notes`): `theorem7.4` (line 1081) omits from its
+* Note 3c (`README.md#formalization-notes`): `theorem7.4` (line 1081) omits from its
   displayed statement the smallness conditions $\sqrt{\tau} M_3 \le q_0 < 1$ and
   $\sqrt{\tau} K_0 \le q < 1$ assumed in its proof at lines 960 and 1075 (see
   `Papers.arxiv_2201_12345.DiscreteSolvability`).

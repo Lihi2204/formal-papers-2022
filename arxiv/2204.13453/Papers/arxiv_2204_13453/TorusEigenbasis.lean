@@ -51,7 +51,7 @@ Ovsjanikov (*Deep Orientation-Aware Functional Maps: Tackling Symmetry Issues in
 
 ## Source correspondence
 
-* `2backg.tex` (Section 3.1, Theorem `\ref{thm:main}`) and
+* `2backg.tex` (Section 3.1, Theorem 1) and
   `7sup_theorems.tex` (Appendix A): concrete Riemannian manifold
   and Laplace–Beltrami eigenbasis setup on `UnitAddTorus (Fin 2)`.
 * `8sup_ablation.tex` (Appendix B.1, WKS descriptors): spectral

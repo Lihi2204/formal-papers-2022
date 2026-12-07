@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nasser Heydari, Kazuo Muroi, "Circular
-   Figures in Elamite Mathematics", arXiv:2212.12423 (v1), https://arxiv.org/abs/2212.12423.
+   Figures in Elamite Mathematics", arXiv:2212.12423 (v2), https://arxiv.org/abs/2212.12423.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Formalization of the Babylonian sexagesimal evaluations, Heron square-root iterations, and
 numerical constant verifications across Sections 3.1–3.6 of Nasser Heydari and Kazuo Muroi,
-*Circular Figures in Elamite Mathematics* (`arXiv:2212.12423v1`):
+*Circular Figures in Elamite Mathematics* (`arXiv:2212.12423v2`):
 
 * **Sexagesimal place-value evaluation**:
   - `sexagesimalFrac` and `sexagesimal`: base-60 positional evaluation $n; d_1, d_2, \dots, d_k =
@@ -86,7 +86,7 @@ numerical constant verifications across Sections 3.1–3.6 of Nasser Heydari and
 
 ## Source correspondence
 
-* `CircularFigures.tex` (`arXiv:2212.12423v1`, `\S 3.1`–`\S 3.6`):
+* `CircularFigures.tex` (`arXiv:2212.12423v2`, `\S 3.1`–`\S 3.6`):
   - Lines 405–415 (SMT No. 3, Lines 16–18): `smt3_lines16_to_18_barleyField`.
   - Lines 506–512 (SMT No. 3, Lines 19–21): `smt3_lines19_to_21_oxEye`.
   - Lines 625–654,  (SMT No. 3, Line 5):

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lorenzo Miretti, Renato L. G. Cavalcante,
    Slawomir Stanczak, Martin Schubert, Ronald Boehnke, Wen Xu, "Closed-form max-min power
-   control for some cellular and cell-free massive MIMO networks", arXiv:2205.00429 (v1),
+   control for some cellular and cell-free massive MIMO networks", arXiv:2205.00429 (v2),
    https://arxiv.org/abs/2205.00429. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.LinearAlgebra.Matrix.PerronFrobenius.Nonnegative
 # Preliminaries on Standard Interference Mappings and Spectral Radius Bounds
 
 Formalizes the mathematical preliminaries of Section I-B of Miretti, Cavalcante, Stańczak,
-Schubert, Böhnke, and Xu (`arXiv:2205.00429v1`, `powercontrol_vtc22.tex:105-136`):
+Schubert, Böhnke, and Xu (`arXiv:2205.00429v2`, `powercontrol_vtc22.tex:105-136`):
 
 1. **Positive orthant and fixed-point set**:
    - `Papers.arxiv_2205_00429.posOrthant`: the strictly positive orthant `ℝ_{++}^ι`.
@@ -54,7 +54,7 @@ Schubert, Böhnke, and Xu (`arXiv:2205.00429v1`, `powercontrol_vtc22.tex:105-136
 
 ## Source correspondence
 
-Formalizes Section I-B of `arXiv:2205.00429v1` (`powercontrol_vtc22.tex:105-136`):
+Formalizes Section I-B of `arXiv:2205.00429v2` (`powercontrol_vtc22.tex:105-136`):
 
 * `powercontrol_vtc22.tex:106-111`: `posOrthant`, `fixSet`, `subsingleton_fixSet`,
   `positiveConcave_isStandardInterference` (backed by `Optimization.IsMonotoneNorm`,

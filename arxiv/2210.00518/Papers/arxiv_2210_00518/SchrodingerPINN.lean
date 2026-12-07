@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marat S. Mukhametzhanov, "High Precision
    Differentiation Techniques for Data-Driven Solution of Nonlinear PDEs by Physics-Informed
-   Neural Networks", arXiv:2210.00518 (2022-10-02), https://arxiv.org/abs/2210.00518v1. Original
+   Neural Networks", arXiv:2210.00518 (2022-10-02), https://arxiv.org/abs/2210.00518v2. Original
    paper copyright (c) 2022 Marat S. Mukhametzhanov, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 Formalizes Section 5.3 (Nonlinear Schrödinger Equation, eqs. (36)–(37), lines 461–521; eqs./text
 in lines 464–484 and Fig. 4 in lines 485–521) of Marat S. Mukhametzhanov, *High Precision
 Differentiation Techniques for Data-Driven Solution of Nonlinear PDEs by Physics-Informed Neural
-Networks* (`arXiv:2210.00518v1`):
+Networks* (`arXiv:2210.00518v2`):
 
 1. **Complex-to-real NLS equivalence**: defines `Papers.arxiv_2210_00518.nlsComplexResidual`,
    the 2-component real RHS `Papers.arxiv_2210_00518.nlsRealRHS`, and the Euclidean residual
@@ -64,7 +64,7 @@ Networks* (`arXiv:2210.00518v1`):
 
 ## Source correspondence
 
-`pde_diff.tex` (`arXiv:2210.00518v1`, Section 5.3, lines 461–521;
+`pde_diff.tex` (`arXiv:2210.00518v2`, Section 5.3, lines 461–521;
 eqs./text 464–484, Fig. 4 485–521):
 - Eq. (36) (lines 464–466) and real/imaginary system decomposition (line 478):
   `nlsComplexResidual`, `nlsRealRHS`, `nlsRealOp`, `nlsComplexResidual_eq_zero_iff`,

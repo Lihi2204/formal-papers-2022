@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Q. Rieck, "Related Problems in
-   Spherical and Solid Geometry", arXiv:2212.14017, https://arxiv.org/abs/2212.14017v1. Original
+   Spherical and Solid Geometry", arXiv:2212.14017, https://arxiv.org/abs/2212.14017v2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.Geometry.Euclidean.Triangle
 # Tetrahedron Opposite Faces, Zero-Vertex Collapse Counterexamples, and Sharp Repairs
 
 Section 4 (Corollary 6) of Michael Q. Rieck, *Related Problems in Spherical and Solid Geometry*,
-`arXiv:2212.14017v1`, formalized on `Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 3)) 3` and
+`arXiv:2212.14017v2`, formalized on `Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 3)) 3` and
 `Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 3))`:
 
 * **Counterexample 1** (`not_affineSimplex_right_triangle_of_orthogonal_lines`): for three

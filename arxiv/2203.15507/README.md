@@ -1,5 +1,7 @@
 # Computation of Centroidal Voronoi Tessellations in High Dimensional spaces
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, variational optimality properties, and main
 high-dimensional product Centroidal Voronoi Tessellation (CVT) theorem from Bhagyashri Telsang and
 Seddik M Djouadi (`arXiv:2203.15507v1`), proved unconditionally under standard Lean axioms.

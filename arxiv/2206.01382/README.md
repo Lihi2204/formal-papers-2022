@@ -1,5 +1,7 @@
 # Falconn++: A Locality-Sensitive Filtering Approach for Approximate Nearest Neighbor Search
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ninh Pham and Tao Liu, *Falconn++: A Locality-sensitive Filtering Approach
 for Approximate Nearest Neighbor Search* (`arXiv:2206.01382v2`), verified under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external megatheorems.
@@ -34,8 +36,7 @@ witnesses):
   - Section 3.4 centering invariance, Algorithm 1 (`alg:FalconnMultiProbe`) bucket-count and
     multi-probe scaling invariants, top-$m$ projection filtering optimality, and Appendix B global
     threshold existence for theoretical LSF.
-- **Refuted under all standing hypotheses (see `## Refuted Key Results` and
-  `## Formalization Notes`)**:
+- **Refuted under all standing hypotheses (see `## Formalization Notes`)**:
   - Applying the threshold-$t$ filter of **Theorem 1** (`thm:main`, `main.tex:481-499`) *inside
     cross-polytope hash buckets* $h_D(\mathbf{q})$ as an LSF mechanism (`def:LSF`,
     `main.tex:445-452`).
@@ -51,35 +52,6 @@ witnesses):
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 1 (`thm:main`, `main.tex:481-499`, `arXiv:2206.01382`) as a bucket-level LSF mechanism
-  under Definition 2 (`def:LSF`, `main.tex:445-452`)**: disproved by
-  `Papers.arxiv_2206_01382.falconnPlus_refutes_lsf_far_bound` and
-  `Papers.arxiv_2206_01382.falconnPlus_refutes_isLSF_sphere` (via the deterministic bucket
-  identity `Papers.arxiv_2206_01382.inner_eq_maxAbsInner_of_crossPolytopeHash_eq`, exact vacuity
-  for $r \ge \sqrt{2}$ in `Papers.arxiv_2206_01382.falconnPlus_filter_vacuous_of_sqrt_two_le`
-  and `Papers.arxiv_2206_01382.falconnPlus_condSurvival_eq_one_of_sqrt_two_le`, and general
-  convergence to $1$ in `Papers.arxiv_2206_01382.tendsto_falconnPlus_condSurvival_one`, paired
-  with standing-hypothesis non-vacuity witnesses
-  `Papers.arxiv_2206_01382.exists_unit_vectors_at_distances`,
-  `Papers.arxiv_2206_01382.nonvacuity_witness_sub_sqrt_two`, and
-  `Papers.arxiv_2206_01382.nonvacuity_witness_ge_sqrt_two`).
-- **Section 3.3 Falconn++ asymptotic LSH exponent reduction $\rho' < \rho$ (`main.tex:530-539`,
-  Abstract `main.tex:223`, Introduction `main.tex:283`, `arXiv:2206.01382`)**: disproved by
-  `Papers.arxiv_2206_01382.falconnPlus_not_tendsto_falconnPlusRho`,
-  `Papers.arxiv_2206_01382.falconnPlus_true_rho_eq_falconnRho`, and
-  `Papers.arxiv_2206_01382.falconnPlus_refutes_exponent_improvement` (via
-  `Papers.arxiv_2206_01382.falconnPlus_survival_exponent`, showing that the joint
-  hash-and-filter survival exponent matches unfiltered cross-polytope LSH and converges to
-  `falconnRho c r` rather than `falconnPlusRho c r`).
-
-Downstream results not formalized (depend on refuted `thm:main` bucket LSF and Section 3.3
-$\rho' < \rho$): the claimed $\mathcal{O}(d n^{\rho'})$ query-time improvement of Falconn++ over
-Falconn and over the $\rho_* \ge 1 / c^2 - o(1)$ data-independent LSH lower bound
-(`main.tex:572-589`, Abstract `main.tex:223`, Introduction `main.tex:283`, Section 3.4 opening
-`main.tex:602`).
 
 ## Formalization Notes
 
@@ -130,6 +102,12 @@ space of dimension $\ge 2$ (`Papers.arxiv_2206_01382.exists_unit_vectors_at_dist
 concrete witnesses in `EuclideanSpace ℝ (Fin 2)` for both the sub-orthogonal regime
 (`Papers.arxiv_2206_01382.nonvacuity_witness_sub_sqrt_two`) and the $r \ge \sqrt{2}$ regime
 (`Papers.arxiv_2206_01382.nonvacuity_witness_ge_sqrt_two`).
+
+Downstream results not formalized (depend on the `thm:main` bucket LSF claim and Section 3.3
+$\rho' < \rho$): the claimed $\mathcal{O}(d n^{\rho'})$ query-time improvement of Falconn++ over
+Falconn and over the $\rho_* \ge 1 / c^2 - o(1)$ data-independent LSH lower bound
+(`main.tex:572-589`, Abstract `main.tex:223`, Introduction `main.tex:283`, Section 3.4 opening
+`main.tex:602`).
 
 At the same time, the formalization verifies what *is* mathematically sound in Sections 3.2–3.3 and
 Appendix A:

@@ -1,5 +1,7 @@
 # Formalization of *Computing the theta function* (`arXiv:2208.05405`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Alexander Barvinok, *Computing the theta function*
 (`arXiv:2208.05405`, June 4, 2023 manuscript), covering Sections 1–8. All results are proved
 unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero
@@ -74,7 +76,7 @@ satisfies all literal input conditions of `main.tex:652-656`, yet:
 - **Title**: *Computing the theta function*
 - **Author(s)**: Alexander Barvinok
 - **Copyright**: Copyright © 2023 Alexander Barvinok (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.05405 (`arXiv:2208.05405`); arXiv math.NA (June 4, 2023)
+- **Source**: https://arxiv.org/abs/2208.05405 (`arXiv:2208.05405v2`); arXiv math.NA (June 4, 2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md`/`## Formalization Notes` files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

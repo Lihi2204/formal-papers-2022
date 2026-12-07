@@ -44,10 +44,11 @@ cubic numerical example.
 
 ## Source correspondence
 - `Schurer_stancu_operators.tex` (`arXiv:2208.12740v1`):
-  Section 3 (Definition 3.1 `\label{3.1}`, Theorem 3.1 `\label{thm1}`, unnumbered cubic example
-  `Fig-1`/`Fig-2`/`\label{tabb}`, Theorem 3.2 `\label{thm2}`, Theorem 3.3 `\label{thm3}`),
-  Section 4 (`Lip_M^{k_1,k_2}(\gamma)`, Theorem 4.1 `\label{thm3.3}`), and
-  Section 5 ($B_{1+u^2}$, Theorem 5.1 `\label{thm4.1}`).
+  Section 3 (Definition 3.1 and Eq. (3.1) at L266–276, Theorem 3.1 at L278–288,
+  unnumbered cubic example with Figures 1–2 and Table 1 at L289–321,
+  Theorem 3.2 at L323–334, Theorem 3.3 at L336–351),
+  Section 4 (`Lip_M^{k_1,k_2}(\gamma)` at L357–360, Theorem 4.1 at L361–391), and
+  Section 5 ($B_{1+u^2}$ at L396–402, Theorem 5.1 at L403–428).
 
 ## Formalization Notes
 - The evaluation domain on which $K_{n,q,\lambda}^\rho$ is positive and converges uniformly

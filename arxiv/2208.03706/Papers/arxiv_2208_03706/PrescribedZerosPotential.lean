@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guanlong Bao, Fangqin Ye, "A Carleson type
-   measure and a family of M\"obius invariant function spaces", arXiv:2208.03706v1,
+   measure and a family of M\"obius invariant function spaces", arXiv:2208.03706v2,
    https://arxiv.org/abs/2208.03706. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Pointwise multiplication and exponential composition closure on $F(p, p-2, s) \c
 $N_{q, s}$ ($s$-Carleson) potential estimates for prescribed-zero second-order complex differential
 equations $f'' + A f = 0$, the $s = 1$ prescribed-zero corollary, and the dyadic radial sequence
 witness $z_n = 1 - 2^{-(n+1)}$ under standard Lean axioms for Guanlong Bao and Fangqin Ye, *"A
-Carleson type measure and a family of Möbius invariant function spaces"* (`arXiv:2208.03706v1`).
+Carleson type measure and a family of Möbius invariant function spaces"* (`arXiv:2208.03706v2`).
 
 ## Main declarations
 - **Algebra & exponential closure of $F(p, p-2, s) \cap H^\infty(\mathbb{D})$**:

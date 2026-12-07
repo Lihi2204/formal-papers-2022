@@ -1,5 +1,7 @@
 # On the Improvements of Hardy and Copson Inequalities
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Bikram Das and Atanu Manna, *On the improvements of Hardy and Copson
 inequalities* (`arXiv:2209.02612v2`, submitted 2022-09-06, updated 2022-09-24; *Revista de la Real
 Academia de Ciencias Exactas, Físicas y Naturales. Serie A. Matemáticas*, **117**(2), Article 92,

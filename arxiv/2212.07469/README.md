@@ -1,18 +1,20 @@
-# Learning threshold neurons via the "edge of stability" (`arXiv:2212.07469v1`)
+# Learning threshold neurons via the "edge of stability" (`arXiv:2212.07469v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Learning threshold neurons via the "edge of stability"*
 - **Author(s)**: Kwangjun Ahn, Sébastien Bubeck, Sinho Chewi, Yin Tat Lee, Felipe Suarez, Yi Zhang
 - **Copyright**: Copyright © 2022 Kwangjun Ahn, Sébastien Bubeck, Sinho Chewi, Yin Tat Lee, Felipe Suarez, Yi Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.07469 (`arXiv:2212.07469v1`); arXiv cs.LG (2022)
+- **Source**: https://arxiv.org/abs/2212.07469 (`arXiv:2212.07469v2`); arXiv cs.LG (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all formal mathematical definitions, examples, lemmas, propositions, theorems, and corollaries compiled in `main_neurips.tex` (`arXiv:2212.07469v1`), within `namespace Papers.arxiv_2212_07469` and supported by the paper-independent Gaussian-smoothed ReLU development in `PaperLib.Probability.Gaussian.SmoothedRelu`.
+This formalization covers all formal mathematical definitions, examples, lemmas, propositions, theorems, and corollaries compiled in `main_neurips.tex` (`arXiv:2212.07469v2`), within `namespace Papers.arxiv_2212_07469` and supported by the paper-independent Gaussian-smoothed ReLU development in `PaperLib.Probability.Gaussian.SmoothedRelu`.
 
 Non-theorem portions of the preprint — namely empirical training experiments on synthetic sparse-coding data and CIFAR-10 / ResNet-18 (Sections 1 and B), illustrative plots, the heuristic finite-sample-to-mean-model approximation discussion in Appendix B, and open future-work remarks in Section 5 — are motivation/experiments in the source rather than formal theorem statements, while the two-layer ReLU threshold network (`reluNet`) and all rigorous discrete- and continuous-time mean-model and single-neuron results are formalized in full.
 
@@ -34,30 +36,30 @@ Non-theorem portions of the preprint — namely empirical training experiments o
 
 ## Formalization Notes
 
-All notes below refer to the compiled LaTeX source `main_neurips.tex` (`arXiv:2212.07469v1`). Each item records a minor statement-level discrepancy repaired under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with both explicit counterexamples and repaired theorem statements proved in `Papers/arxiv_2212_07469/`, and all downstream theorems proved in full.
+All notes below refer to the compiled LaTeX source `main_neurips.tex` (`arXiv:2212.07469v2`). Each item records a minor statement-level discrepancy repaired under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with both explicit counterexamples and repaired theorem statements proved in `Papers/arxiv_2212_07469/`, and all downstream theorems proved in full.
 
-### 1. Fourth-Derivative Criterion Converse (Lemma 5, `main_neurips.tex:816`, `arXiv:2212.07469v1`)
+### 1. Fourth-Derivative Criterion Converse (Lemma 5, `main_neurips.tex:816`, `arXiv:2212.07469v2`)
 
 - **Source statement**: Under `(A1)` (`IsSingleNeuronLoss ℓ`) and $C^4$ regularity near $0$, Part 2 of Lemma 5 states that if $\ell^{(4)}(0) < 0$, then `(A2)` (`HasOriginRate ℓ (2 : ℝ)`) holds with $\beta = 2$.
 - **Clarification**: Taylor expansion around $0$ yields the quadratic decay $\ell'(s)/s \le 1 - c|s|^2$ locally for $0 < |s| \le c$, whereas `(A2)` requires $\ell'(s)/s \le 1$ globally for all $s \ne 0$. Assumption `(A1)` ensures $|\ell'(s)| \le 1$ and $\ell''(0) = 1$, which does not prevent $\ell'(s)/s > 1$ at intermediate points $|s| > c$.
 - **Formal counterexample** (`Losses.lean`): `Papers.arxiv_2212_07469.counterexample_hasOriginRate_two_of_fourthDeriv_neg` constructs a $C^\infty$ convex, even, $1$-Lipschitz function (`squashLoss 0 16`) with $\ell''(0) = 1$ and $\ell^{(4)}(0) = -3 < 0$ such that $\ell'(1/2)/(1/2) = \sqrt{2} > 1$, so `(A2)` fails for every $\beta \in (1, \infty]$.
 - **Repaired theorems** (`Losses.lean`): `Papers.arxiv_2212_07469.hasOriginRate_two_local_of_fourthDeriv_neg` proves the local bound $0 < |s| \le c \implies \ell'(s)/s \le 1 - c|s|^2$; `Papers.arxiv_2212_07469.hasOriginRate_two_of_fourthDeriv_neg` and `Papers.arxiv_2212_07469.hasOriginRate_two_iff_of_fourthDeriv_neg` establish `(A2)` at $\beta = 2$ under the global condition $\forall s \ne 0,\ \ell'(s)/s \le 1$; and `Papers.arxiv_2212_07469.hasOriginRate_two_of_lipschitz_deriv_of_fourthDeriv_neg` derives it when $\ell'$ is $1$-Lipschitz.
 
-### 2. `(A2) → (A2+)` Equivalence Remark (Eq. `(A2+)`, `main_neurips.tex:1113–1120`, `arXiv:2212.07469v1`)
+### 2. `(A2) → (A2+)` Equivalence Remark (Eq. `(A2+)`, `main_neurips.tex:1113–1120`, `arXiv:2212.07469v2`)
 
 - **Source statement**: The remark following Eq. `(A2+)` asserts that for $\beta < +\infty$, `(A2)` is equivalent to `(A2+)` ($\forall r > 0,\ \exists c(r) > 0,\ \forall 0 < |s| \le r,\ \ell'(s)/s \le 1 - c(r)|s|^\beta$), arguing from "the $1$-Lipschitzness of $\ell'$".
 - **Clarification**: Assumption `(A1)` stipulates that $\ell$ itself is $1$-Lipschitz ($|\ell'(s)| \le 1$), not that $\ell'$ is $1$-Lipschitz. Under `(A1)` and `(A2)` alone, $\ell'(s)/s$ can satisfy $\ell'(s)/s \le 1$ globally yet attain equality $\ell'(s_0)/s_0 = 1$ at some $|s_0| > c$.
 - **Formal counterexample** (`Losses.lean`): `Papers.arxiv_2212_07469.counterexample_hasOriginRate_strong` exhibits a $C^\infty$ function (`squashLoss (9/80) (567/400)`) satisfying `(A1)` and `(A2)` with $\beta = 2$, yet achieving $\ell'(\sqrt{5}/3)/(\sqrt{5}/3) = 1$ at $s_0 = \sqrt{5}/3 \in (0, 1)$, so `(A2+)` fails for $r = 1$.
 - **Repaired theorems** (`Losses.lean` and downstream): `Papers.arxiv_2212_07469.hasOriginRate_strong` and `Papers.arxiv_2212_07469.hasOriginRate_strong_iff` prove that `(A2+)` holds for all $r > 0$ under `(A1)` and `(A2)` if and only if $\forall s \ne 0,\ \ell'(s)/s < 1$, and `Papers.arxiv_2212_07469.hasOriginRate_strong_of_lipschitz_deriv` deduces it from `LipschitzWith 1 (deriv ℓ)`. Both variants are carried through the global-trajectory downstream theorems (`singleNeuron_eos`, `singleNeuron_eos_of_lipschitz_deriv`, `singleNeuron_phase3_refined`, `singleNeuron_phase3_refined_of_lipschitz_deriv`), whereas the local quasi-static theorems (`quasi_static_upper_of_small_delta`, `singleNeuron_quasi_static_lower`, `singleNeuron_quasi_static`, `quasi_static_warmup_bound`) hold directly under `(A1)` and `(A2)` (plus `(A3)`) without requiring `(A2+)`, and all smooth concrete losses in `LossExamples.lean` satisfy both hypotheses.
 
-### 3. Higher-Order Loss Global Decay Inequality (Example 1, `main_neurips.tex:857`, `arXiv:2212.07469v1`)
+### 3. Higher-Order Loss Global Decay Inequality (Example 1, `main_neurips.tex:857`, `arXiv:2212.07469v2`)
 
 - **Source statement**: Defining $\ell_\beta'(s) = s(1 - c_\beta |s|^\beta)\mathbf{1}\{s^2 < r_\beta^2\} + \mathrm{sgn}(s)\mathbf{1}\{s^2 \ge r_\beta^2\}$, the text states $\ell_\beta'(s)/s \le 1$ and $\ell_\beta'(s)/s \le 1 - c_\ell |s|^\beta$ with $c_\ell = c_\beta \wedge r_\beta$, omitting the truncation $|s| \le r_\beta$ (or $\mathbf{1}\{|s| \le c_\ell\}$) in the second inequality.
 - **Clarification**: For large $|s|$, $\ell_\beta'(s)/s = 1/|s| > 0$, whereas $1 - c_\ell |s|^\beta \to -\infty$.
 - **Formal counterexample** (`LossExamples.lean`): `Papers.arxiv_2212_07469.counterexample_higherOrderLoss_global_decay` shows that at $\beta = 2$ and $s = 10$, $\ell_2'(10)/10 = 1/10 > -373/27 = 1 - (c_2 \wedge r_2) \cdot 10^2$.
 - **Repaired theorems** (`LossExamples.lean`): `Papers.arxiv_2212_07469.deriv_higherOrderLoss_div_le_on` proves $\ell_\beta'(s)/s \le 1 - (c_\beta \wedge r_\beta)|s|^\beta$ on $0 < |s| \le r_\beta$, and `Papers.arxiv_2212_07469.hasOriginRate_higherOrderLoss` verifies `(A2)` with the indicator cutoff $\mathbf{1}\{|s| \le c_\ell\}$.
 
-### 4. Phase 3 Crossing Gap Term and $\beta = 2$ Logarithm Floor (Proposition 1, `main_neurips.tex:1186`; Proposition 2, `main_neurips.tex:1266`, `arXiv:2212.07469v1`)
+### 4. Phase 3 Crossing Gap Term and $\beta = 2$ Logarithm Floor (Proposition 1, `main_neurips.tex:1186`; Proposition 2, `main_neurips.tex:1266`, `arXiv:2212.07469v2`)
 
 - **Source statements**: Assuming $y_{t_{\mathrm{cr}}}^2 < 2/\eta \le y_{t_{\mathrm{cr}}-1}^2$, Proposition 1 states $2/\eta - O(|s_{t_{\mathrm{cr}}}|) \le y_\infty^2 \le 2/\eta$, and Proposition 2 states a lower bound $2/\eta - O(\eta |s_{t_{\mathrm{cr}}}|^2) - \text{case}(\beta)$ with $\beta = 2$ error $O(\eta \log(|s_{t_{\mathrm{cr}}}|/\eta))$, omitting the pre-crossing jump $\rho_{t_{\mathrm{cr}}}/\eta = 2/\eta - y_{t_{\mathrm{cr}}}^2 \le 2\eta s_{t_{\mathrm{cr}}-1}^2$ from Lemma 8 and writing $\log(|s_{t_{\mathrm{cr}}}|/\eta)$ without a positive lower floor.
 - **Clarification**:
@@ -69,7 +71,7 @@ All notes below refer to the compiled LaTeX source `main_neurips.tex` (`arXiv:22
   - `Papers.arxiv_2212_07469.counterexample_phase3_refined_beta2_log_neg` (showing $\log(|s|/\eta) < 0$ for $0 < |s| < \eta$ and constructing `sqrtLoss` trajectories with $0 < |s_1| < \eta$ falsifying the unfloored $\beta = 2$ bound for every $C_1 \in \mathbb{R}$ and $C_2 > 0$).
 - **Repaired theorems** (`SingleNeuronPhase3.lean`, `SingleNeuronRefined.lean`): `Papers.arxiv_2212_07469.singleNeuron_phase3` retains $-2\eta s_{t_{\mathrm{cr}}-1}^2$, and `Papers.arxiv_2212_07469.singleNeuron_phase3_refined` (plus `Papers.arxiv_2212_07469.singleNeuron_phase3_refined_of_lipschitz_deriv`) retains $-2\eta s_{t_{\mathrm{cr}}-1}^2$ and writes the $\beta = 2$ error as $\eta \log(\max(e, |s_{t_{\mathrm{cr}}}|/\eta))$, which matches $\eta \log(|s_{t_{\mathrm{cr}}}|/\eta)$ whenever $|s_{t_{\mathrm{cr}}}| \ge e\eta$.
 
-### 5. Mean Model Gradient Flow Regime Domain Hypotheses (Theorem 3, `main_neurips.tex:583`, `arXiv:2212.07469v1`)
+### 5. Mean Model Gradient Flow Regime Domain Hypotheses (Theorem 3, `main_neurips.tex:583`, `arXiv:2212.07469v2`)
 
 - **Source statement**: Theorem 3 states $\eta = (8-\delta)\pi / d^2$ for $\delta > 0$, $\gamma = \frac{1}{200}\min\{\delta, 8-\delta, (8-\delta)/|A_0|\}$, and $\eta \le \gamma/|A_0|$, leaving $d > 0$, $A_0 \ne 0$, and $\delta < 8$ implicit from Section 4.2 (`main_neurips.tex:531`, $a^- + a^+ \ne 0$) and positivity of the step size $\eta > 0$ and rate $\gamma > 0$.
 - **Clarification**: `Papers.arxiv_2212_07469.meanModel_gf_regime` (`MeanModel.lean`) states the domain guards `0 < d`, `A₀ ≠ 0`, and `δ < 8` explicitly so that $\eta > 0$, $\gamma > 0$, and divisions by $d^2$, $|A_0|$, and $\gamma$ are totalization-free.

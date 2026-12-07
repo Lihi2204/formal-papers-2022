@@ -21,11 +21,11 @@ public import Mathlib.Probability.ConditionalExpectation
 public import Mathlib.Probability.StrongLaw
 
 /-!
-# Lag-Product Martingale Difference Array CLT (`arXiv:2203.10405v1`)
+# Lag-Product Martingale Difference Array CLT (`arXiv:2203.10405v2`)
 
 This module constructs the stationary lag-product martingale difference array and proves its
 univariate central limit theorem used in the Cramér–Wold proof of Theorem 1 (`\label{thm:main-cov}`,
-`testing.tex:142-171`) of Andrey Sarantsev, *"IID Time Series Testing"* (`arXiv:2203.10405v1`):
+`testing.tex:142-171`) of Andrey Sarantsev, *"IID Time Series Testing"* (`arXiv:2203.10405v2`):
 
 1. **$L^2$ Moment Identities and Convergence-in-Probability Utilities**:
    * `integral_sum_centeredRV_sq` and `integral_sum_centeredRV_lag_prod_sq`: exact second-moment

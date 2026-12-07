@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger,
-"Skew Dyck paths with catastrophes", arXiv:2201.02518 (v1),
+"Skew Dyck paths with catastrophes", arXiv:2201.02518 (v2),
 https://arxiv.org/abs/2201.02518. Original paper copyright (c) 2022 Helmut Prodinger,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import TauCeti.RingTheory.PowerSeries.Geometric
 # Dyck Paths with Catastrophes and the Kernel Method
 
 This module formalizes Sections 1 and 2 ("A warm-up: Dyck paths and catastrophes") of
-Helmut Prodinger, *Skew Dyck paths with catastrophes* (`arXiv:2201.02518v1`).
+Helmut Prodinger, *Skew Dyck paths with catastrophes* (`arXiv:2201.02518v2`).
 
 A lattice path with catastrophes on the nonnegative integers starts at height `0` and at each step
 either moves up (`i ↦ i + 1`), moves down (`i + 1 ↦ i`), or takes a catastrophe step (`i ↦ 0` from
@@ -93,7 +93,7 @@ Applying the kernel method to the bivariate generating function
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2201.02518v1`):
+Source file: `main.tex` (`arXiv:2201.02518v2`):
 
 - Section 1, Figs. 1–2 (, lines 80–206): `DyckCatastropheStep`,
   `DyckCatastropheWalk`, `DyckCatastropheWalkAt`, `DyckCatastropheExcursion`,

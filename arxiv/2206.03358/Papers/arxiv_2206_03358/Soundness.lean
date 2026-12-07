@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ana de Almeida Borges, "Towards a Coq
-   formalization of a quantified modal logic", arXiv:2206.03358 (v1),
-   https://arxiv.org/abs/2206.03358v1. Original paper copyright (c) 2022 the author(s), licensed
+   formalization of a quantified modal logic", arXiv:2206.03358 (v2),
+   https://arxiv.org/abs/2206.03358v2. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original

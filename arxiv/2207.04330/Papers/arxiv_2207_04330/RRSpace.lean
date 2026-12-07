@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neelkamal Bhuyan, Sharayu Moharir, Gauri
-   Joshi, "Multi-Model Federated Learning with Provable Guarantees", arXiv:2207.04330 (v1),
+   Joshi, "Multi-Model Federated Learning with Provable Guarantees", arXiv:2207.04330 (v6),
    https://arxiv.org/abs/2207.04330. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Probability.Independence.InfinitePi
 
 Single-frame outcome type `RRFrameOutcome`, frame product space `rrTrajMeasure`, sub-round and
 frame-start weight processes (`mfaRRSubroundSeq`, `mfaRRFrameSeq`, `mfaRRWeight`), and frame-level
-Fubini factorization for Bhuyan, Moharir, and Joshi (`arXiv:2207.04330v1`, Section 3 and
+Fubini factorization for Bhuyan, Moharir, and Joshi (`arXiv:2207.04330v6`, Section 3 and
 Appendix A.3).
 
 ## Main declarations
@@ -41,7 +41,7 @@ Appendix A.3).
 
 ## Source correspondence
 
-* `samplepaper.tex` (`arXiv:2207.04330v1`), Section 3 (`alg3`) and Appendix (`eqn17`–`eqn19`).
+* `samplepaper.tex` (`arXiv:2207.04330v6`), Section 3 (`alg3`) and Appendix (`eqn17`–`eqn19`).
 
 ## Formalization Notes
 

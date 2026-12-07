@@ -34,16 +34,16 @@ a commutative ring $K$ for $K[\partial]$-modules (modeled canonically as `K[X]`-
 
 ## Main declarations
 
-- `Papers.«arxiv-2210.00466».partialEnd`, `Papers.«arxiv-2210.00466».TrivialPartial`
-- `Papers.«arxiv-2210.00466».partialPolyMap`, `Papers.«arxiv-2210.00466».lambdaMul`,
-  `Papers.«arxiv-2210.00466».shiftMul`, `Papers.«arxiv-2210.00466».substNegShift`,
-  `Papers.«arxiv-2210.00466».substNegShift_substNegShift`
-- `Papers.«arxiv-2210.00466».polyEndHom`, `Papers.«arxiv-2210.00466».polySubst`,
-  `Papers.«arxiv-2210.00466».evalOnePolyAt`, `Papers.«arxiv-2210.00466».evalPolyAt`,
-  `Papers.«arxiv-2210.00466».evalMapAt`, `Papers.«arxiv-2210.00466».evalOnePolyAt_X_injective`
+- `Papers.arxiv_2210_00466.partialEnd`, `Papers.arxiv_2210_00466.TrivialPartial`
+- `Papers.arxiv_2210_00466.partialPolyMap`, `Papers.arxiv_2210_00466.lambdaMul`,
+  `Papers.arxiv_2210_00466.shiftMul`, `Papers.arxiv_2210_00466.substNegShift`,
+  `Papers.arxiv_2210_00466.substNegShift_substNegShift`
+- `Papers.arxiv_2210_00466.polyEndHom`, `Papers.arxiv_2210_00466.polySubst`,
+  `Papers.arxiv_2210_00466.evalOnePolyAt`, `Papers.arxiv_2210_00466.evalPolyAt`,
+  `Papers.arxiv_2210_00466.evalMapAt`, `Papers.arxiv_2210_00466.evalOnePolyAt_X_injective`
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -57,7 +57,7 @@ variable (K M : Type*) [CommRing K] [AddCommGroup M] [Module K M]
   [Module K[X] M] [IsScalarTower K K[X] M]
 
 /-- The $K$-linear translation operator $\partial = X \cdot -$ on a $K[\partial]$-module $M$. -/
-def partialEnd : Module.End K M where
+@[expose] def partialEnd : Module.End K M where
   toFun m := (Polynomial.X : K[X]) • m
   map_add' _ _ := smul_add _ _ _
   map_smul' r m := by simp only [RingHom.id_apply]; exact smul_comm (Polynomial.X : K[X]) r m
@@ -90,6 +90,7 @@ section EvalEnd
 
 /-- Evaluate a polynomial module element `∑ k, λ^k m_k` under an endomorphism `F` and coefficient
 map `g`, sending `∑ k, λ^k m_k` to `∑ k, F^k (g m_k)`. -/
+@[expose]
 def evalPolyEnd {K M M' : Type*} [CommRing K] [AddCommGroup M] [Module K M]
     [AddCommGroup M'] [Module K M'] (F : Module.End K M') (g : M →ₗ[K] M') :
     PolynomialModule K M →ₗ[K] M' where
@@ -122,7 +123,7 @@ section LambdaMul
 variable (K M : Type*) [CommRing K] [AddCommGroup M] [Module K M]
 
 /-- Multiplication by the spectral variable $\lambda$ on `PolynomialModule K M`. -/
-def lambdaMul : Module.End K (PolynomialModule K M) where
+@[expose] def lambdaMul : Module.End K (PolynomialModule K M) where
   toFun P := (Polynomial.X : K[X]) • P
   map_add' := smul_add _
   map_smul' r P := by simp only [RingHom.id_apply]; exact smul_comm (Polynomial.X : K[X]) r P
@@ -140,7 +141,7 @@ variable (K M : Type*) [CommRing K] [AddCommGroup M] [Module K M]
   [Module K[X] M] [IsScalarTower K K[X] M]
 
 /-- Coefficientwise application of $\partial_M$ on `PolynomialModule K M` ($M[\lambda]$). -/
-def partialPolyMap : Module.End K (PolynomialModule K M) :=
+@[expose] def partialPolyMap : Module.End K (PolynomialModule K M) :=
   PolynomialModule.map K (partialEnd K M)
 
 lemma partialPolyMap_def :
@@ -159,7 +160,7 @@ theorem partialPolyMap_smul (p : K[X]) (P : PolynomialModule K M) :
 
 /-- The $K$-linear operator $\partial_M + \lambda$ on
 $M[\lambda] = \mathrm{PolynomialModule}\,K\,M$. -/
-def shiftMul : Module.End K (PolynomialModule K M) :=
+@[expose] def shiftMul : Module.End K (PolynomialModule K M) :=
   partialPolyMap K M + lambdaMul K M
 
 lemma shiftMul_def : shiftMul K M = partialPolyMap K M + lambdaMul K M := rfl
@@ -177,6 +178,7 @@ theorem shiftMul_comm_partialPolyMap (P : PolynomialModule K M) :
   simp only [shiftMul_apply, map_add, partialPolyMap_smul]
 
 /-- Substitution $\lambda \mapsto -\partial_M - \lambda$ on $M[\lambda]$. -/
+@[expose]
 def substNegShift : PolynomialModule K M →ₗ[K] PolynomialModule K M :=
   evalPolyEnd (-shiftMul K M) (PolynomialModule.lsingle K 0)
 
@@ -293,7 +295,7 @@ variable (K M : Type*) [CommRing K] [AddCommGroup M] [Module K M]
 
 /-- Left multiplication action of `MvPolynomial σ K` on `MvPolynomial σ K ⊗[K] M` as a
 $K$-algebra homomorphism into `Module.End K`. -/
-def leftAction : MvPolynomial σ K →ₐ[K] Module.End K (MvPolynomial σ K ⊗[K] M) where
+@[expose] def leftAction : MvPolynomial σ K →ₐ[K] Module.End K (MvPolynomial σ K ⊗[K] M) where
   toFun q :=
     { toFun := fun v ↦ q • v
       map_add' := fun _ _ ↦ smul_add _ _ _
@@ -316,7 +318,7 @@ theorem leftAction_apply (q : MvPolynomial σ K) (v : MvPolynomial σ K ⊗[K] M
 
 /-- Right tensor action of `K[X]` (i.e. $K[\partial]$) on `MvPolynomial σ K ⊗[K] M` as a
 $K$-algebra homomorphism into `Module.End K`. -/
-def partialAction : K[X] →ₐ[K] Module.End K (MvPolynomial σ K ⊗[K] M) where
+@[expose] def partialAction : K[X] →ₐ[K] Module.End K (MvPolynomial σ K ⊗[K] M) where
   toFun g := LinearMap.lTensor (MvPolynomial σ K) (Algebra.lsmul K K[X] M g)
   map_one' := by ext q m; simp
   map_mul' g₁ g₂ := by
@@ -347,7 +349,7 @@ theorem partialAction_commute (g : K[X]) (q : MvPolynomial σ K) :
 /-- Canonical $K$-algebra homomorphism from $K[\partial][\lambda_i]_{i \in \sigma}$ into
 $\mathrm{End}_K(K[\lambda_i]_{i \in \sigma} \otimes_K M)$, where $\partial = \mathrm{C}\,X$ acts on
 $M$ and $\lambda_i = \mathrm{X}\,i$ multiplies the polynomial tensor factor. -/
-def polyEndHom :
+@[expose] def polyEndHom :
     MvPolynomial σ K[X] →ₐ[K] Module.End K (MvPolynomial σ K ⊗[K] M) :=
   (Algebra.TensorProduct.lift (partialAction K M σ) (leftAction K M σ)
     (partialAction_commute K M σ)).comp
@@ -453,7 +455,7 @@ theorem polySubstAlg_X (f : σ → MvPolynomial τ K[X]) (s : σ) :
 
 /-- Multivariate spectral substitution `MvPolynomial σ K ⊗[K] M →ₗ[K] MvPolynomial τ K ⊗[K] M`
 sending each variable $\lambda_s$ to `f s : MvPolynomial τ K[X]`. -/
-def polySubst (f : σ → MvPolynomial τ K[X]) :
+@[expose] def polySubst (f : σ → MvPolynomial τ K[X]) :
     (MvPolynomial σ K ⊗[K] M) →ₗ[K] (MvPolynomial τ K ⊗[K] M) :=
   TensorProduct.lift <| LinearMap.mk₂ K
     (fun q m ↦ polyEndHom K M τ (MvPolynomial.aeval f q) (1 ⊗ₜ[K] m))
@@ -549,6 +551,7 @@ variable (K M : Type*) [CommRing K] [AddCommGroup M] [Module K M]
 
 /-- Evaluate a one-variable polynomial `P : PolynomialModule K M` at spectral parameter
 `p : MvPolynomial σ K[X]`. -/
+@[expose]
 def evalOnePolyAt (p : MvPolynomial σ K[X]) :
     PolynomialModule K M →ₗ[K] (MvPolynomial σ K ⊗[K] M) :=
   evalPolyEnd (polyEndHom K M σ p) (TensorProduct.mk K (MvPolynomial σ K) M 1)
@@ -665,6 +668,7 @@ theorem evalOnePolyAt_X_injective (s : σ) :
 
 /-- Evaluate a polynomial family in `MvPolynomial σ K ⊗[K] PolynomialModule K M` at spectral
 parameter `p : MvPolynomial σ K[X]`, preserving `MvPolynomial σ K`-scalars. -/
+@[expose]
 def evalPolyAt (p : MvPolynomial σ K[X]) :
     (MvPolynomial σ K ⊗[K] PolynomialModule K M) →ₗ[K] (MvPolynomial σ K ⊗[K] M) :=
   TensorProduct.lift <| LinearMap.mk₂ K
@@ -731,6 +735,7 @@ theorem evalPolyAt_substNegShift (p : MvPolynomial σ K[X])
 
 /-- Evaluate a one-parameter linear map `F : N →ₗ[K] PolynomialModule K M` on a multivariate
 element `v : MvPolynomial σ K ⊗[K] N` at spectral parameter `p : MvPolynomial σ K[X]`. -/
+@[expose]
 def evalMapAt {N : Type*} [AddCommGroup N] [Module K N]
     (p : MvPolynomial σ K[X]) (F : N →ₗ[K] PolynomialModule K M) :
     (MvPolynomial σ K ⊗[K] N) →ₗ[K] (MvPolynomial σ K ⊗[K] M) :=

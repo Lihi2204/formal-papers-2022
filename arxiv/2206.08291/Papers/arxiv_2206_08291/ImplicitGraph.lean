@@ -276,7 +276,7 @@ private lemma hasDerivAt_rotatedGraphResidual_vertical (hn : 0 < n)
     rotatedGraphVerticalDeriv O ψ (tailCoords (rowMulMat (consCoords t y') Oᵀ))
   rw [rowMulMat_firstBasisVec_transpose hn, ← inner_tangentialGrad, real_inner_comm]; rfl
 
-/-- Explicit partial-derivative formula (`\label{BBB7900}`, `\label{DDD3300}`) for any $C^1$ local
+/-- Explicit partial-derivative formula (Eqs. (2.51), (2.124)) for any $C^1$ local
 solution `φ` of `rotatedGraphResidual O ψ (consCoords (φ y') y') = 0` on an open set `U`. -/
 theorem tangentialGrad_of_rotatedGraphResidual_eq_zero (hn : 0 < n)
     {O : Matrix (Fin n) (Fin n) ℝ} {ψ : EuclideanSpace ℝ (Fin (n - 1)) → ℝ} {ρ : ℝ}
@@ -347,7 +347,7 @@ theorem tangentialGrad_of_rotatedGraphResidual_eq_zero (hn : 0 < n)
 
 end ResidualCalculus
 
-/-! ### 2. Global Continuation of Local Implicit Graphs (`\label{AAA1000}`) -/
+/-! ### 2. Global Continuation of Local Implicit Graphs (Lemma 2.1) -/
 
 section GlobalImplicitExtension
 
@@ -375,7 +375,7 @@ private lemma consCoords_mem_ball_of_mem_Icc {n : ℕ} {a b ρ : ℝ}
 
 /-- Pointwise uniqueness across `B_{8R}` for solutions `(t, y')` of
 `rotatedGraphResidual O ψ (consCoords t y') = 0` when `rotatedGraphVerticalDeriv O ψ ≠ 0` on
-`B'_{8R}` (`\label{AAA3000}`). -/
+`B'_{8R}` (Eq. (2.14)). -/
 private lemma eq_of_rotatedGraphResidual_eq_zero {n : ℕ} (hn : 0 < n) {R : ℝ}
     {O : Matrix (Fin n) (Fin n) ℝ} (hO : O ∈ Matrix.orthogonalGroup (Fin n) ℝ)
     {ψ : EuclideanSpace ℝ (Fin (n - 1)) → ℝ} (hψ : ContDiffOn ℝ 1 ψ (ball 0 (8 * R)))
@@ -421,7 +421,7 @@ private lemma eq_of_rotatedGraphResidual_eq_zero {n : ℕ} (hn : 0 < n) {R : ℝ
   rw [hc0] at hcd
   exact hderiv _ (hseg c hcIcc) hcd.symm
 
-/-- First-exit continuation step (`\label{AAA1500}`): if an open subset `U_all ⊆ ℝⁿ⁻¹` carries a
+/-- First-exit continuation step (Eq. (2.17)): if an open subset `U_all ⊆ ℝⁿ⁻¹` carries a
 $C^1$ solution `φ` of `rotatedGraphResidual O ψ (consCoords (φ y') y') = 0` with slope `≤ τ ≤ 1`,
 meets `ball 0 R` at `q'` with `|φ q'| < R`, and satisfies `z ∈ S → (zO)' ∈ U_all`, then
 `closedBall 0 R ⊆ U_all`. -/
@@ -563,7 +563,7 @@ private lemma closedBall_subset_of_glued_implicit {n : ℕ} (hn0 : 0 < n) {τ R 
       tailCoords_consCoords] at hmem
   exact ht_star_E.2 hw'_in_U
 
-/-- **Lemma 2.1 (`\label{AAA1000}`)**: global continuation of local rotated implicit graphs from
+/-- **Lemma 2.1**: global continuation of local rotated implicit graphs from
 `S = graphSurfaceInBall ψ (8 * R)` onto the full tangential ball `ball 0 R`. -/
 theorem exists_rotated_graph_of_implicit {n : ℕ} (hn : 2 ≤ n) {τ R : ℝ}
     (hτ : τ ∈ Ioc 0 1) {O : Matrix (Fin n) (Fin n) ℝ}
@@ -664,7 +664,7 @@ theorem exists_rotated_graph_of_implicit {n : ℕ} (hn : 2 ≤ n) {τ R : ℝ}
   · rw [hφ_eq ⟨z, hzS⟩ (hspec ⟨z, hzS⟩).2.1]; exact (hspec ⟨z, hzS⟩).2.2.1
   · rw [norm_tangentialGrad]; exact hφ_grad_U y' (hball_sub hy')
 
-/-- Literal `graphSurface ψ (8 * R)` / ball-chart form of Lemma 2.1 (`\label{AAA1000}`), derived
+/-- Literal `graphSurface ψ (8 * R)` / ball-chart form of Lemma 2.1, derived
 directly from `exists_rotated_graph_of_implicit`. -/
 theorem exists_rotated_graph_of_implicit_full {n : ℕ} (hn : 2 ≤ n) {τ R : ℝ}
     (hτ : τ ∈ Ioc 0 1) {O : Matrix (Fin n) (Fin n) ℝ}
@@ -737,7 +737,7 @@ private def upperTriEquiv {n : ℕ} (hn : 0 < n) {c : ℝ} (hc : c ≠ 0)
         rw [hu, tailCoords_consCoords])
 
 /-- Local $C^1$ implicit-function chart for `rotatedGraphResidual O ψ` around `z ∈ S` when
-`rotatedGraphVerticalDeriv O ψ ≠ 0` (`\label{BBB7500}`, `\label{DDD3100}`). -/
+`rotatedGraphVerticalDeriv O ψ ≠ 0` (Eqs. (2.48), (2.122)). -/
 theorem local_implicit_rotatedGraph {n : ℕ} (hn : 0 < n) {R : ℝ}
     {O : Matrix (Fin n) (Fin n) ℝ} (hO : O ∈ Matrix.orthogonalGroup (Fin n) ℝ)
     {ψ : EuclideanSpace ℝ (Fin (n - 1)) → ℝ} (hψ : ContDiffOn ℝ 1 ψ (ball 0 (8 * R)))
@@ -846,7 +846,7 @@ theorem local_implicit_rotatedGraph {n : ℕ} (hn : 0 < n) {R : ℝ}
 
 end LocalImplicitChart
 
-/-! ### 4. Tangent-Frame Construction and Flattening (`\label{BBB6000}`) -/
+/-! ### 4. Tangent-Frame Construction and Flattening (Lemma 2.2) -/
 
 section TangentFrameFlattening
 
@@ -982,7 +982,7 @@ private lemma norm_inv_smul_sub_le {E : Type*} [NormedAddCommGroup E] [NormedSpa
     _ = (K * |d - b| + ‖a - c‖) / m := by ring
 
 /-- Minimum-norm graph point `x̄ = (ψ(x̄'), x̄') ∈ S ∩ B_R` and its first-order optimality identity
-`x̄' = -(ψ x̄') • tangentialGrad ψ x̄'` (`\label{BBB6500}`, `\label{BBB9000}`). -/
+`x̄' = -(ψ x̄') • tangentialGrad ψ x̄'` (Eqs. (2.41), (2.61)). -/
 private lemma exists_min_norm_graph_point {n : ℕ} (hn0 : 0 < n) {R : ℝ}
     {ψ : EuclideanSpace ℝ (Fin (n - 1)) → ℝ} (hψ_cd : ContDiffOn ℝ 1 ψ (ball 0 (8 * R)))
     (hS_ne : (graphSurfaceInBall ψ (8 * R) ∩ ball 0 R).Nonempty) :
@@ -1090,7 +1090,7 @@ private lemma exists_min_norm_graph_point {n : ℕ} (hn0 : 0 < n) {R : ℝ}
   have hsq_bar : ‖x_bar‖ ^ 2 ≤ 0 := by rw [← hf_sq_eq]; exact hle0
   exact norm_le_zero_iff.mp ((sq_le_sq₀ (norm_nonneg _) le_rfl).mp (by linarith))
 
-/-- **Lemma 2.2 (`\label{BBB6000}`)**: if the graph `S = graphSurfaceInBall ψ (8 * R)` of a
+/-- **Lemma 2.2**: if the graph `S = graphSurfaceInBall ψ (8 * R)` of a
 $C^{1,\gamma}(B'_{8R})$ function `ψ` intersects `ball 0 R` and satisfies
 `n * [Dψ]_{C^γ(B'_{8R})} * (16 R)^γ ≤ 1 / 4`, then there exist `O ∈ SO(n)` and a
 $C^{1,\gamma}(B'_R)$ graph `φ` flattening `S` at the origin with `|φ 0| < R`, `Dφ(0') = 0'`,
@@ -1123,7 +1123,7 @@ theorem exists_tangentFrame_graph_of_small_holder {n : ℕ} (hn : 2 ≤ n) {γ R
     exists_min_norm_graph_point hn0 hψ_cd hS_ne
   let x_bar := consCoords (ψ x_bar') x_bar'
   have hx_bar'_8R : x_bar' ∈ ball 0 (8 * R) := ball_subset_ball (by linarith) hx_bar'_B
-  -- Step 1 & Step 2 (`\label{BBB6530}`, `\label{BBB6600}`): unit normal `v₁` and `O = Vᵀ ∈ SO(n)`.
+  -- Step 1 & Step 2 (Eqs. (2.42)–(2.43)): unit normal `v₁` and `O = Vᵀ ∈ SO(n)`.
   let s_bar : ℝ := Real.sqrt (1 + ‖tangentialGrad ψ x_bar'‖ ^ 2)
   have hs_bar_ge1 : 1 ≤ s_bar :=
     Real.sqrt_one.symm.trans_le
@@ -1162,7 +1162,7 @@ theorem exists_tangentFrame_graph_of_small_holder {n : ℕ} (hn : 2 ≤ n) {γ R
     change 0 < s_bar⁻¹ * nu_bar ⟨0, hn0⟩
     rw [show nu_bar ⟨0, hn0⟩ = 1 by simp [nu_bar, consCoords_apply], mul_one]
     exact inv_pos.mpr hs_bar_pos
-  -- Step 3 (`\label{BBB7300}`–`\label{BBB8400}`): lower bound on vertical derivative & slope.
+  -- Step 3 (Eqs. (2.46)–(2.54)): lower bound on vertical derivative & slope.
   let H := gradHolderSeminormOn γ ψ (ball 0 (8 * R))
   let M_fac := normalGraphFactorNormOn ψ (ball 0 (8 * R))
   have hM_fac_pos : 0 < M_fac :=
@@ -1286,7 +1286,7 @@ theorem exists_tangentFrame_graph_of_small_holder {n : ℕ} (hn : 2 ≤ n) {γ R
       rw [hsub, inner_sub_right, horth_bar k, zero_sub, neg_neg]
     rw [hnum_diff]
     exact (hbessel_V _).trans ((norm_consCoords_zero hn0 _).trans_le (hosc_bar x' hx'))
-  -- Step 4 (`\label{BBB8500}`): apply `exists_rotated_graph_of_implicit` with `τ = 1/3`.
+  -- Step 4 (Eq. (2.55)): apply `exists_rotated_graph_of_implicit` with `τ = 1/3`.
   have hlocal_charts : ∀ z ∈ graphSurfaceInBall ψ (8 * R),
       ∃ U_z : Set (EuclideanSpace ℝ (Fin (n - 1))),
         ∃ φ_z : EuclideanSpace ℝ (Fin (n - 1)) → ℝ,
@@ -1321,7 +1321,7 @@ theorem exists_tangentFrame_graph_of_small_holder {n : ℕ} (hn : 2 ≤ n) {γ R
     exists_rotated_graph_of_implicit hn (τ := 1 / 3) ⟨by norm_num, by norm_num⟩ hO_SO hψ_cd
       ⟨x_bar, hx_bar_S, mem_ball_zero_iff.mpr hx_bar_norm_lt⟩ hvert_ne hlocal_charts
   rcases (isC1BoundedOn_def _ _).mp hφ_c1b with ⟨hφ_cd, hφ_b1⟩
-  -- Step 5 (`\label{BBB9000}`–`\label{BBB9800}`): origin properties & Hölder seminorm bound.
+  -- Step 5 (Eqs. (2.61)–(2.69)): origin properties & Hölder seminorm bound.
   have hx_bar_col : x_bar = (ψ x_bar' * s_bar) • v₁ := by
     change consCoords (ψ x_bar') x_bar' = (ψ x_bar' * s_bar) • (s_bar⁻¹ • nu_bar)
     rw [smul_smul, mul_assoc, mul_inv_cancel₀ hs_bar_pos.ne', mul_one]

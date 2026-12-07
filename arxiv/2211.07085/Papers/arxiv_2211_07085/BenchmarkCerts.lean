@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hsiao-Wen Yu, Cheng-En Lee, Ruhui Zhang,
    Cheng-Shang Chang, Duan-Shin Lee, "Degree-degree Correlated Low-density Parity-check Codes
-   Over a Binary Erasure Channel", arXiv:2211.07085 (v1), https://arxiv.org/abs/2211.07085.
+   Over a Binary Erasure Channel", arXiv:2211.07085 (v2), https://arxiv.org/abs/2211.07085.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,7 +12,7 @@ module
 -/
 
 /-!
-# Integer-Arithmetic Density Evolution Certificates (`arXiv:2211.07085v1`)
+# Integer-Arithmetic Density Evolution Certificates (`arXiv:2211.07085v2`)
 
 Finite-precision natural-number step bounds and balanced binary verification trees certifying
 monotone density-evolution contraction from initial channel erasure $\delta$ into the linear tail
@@ -33,7 +33,7 @@ standard Lean axioms.
 Supports the correlated decoding threshold lower bounds for Section IV-B and Appendix D
 (`\label{sec:appdetail}`,
 `\label{eq:ss0000app}`–`\label{eq:impr1111c}`) of `arXiv2023.tex`
-(`arXiv:2211.07085v1`).
+(`arXiv:2211.07085v2`).
 -/
 
 public section

@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Paige Helms, "An Extremal Property of the Square Lattice", arXiv:2212.01929v1,
+Paige Helms, "An Extremal Property of the Square Lattice", arXiv:2212.01929v2,
 https://arxiv.org/abs/2212.01929. Original paper copyright (c) 2022 Paige Helms, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -15,10 +15,10 @@ public import TauCeti.Algebra.Module.ZLattice.Covolume
 public import TauCeti.Algebra.Module.ZLattice.Shell
 
 /-!
-# Core Definitions and Canonical Carriers (`arXiv:2212.01929v1`, Sections 1–2 & 3.1)
+# Core Definitions and Canonical Carriers (`arXiv:2212.01929v2`, Sections 1–2 & 3.1)
 
 Foundational definitions on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers for
-Paige Helms, *An Extremal Property of the Square Lattice* (`arXiv:2212.01929v1`).
+Paige Helms, *An Extremal Property of the Square Lattice* (`arXiv:2212.01929v2`).
 -/
 
 @[expose] public section

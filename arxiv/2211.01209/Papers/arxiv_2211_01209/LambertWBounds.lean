@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mason R. Calbert, Ryan E. Dougherty, "Upper
-   Bounds for Covering Arrays of Higher Index", arXiv:2211.01209 (v1),
-   https://arxiv.org/abs/2211.01209v1. Original paper copyright (c) 2022 the author(s), licensed
+   Bounds for Covering Arrays of Higher Index", arXiv:2211.01209 (v2),
+   https://arxiv.org/abs/2211.01209v2. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Data.Nat.Choose.Sum
 This module formalizes under standard Lean axioms the analytic machinery on the Lambert $W$
 branches $W_0$ (`Real.lambertW`) and $W_{-1}$ (`Real.lambertWNeg`), the Alzahrani--Salem lower
 bound on $W_{-1}$, and the Cauchy--Schwarz and binomial-tail inequalities used in Mason R. Calbert
-and Ryan E. Dougherty, *Upper Bounds for Covering Arrays of Higher Index* (`arXiv:2211.01209v1`).
+and Ryan E. Dougherty, *Upper Bounds for Covering Arrays of Higher Index* (`arXiv:2211.01209v2`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ and Ryan E. Dougherty, *Upper Bounds for Covering Arrays of Higher Index* (`arXi
 
 ## Source correspondence
 
-* `ex_article.tex` (`arXiv:2211.01209v1`):
+* `ex_article.tex` (`arXiv:2211.01209v2`):
   - Section 3, Lemma 3.1:
     `neg_exp_neg_one_lt_sljLambertArg`, `sljLambertArg_lt_zero`, `sljLambertArg_mem_Ioo`.
   - Section 3, Lemma 3.2:

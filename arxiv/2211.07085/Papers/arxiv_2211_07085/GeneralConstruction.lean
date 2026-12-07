@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hsiao-Wen Yu, Cheng-En Lee, Ruhui Zhang,
    Cheng-Shang Chang, Duan-Shin Lee, "Degree-degree Correlated Low-density Parity-check Codes
-   Over a Binary Erasure Channel", arXiv:2211.07085 (v1), https://arxiv.org/abs/2211.07085.
+   Over a Binary Erasure Channel", arXiv:2211.07085 (v2), https://arxiv.org/abs/2211.07085.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,12 +21,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# General Correlated LDPC Construction and Two-Degree Family (`arXiv:2211.07085v1`)
+# General Correlated LDPC Construction and Two-Degree Family (`arXiv:2211.07085v2`)
 
 Independent-product round-trip identities, bivariate stub-conservation chains, finite
 multi-edge-type Tanner-graph realizations, and the parametric two-degree bivariate LDPC family for
 Hsiao-Wen Yu, Cheng-En Lee, Ruhui Zhang, Cheng-Shang Chang, and Duan-Shin Lee, *Degree-degree
-Correlated Low-density Parity-check Codes Over a Binary Erasure Channel* (`arXiv:2211.07085v1`),
+Correlated Low-density Parity-check Codes Over a Binary Erasure Channel* (`arXiv:2211.07085v2`),
 formalized under standard Lean axioms.
 
 ## Main declarations
@@ -51,7 +51,7 @@ formalized under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `arXiv2023.tex` (`arXiv:2211.07085v1`):
+Anchored to `arXiv2023.tex` (`arXiv:2211.07085v2`):
 - Sections II & II-A:
   `BivariateEdgeEnsemble.independentProduct` round-trip API.
 - Section II-B (`\label{sec:general}`, `\label{eq:genc1111}`–`\label{eq:genc7777}`):

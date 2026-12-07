@@ -17,7 +17,7 @@ public import Mathlib.Order.LatticeIntervals
 # Iterated Constructions of Uninorms on Bounded Lattices (Section 5)
 
 Formalization of Section 5 of Zhen-Yu Xiu and Yu-Xiu Jiang, *New structures for uninorms on
-bounded lattices* (`arXiv:2208.06254v1`, `main.tex`):
+bounded lattices* (`arXiv:2208.06254v2`, `main.tex`):
 
 - `incompInIic`, `incompAboveInIic`, `incompBothInIic` and duals `incompInIci`,
   `incompBelowInIci`, `incompBothInIci`: the interval-relative incomparability sets

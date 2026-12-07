@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huan Zhou, Xuding Zhu, "Multiple
    DP-coloring of planar graphs without 3-cycles and normally adjacent 4-cycles",
-   arXiv:2201.12028, https://arxiv.org/abs/2201.12028, DOI:
+   arXiv:2201.12028v1, https://arxiv.org/abs/2201.12028, DOI:
    https://doi.org/10.1007/s00373-022-02575-y. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -14,11 +14,11 @@ module
 public import Papers.arxiv_2201_12028.WeakFourFace
 
 /-!
-# Discharging Rules, Observation 4.9, and Vertex Final Charges (Section 5)
+# Discharging Rules, Observation 4.9, and Vertex Final Charges (Section 4)
 
 Formalization of the discharging rules R1–R6, Euler charge conservation (`∑ ch*(x) = -12`),
 cyclic `4`-vertex fan structure, Observation 4.9, and nonnegativity of every
-vertex final charge in a minimal counterexample (`Section 5`), proved under standard Lean axioms.
+vertex final charge in a minimal counterexample (Section 4), proved under standard Lean axioms.
 
 ## Main declarations
 

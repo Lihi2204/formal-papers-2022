@@ -46,7 +46,7 @@ This module provides two non-vacuity and errata-verification results for Section
 
 ## Source correspondence
 
-* `Dislocations_dual.tex` (`arXiv:2211.00079v1`), Section 5
+* `Dislocations_dual.tex` (`arXiv:2211.00079v4`), Section 5
   (`\label{sec:nonlin_bc}`, lines 284–388):
   - Concrete mixed-BC realization on $B(0, 1) \subset \mathbb{R}^3$: `ibvpQuadraticPotential`,
     `ibvpQuadraticInverse`, `ibvp_ball3_witness`.

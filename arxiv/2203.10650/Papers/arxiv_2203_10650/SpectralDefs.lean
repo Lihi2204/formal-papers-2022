@@ -23,7 +23,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 Shared spectral and operator-theoretic predicates for the inverse spectral problem for compact
 self-adjoint Hankel operators, following Sections 1, 2.1, 3, and 4 of Zhehui Liang and Sergei
 Treil, *A dynamical system approach to the inverse spectral problem for Hankel operators: a model
-case* (`arXiv:2203.10650v1`), proved under standard Lean axioms.
+case* (`arXiv:2203.10650v6`), proved under standard Lean axioms.
 
 ## Main declarations
 

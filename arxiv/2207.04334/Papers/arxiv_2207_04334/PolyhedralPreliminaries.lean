@@ -51,13 +51,13 @@ Kousoulidis and Forni (`paper.tex`, `arXiv:2207.04334v1`) inside
 ## Source correspondence
 
 `paper.tex` (`arXiv:2207.04334v1`), lines 379–536, 1145–1146:
-lines 383–388 (`IsCSet`); `\eqref{eq:V-rep}`–`\eqref{eq:V-rep_int}` (`vRepSet`, `interior_vRepSet`);
-`\eqref{eq:psiV_primal}`–`\eqref{eq:psiV_dual}` (`vRepGauge`, `isLeast_vRepGauge_primal`,
-`isGreatest_vRepGauge_dual`); `\eqref{eq:H-rep}`–`\eqref{eq:H-rep_int}` (`hRepSet`,
-`interior_hRepSet`); lines 489–493 (`isCSet_hRepSet_transpose_iff`); `\eqref{eq:subdiff}`, Prop. 1
-(`\label{prop:subdiff-v}`, `euclideanSubdiff_vRepGauge`);
-`\eqref{eq:derivative_v}`–`\eqref{eq:derivative_v_dual}` (`isGreatest_vRepDirDeriv_primal`,
-`isLeast_vRepDirDeriv_dual`); `\eqref{eq:integral_general}`
+lines 383–388 (`IsCSet`); Eqs. (9)–(10) (`vRepSet`, `interior_vRepSet`);
+Eqs. (11a)–(11b) (`vRepGauge`, `isLeast_vRepGauge_primal`,
+`isGreatest_vRepGauge_dual`); Eqs. (12)–(13) (`hRepSet`,
+`interior_hRepSet`); lines 489–493 (`isCSet_hRepSet_transpose_iff`); Eq. (14), Proposition 1
+(Eq. (15), `euclideanSubdiff_vRepGauge`);
+Eqs. (16a)–(16b) (`isGreatest_vRepDirDeriv_primal`,
+`isLeast_vRepDirDeriv_dual`); Eq. (17)
 (`vRepGauge_sub_eq_integral_vRepDirDeriv`); lines 1145–1146 (`IsRedundantVertex`,
 `convexHull_cols_ne_eq_vRepSet`).
 
@@ -66,7 +66,7 @@ lines 383–388 (`IsCSet`); `\eqref{eq:V-rep}`–`\eqref{eq:V-rep_int}` (`vRepSe
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_04334
 
@@ -80,12 +80,12 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
 
 /-- A subset `C` of a real topological vector space is a *C-set* if it is compact, convex, and
 contains `0` in its interior. -/
-def IsCSet (C : Set E) : Prop := IsCompact C ∧ Convex ℝ C ∧ (0 : E) ∈ interior C
+@[expose] def IsCSet (C : Set E) : Prop := IsCompact C ∧ Convex ℝ C ∧ (0 : E) ∈ interior C
 
 theorem isCSet_def (C : Set E) :
-    IsCSet C = (IsCompact C ∧ Convex ℝ C ∧ (0 : E) ∈ interior C) := rfl
-@[simp, grind =] theorem isCSet_iff {C : Set E} :
-    IsCSet C ↔ IsCompact C ∧ Convex ℝ C ∧ (0 : E) ∈ interior C := Iff.rfl
+    IsCSet C = (IsCompact C ∧ Convex ℝ C ∧ (0 : E) ∈ interior C) := by rfl
+@[grind =] theorem isCSet_iff {C : Set E} :
+    IsCSet C ↔ IsCompact C ∧ Convex ℝ C ∧ (0 : E) ∈ interior C := by exact Iff.rfl
 theorem IsCSet.isCompact {C : Set E} (hC : IsCSet C) : IsCompact C := hC.1
 theorem IsCSet.convex {C : Set E} (hC : IsCSet C) : Convex ℝ C := hC.2.1
 theorem IsCSet.zero_mem_interior {C : Set E} (hC : IsCSet C) : (0 : E) ∈ interior C := hC.2.2
@@ -122,7 +122,7 @@ def IsCSet.toConvexBody {C : Set E} (hC : IsCSet C) : ConvexBody E where
   carrier := C; convex' := hC.convex; isCompact' := hC.isCompact; nonempty' := hC.nonempty
 
 @[simp] theorem IsCSet.coe_toConvexBody {C : Set E} (hC : IsCSet C) :
-    (hC.toConvexBody : Set E) = C := rfl
+    (hC.toConvexBody : Set E) = C := by rfl
 /-- Any real normed space containing a C-set is finite-dimensional. -/
 theorem IsCSet.finiteDimensional {C : Set E} (hC : IsCSet C) : FiniteDimensional ℝ E :=
   hC.toConvexBody.finiteDimensional_of_zero_mem_interior hC.zero_mem_interior
@@ -185,13 +185,13 @@ section VRepSet
 variable {n m : Type*} [Fintype m]
 
 /-- The V-representation polyhedral set `{x | ∃ p : m → ℝ, x = V *ᵥ p ∧ 0 ≤ p ∧ 1 ⬝ᵥ p = 1}`. -/
-def vRepSet (V : Matrix n m ℝ) : Set (n → ℝ) :=
+@[expose] def vRepSet (V : Matrix n m ℝ) : Set (n → ℝ) :=
   {x | ∃ p : m → ℝ, x = V *ᵥ p ∧ 0 ≤ p ∧ (1 : m → ℝ) ⬝ᵥ p = 1}
 
 theorem vRepSet_def (V : Matrix n m ℝ) :
-    vRepSet V = {x | ∃ p : m → ℝ, x = V *ᵥ p ∧ 0 ≤ p ∧ (1 : m → ℝ) ⬝ᵥ p = 1} := rfl
+    vRepSet V = {x | ∃ p : m → ℝ, x = V *ᵥ p ∧ 0 ≤ p ∧ (1 : m → ℝ) ⬝ᵥ p = 1} := by rfl
 @[simp, grind =] theorem mem_vRepSet_iff {V : Matrix n m ℝ} {x : n → ℝ} :
-    x ∈ vRepSet V ↔ ∃ p : m → ℝ, x = V *ᵥ p ∧ 0 ≤ p ∧ (1 : m → ℝ) ⬝ᵥ p = 1 := Iff.rfl
+    x ∈ vRepSet V ↔ ∃ p : m → ℝ, x = V *ᵥ p ∧ 0 ≤ p ∧ (1 : m → ℝ) ⬝ᵥ p = 1 := by exact Iff.rfl
 
 private lemma mulVec_eq_sum_smul_cols (V : Matrix n m ℝ) (p : m → ℝ) :
     V *ᵥ p = ∑ j : m, p j • Vᵀ j := by ext i; simp [Matrix.mulVec, dotProduct, mul_comm]
@@ -226,7 +226,7 @@ theorem isCSet_vRepSet_iff (V : Matrix n m ℝ) :
     IsCSet (vRepSet V) ↔ (0 : n → ℝ) ∈ interior (vRepSet V) :=
   ⟨fun h ↦ h.zero_mem_interior, fun h ↦ ⟨isCompact_vRepSet V, convex_vRepSet V, h⟩⟩
 
-/-- Interior characterization of a V-rep polyhedral set (`\eqref{eq:V-rep_int}`). -/
+/-- Interior characterization of a V-rep polyhedral set (Eq. (10)). -/
 theorem interior_vRepSet {V : Matrix n m ℝ} (hV : (interior (vRepSet V)).Nonempty) :
     interior (vRepSet V) =
       {x | ∃ p : m → ℝ, x = V *ᵥ p ∧ (∀ j, 0 < p j) ∧ (1 : m → ℝ) ⬝ᵥ p = 1} := by
@@ -289,12 +289,12 @@ section HRepSet
 
 /-- The H-representation polyhedral set `{x : n → ℝ | H *ᵥ x ≤ 1}` defined by `H : Matrix m n ℝ`.
 -/
-def hRepSet {m n : Type*} [Fintype n] (H : Matrix m n ℝ) : Set (n → ℝ) := {x | H *ᵥ x ≤ 1}
+@[expose] def hRepSet {m n : Type*} [Fintype n] (H : Matrix m n ℝ) : Set (n → ℝ) := {x | H *ᵥ x ≤ 1}
 
 theorem hRepSet_def {m n : Type*} [Fintype n] (H : Matrix m n ℝ) :
-    hRepSet H = {x | H *ᵥ x ≤ 1} := rfl
+    hRepSet H = {x | H *ᵥ x ≤ 1} := by rfl
 @[simp, grind =] theorem mem_hRepSet_iff {m n : Type*} [Fintype n] {H : Matrix m n ℝ}
-    {x : n → ℝ} : x ∈ hRepSet H ↔ H *ᵥ x ≤ 1 := Iff.rfl
+    {x : n → ℝ} : x ∈ hRepSet H ↔ H *ᵥ x ≤ 1 := by exact Iff.rfl
 theorem hRepSet_eq_matrixPolyhedron {m n : Type*} [Fintype n] (H : Matrix m n ℝ) :
     hRepSet H = matrixPolyhedron H 1 := by ext x; simp
 theorem convex_hRepSet {m n : Type*} [Fintype n] (H : Matrix m n ℝ) : Convex ℝ (hRepSet H) := by
@@ -312,7 +312,7 @@ theorem isConvexPolyhedron_hRepSet {m n : Type*} [Finite m] [Fintype n] (H : Mat
   rw [show hRepSet H = {x : n → ℝ | ∀ j : m, g j x ≤ 0} by ext x; simp [g, Pi.le_def]]
   exact TauCeti.isConvexPolyhedron_setOf_forall g
 
-/-- Unconditional interior formula for H-rep polyhedral sets (`\eqref{eq:H-rep_int}`):
+/-- Unconditional interior formula for H-rep polyhedral sets (Eq. (13)):
 `interior (hRepSet H) = {x | ∀ j, (H *ᵥ x) j < 1}`. -/
 theorem interior_hRepSet {m n : Type*} [Finite m] [Fintype n] (H : Matrix m n ℝ) :
     interior (hRepSet H) = {x | ∀ j, (H *ᵥ x) j < 1} := by
@@ -446,7 +446,7 @@ variable {n m : Type*} [Fintype m]
 noncomputable def vRepGauge (V : Matrix n m ℝ) (x : n → ℝ) : ℝ := gauge (vRepSet V) x
 
 theorem vRepGauge_def (V : Matrix n m ℝ) (x : n → ℝ) :
-    vRepGauge V x = gauge (vRepSet V) x := rfl
+    vRepGauge V x = gauge (vRepSet V) x := by rfl
 @[simp] theorem vRepGauge_zero (V : Matrix n m ℝ) : vRepGauge V 0 = 0 := gauge_zero
 theorem vRepGauge_nonneg (V : Matrix n m ℝ) (x : n → ℝ) : 0 ≤ vRepGauge V x := gauge_nonneg x
 theorem vRepGauge_smul_of_nonneg (V : Matrix n m ℝ) (x : n → ℝ) {c : ℝ} (hc : 0 ≤ c) :
@@ -502,14 +502,14 @@ theorem exists_vRepGauge_primal_eq [Finite n] {V : Matrix n m ℝ}
     exact ⟨r • q, by rw [mulVec_smul, ← hq_eq, smul_inv_smul₀ hpos.ne'],
       fun j ↦ mul_nonneg hpos.le (hq0 j), by rw [dotProduct_smul, smul_eq_mul, hq1, mul_one]⟩
 
-/-- Primal LP formula for the V-rep gauge (`\eqref{eq:psiV_primal}`). -/
+/-- Primal LP formula for the V-rep gauge (Eq. (11a)). -/
 theorem isLeast_vRepGauge_primal [Finite n] {V : Matrix n m ℝ}
     (hV : (0 : n → ℝ) ∈ interior (vRepSet V)) (x : n → ℝ) :
     IsLeast {r : ℝ | ∃ p : m → ℝ, x = V *ᵥ p ∧ 0 ≤ p ∧ (1 : m → ℝ) ⬝ᵥ p = r} (vRepGauge V x) :=
   ⟨let ⟨p, hx, hp, hsum⟩ := exists_vRepGauge_primal_eq hV x; ⟨p, hx, hp, hsum⟩,
     fun _ ⟨_, hx, hp, hr⟩ ↦ hr ▸ vRepGauge_le_of_primal hx hp⟩
 
-/-- Dual LP formula for the V-rep gauge (`\eqref{eq:psiV_dual}`). -/
+/-- Dual LP formula for the V-rep gauge (Eq. (11b)). -/
 theorem isGreatest_vRepGauge_dual [Fintype n] {V : Matrix n m ℝ}
     (hV : (0 : n → ℝ) ∈ interior (vRepSet V)) (x : n → ℝ) :
     IsGreatest {r : ℝ | ∃ h : n → ℝ, Vᵀ *ᵥ h ≤ 1 ∧ h ⬝ᵥ x = r} (vRepGauge V x) := by
@@ -527,12 +527,12 @@ section RedundantVertex
 variable {n m : Type*} [Fintype m]
 
 /-- Column `j` of `V` is a *redundant vertex* if `vRepGauge V (Vᵀ j) < 1`. -/
-def IsRedundantVertex (V : Matrix n m ℝ) (j : m) : Prop := vRepGauge V (Vᵀ j) < 1
+@[expose] def IsRedundantVertex (V : Matrix n m ℝ) (j : m) : Prop := vRepGauge V (Vᵀ j) < 1
 
 theorem isRedundantVertex_def (V : Matrix n m ℝ) (j : m) :
-    IsRedundantVertex V j = (vRepGauge V (Vᵀ j) < 1) := rfl
+    IsRedundantVertex V j = (vRepGauge V (Vᵀ j) < 1) := by rfl
 @[simp, grind =] theorem isRedundantVertex_iff {V : Matrix n m ℝ} {j : m} :
-    IsRedundantVertex V j ↔ vRepGauge V (Vᵀ j) < 1 := Iff.rfl
+    IsRedundantVertex V j ↔ vRepGauge V (Vᵀ j) < 1 := by exact Iff.rfl
 theorem vRepGauge_col_le_one (V : Matrix n m ℝ) (j : m) : vRepGauge V (Vᵀ j) ≤ 1 := by
   classical
   exact gauge_le_one_of_mem ⟨Pi.single j 1,
@@ -636,15 +636,14 @@ end RedundantVertex
 section Subdifferential
 variable {n m : Type*} [Fintype n]
 
-/-- The Euclidean subdifferential `\partial \psi(x)` (`\eqref{eq:subdiff}`) of `ψ : (n → ℝ) → ℝ`.
--/
-def euclideanSubdiff (ψ : (n → ℝ) → ℝ) (x : n → ℝ) : Set (n → ℝ) :=
+/-- The Euclidean subdifferential `\partial \psi(x)` (Eq. (14)) of `ψ : (n → ℝ) → ℝ`. -/
+@[expose] def euclideanSubdiff (ψ : (n → ℝ) → ℝ) (x : n → ℝ) : Set (n → ℝ) :=
   {h | ∀ v : n → ℝ, h ⬝ᵥ (v - x) ≤ ψ v - ψ x}
 
 theorem euclideanSubdiff_def (ψ : (n → ℝ) → ℝ) (x : n → ℝ) :
-    euclideanSubdiff ψ x = {h | ∀ v : n → ℝ, h ⬝ᵥ (v - x) ≤ ψ v - ψ x} := rfl
+    euclideanSubdiff ψ x = {h | ∀ v : n → ℝ, h ⬝ᵥ (v - x) ≤ ψ v - ψ x} := by rfl
 @[simp, grind =] theorem mem_euclideanSubdiff_iff {ψ : (n → ℝ) → ℝ} {x h : n → ℝ} :
-    h ∈ euclideanSubdiff ψ x ↔ ∀ v : n → ℝ, h ⬝ᵥ (v - x) ≤ ψ v - ψ x := Iff.rfl
+    h ∈ euclideanSubdiff ψ x ↔ ∀ v : n → ℝ, h ⬝ᵥ (v - x) ≤ ψ v - ψ x := by exact Iff.rfl
 
 @[simp] theorem subdifferential_dotProductBilin_coe (ψ : (n → ℝ) → ℝ) (x : n → ℝ) :
     TauCeti.subdifferential (dotProductBilin ℝ ℝ) (fun v ↦ (ψ v : EReal)) x =
@@ -662,7 +661,7 @@ theorem isClosed_euclideanSubdiff (ψ : (n → ℝ) → ℝ) (x : n → ℝ) :
   refine TauCeti.isClosed_subdifferential (B := dotProductBilin ℝ ℝ) (fun v ↦ ?_) _ _
   change Continuous fun h : n → ℝ ↦ v ⬝ᵥ h; simp only [dotProduct]; fun_prop
 
-/-- **Proposition 1 (`\label{prop:subdiff-v}`, `\eqref{eq:subdiff-v}`):**
+/-- **Proposition 1 (Eq. (15)):**
 when `0 ∈ interior (vRepSet V)`, `euclideanSubdiff (vRepGauge V) x` equals
 `{h : n → ℝ | h ⬝ᵥ x = vRepGauge V x ∧ Vᵀ *ᵥ h ≤ 1}`. -/
 theorem euclideanSubdiff_vRepGauge [Fintype m] {V : Matrix n m ℝ}
@@ -697,7 +696,7 @@ noncomputable def vRepDirDeriv (V : Matrix n m ℝ) (x z : n → ℝ) : ℝ :=
   TauCeti.rightDirDeriv (vRepGauge V) x z
 
 theorem vRepDirDeriv_def (V : Matrix n m ℝ) (x z : n → ℝ) :
-    vRepDirDeriv V x z = TauCeti.rightDirDeriv (vRepGauge V) x z := rfl
+    vRepDirDeriv V x z = TauCeti.rightDirDeriv (vRepGauge V) x z := by rfl
 @[simp] theorem vRepDirDeriv_zero_right (V : Matrix n m ℝ) (x : n → ℝ) :
     vRepDirDeriv V x 0 = 0 := TauCeti.rightDirDeriv_zero_right (vRepGauge V) x
 theorem vRepDirDeriv_smul_of_nonneg (V : Matrix n m ℝ) (x z : n → ℝ) {c : ℝ} (hc : 0 ≤ c) :
@@ -740,7 +739,7 @@ theorem isGreatest_vRepDirDeriv_subdiff [Fintype n] {V : Matrix n m ℝ}
   exact TauCeti.isGreatest_eval_subdifferential_coe (isGauge_vRepGauge hV).convexOn
     ((continuous_vRepGauge hV).continuousAt (x := x)) z
 
-/-- Primal LP max-formula (`\eqref{eq:derivative_v}`). -/
+/-- Primal LP max-formula (Eq. (16a)). -/
 theorem isGreatest_vRepDirDeriv_primal [Fintype n] {V : Matrix n m ℝ}
     (hV : (0 : n → ℝ) ∈ interior (vRepSet V)) (x z : n → ℝ) :
     IsGreatest {r : ℝ | ∃ h : n → ℝ, h ⬝ᵥ x = vRepGauge V x ∧ Vᵀ *ᵥ h ≤ 1 ∧ h ⬝ᵥ z = r}
@@ -749,7 +748,7 @@ theorem isGreatest_vRepDirDeriv_primal [Fintype n] {V : Matrix n m ℝ}
   rw [euclideanSubdiff_vRepGauge hV x] at hmax
   simpa only [Set.image, Set.mem_ofPred_eq, and_assoc] using hmax
 
-/-- Weak upper bound for `\eqref{eq:derivative_v_dual}`. -/
+/-- Weak upper bound for Eq. (16b). -/
 theorem vRepDirDeriv_le_of_decomp [Finite n] {V : Matrix n m ℝ}
     (hV : (0 : n → ℝ) ∈ interior (vRepSet V)) {x z : n → ℝ} {p : m → ℝ} {k : ℝ}
     (hz : z = V *ᵥ p + k • x) (hp : 0 ≤ p) :
@@ -762,7 +761,7 @@ theorem vRepDirDeriv_le_of_decomp [Finite n] {V : Matrix n m ℝ}
   rw [← hhz, hz, dotProduct_add, dotProduct_smul, smul_eq_mul, hhx, dotProduct_comm h (V *ᵥ p),
     mulVec_dotProduct_eq, mul_comm k (vRepGauge V x)]; linarith [h1]
 
-/-- Dual LP min-formula (`\eqref{eq:derivative_v_dual}`). -/
+/-- Dual LP min-formula (Eq. (16b)). -/
 theorem isLeast_vRepDirDeriv_dual [Finite n] {V : Matrix n m ℝ}
     (hV : (0 : n → ℝ) ∈ interior (vRepSet V)) (x z : n → ℝ) :
     IsLeast {r : ℝ | ∃ (p : m → ℝ) (k : ℝ),
@@ -895,7 +894,7 @@ theorem intervalIntegrable_vRepDirDeriv_of_bdd [Fintype n] {V : Matrix n m ℝ}
   · simp only [min_eq_right ht, max_eq_left ht] at hd
     exact ⟨by simp [Set.Ioc_eq_empty_of_le ht], hd⟩
 
-/-- General trajectory integration identity (`\eqref{eq:integral_general}`) for any continuous
+/-- General trajectory integration identity (Eq. (17)) for any continuous
 trajectory with bounded right derivative `x'` on `(min 0 t, max 0 t)`. -/
 theorem vRepGauge_sub_eq_integral_vRepDirDeriv_of_bdd [Fintype n] {V : Matrix n m ℝ}
     (hV : (0 : n → ℝ) ∈ interior (vRepSet V)) {x x' : ℝ → n → ℝ} {t : ℝ}
@@ -925,7 +924,7 @@ theorem intervalIntegrable_vRepDirDeriv [Finite n] {V : Matrix n m ℝ}
   exact intervalIntegrable_vRepDirDeriv_of_bdd hV hx_cont hx_deriv
     (exists_norm_comp_le_on_uIcc hf hx_cont)
 
-/-- Trajectory integration formula (`\eqref{eq:integral_general}`): for a continuous vector field
+/-- Trajectory integration formula (Eq. (17)): for a continuous vector field
 `f` and a trajectory `x` solving `ẋ = f (x)` on the right,
 `vRepGauge V (x t) - vRepGauge V (x 0) = ∫ τ in 0..t, vRepDirDeriv V (x τ) (f (x τ))`. -/
 theorem vRepGauge_sub_eq_integral_vRepDirDeriv [Finite n] {V : Matrix n m ℝ}

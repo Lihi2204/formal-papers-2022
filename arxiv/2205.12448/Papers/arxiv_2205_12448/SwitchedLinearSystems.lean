@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhammad Abdullah Naeem, Miroslav Pajic,
    "Transportation-Inequalities, Lyapunov Stability and Sampling for Dynamical Systems on
-   Continuous State Space", arXiv:2205.12448 (v1), https://arxiv.org/abs/2205.12448. Original
+   Continuous State Space", arXiv:2205.12448 (v2), https://arxiv.org/abs/2205.12448. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 
 This module formalizes Section 3.2 and Section 3.3 of Muhammad Abdullah Naeem and Miroslav Pajic,
 *Transportation-Inequalities, Lyapunov Stability and Sampling for Dynamical Systems on Continuous
-State Space* (`arXiv:2205.12448v1`), establishing Harris ergodicity, exponential Lyapunov
+State Space* (`arXiv:2205.12448v2`), establishing Harris ergodicity, exponential Lyapunov
 integrability, stationary transportation–entropy bounds, and Gaussian tail concentration of
 empirical averages under i.i.d. sampling from the stationary distribution for switched linear
 dynamical systems (SLDS) on `EuclideanSpace ℝ (Fin n)` under standard Lean axioms:
@@ -95,7 +95,7 @@ dynamical systems (SLDS) on `EuclideanSpace ℝ (Fin n)` under standard Lean axi
 
 ## Source correspondence
 
-* `l4dc2023-sample.tex` (`arXiv:2205.12448v1`, Sections 3.2–3.3,
+* `l4dc2023-sample.tex` (`arXiv:2205.12448v2`, Sections 3.2–3.3,
   lines 373–452):
   - SLDS model: `sldsDrift`, `sldsKernel`,
     `sldsKernel_eq_multivariateGaussian_of_mem`.

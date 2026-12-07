@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Julia Lindberg and Jose Israel Rodriguez, "Invariants of SDP exactness in quadratic programming",
-arXiv:2211.05645 (v1), https://arxiv.org/abs/2211.05645. Original paper copyright (c) 2022 the
+arXiv:2211.05645 (v2), https://arxiv.org/abs/2211.05645. Original paper copyright (c) 2022 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import Mathlib.Tactic.FinCases
 
 This module establishes the sharp dimensional classification of the $2n$-iteration cone-search
 conjecture (`\label{conj:1}`, Section 4.2, lines 908–910) from Julia Lindberg and Jose Israel
-Rodriguez, "Invariants of SDP exactness in quadratic programming" (`arXiv:2211.05645v1`), under
+Rodriguez, "Invariants of SDP exactness in quadratic programming" (`arXiv:2211.05645v2`), under
 standard Lean axioms:
 
 1. **Positive regime (`n ≤ 3`)**:
@@ -60,7 +60,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-Compiled source: `arXiv:2211.05645v1` (`revision1-arxiv.tex`):
+Compiled source: `arXiv:2211.05645v2` (`revision1-arxiv.tex`):
 - `\label{conj:1}` (Section 4.2, lines 908–910): `BqpMaxIterationsConjecture`,
   `BqpMaxIterationsFromOnesConjecture`, `bqpAlgSteps_finThree_le_six`,
   `bqpMaxIterationsConjecture_of_le_three`, `bqpMaxIterationsFromOnesConjecture_of_le_three`,

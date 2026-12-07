@@ -36,16 +36,17 @@ $H_\infty$ and Proportional-Integral (PI) descriptor observer synthesis framewor
 - `powerNetwork_pmu_observerLMI_not_negDef`, `powerNetwork_pmu_not_isP1Feasible`,
   `powerNetwork_pmu_pi_not_isP1Feasible`: for any power network with `Nonempty Gen`, the Appendix A
   PMU matrix `pmuOutputMatrix` and Appendix B linear matrix `compactA` share every generator
-  rotor-angle basis vector in their common kernel, rendering the strict observer LMI `(eq:LMI_Hinf)`
-  and `IsP1Feasible` unsatisfiable (both directly and in the PI-augmented system).
+  rotor-angle basis vector in their common kernel, rendering the strict observer LMI Eq. `(15)`
+  (`arxiv_final.tex:340`) and `IsP1Feasible` unsatisfiable (both directly and in the PI-augmented
+  system).
 - `powerNetwork_pi_observer_isHInftyStable`, `powerNetwork_pi_observer_trajectories`: end-to-end
   Proportional-Integral unknown-input observer theorems on `PowerNetwork` + `OperatingBox`.
 
 ## Source correspondence
 
-Connects Sections II-A–II-B (`arxiv_final.tex` lines 188–299) and Appendices A–B (lines 756–818)
-to Section III-A Theorem 1 (`\label{theorm:H_inf}`, lines 334–498) and Section III-B PI estimation
-(lines 500–552) of `arXiv:2206.07623v1`.
+Connects Sections II-A–II-B (`arxiv_final.tex:188-299`) and Appendices A–B
+(`arxiv_final.tex:756-818`) to Section III-A `Theorem 1` (`arxiv_final.tex:334-498`) and
+Section III-B PI estimation (`arxiv_final.tex:500-552`) of `arXiv:2206.07623v1`.
 -/
 
 public section
@@ -165,9 +166,9 @@ end PowerNetworkHInftyObserver
 
 section PMULMIInfeasibility
 
-/-- Structural obstruction to the strict observer LMI `(eq:LMI_Hinf)`: whenever a nonzero vector
-`v` lies in `ker A ∩ ker C` and `0 ≤ ε`, evaluating the `(1,1)` block `Ω` at `v` gives
-`v ⬝ᵥ Ω *ᵥ v = ε ‖G *ᵥ v‖₂² + ‖Γ *ᵥ v‖₂² ≥ 0`, so `(-observerLMI).PosDef` cannot hold. -/
+/-- Structural obstruction to the strict observer LMI Eq. `(15)` (`arxiv_final.tex:340`): whenever
+a nonzero vector `v` lies in `ker A ∩ ker C` and `0 ≤ ε`, evaluating the `(1,1)` block `Ω` at
+`v` gives `v ⬝ᵥ Ω *ᵥ v = ε ‖G *ᵥ v‖₂² + ‖Γ *ᵥ v‖₂² ≥ 0`, so `(-observerLMI).PosDef` cannot hold. -/
 theorem not_neg_observerLMI_posDef_of_common_kernel
     {n n_f p q n_g n_m : Type*} [Fintype n] [Fintype p] [Fintype n_g] [Fintype n_m]
     [DecidableEq n_f] [DecidableEq q]
@@ -314,8 +315,8 @@ private lemma pmuOutputMatrix_mulVec_rotorAngleBasis {Gen Load PmuBus PmuBranch 
 
 /-- For any generator-bearing power network (`Nonempty Gen`), every generator rotor-angle basis
 vector lies in `ker (compactA net) ∩ ker (pmuOutputMatrix s_n S_n Y_ft)`, so the strict observer
-LMI `(eq:LMI_Hinf)` (`-observerLMI ...).PosDef`) is infeasible for all choices of `B_w`, `D_w`,
-`G`, `Γ`, `P`, `R`, `ε ≥ 0`, and `γ` (independent of `IsUnit P`). -/
+LMI Eq. `(15)` (`arxiv_final.tex:340`, `(-observerLMI ...).PosDef`) is infeasible for all choices of
+`B_w`, `D_w`, `G`, `Γ`, `P`, `R`, `ε ≥ 0`, and `γ` (independent of `IsUnit P`). -/
 theorem powerNetwork_pmu_observerLMI_not_negDef
     {Gen Load PmuBus PmuBranch Branch q n_g n_m : Type*}
     [Fintype Gen] [Fintype Load] [Fintype PmuBus] [Fintype PmuBranch] [Fintype Branch]

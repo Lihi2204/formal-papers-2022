@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jaap Storm, Wouter Kager, Michel Mandjes,
-   Sem Borst, "Stability of a Stochastic Ring Network", arXiv:2206.07006 (v1),
+   Sem Borst, "Stability of a Stochastic Ring Network", arXiv:2206.07006 (v2),
    https://arxiv.org/abs/2206.07006, DOI: https://doi.org/10.1016/j.peva.2023.102355. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ Formalization of Section 5.1 (`\label{sec: queueing equations}`,
 `\label{queueing eq 1}`–`\label{queueing eq 6}`), the Markov chain path-law identification for the
 service-indexed sample-path construction (`Stability1_9_sec5.tex:31-33`), and the almost-sure
 strong law of large numbers for exogenous arrivals and cumulative routing of *Stability of a
-Stochastic Ring Network* (`arXiv:2206.07006v1`, Pieter Jacob Storm, Wouter Kager, Michel Mandjes,
+Stochastic Ring Network* (`arXiv:2206.07006v2`, Pieter Jacob Storm, Wouter Kager, Michel Mandjes,
 Sem Borst), proved under standard Lean axioms.
 
 ## Main declarations

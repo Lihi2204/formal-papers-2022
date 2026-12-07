@@ -55,7 +55,7 @@ of Subsection 5.3 (`main.tex`, lines 274, 287–301):
     `geomOrthF3Mod0PlusEmbed`, `geomProjOrthF3Mod0PlusEmbed`.
 -/
 
-@[expose] public section
+public section
 
 open QuadraticMap TauCeti.QuadraticMap
 
@@ -120,7 +120,7 @@ lemma orthMod0MinusProjFun_smul :
           orthMod0MinusProjFun_smul t, Pi.smul_apply]
 
 /-- Recursive Hadamard projection `zeroSumSubspaceF3 (3 * t + 3) →ₗ (Fin (3 * t + 1) → ZMod 3)`. -/
-def orthMod0MinusProj (t : ℕ) :
+@[expose] def orthMod0MinusProj (t : ℕ) :
     zeroSumSubspaceF3 (3 * t + 3) →ₗ[ZMod 3] (Fin (3 * t + 1) → ZMod 3) where
   toFun := orthMod0MinusProjFun t
   map_add' := orthMod0MinusProjFun_add t
@@ -166,7 +166,7 @@ lemma orthMod0MinusSectFun_smul :
       rw [hsub, orthMod0MinusSectFun_smul t]; rfl
 
 /-- Recursive Hadamard section `(Fin (3 * t + 1) → ZMod 3) →ₗ zeroSumSubspaceF3 (3 * t + 3)`. -/
-def orthMod0MinusSect (t : ℕ) :
+@[expose] def orthMod0MinusSect (t : ℕ) :
     (Fin (3 * t + 1) → ZMod 3) →ₗ[ZMod 3] zeroSumSubspaceF3 (3 * t + 3) where
   toFun := orthMod0MinusSectFun t
   map_add' := orthMod0MinusSectFun_add t
@@ -529,7 +529,7 @@ def lastPairRotF3 (t : ℕ) : (Fin (3 * t + 2) → ZMod 3) ≃ₗ[ZMod 3] (Fin (
     dsimp only [RingHom.id_apply, Pi.smul_apply, smul_eq_mul]; split_ifs <;> ring
 
 /-- Projection `geomOrthF3Mod0PlusSubspace t →ₗ (Fin (3 * t + 2) → ZMod 3)` via `lastPairRotF3`. -/
-def orthMod0PlusProj (t : ℕ) :
+@[expose] def orthMod0PlusProj (t : ℕ) :
     geomOrthF3Mod0PlusSubspace t →ₗ[ZMod 3] (Fin (3 * t + 2) → ZMod 3) where
   toFun x :=
     let xInit : zeroSumSubspaceF3 (3 * t + 3) := ⟨fun i ↦ x.1 i.castSucc,

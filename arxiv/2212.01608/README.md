@@ -1,7 +1,9 @@
-# Refractive Index Profiles for a $\mathcal{PT}$-Symmetric Optical Structure (`arXiv:2212.01608v1`)
+# Refractive Index Profiles for a $\mathcal{PT}$-Symmetric Optical Structure (`arXiv:2212.01608v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Bijan Bagchi, Rahul Ghosh, and Sauvik Sen, *Refractive index profiles for a
-$\mathcal{PT}$-symmetric optical structure*, `arXiv:2212.01608v1` (*Mod. Phys. Lett. A* 39, 2450082
+$\mathcal{PT}$-symmetric optical structure*, `arXiv:2212.01608v2` (*Mod. Phys. Lett. A* 39, 2450082
 (2024)). All definitions and theorems are proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
@@ -10,7 +12,7 @@ $\mathcal{PT}$-symmetric optical structure*, `arXiv:2212.01608v1` (*Mod. Phys. L
 - **Title**: *Refractive index profiles for a $\mathcal{PT}$-symmetric optical structure*
 - **Author(s)**: Bijan Bagchi, Rahul Ghosh, Sauvik Sen
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2212.01608 (`arXiv:2212.01608v1`); DOI: https://doi.org/10.1142/S0217732324500822; Mod. Phys. Lett. A39, 2450082 (2024)
+- **Source**: https://arxiv.org/abs/2212.01608 (`arXiv:2212.01608v2`); DOI: https://doi.org/10.1142/S0217732324500822; Mod. Phys. Lett. A39, 2450082 (2024)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,7 +21,7 @@ $\mathcal{PT}$-symmetric optical structure*, `arXiv:2212.01608v1` (*Mod. Phys. L
 
 Every analytical equation, operator identity, parameter-matching condition, supersymmetric
 factorization, Riccati ODE system, and $\mathcal{PT}$-symmetric refractive index profile across
-Sections 1–3 of `arXiv:2212.01608v1` (`Main.tex`) is formalized in
+Sections 1–3 of `arXiv:2212.01608v2` (`Main.tex`) is formalized in
 `namespace Papers.arxiv_2212_01608` under standard Lean axioms:
 
 - `Papers/arxiv_2212_01608/Defs.lean`: Core differential operators, Pauli ladder matrices and
@@ -113,12 +115,12 @@ notes in Section 3 are documented in [Formalization Notes](#formalization-notes)
 
 The analytical results and downstream supersymmetric partner refractive index profiles in Bijan
 Bagchi, Rahul Ghosh, and Sauvik Sen, *Refractive index profiles for a $\mathcal{PT}$-symmetric
-optical structure* (`arXiv:2212.01608v1`, `Main.tex`) are
+optical structure* (`arXiv:2212.01608v2`, `Main.tex`) are
 mathematically sound. During formalization, two minor local typographical discrepancies in
 displayed Section 3 equations were identified, verified by counterexamples under standard Lean
 axioms, and paired with their sharp repaired forms:
 
-1. **Constant offset in Eq. (3.10) (, `Main.tex:300-301`, `arXiv:2212.01608v1`)**:
+1. **Constant offset in Eq. (3.10) (, `Main.tex:300-301`, `arXiv:2212.01608v2`)**:
    - **Printed statement**: For the plane-wave superpotential
      $W(z) = -\frac{\beta v_0}{2}(\sin\beta z - i\cos\beta z) = i\frac{\beta v_0}{2} e^{i\beta z}$
      (, `Main.tex:282`) and $\gamma = \frac{\beta^2 v_0^2}{4}$, Eq. (3.10)
@@ -140,7 +142,7 @@ axioms, and paired with their sharp repaired forms:
        `Papers.arxiv_2212_01608.planeWave_figure2_parameters_witness`
      - Sharp repair: `Papers.arxiv_2212_01608.partnerPotentialMinus_planeWave_eq_repaired`
 
-2. **Derivative sign in Eq. (3.12) (, `Main.tex:366`, `arXiv:2212.01608v1`)**:
+2. **Derivative sign in Eq. (3.12) (, `Main.tex:366`, `arXiv:2212.01608v2`)**:
    - **Printed statement**: Applying  (`Main.tex:241`,
      $k^2 (n^{(+,-)}/n_0)^2 = \varepsilon - \lambda - (W^2 \pm W')$) to the positive-partner
      bichromatic profile $n^{(+)}(z) = \eta_0(1 + \nu_1 \cos 2\beta z + i\nu_2 \sin 2\beta z)$,

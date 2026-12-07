@@ -37,21 +37,21 @@ formulation of Section 2 of Ariel Caticha, *Entropic Dynamics and Quantum "Measu
 (`arXiv:2208.02156v1`); the Madelung transformation, Schrödinger equations, and Hilbert-space Dirac
 bridge (`Eqs. (4)–(7)`) are formalized in `Papers.arxiv_2208_02156.MadelungSchrodinger`:
 
-1. **Inverse mass tensor, drift velocity, and continuity equation (`Eq. (1)`, )**:
+1. **Inverse mass tensor, drift velocity, and continuity equation (`Eq. (1)`)**:
    `invMassVec`, `driftVelocity` ($v^A = m^{AB}\partial_B\phi$), `probCurrent` ($\rho v^A$),
    `IsContinuitySolution`, and `isContinuitySolution_iff_expand`.
-2. **Symplectic structure and epistemic Hamilton equations (`Eqs. (2)–(3)`,
-   )**: `HasFunctionalDeriv`, `IsEpistemicHamiltonSolution`,
+2. **Symplectic structure and epistemic Hamilton equations (`Eqs. (2)–(3)`)**:
+   `HasFunctionalDeriv`, `IsEpistemicHamiltonSolution`,
    `epistemicHamiltonian`, `quantumPotential`, `hasFunctionalDeriv_epistemicHamiltonian_phi`,
    and `hasFunctionalDeriv_epistemicHamiltonian_rho`.
 
 ## Source correspondence
 
 Corresponds to `main.tex`, Section 2 (lines 167–237):
-- Equation (1) (, lines 203–204): `invMassVec`, `driftVelocity`, `probCurrent`,
+- Equation (1) (lines 203–204): `invMassVec`, `driftVelocity`, `probCurrent`,
   `IsContinuitySolution`, `isContinuitySolution_iff_expand`.
 - Equation (2) (line 214): `HasFunctionalDeriv`, `hasFunctionalDeriv_epistemicHamiltonian_phi`.
-- Equation (3) (, lines 234–235): `epistemicHamiltonian`,
+- Equation (3) (lines 234–235): `epistemicHamiltonian`,
   `quantumPotential`, `IsEpistemicHamiltonSolution`,
   `hasFunctionalDeriv_epistemicHamiltonian_rho`.
 
@@ -60,7 +60,7 @@ Corresponds to `main.tex`, Section 2 (lines 167–237):
 None in Section 2.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Complex Filter Topology
 open scoped InnerProductSpace Real
@@ -71,6 +71,7 @@ section ContinuityAndHamilton
 
 /-- Inverse mass tensor action $v \mapsto m^{AB} v_B$, dividing each particle's spatial coordinates
 by its mass $m_n$ (`main.tex:204–208`). -/
+@[expose]
 noncomputable def invMassVec {N : ℕ} (m : Fin N → ℝ) (v : ConfigSpace N) : ConfigSpace N :=
   WithLp.toLp 2 (fun n ↦ (m n)⁻¹ • v n)
 
@@ -87,6 +88,7 @@ lemma invMassVec_apply {N : ℕ} (m : Fin N → ℝ) (v : ConfigSpace N) (n : Fi
 
 /-- The Entropic Dynamics drift velocity field $v^A(x) = m^{AB} \partial_B \phi(x)$
 (`Eq. (1)`, `main.tex:204`). -/
+@[expose]
 noncomputable def driftVelocity {N : ℕ} (m : Fin N → ℝ) (φ : ConfigSpace N → ℝ)
     (x : ConfigSpace N) : ConfigSpace N :=
   WithLp.toLp 2 (fun n ↦ (m n)⁻¹ • particleGrad φ n x)
@@ -105,6 +107,7 @@ lemma driftVelocity_apply {N : ℕ} (m : Fin N → ℝ) (φ : ConfigSpace N → 
 
 /-- The configuration-space probability current $J^A(x) = \rho(x) v^A(x)$ (`Eq. (1)`,
 `main.tex:203–204`). -/
+@[expose]
 noncomputable def probCurrent {N : ℕ} (m : Fin N → ℝ) (ρ φ : ConfigSpace N → ℝ)
     (x : ConfigSpace N) : ConfigSpace N :=
   ρ x • driftVelocity m φ x
@@ -122,8 +125,9 @@ lemma probCurrent_apply {N : ℕ} (m : Fin N → ℝ) (ρ φ : ConfigSpace N →
     probCurrent m ρ φ x n a = ρ x * ((m n)⁻¹ * partialDeriv φ n a x) :=
   rfl
 
-/-- **Continuity equation** (`Eq. (1)`, , `main.tex:203–204`):
+/-- **Continuity equation** (`Eq. (1)`, `main.tex:203–204`):
 $\partial_t \rho_t(x) = -\partial_A (\rho_t v^A)$ where $v^A = m^{AB}\partial_B\phi$. -/
+@[expose]
 def IsContinuitySolution {N : ℕ} (m : Fin N → ℝ) (ρ φ : ℝ → ConfigSpace N → ℝ)
     (t : ℝ) (x : ConfigSpace N) : Prop :=
   deriv (fun s ↦ ρ s x) t = - configDiv (probCurrent m (ρ t) (φ t)) x
@@ -185,6 +189,7 @@ theorem isContinuitySolution_iff_expand {N : ℕ} (m : Fin N → ℝ) (ρ φ : �
 $F : (\mathrm{ConfigSpace}(N) \to \mathbb{R}) \to \mathbb{R}$ at $u$, tested against all
 compactly supported $C^2$ variations $\eta \in C_c^2(\mathrm{ConfigSpace}(N), \mathbb{R})$
 with $g \eta \in L^1$. -/
+@[expose]
 def HasFunctionalDeriv {N : ℕ} (F : (ConfigSpace N → ℝ) → ℝ)
     (u g : ConfigSpace N → ℝ) : Prop :=
   ∀ η : ConfigSpace N → ℝ, HasCompactSupport η → ContDiff ℝ 2 η →
@@ -201,9 +206,10 @@ lemma hasFunctionalDeriv_iff {N : ℕ} (F : (ConfigSpace N → ℝ) → ℝ)
           HasDerivAt (fun ε : ℝ ↦ F (fun x ↦ u x + ε * η x)) (∫ x, g x * η x) 0 :=
   Iff.rfl
 
-/-- **Epistemic Hamilton equations** (`Eq. (3)`, , `main.tex:234–235`):
+/-- **Epistemic Hamilton equations** (`Eq. (3)`, `main.tex:234–235`):
 $\partial_t \rho(x) = \delta \tilde{H} / \delta \phi(x)$ and
 $\partial_t \phi(x) = -\delta \tilde{H} / \delta \rho(x)$. -/
+@[expose]
 def IsEpistemicHamiltonSolution {N : ℕ}
     (H : (ConfigSpace N → ℝ) → (ConfigSpace N → ℝ) → ℝ)
     (ρ φ : ℝ → ConfigSpace N → ℝ) (t : ℝ) : Prop :=
@@ -226,6 +232,7 @@ $$\tilde{H}[\rho, \phi] = \int_{\mathcal{X}} \left(
   + \sum_{n=1}^N \frac{\hbar^2}{8 m_n \rho(x)} \|\nabla_n \rho(x)\|^2
   + V(x)\rho(x) \right) d^{3N}x$$
 generating the continuity and quantum Hamilton–Jacobi equations (`Eqs. (2)–(3)`). -/
+@[expose]
 noncomputable def epistemicHamiltonian {N : ℕ} (hbar : ℝ) (m : Fin N → ℝ)
     (V ρ φ : ConfigSpace N → ℝ) : ℝ :=
   ∫ x, (∑ n : Fin N, (2 * m n)⁻¹ * (ρ x * ‖particleGrad φ n x‖ ^ 2 +
@@ -241,6 +248,7 @@ lemma epistemicHamiltonian_def {N : ℕ} (hbar : ℝ) (m : Fin N → ℝ) (V ρ 
 /-- The Bohmian / Entropic Dynamics quantum potential
 $$Q[\rho](x) = -\sum_{n=1}^N \frac{\hbar^2}{2 m_n}
   \frac{\nabla_n^2 \sqrt{\rho(x)}}{\sqrt{\rho(x)}}.$$ -/
+@[expose]
 noncomputable def quantumPotential {N : ℕ} (hbar : ℝ) (m : Fin N → ℝ)
     (ρ : ConfigSpace N → ℝ) (x : ConfigSpace N) : ℝ :=
   - ∑ n : Fin N, (hbar ^ 2 / (2 * m n)) *
@@ -530,7 +538,7 @@ private lemma quantumPotential_term_eq {N : ℕ} {ρ : ConfigSpace N → ℝ} {x
         ring
 
 /-- Variational derivative of `epistemicHamiltonian` with respect to the density $\rho$ (`Eq. (3)`,
-, `main.tex:234–235`):
+`main.tex:234–235`):
 $$\frac{\delta \tilde{H}}{\delta \rho(x)} =
   \sum_{n=1}^N \frac{1}{2m_n} \|\nabla_n\phi(x)\|^2 + V(x) + Q[\rho](x).$$ -/
 theorem hasFunctionalDeriv_epistemicHamiltonian_rho {N : ℕ} (hbar : ℝ) {m : Fin N → ℝ}

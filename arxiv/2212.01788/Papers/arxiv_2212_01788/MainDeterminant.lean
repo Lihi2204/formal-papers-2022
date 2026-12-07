@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wouter Kager, Pieter Jacob Storm, "On the
    class of matrices with rows that weakly decrease cyclicly from the diagonal",
-   arXiv:2212.01788 (v1), https://arxiv.org/abs/2212.01788, DOI:
+   arXiv:2212.01788 (v2), https://arxiv.org/abs/2212.01788, DOI:
    https://doi.org/10.1016/j.laa.2023.05.013. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import Papers.arxiv_2212_01788.ExistenceAndUniqueness
 
 This module formalizes Section 2.4 ("Main result") and Section 1.1 ("Statement of the main result")
 of Wouter Kager and Pieter Jacob Storm, *On the class of matrices with rows that weakly decrease
-cyclicly from the diagonal* (`LinAlg2.tex`, arXiv:2212.01788v1):
+cyclicly from the diagonal* (`LinAlg2.tex`, arXiv:2212.01788v2):
 
 1. **Existence of a closed SCC**: `Papers.arxiv_2212_01788.exists_isSink_cyclicGapDigraph`
    proves that for any `n × n` real matrix (`n ≠ 0`), `cyclicGapDigraph A` admits at least one

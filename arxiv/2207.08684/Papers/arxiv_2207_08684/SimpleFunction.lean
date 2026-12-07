@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, Max Zeuner, "Pre-measure
    spaces and pre-integration spaces in predicative Bishop-Cheng measure theory",
-   arXiv:2207.08684v1, https://arxiv.org/abs/2207.08684, DOI:
+   arXiv:2207.08684v4, https://arxiv.org/abs/2207.08684, DOI:
    https://doi.org/10.46298/lmcs-20(4:2)2024. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 /-!
 # Pre-Integration Space of Simple Functions
 
-This module formalizes Theorem `thm: pre-10.10` from Section 9 of Petrakis and Zeuner,
+This module formalizes Theorem 9.9 from Section 9 of Petrakis and Zeuner,
 *Pre-measure spaces and pre-integration spaces in predicative Bishop-Cheng measure theory*:
 the absolute value operation `simpleAbsOp` and unit truncation operation `simpleCutOneOp` on
 simple functions via their disjoint representation `disjrep`, the construction of the
@@ -41,21 +41,21 @@ unrepaired `(PIS_5)` condition fails.
 
 ## Source correspondence
 
-`main.tex` (Section 9, lines 3688–3696):
-- `\label{thm: pre-10.10}` (lines 3693–3696): `simpleAbsOp`, `simpleCutOneOp`,
+`PetrakisZeuner.tex` (Section 9, lines 2831–2833):
+- Theorem 9.9 (lines 2831–2833): `simpleAbsOp`, `simpleCutOneOp`,
   `simplePartialFun_simpleAbsOp`, `simplePartialFun_simpleCutOneOp`,
   `simplePreIntegrationSpaceStar`, `simplePreIntegrationSpace`.
 
 ## Formalization Notes
 
-In `thm: pre-10.10`, the pre-integration space structure on simple functions requires the
-repaired continuity axiom `(PIS_5)` (`PreIntegrationSpace.pis5`), which restricts the sequence
-`κ : ℕ+ → SimpleFun I` to non-negative simple functions; the literal unrepaired condition
-`PreIntegrationSpace.UnrepairedPIS5` fails even on a two-point counting pre-measure space
-`fin2CountingPreMeasure` over `Fin 2` (`simple_unrepaired_pis5_false`).
+In Theorem 9.9 (`PetrakisZeuner.tex:2831-2833`), the pre-integration space structure on simple
+functions requires the repaired continuity axiom `(PIS_5)` (`PreIntegrationSpace.pis5`), which
+restricts the sequence `κ : ℕ+ → SimpleFun I` to non-negative simple functions; the literal
+unrepaired condition `PreIntegrationSpace.UnrepairedPIS5` fails even on a two-point counting
+pre-measure space `fin2CountingPreMeasure` over `Fin 2` (`simple_unrepaired_pis5_false`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_08684.BishopMeasure
 
@@ -118,7 +118,7 @@ private lemma simplePartialFun_comp_disjoint (C : ComplementedFamily.{uᵢ, u, v
 variable [Nonempty X]
 
 /-- Pointwise absolute value `|v|` on simple functions via `disjrep M v`. -/
-noncomputable def simpleAbsOp (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (v : SimpleFun I) :
+@[expose] noncomputable def simpleAbsOp (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (v : SimpleFun I) :
     SimpleFun I where
   len := (disjrep M v).len
   coeff k := |(disjrep M v).coeff k|
@@ -158,6 +158,7 @@ theorem simplePartialFun_simpleAbsOp (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) 
   exact simplePartialFun_comp_disjoint M.family (disjrep_isDisjointSimple M v) abs abs_zero Φ₁
 
 /-- Pointwise unit truncation `v ∧ 1` on simple functions via `disjrep M v`. -/
+@[expose]
 noncomputable def simpleCutOneOp (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (v : SimpleFun I) :
     SimpleFun I where
   len := (disjrep M v).len
@@ -814,14 +815,14 @@ private lemma simple_pis8 (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (v : Simple
 
 end PisHelpers
 
-/-! ### 3. Pre-Integration Space of Simple Functions (`thm: pre-10.10`) -/
+/-! ### 3. Pre-Integration Space of Simple Functions (Theorem 9.9) -/
 
 section SimplePreIntegrationSpace
 variable {X : Type u} {I : Type uᵢ} [Setoid X] [Inequality X] [Setoid I] [Nonempty X]
 
-/-- Theorem `thm: pre-10.10`: the simple functions over a `PreMeasureSpaceStar` form a
+/-- Theorem 9.9: the simple functions over a `PreMeasureSpaceStar` form a
 `PreIntegrationSpace` over `(X, SimpleFun I, simpleIndexSetoid M.family)`. -/
-noncomputable def simplePreIntegrationSpaceStar (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) :
+@[expose] noncomputable def simplePreIntegrationSpaceStar (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) :
     @PreIntegrationSpace.{uᵢ, u, v} X (SimpleFun I) _ _ (simpleIndexSetoid M.family) _ :=
   @PreIntegrationSpace.mk X (SimpleFun I) _ _ (simpleIndexSetoid M.family) _
     (simpleSet M.family)
@@ -883,9 +884,9 @@ noncomputable def simplePreIntegrationSpaceStar (M : PreMeasureSpaceStar.{uᵢ, 
     @PreIntegrationSpace.cutOneOp X (SimpleFun I) _ _ (simpleIndexSetoid M.family) _
       (simplePreIntegrationSpaceStar M) = simpleCutOneOp M := rfl
 
-/-- Theorem `thm: pre-10.10`: the simple functions over a `PreMeasureSpace` form a
+/-- Theorem 9.9: the simple functions over a `PreMeasureSpace` form a
 `PreIntegrationSpace`. -/
-noncomputable def simplePreIntegrationSpace (M : PreMeasureSpace.{uᵢ, u, v} X I) :
+@[expose] noncomputable def simplePreIntegrationSpace (M : PreMeasureSpace.{uᵢ, u, v} X I) :
     @PreIntegrationSpace.{uᵢ, u, v} X (SimpleFun I) _ _ (simpleIndexSetoid M.family) _ :=
   simplePreIntegrationSpaceStar M.toStar
 
@@ -929,7 +930,7 @@ local instance instSetoidFin2BoolHom : Setoid (SetoidHom (Fin 2) Bool) :=
   eqSetoid (SetoidHom (Fin 2) Bool)
 
 /-- Pointwise binary Boolean operation on `SetoidHom (Fin 2) Bool`. -/
-def fin2BoolBinOp (op : Bool → Bool → Bool) (f g : SetoidHom (Fin 2) Bool) :
+@[expose] def fin2BoolBinOp (op : Bool → Bool → Bool) (f g : SetoidHom (Fin 2) Bool) :
     SetoidHom (Fin 2) Bool where
   toFun x := op (f x) (g x)
   map_equiv {x y} h := by have hxy : x = y := (eqSetoid_r x y).mp h; subst hxy; exact Setoid.refl _
@@ -1050,7 +1051,7 @@ private lemma fin2_pms2 (f : SetoidHom (Fin 2) Bool)
 
 /-- The two-point counting pre-measure space on `Fin 2` over detachable subsets, with
 `μ(f) = (if f 0 then 1 else 0) + (if f 1 then 1 else 0)`. -/
-def fin2CountingPreMeasure :
+@[expose] def fin2CountingPreMeasure :
     @PreMeasureSpace.{0, 0, 0} (Fin 2) (SetoidHom (Fin 2) Bool) _ _ _ ⟨0⟩ :=
   @PreMeasureSpace.mk (Fin 2) (SetoidHom (Fin 2) Bool) _ _ _ ⟨0⟩
     (detachableComplementedFamily (Fin 2))

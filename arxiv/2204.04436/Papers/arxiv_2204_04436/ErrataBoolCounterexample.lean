@@ -25,7 +25,7 @@ This module formalizes the joint two-point `Bool` counterexample showing that th
 unweighted `e(f, V_m, L_2)_{L_∞}` / `‖f - P(f, V_m, L_∞)‖_{L_2}` formulations of Theorems 1.1,
 3.2, and 3.4 in Felix Bartel, *Error
 Guarantees for Least Squares Approximation with Noisy Samples in Domain Adaptation*
-(`arXiv:2204.04436v1`) fail when `ϱ` is not included inside the residual `L_∞` / `L_2` norms.
+(`arXiv:2204.04436v3`) fail when `ϱ` is not included inside the residual `L_∞` / `L_2` norms.
 
 ## Main declarations
 

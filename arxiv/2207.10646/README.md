@@ -1,5 +1,7 @@
 # MARS: a Method for the Adaptive Removal of Stiffness in PDEs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical and discrete numerical stability results from Laurent Duchemin and Jens Eggers, *MARS: a Method for the Adaptive Removal of Stiffness in PDEs* (`arXiv:2207.10646v1`).
 
 ## Source & Attribution

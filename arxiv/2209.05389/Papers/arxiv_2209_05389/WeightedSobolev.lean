@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: H. Hajaiej, L. Song, "Comment on the
+   Adapted (AI-generated Lean 4 formalization) from: Hichem Hajaiej, Linjie Song, "Comment on the
    Uniqueness of the Ground State Solutions of a Fractional NLS with a Harmonic Potential",
-   arXiv:2209.05389, https://arxiv.org/abs/2209.05389. Original paper copyright (c) 2022 the
+   arXiv:2209.05389v1, https://arxiv.org/abs/2209.05389v1. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -39,7 +39,7 @@ $$(-\Delta)^s u + |x|^2 u = \lambda u + |u|^{q-2}u \quad \text{in } \mathbb{R}^N
 
 ## Source correspondence
 
-Corresponds to Section 2 setup (`arXiv:2209.05389`, lines 83–91):
+Corresponds to Section 2 setup (`arXiv:2209.05389v1`, lines 83–91):
 * Exponent regime $0 < s \le 1$, $2 + 4s/N < q < 2_s^*$: `criticalSobolevExp`,
   `IsSobolevSubcritical`, `IsL2SupercriticalSubcritical`.
 * Weighted space $W = \{u \in H^s(\mathbb{R}^N) : \int_{\mathbb{R}^N} |x|^2 u^2 < +\infty\}$:

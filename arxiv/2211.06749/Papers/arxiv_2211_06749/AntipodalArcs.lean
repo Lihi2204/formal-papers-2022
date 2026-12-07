@@ -23,7 +23,7 @@ $X^{\cap}$, $X^{\cup}$, $X^{\cup,d}$, the subarcs $C_i$ and $C_I$, the index-int
 identities $C_i^{\cap}(n) = C_{L(i,k)}(n)$ and $C_i^{\cup}(n) = C_{L'(i,k)}(n)$, and the
 $O(1)$ box-difference bound for $C_i^{\cup,d}(n) \setminus C_i^{\cup}(n)$ at
 $d = \sqrt{3} - 2\sqrt{2}/n$ from Section 3 of Martin Klazar, "Bertrand's paradox on a monitor"
-(`arXiv:2211.06749v1`), under standard Lean axioms.
+(`arXiv:2211.06749v2`), under standard Lean axioms.
 
 ## Main declarations
 

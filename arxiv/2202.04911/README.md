@@ -1,5 +1,7 @@
 # The Group of Quasi-Isometries of the Real Line Cannot Act Effectively on the Line
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shengkui Ye and Yanxin Zhao, *"The group of quasi-isometries of the real line cannot act effectively on the line"*, `arXiv:2202.04911v2` (*Algebr. Geom. Topol.* 23 (2023), 3835–3847).
 
 ## Formalization Notes

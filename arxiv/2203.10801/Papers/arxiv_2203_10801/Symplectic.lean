@@ -54,7 +54,7 @@ $k \ge 2$), and the symplectic case of Proposition 8 ($\varphi(Sp_2(2)) = 3$) of
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_10801
 
@@ -120,7 +120,7 @@ private lemma zmod2_eq_one_of_ne_zero {c : ZMod 2} (hc : c ≠ 0) : c = 1 :=
   (zmod2_eq_zero_or_one c).resolve_left hc
 
 /-- Symplectic partner involution `2r ↔ 2r + 1` on `Fin (2 * k)`. -/
-def symplecticPartner {k : ℕ} (i : Fin (2 * k)) : Fin (2 * k) :=
+@[expose] def symplecticPartner {k : ℕ} (i : Fin (2 * k)) : Fin (2 * k) :=
   ⟨if i.1 % 2 = 0 then i.1 + 1 else i.1 - 1, by split_ifs <;> omega⟩
 
 theorem symplecticPartner_val {k : ℕ} (i : Fin (2 * k)) :
@@ -136,7 +136,7 @@ private def symplecticPartnerEquiv (k : ℕ) : Fin (2 * k) ≃ Fin (2 * k) :=
 
 /-- Standard nondegenerate alternating bilinear form on `Fin (2 * k) → ZMod 2` pairing
 `e_{2i}` with `e_{2i+1}` (`B(e_{2i}, e_{2i+1}) = B(e_{2i+1}, e_{2i}) = 1` and `0` otherwise). -/
-def symplecticFormF2 (k : ℕ) : LinearMap.BilinForm (ZMod 2) (Fin (2 * k) → ZMod 2) :=
+@[expose] def symplecticFormF2 (k : ℕ) : LinearMap.BilinForm (ZMod 2) (Fin (2 * k) → ZMod 2) :=
   LinearMap.mk₂ (ZMod 2) (fun x y ↦ ∑ i : Fin (2 * k), x i * y (symplecticPartner i))
     (fun _ _ _ ↦ by simp [add_mul, Finset.sum_add_distrib])
     (fun _ _ _ ↦ by simp [smul_eq_mul, mul_assoc, Finset.mul_sum])
@@ -190,7 +190,7 @@ theorem nondegenerate_symplecticFormF2 (k : ℕ) : (symplecticFormF2 k).Nondegen
 
 /-- The set of symplectic transvections `τ_{v, 1}` (`v ≠ 0`) inside `B.isometryGroup` over
 `ZMod 2`. -/
-def symplecticTransvectionSet {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
+@[expose] def symplecticTransvectionSet {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     {B : LinearMap.BilinForm (ZMod 2) V} (hB : B.IsAlt) : Set B.isometryGroup :=
   {g | ∃ v : V, v ≠ 0 ∧ (g : V ≃ₗ[ZMod 2] V) = hB.symplecticTransvection v 1}
 
@@ -202,7 +202,7 @@ def symplecticTransvectionSet {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
       ∃ v : V, v ≠ 0 ∧ (g : V ≃ₗ[ZMod 2] V) = hB.symplecticTransvection v 1 := Iff.rfl
 
 /-- Bundled symplectic transvection `τ_{v, 1}` as an element of `B.isometryGroup`. -/
-def symplecticTransvectionElem {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
+@[expose] def symplecticTransvectionElem {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     {B : LinearMap.BilinForm (ZMod 2) V} (hB : B.IsAlt) (v : V) : B.isometryGroup :=
   ⟨hB.symplecticTransvection v 1,
     LinearMap.BilinForm.symplecticTransvection_mem_isometryGroup hB v 1⟩

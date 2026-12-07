@@ -1,14 +1,16 @@
 # `arxiv-2206.00887` — A note on the Lumer--Phillips theorem for bi-continuous semigroups
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Karsten Kruse and Christian Seifert, *A note on the Lumer--Phillips theorem
-for bi-continuous semigroups* (`arXiv:2206.00887v1`).
+for bi-continuous semigroups* (`arXiv:2206.00887v2`).
 
 ## Source & Attribution
 
 - **Title**: *A note on the Lumer--Phillips theorem for bi-continuous semigroups*
 - **Author(s)**: Karsten Kruse, Christian Seifert
 - **Copyright**: Copyright © 2022 Karsten Kruse, Christian Seifert (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.00887 (`arXiv:2206.00887v1`); DOI: https://doi.org/10.4171/ZAA/1709; Zeitschrift für Analysis und ihre Anwendungen 41 (2023), 417–437
+- **Source**: https://arxiv.org/abs/2206.00887 (`arXiv:2206.00887v2`); DOI: https://doi.org/10.4171/ZAA/1709; Zeitschrift für Analysis und ihre Anwendungen 41 (2023), 417–437
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ for bi-continuous semigroups* (`arXiv:2206.00887v1`).
 ## Scope
 
 This formalization covers all definitions, propositions, theorems, corollaries, remarks, and
-concrete examples in Sections 2 and 3 of `arXiv:2206.00887v1`
+concrete examples in Sections 2 and 3 of `arXiv:2206.00887v2`
 (`lumer_phillips-rev01.tex`), with three formally verified source
 errata documented (with counterexamples and sharp repairs) in
 [Formalization Notes](#formalization-notes). Every declaration in `Papers/arxiv_2206_00887.lean` and
@@ -25,7 +27,7 @@ under standard Lean axioms.
 
 ## Module Map
 
-| Module | Source Coverage (`arXiv:2206.00887v1`) |
+| Module | Source Coverage (`arXiv:2206.00887v2`) |
 | --- | --- |
 | `Papers/arxiv_2206_00887.lean` | Umbrella re-exporting all six modules below |
 | `Papers/arxiv_2206_00887/BiAdmissibleSaks.lean` | Section 2: Saks spaces, mixed & submixed topologies, bi-admissible spaces, bi-continuous semigroups, equitightness, C-sequential Saks spaces (Items 2.1–2.14) |
@@ -47,14 +49,14 @@ introduced alongside this formalization reside in `PaperLib/Analysis/LocallyConv
 ## Formalization Notes
 
 This document records statements in Karsten Kruse and Christian Seifert, *A note on the
-Lumer--Phillips theorem for bi-continuous semigroups* (`arXiv:2206.00887v1`,
+Lumer--Phillips theorem for bi-continuous semigroups* (`arXiv:2206.00887v2`,
 `lumer_phillips-rev01.tex`) that do not hold as stated under the
 paper's standing hypotheses, together with formally verified counterexamples and sharp repairs in
 this repository.
 
 ### 1. Proposition 3.7(b) (`prop:lambda_A` (b), `lumer_phillips-rev01.tex`, lines 515–516)
 
-* **Compiled statement (`arXiv:2206.00887v1`)**: For a sequentially complete Saks space
+* **Compiled statement (`arXiv:2206.00887v2`)**: For a sequentially complete Saks space
   `(X, ‖·‖, τ)` and a `Γ_γ`-dissipative operator `(A, D(A))`, if `(A, D(A))` is `γ`-closed then
   `Ran(λ - A)` is `γ`-closed for all `λ > 0`.
 * **Mathematical obstruction**: The proof cites Albanese--Jornet--Ricker (2016, Proposition
@@ -77,7 +79,7 @@ this repository.
 
 ### 2. Remark 3.22 (lines 1024–1030)
 
-* **Compiled statement (`arXiv:2206.00887v1`)**: For any `τ`-bi-continuous, `υ`-equicontinuous
+* **Compiled statement (`arXiv:2206.00887v2`)**: For any `τ`-bi-continuous, `υ`-equicontinuous
   semigroup `(T(t))_{t ≥ 0}` of type `ω ∈ ℝ` on a sequentially complete Saks space `(X, ‖·‖, τ)`
   (with `υ ∈ {τ, γ_s, γ}`), the rescaled semigroup `(e^{-ω t} T(t))_{t ≥ 0}` is a
   `τ`-bi-continuous, `υ`-equicontinuous contraction semigroup admitting a norming directed system
@@ -104,7 +106,7 @@ this repository.
 
 ### 3. Remarks 3.13(f), 3.19(f), and 3.24(f) (`rem:complete_saks` (f), `rem:semi_reflexive_saks` (f), `rem:C_sequential_Saks` (f), lines 759–770, 942–943, 1069–1070)
 
-* **Compiled statements (`arXiv:2206.00887v1`)**: For any completely regular Hausdorff space `Ω`
+* **Compiled statements (`arXiv:2206.00887v2`)**: For any completely regular Hausdorff space `Ω`
   (and Polish `Ω` in Remark 3.24(f)), the closed unit ball `B_{‖·‖_{M_t(Ω)}}` of the space of
   bounded Radon measures `M_t(Ω)` is `σ(M_t(Ω), C_b(Ω))`-compact, and
   `(M_t(Ω), ‖·‖_{M_t(Ω)}, σ(M_t(Ω), C_b(Ω)))` is a complete, semi-reflexive (and for Polish `Ω`,

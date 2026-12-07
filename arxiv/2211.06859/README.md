@@ -1,5 +1,7 @@
 # Numerical Assessment of PML Transmission Conditions in a Domain Decomposition Method for the Helmholtz Equation (`arXiv:2211.06859`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All source citations below refer to the compiled LaTeX source `Final_edited.tex` (`arXiv:2211.06859`).
@@ -27,7 +29,7 @@ All source citations below refer to the compiled LaTeX source `Final_edited.tex`
 - **Title**: *Numerical assessment of PML transmission conditions in a domain decomposition method for the Helmholtz equation*
 - **Author(s)**: Niall Bootland, Sahar Borzooei, Victorita Dolean, Pierre-Henri Tournier
 - **Copyright**: Copyright © 2022 Niall Bootland, Sahar Borzooei, Victorita Dolean, and Pierre-Henri Tournier (retained by the authors under the Creative Commons license below).
-- **Source**: [https://arxiv.org/abs/2211.06859](https://arxiv.org/abs/2211.06859) (`arXiv:2211.06859`; published in *Lecture Notes in Computational Science and Engineering*, Vol. 149, Springer, Cham, pp. 445–453, 2024; DOI: `10.1007/978-3-031-50769-4_53`).
+- **Source**: [https://arxiv.org/abs/2211.06859](https://arxiv.org/abs/2211.06859) (`arXiv:2211.06859v3`; published in *Lecture Notes in Computational Science and Engineering*, Vol. 149, Springer, Cham, pp. 445–453, 2024; DOI: `10.1007/978-3-031-50769-4_53`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (full legal text: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties**: The source work is provided under `CC BY 4.0` as-is and without warranties of any kind (see Section 5 of the [CC BY 4.0 Legal Code](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2211_06859.lean`, `Papers/arxiv_2211_06859/**/*.lean`, and `README.md`) is an AI-generated adaptation that translates and formalizes the mathematical models, definitions, identities, and structural properties of the source paper in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.

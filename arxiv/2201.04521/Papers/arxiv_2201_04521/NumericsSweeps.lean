@@ -70,7 +70,7 @@ def gridSpatialInterp {S : TrafficSignal} (G : SLGrid S) (U : ℕ → ℕ → �
 lemma gridSpatialInterp_def {S : TrafficSignal} (G : SLGrid S) (U : ℕ → ℕ → ℝ) (x : StateVec) :
     gridSpatialInterp G U x = bilinearGridInterp G.dd G.dv
       (fun p ↦ U (Int.toNat (min p.1 (G.Nd : ℤ))) (Int.toNat (min p.2 (G.Nv : ℤ))))
-      (dCoord x - S.dStar) (vCoord x) := by rw [gridSpatialInterp]
+      (dCoord x - S.dStar) (vCoord x) := by have _ := G; rw [gridSpatialInterp]
 @[simp, grind =] lemma gridSpatialInterp_apply {S : TrafficSignal} (G : SLGrid S)
     (U : ℕ → ℕ → ℝ) (x : StateVec) :
     gridSpatialInterp G U x = bilinearGridInterp G.dd G.dv
@@ -131,11 +131,12 @@ def stage2SLStep {S : TrafficSignal} (G : SLGrid S) (U_next : ℕ → ℕ → �
 
 lemma slNodeUpdate_def {S : TrafficSignal} (G : SLGrid S) (τ : ℝ) (V : StateVec → ℝ) (i j : ℕ) :
     slNodeUpdate G τ V i j =
-      sInf ((slControlObj S (G.gridState i j) τ V) '' G.gridControlSet j) := by rw [slNodeUpdate]
+      sInf ((slControlObj S (G.gridState i j) τ V) '' G.gridControlSet j) := by
+  have _ := G; rw [slNodeUpdate]
 lemma stage2SLStep_def {S : TrafficSignal} (G : SLGrid S) (U_next : ℕ → ℕ → ℝ) (i j : ℕ) :
     stage2SLStep G U_next i j =
       if i = 0 then 0 else slNodeUpdate G G.dt (gridSpatialInterp G U_next) i j := by
-  rw [stage2SLStep]
+  have _ := G; rw [stage2SLStep]
 @[simp, grind =] lemma slNodeUpdate_apply {S : TrafficSignal} (G : SLGrid S) (τ : ℝ)
     (V : StateVec → ℝ) (i j : ℕ) :
     slNodeUpdate G τ V i j =
@@ -360,12 +361,13 @@ lemma redBoundaryFormula_def (S : TrafficSignal) (tY : ℝ) (Q_int : StateVec �
     redBoundaryFormula S tY Q_int v t =
       min (v / S.alpha) (tG S tY - t) * S.c2 * S.alpha ^ 2 + S.c3 * (tG S tY - t) +
         Q_int (odeTraj t (stateVec (dAlpha S v) v) (brakingControl S t v) (tG S tY)) := by
-  rw [redBoundaryFormula]
+  have _ := S; rw [redBoundaryFormula]
 lemma yellowBoundaryFormula_def (S : TrafficSignal) (tY : ℝ) (UR_int : StateVec → ℝ) (v t : ℝ) :
     yellowBoundaryFormula S tY UR_int v t =
       (S.c1 * S.beta + S.c2 * S.beta ^ 2) * sHatBeta S tY v t + S.c3 * sR S tY t +
         UR_int (odeTraj t (stateVec (dBeta S tY v t) v) (yellowAccelControl S tY t v)
-          (tR S tY)) := by rw [yellowBoundaryFormula]
+          (tR S tY)) := by
+  have _ := S; rw [yellowBoundaryFormula]
 
 /-- Two-pass yellow-phase semi-Lagrangian grid merger combining Pass 1 (red-waiting SL on
 $d \ge d_\alpha(v)$) and Pass 2 (yellow-crossing SL on $d \le d_\beta(v, t)$). -/
@@ -380,29 +382,30 @@ lemma yellowTwoPassSL_def {S : TrafficSignal} (G : SLGrid S) (tY t : ℝ)
     yellowTwoPassSL G tY t pass1 pass2 i j =
       if dAlpha S (G.gridVel j) ≤ G.gridPos i then
         if G.gridPos i ≤ dBeta S tY (G.gridVel j) t then min (pass1 i j) (pass2 i j) else pass1 i j
-      else pass2 i j := by rw [yellowTwoPassSL]
+      else pass2 i j := by
+  have _ := G; rw [yellowTwoPassSL]
 
 theorem yellowTwoPassSL_eq_min_of_overlap {S : TrafficSignal} (G : SLGrid S) (tY t : ℝ)
     (pass1 pass2 : ℕ → ℕ → ℝ) {i j : ℕ} (hα : dAlpha S (G.gridVel j) ≤ G.gridPos i)
     (hβ : G.gridPos i ≤ dBeta S tY (G.gridVel j) t) :
     yellowTwoPassSL G tY t pass1 pass2 i j = min (pass1 i j) (pass2 i j) := by
-  rw [yellowTwoPassSL_def, ite_eq_left_iff.mpr fun h ↦ absurd hα h,
+  rw [yellowTwoPassSL_def G, ite_eq_left_iff.mpr fun h ↦ absurd hα h,
     ite_eq_left_iff.mpr fun h ↦ absurd hβ h]
 theorem yellowTwoPassSL_eq_pass1_of_gt_dBeta {S : TrafficSignal} (G : SLGrid S) (tY t : ℝ)
     (pass1 pass2 : ℕ → ℕ → ℝ) {i j : ℕ} (hα : dAlpha S (G.gridVel j) ≤ G.gridPos i)
     (hβ : dBeta S tY (G.gridVel j) t < G.gridPos i) :
     yellowTwoPassSL G tY t pass1 pass2 i j = pass1 i j := by
-  rw [yellowTwoPassSL_def, ite_eq_left_iff.mpr fun h ↦ absurd hα h,
+  rw [yellowTwoPassSL_def G, ite_eq_left_iff.mpr fun h ↦ absurd hα h,
     ite_eq_right_iff.mpr fun h ↦ absurd h (not_le.mpr hβ)]
 theorem yellowTwoPassSL_eq_pass2_of_lt_dAlpha {S : TrafficSignal} (G : SLGrid S) (tY t : ℝ)
     (pass1 pass2 : ℕ → ℕ → ℝ) {i j : ℕ} (hα : G.gridPos i < dAlpha S (G.gridVel j)) :
     yellowTwoPassSL G tY t pass1 pass2 i j = pass2 i j := by
-  rw [yellowTwoPassSL_def, ite_eq_right_iff.mpr fun h ↦ absurd h (not_le.mpr hα)]
+  rw [yellowTwoPassSL_def G, ite_eq_right_iff.mpr fun h ↦ absurd h (not_le.mpr hα)]
 
 theorem yellowTwoPassSL_mono {S : TrafficSignal} (G : SLGrid S) (tY t : ℝ)
     {p₁ q₁ p₂ q₂ : ℕ → ℕ → ℝ} {i j : ℕ} (h1 : p₁ i j ≤ q₁ i j) (h2 : p₂ i j ≤ q₂ i j) :
     yellowTwoPassSL G tY t p₁ p₂ i j ≤ yellowTwoPassSL G tY t q₁ q₂ i j := by
-  rw [yellowTwoPassSL_def, yellowTwoPassSL_def]; split_ifs
+  rw [yellowTwoPassSL_def G, yellowTwoPassSL_def G]; split_ifs
   · exact min_le_min h1 h2
   · exact h1
   · exact h2
@@ -480,13 +483,13 @@ def stage3TerminalGrid {S : TrafficSignal} (G : SLGrid S) {n : ℕ} (steps : Fin
 lemma stage3TerminalGrid_def {S : TrafficSignal} (G : SLGrid S) {n : ℕ} (steps : Fin n → ℕ)
     (pmf : PMF (Fin n)) (deltaGrid : ℕ → ℕ → ℝ) (m : Fin n) :
     stage3TerminalGrid G steps pmf deltaGrid m = stage3SLSweep G steps pmf deltaGrid m 0 := by
-  rw [stage3TerminalGrid]
+  have _ := G; rw [stage3TerminalGrid]
 
 theorem stage3SLSweep_succ {S : TrafficSignal} (G : SLGrid S) {n : ℕ} (steps : Fin n → ℕ)
     (pmf : PMF (Fin n)) (deltaGrid : ℕ → ℕ → ℝ) (m : Fin n) (k : ℕ) :
     stage3SLSweep G steps pmf deltaGrid m (k + 1) =
       stage2SLStep G (stage3SLSweep G steps pmf deltaGrid m k) := by
-  rw [stage3SLSweep, stage3SLSweep]
+  have _ := G; rw [stage3SLSweep, stage3SLSweep]
   cases rem : n - 1 - m.val with
   | zero => simp [stage3SweepAux, Function.iterate_succ_apply']
   | succ r => simp only [stage3SweepAux]; split_ifs <;> simp [Function.iterate_succ_apply']
@@ -645,7 +648,7 @@ theorem trilinearCellInterp_mem_controlSet (S : TrafficSignal) {d₀ d₁ v₀ v
     (h011 : c₀₁₁ ∈ controlSet S) (h111 : c₁₁₁ ∈ controlSet S) :
     trilinearCellInterp d₀ d₁ v₀ v₁ t₀ t₁
       c₀₀₀ c₁₀₀ c₀₁₀ c₁₁₀ c₀₀₁ c₁₀₁ c₀₁₁ c₁₁₁ d v t ∈ controlSet S := by
-  rw [mem_controlSet_iff] at h000 h100 h010 h110 h001 h101 h011 h111 ⊢
+  rw [mem_controlSet_iff (S := S)] at h000 h100 h010 h110 h001 h101 h011 h111 ⊢
   exact trilinearCellInterp_mem_Icc hd01 hv01 ht01 hd hv ht
     h000 h100 h010 h110 h001 h101 h011 h111
 
@@ -659,7 +662,7 @@ lemma gridTrilinearInterp_def {S : TrafficSignal} (G : SLGrid S) (t₀ : ℝ) (A
     (x : StateVec) (t : ℝ) :
     gridTrilinearInterp G t₀ A x t = linearGridInterp G.dt
       (fun k ↦ gridSpatialInterp G (fun i j ↦ A i j (Int.toNat (min k (G.Nt : ℤ)))) x)
-      (t - t₀) := by rw [gridTrilinearInterp]
+      (t - t₀) := by have _ := G; rw [gridTrilinearInterp]
 @[simp, grind =] lemma gridTrilinearInterp_apply {S : TrafficSignal} (G : SLGrid S) (t₀ : ℝ)
     (A : ℕ → ℕ → ℕ → ℝ) (x : StateVec) (t : ℝ) :
     gridTrilinearInterp G t₀ A x t = linearGridInterp G.dt
@@ -731,7 +734,7 @@ lemma detTracedFeedback_def {S : TrafficSignal} (G : SLGrid S) (tY : ℝ)
     (A_YR : ℕ → ℕ → ℕ → ℝ) (A_G : ℕ → ℕ → ℝ) (y : ℝ → StateVec) (s : ℝ) :
     detTracedFeedback G tY A_YR A_G y s =
       if s < tG S tY then gridTrilinearInterp G tY A_YR (y s) s
-      else gridSpatialInterp G A_G (y s) := by rw [detTracedFeedback]
+      else gridSpatialInterp G A_G (y s) := by have _ := G; rw [detTracedFeedback]
 
 /-- Every stored grid policy with nodal controls in `controlSet S` induces a measurable,
 `controlSet S`-valued deterministic traced feedback control along any continuous trajectory `y`. -/

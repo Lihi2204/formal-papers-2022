@@ -21,7 +21,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 # Commutativity Equations and WDVV Equations
 
 This module formalizes Section 6 of Maali Alkadhem and Misha Feigin,
-*Commutativity equations and their trigonometric solutions* (`arXiv:2210.03111v2`), proving under
+*Commutativity equations and their trigonometric solutions* (`arXiv:2210.03111v1`), proving under
 standard Lean axioms that under the full-rank condition on the $(N - 1) \times N$ third-derivative
 submatrix $P$, the signed-minor linear combination $B = \sum_k A^k F_k$ is proportional to the
 identity matrix, is non-degenerate whenever a non-degenerate linear combination of the $F_k$

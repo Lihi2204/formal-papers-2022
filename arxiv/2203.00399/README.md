@@ -1,13 +1,15 @@
-# Nonlinear Kernel Support Vector Machine with 0-1 Soft Margin Loss (`arXiv:2203.00399v1`)
+# Nonlinear Kernel Support Vector Machine with 0-1 Soft Margin Loss (`arXiv:2203.00399v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, lemmas, propositions, algorithms, and
 theorems of **Ju Liu, Ling-Wei Huang, Yuan-Hai Shao, Wei-Jie Chen, and Chun-Na Li**,
-*"Nonlinear Kernel Support Vector Machine with 0-1 Soft Margin Loss"* (`arXiv:2203.00399v1`).
+*"Nonlinear Kernel Support Vector Machine with 0-1 Soft Margin Loss"* (`arXiv:2203.00399v2`).
 
 ## Formalization Notes
 
 The notes below record mathematical statement and proof-step discrepancies encountered while formalizing
-`L01-KSVM.tex` (`arXiv:2203.00399v1`), together with the repaired
+`L01-KSVM.tex` (`arXiv:2203.00399v2`), together with the repaired
 statements and compiling counterexample theorems in `Papers/arxiv_2203_00399/`.
 
 1. **Section 2.1, Theorem 1(i) (`L01-KSVM.tex:272`) —
@@ -112,7 +114,7 @@ statements and compiling counterexample theorems in `Papers/arxiv_2203_00399/`.
 - **Title**: *Nonlinear Kernel Support Vector Machine with 0-1 Soft Margin Loss*
 - **Author(s)**: Ju Liu, Ling-Wei Huang, Yuan-Hai Shao, Wei-Jie Chen, Chun-Na Li
 - **Copyright**: Copyright © 2022 Ju Liu, Ling-Wei Huang, Yuan-Hai Shao, Wei-Jie Chen, Chun-Na Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.00399 (`arXiv:2203.00399v1`); arXiv cs.LG (2022)
+- **Source**: https://arxiv.org/abs/2203.00399 (`arXiv:2203.00399v2`); arXiv cs.LG (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -120,7 +122,7 @@ statements and compiling counterexample theorems in `Papers/arxiv_2203_00399/`.
 ## Scope
 
 All mathematical definitions, intermediate lemmas, propositions, and theorems in Sections 2–3 and
-Appendix A of `arXiv:2203.00399v1`, together with the P-stationarity stopping criterion in
+Appendix A of `arXiv:2203.00399v2`, together with the P-stationarity stopping criterion in
 Section 4, are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`),
 with no external megatheorems or conditional conjecture hypotheses. Informal big-$\mathcal{O}$
 floating-point operation counts in Section 3.3.3 (`L01-KSVM.tex:554-564`) and empirical 10-fold

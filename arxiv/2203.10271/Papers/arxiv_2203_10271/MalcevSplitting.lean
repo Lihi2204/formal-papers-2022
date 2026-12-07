@@ -43,7 +43,7 @@ import TauCeti.LinearAlgebra.End.Prod
 This module establishes the structural properties of split Lie algebras, the characterization of
 split Lie algebras via Malcev-type splittings, and the existence of Malcev and Malcev-type
 splittings over algebraically closed fields of characteristic zero, following V. V. Gorbatsevich,
-*On maximal extensions of nilpotent Lie algebras* (`arXiv:2203.10271v1`).
+*On maximal extensions of nilpotent Lie algebras* (`arXiv:2203.10271`).
 
 ## Main results
 
@@ -69,10 +69,10 @@ splittings over algebraically closed fields of characteristic zero, following V.
 
 ## Source correspondence
 
-* Split Lie algebra properties: Gorbatsevich (`arXiv:2203.10271v1`), Definition 1 and following
+* Split Lie algebra properties: Gorbatsevich (`arXiv:2203.10271`), Definition 1 and following
   remarks.
 * Malcev splitting and Malcev-type splitting properties and existence: Gorbatsevich
-  (`arXiv:2203.10271v1`), Definition 2, subsequent construction, and Section 3 comparison of
+  (`arXiv:2203.10271`), Definition 2, subsequent construction, and Section 3 comparison of
   `R₁` and `R₂`.
 
 ## Formalization Notes
@@ -590,17 +590,68 @@ end SplitProperties
 
 section MalcevTypeProperties
 
-/-- The identity homomorphism `L →ₗ⁅K⁆ L` on a split Lie algebra `L` is a Malcev splitting. -/
-theorem isMalcevSplitting_id_of_isSplit {K L : Type*} [Field K]
-    [LieRing L] [LieAlgebra K L] (hL : IsSplitLieAlgebra K L) :
-    IsMalcevSplitting K L L (LieHom.id) := by
+/-- The identity homomorphism `L →ₗ⁅K⁆ L` is a Malcev splitting (under the literal coupled
+Definition 2 of `IsMalcevSplitting`) if and only if `L` is finite-dimensional and splits with
+trivial torus `T = ⊥`, i.e. `S ⊔ nilradical K L = ⊤` for a semisimple subalgebra `S`. -/
+theorem isMalcevSplitting_id_iff {K L : Type*} [Field K]
+    [LieRing L] [LieAlgebra K L] :
+    IsMalcevSplitting K L L (LieHom.id) ↔
+      FiniteDimensional K L ∧
+        ∃ S : LieSubalgebra K L, LieAlgebra.IsSemisimple K S ∧
+          S.toSubmodule ⊔ (TauCeti.LieAlgebra.nilradical K L).toSubmodule = ⊤ := by
   have hrange : (LieHom.id : L →ₗ⁅K⁆ L).range = ⊤ := eq_top_iff.mpr fun x _ ↦ ⟨x, rfl⟩
-  refine ⟨Function.injective_id, hL, ⟨⊤, hrange.symm⟩, ?_, (⊥ : LieSubalgebra K L),
-    (isToricSubalgebra_bot K L).1, ?_, ?_⟩
-  · rw [hrange, LieSubalgebra.top_toSubmodule, top_sup_eq]
-  · intro t ht; rw [LieSubalgebra.mem_bot] at ht; subst ht; simp
-  · rw [hrange, LieSubalgebra.top_toSubmodule, LieSubalgebra.bot_toSubmodule]
-    exact isCompl_top_bot
+  constructor
+  · rintro ⟨_, hfin, _, _, S, T, hS, _, hsup, _, _, hcompl⟩
+    rw [hrange, LieSubalgebra.top_toSubmodule] at hcompl
+    have hTbot : T.toSubmodule = ⊥ :=
+      le_bot_iff.mp fun x hx ↦ hcompl.disjoint.le_bot ⟨Submodule.mem_top, hx⟩
+    refine ⟨hfin, S, hS, ?_⟩
+    rwa [hTbot, sup_bot_eq] at hsup
+  · rintro ⟨hfin, S, hS, hsup⟩
+    refine ⟨Function.injective_id, hfin, ⟨⊤, hrange.symm⟩, ?_, S, (⊥ : LieSubalgebra K L),
+      hS, (isToricSubalgebra_bot K L).1, ?_, ?_, ?_, ?_⟩
+    · rw [hrange, LieSubalgebra.top_toSubmodule, top_sup_eq]
+    · rwa [LieSubalgebra.bot_toSubmodule, sup_bot_eq]
+    · intro t ht _ _; rw [LieSubalgebra.mem_bot] at ht; subst ht; exact zero_lie _
+    · intro t ht; rw [LieSubalgebra.mem_bot] at ht; subst ht; simp
+    · rw [hrange, LieSubalgebra.top_toSubmodule, LieSubalgebra.bot_toSubmodule]
+      exact isCompl_top_bot
+
+/-- The identity homomorphism `L →ₗ⁅K⁆ L` on a split Lie algebra `L` with trivial torus
+(`S ⊔ nilradical K L = ⊤`) is a Malcev splitting. -/
+theorem isMalcevSplitting_id_of_isSplit {K L : Type*} [Field K]
+    [LieRing L] [LieAlgebra K L] (hL : IsSplitLieAlgebra K L)
+    (hT0 : ∃ S : LieSubalgebra K L, LieAlgebra.IsSemisimple K S ∧
+      S.toSubmodule ⊔ (TauCeti.LieAlgebra.nilradical K L).toSubmodule = ⊤) :
+    IsMalcevSplitting K L L (LieHom.id) :=
+  isMalcevSplitting_id_iff.mpr ⟨hL.1, hT0⟩
+
+/-- A solvable Lie algebra with proper nilradical does not have `LieHom.id` as a literal
+Definition-2 Malcev splitting (though if split it coincides with its own Malcev-type splitting
+via `isMalcevTypeSplitting_id_of_isSplit`). -/
+theorem not_isMalcevSplitting_id_of_isSolvable_of_nilradical_ne_top {K L : Type*} [Field K]
+    [LieRing L] [LieAlgebra K L] [LieAlgebra.IsSolvable L]
+    (hNe : TauCeti.LieAlgebra.nilradical K L ≠ ⊤) :
+    ¬ IsMalcevSplitting K L L (LieHom.id) := by
+  intro hM
+  obtain ⟨_, S, hS, hsup⟩ := isMalcevSplitting_id_iff.mp hM
+  have hSbot : S = ⊥ := by
+    have hS_sol : LieAlgebra.IsSolvable S :=
+      (show Function.Injective S.incl from Subtype.val_injective).lieAlgebra_isSolvable
+    have htop_sol : LieAlgebra.IsSolvable (⊤ : LieIdeal K S) :=
+      (LieAlgebra.solvable_iff_equiv_solvable (LieIdeal.topEquiv (R := K) (L := S))).mpr hS_sol
+    have hrad_top : LieAlgebra.radical K S = ⊤ :=
+      eq_top_iff.mpr fun s _ ↦
+        (le_sSup htop_sol : (⊤ : LieIdeal K S) ≤ LieAlgebra.radical K S) (LieSubmodule.mem_top s)
+    have hrad_bot : LieAlgebra.radical K S = ⊥ := by
+      have _ : LieAlgebra.IsSemisimple K S := hS
+      exact LieAlgebra.HasTrivialRadical.radical_eq_bot
+    rw [eq_bot_iff]; intro s hs
+    have hs_mem : (⟨s, hs⟩ : S) ∈ (⊥ : LieIdeal K S) := by rw [← hrad_bot, hrad_top]; trivial
+    exact congrArg Subtype.val ((LieSubmodule.mem_bot _).mp hs_mem)
+  rw [hSbot, LieSubalgebra.bot_toSubmodule, bot_sup_eq] at hsup
+  exact hNe (LieSubmodule.toSubmodule_injective
+    (hsup.trans LieSubmodule.top_toSubmodule.symm))
 
 /-- The identity homomorphism `L →ₗ⁅K⁆ L` on a split Lie algebra `L` is a Malcev-type
 splitting. -/
@@ -645,8 +696,9 @@ theorem isMalcevTypeSplitting_of_isMalcevSplitting_of_finrank_eq_succ {K L M : T
     (hα : IsMalcevSplitting K L M α)
     (hdim : Module.finrank K M = Module.finrank K L + 1) :
     IsMalcevTypeSplitting K L M α := by
-  let _ : FiniteDimensional K M := hα.2.1.1
-  refine ⟨hα.1, hα.2.1, hα.2.2.1, hα.2.2.2.1, fun M' hle hM' ↦ ?_⟩
+  let _ : FiniteDimensional K M := hα.2.1
+  refine ⟨hα.1, isSplitLieAlgebra_of_isMalcevSplitting hα, hα.2.2.1, hα.2.2.2.1,
+    fun M' hle hM' ↦ ?_⟩
   let _ : FiniteDimensional K M' := hM'.1
   have hrange_eq : Module.finrank K α.range = Module.finrank K L :=
     (LieEquiv.ofInjective α hα.1).toLinearEquiv.finrank_eq.symm
@@ -667,7 +719,10 @@ end MalcevTypeProperties
 
 section Existence
 
-private theorem exists_nilpotent_centralizer_compl {K L : Type*} [Field K] [CharZero K]
+/-- Over an algebraically closed field of characteristic zero, every finite-dimensional Lie
+algebra admits a decomposition `S + H + nilradical K L` with `S` semisimple, `H` a nilpotent
+subalgebra of `radical K L` centralizing `S`. -/
+theorem exists_nilpotent_centralizer_compl {K L : Type*} [Field K] [CharZero K]
     [IsAlgClosed K] [LieRing L] [LieAlgebra K L] [FiniteDimensional K L] :
     ∃ (S H : LieSubalgebra K L),
       LieAlgebra.IsSemisimple K S ∧
@@ -813,7 +868,9 @@ private theorem isSemisimple_conj {K V W : Type*} [Field K] [AddCommGroup V] [Mo
   refine Module.End.isSemisimple_of_squarefree_aeval_eq_zero hf.minpoly_squarefree ?_
   rw [haeval, minpoly.aeval, map_zero]
 
-private theorem exists_semisimpleAdMap {K L : Type*} [Field K] [CharZero K]
+/-- Over an algebraically closed field of characteristic zero, any nilpotent subalgebra `H` of `L`
+admits a commuting family of semisimple derivations matching the semisimple parts of `ad H`. -/
+theorem exists_semisimpleAdMap {K L : Type*} [Field K] [CharZero K]
     [IsAlgClosed K] [LieRing L] [LieAlgebra K L] [FiniteDimensional K L]
     (H : LieSubalgebra K L) [LieRing.IsNilpotent H] :
     ∃ δ : H →ₗ⁅K⁆ LieDerivation K L L,
@@ -1229,52 +1286,54 @@ theorem exists_isMalcevSplitting (K : Type u) (L : Type v)
       rw [← TauCeti.LieAlgebra.nilradical_map_equiv K L eI]; exact LieIdeal.mem_map hu
     exact LieIdeal.le_nilradical K M₀ J_N hJ_N_nil
       (Submodule.mem_map_of_mem huI : (eI u : M₀) ∈ J_N)
-  have hM₀_split : IsSplitLieAlgebra K M₀ := by
-    let SM₀ : LieSubalgebra K M₀ := S.map α₀
-    have hSM₀_ss : LieAlgebra.IsSemisimple K SM₀ :=
-      isSemisimple_of_lieEquiv_aux (lieSubalgebraMapEquiv α₀ hα₀_inj S)
-    refine ⟨inferInstance, SM₀, TM₀, hSM₀_ss, hTM₀_ab, ?_, ?_, hTM₀_ad⟩
-    · refine le_antisymm le_top fun z _ ↦ ?_
-      obtain ⟨y, hy, uM, huM, rfl⟩ := Submodule.mem_sup.mp
-        (hsup_M₀ ▸ Submodule.mem_top : z ∈
-          α₀.range.toSubmodule ⊔ (TauCeti.LieAlgebra.nilradical K M₀).toSubmodule)
-      obtain ⟨x, rfl⟩ := hy
-      obtain ⟨sh, hsh, uL, huL, rfl⟩ := Submodule.mem_sup.mp
-        (hsupL ▸ Submodule.mem_top : x ∈ S.toSubmodule ⊔ H.toSubmodule ⊔
-          (TauCeti.LieAlgebra.nilradical K L).toSubmodule)
-      obtain ⟨s, hs, h, hh, rfl⟩ := Submodule.mem_sup.mp hsh
-      let hH : H := ⟨h, hh⟩
-      have hh_decomp : α₀ h =
-          LieAlgebra.SemiDirectSum.inr ψ ⟨δ hH, ⟨hH, rfl⟩⟩ -
-            (⟨-(h : L), ⟨δ hH, ⟨hH, rfl⟩⟩⟩ : M₀) := by
-        ext : 1
-        · change h = 0 - -(h : L); simp
-        · change (0 : T₀) = ⟨δ hH, ⟨hH, rfl⟩⟩ - ⟨δ hH, ⟨hH, rfl⟩⟩; simp
-      have heq : (α₀ (s + h + uL) : M₀) + uM =
-          α₀ s + LieAlgebra.SemiDirectSum.inr ψ ⟨δ hH, ⟨hH, rfl⟩⟩ +
-            (-(⟨-(h : L), ⟨δ hH, ⟨hH, rfl⟩⟩⟩ : M₀) + α₀ uL + uM) := by
-        rw [map_add, map_add, hh_decomp]; abel
-      change (α₀ (s + h + uL) : M₀) + uM ∈ _
-      rw [heq]
-      exact Submodule.add_mem _
-        (Submodule.add_mem _
-          (Submodule.mem_sup_left (Submodule.mem_sup_left
-            (show α₀ s ∈ SM₀.toSubmodule from ⟨s, hs, rfl⟩)))
-          (Submodule.mem_sup_left (Submodule.mem_sup_right ⟨⟨δ hH, ⟨hH, rfl⟩⟩, rfl⟩)))
-        (Submodule.mem_sup_right ((TauCeti.LieAlgebra.nilradical K M₀).add_mem
-          ((TauCeti.LieAlgebra.nilradical K M₀).add_mem
-            ((TauCeti.LieAlgebra.nilradical K M₀).neg_mem (hw_nilrad hH))
-            (hinl_nil_M₀ uL huL))
-          huM))
-    · rintro _ ⟨D, rfl⟩ _ ⟨s, hs, rfl⟩
-      obtain ⟨h, hh⟩ := D.2
+  let SM₀ : LieSubalgebra K M₀ := S.map α₀
+  have hSM₀_ss : LieAlgebra.IsSemisimple K SM₀ :=
+    isSemisimple_of_lieEquiv_aux (lieSubalgebraMapEquiv α₀ hα₀_inj S)
+  have hsup_SM₀_TM₀ : SM₀.toSubmodule ⊔ TM₀.toSubmodule ⊔
+      (TauCeti.LieAlgebra.nilradical K M₀).toSubmodule = ⊤ := by
+    refine le_antisymm le_top fun z _ ↦ ?_
+    obtain ⟨y, hy, uM, huM, rfl⟩ := Submodule.mem_sup.mp
+      (hsup_M₀ ▸ Submodule.mem_top : z ∈
+        α₀.range.toSubmodule ⊔ (TauCeti.LieAlgebra.nilradical K M₀).toSubmodule)
+    obtain ⟨x, rfl⟩ := hy
+    obtain ⟨sh, hsh, uL, huL, rfl⟩ := Submodule.mem_sup.mp
+      (hsupL ▸ Submodule.mem_top : x ∈ S.toSubmodule ⊔ H.toSubmodule ⊔
+        (TauCeti.LieAlgebra.nilradical K L).toSubmodule)
+    obtain ⟨s, hs, h, hh, rfl⟩ := Submodule.mem_sup.mp hsh
+    let hH : H := ⟨h, hh⟩
+    have hh_decomp : α₀ h =
+        LieAlgebra.SemiDirectSum.inr ψ ⟨δ hH, ⟨hH, rfl⟩⟩ -
+          (⟨-(h : L), ⟨δ hH, ⟨hH, rfl⟩⟩⟩ : M₀) := by
       ext : 1
-      · change ⁅(0 : L), s⁆ + ψ D s - ψ 0 0 = 0
-        simp only [zero_lie, zero_add, map_zero, sub_zero]
-        change D.1 s = 0; rw [← hh]; exact hδ_vanish_S h s hs
-      · change ⁅D, (0 : T₀)⁆ = 0; rw [lie_zero]
+      · change h = 0 - -(h : L); simp
+      · change (0 : T₀) = ⟨δ hH, ⟨hH, rfl⟩⟩ - ⟨δ hH, ⟨hH, rfl⟩⟩; simp
+    have heq : (α₀ (s + h + uL) : M₀) + uM =
+        α₀ s + LieAlgebra.SemiDirectSum.inr ψ ⟨δ hH, ⟨hH, rfl⟩⟩ +
+          (-(⟨-(h : L), ⟨δ hH, ⟨hH, rfl⟩⟩⟩ : M₀) + α₀ uL + uM) := by
+      rw [map_add, map_add, hh_decomp]; abel
+    change (α₀ (s + h + uL) : M₀) + uM ∈ _
+    rw [heq]
+    exact Submodule.add_mem _
+      (Submodule.add_mem _
+        (Submodule.mem_sup_left (Submodule.mem_sup_left
+          (show α₀ s ∈ SM₀.toSubmodule from ⟨s, hs, rfl⟩)))
+        (Submodule.mem_sup_left (Submodule.mem_sup_right ⟨⟨δ hH, ⟨hH, rfl⟩⟩, rfl⟩)))
+      (Submodule.mem_sup_right ((TauCeti.LieAlgebra.nilradical K M₀).add_mem
+        ((TauCeti.LieAlgebra.nilradical K M₀).add_mem
+          ((TauCeti.LieAlgebra.nilradical K M₀).neg_mem (hw_nilrad hH))
+          (hinl_nil_M₀ uL huL))
+        huM))
+  have hcomm_TM₀_SM₀ : ∀ t ∈ TM₀, ∀ s ∈ SM₀, ⁅t, s⁆ = 0 := by
+    rintro _ ⟨D, rfl⟩ _ ⟨s, hs, rfl⟩
+    obtain ⟨h, hh⟩ := D.2
+    ext : 1
+    · change ⁅(0 : L), s⁆ + ψ D s - ψ 0 0 = 0
+      simp only [zero_lie, zero_add, map_zero, sub_zero]
+      change D.1 s = 0; rw [← hh]; exact hδ_vanish_S h s hs
+    · change ⁅D, (0 : T₀)⁆ = 0; rw [lie_zero]
   have hMalcev₀ : IsMalcevSplitting K L M₀ α₀ :=
-    ⟨hα₀_inj, hM₀_split, ⟨I₀, hI₀_range⟩, hsup_M₀, TM₀, hTM₀_ab, hTM₀_ad,
+    ⟨hα₀_inj, inferInstance, ⟨I₀, hI₀_range⟩, hsup_M₀, SM₀, TM₀, hSM₀_ss, hTM₀_ab,
+      hsup_SM₀_TM₀, hcomm_TM₀_SM₀, hTM₀_ad,
       hI₀_range ▸ LieAlgebra.SemiDirectSum.isCompl_ker_projr_range_inr (ψ := ψ)⟩
   let _ := uliftLieRing.{u} (M := M₀)
   let _ := uliftLieAlgebra.{u} (K := K) (M := M₀)
@@ -1353,9 +1412,9 @@ theorem exists_isMalcevTypeSplitting (K : Type u) (L : Type v)
     ∃ (M : Type max u v) (_ : LieRing M) (_ : LieAlgebra K M)
       (α : L →ₗ⁅K⁆ M), IsMalcevTypeSplitting K L M α := by
   obtain ⟨M, _, _, α, hM⟩ := exists_isMalcevSplitting K L
-  let _ : FiniteDimensional K M := hM.2.1.1
+  let _ : FiniteDimensional K M := hM.2.1
   exact exists_isMalcevTypeSplitting_aux K L (Module.finrank K M) M α
-    hM.1 hM.2.1 hM.2.2.1 hM.2.2.2.1 le_rfl
+    hM.1 (isSplitLieAlgebra_of_isMalcevSplitting hM) hM.2.2.1 hM.2.2.2.1 le_rfl
 
 end Existence
 

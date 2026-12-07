@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hugo Melchers, Daan Crommelin, Barry Koren,
    Vlado Menkovski, Benjamin Sanderse, "Comparison of neural closure models for discretised
-   PDEs", arXiv:2210.14675 (v1), https://arxiv.org/abs/2210.14675, DOI:
+   PDEs", arXiv:2210.14675 (v2), https://arxiv.org/abs/2210.14675, DOI:
    https://doi.org/10.1016/j.camwa.2023.04.030. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ discrete Fourier transform (`ZMod.dft`) and establishes non-degenerate intended-
 hypothesis witnesses for the continuous- and discrete-time error bounds and valid prediction time
 (VPT) criteria on $\mathbb{R}^{64}$ and $\mathbb{R}^{128}$ from Sections 4.2.3 and B.2 of Melchers,
 Crommelin, Koren, Menkovski, and Sanderse, *Comparison of neural closure models for discretised
-PDEs* (`arXiv:2210.14675v1`), under standard Lean axioms:
+PDEs* (`arXiv:2210.14675v2`), under standard Lean axioms:
 
 1. **Spectral wavenumber diagonal and linear symbol**: the diagonal matrix entries $\lambda_k$
    (with Nyquist mode $\lambda_{N_x/2} = 0$ and odd symmetry $\lambda_{N_x - k} = -\lambda_k$) and

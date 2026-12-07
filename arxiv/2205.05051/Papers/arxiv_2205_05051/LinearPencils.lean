@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vadym Koval, Patryk Pagacz, "Matrix pencils
-   with the numerical range equal to the whole complex plane", arXiv:2205.05051 (v1),
+   with the numerical range equal to the whole complex plane", arXiv:2205.05051 (v3),
    https://arxiv.org/abs/2205.05051, DOI: https://doi.org/10.1016/j.laa.2022.10.021. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 
 This module formalizes Section 2 (together with the corresponding linear-pencil results announced in
 the Abstract and Section 1) of Koval and Pagacz, *Matrix pencils with the numerical range equal to
-the whole complex plane* (`arXiv:2205.05051v1`): a $2 \times 2$ non-isotropic pencil with
+the whole complex plane* (`arXiv:2205.05051v3`): a $2 \times 2$ non-isotropic pencil with
 $W(A\lambda + B) = \mathbb{C}$, the characterization
 $W(A\lambda + B) = \mathbb{C} \iff 0 \in \mathrm{conv}\, W(A, B)$ for all finite dimensions, and
 one-Hermitian ($3 \le N$) and two-Hermitian (arbitrary $N$) corollaries including
@@ -56,7 +56,7 @@ All public declarations below live in `Papers.arxiv_2205_05051`:
 
 ## Source correspondence
 
-- `numericalRange.tex` (`arXiv:2205.05051v1`):
+- `numericalRange.tex` (`arXiv:2205.05051v3`):
   - `\label{ex2x2}` (Section 2, lines 127--143): `ex2x2MatrixA`, `ex2x2MatrixA_def`,
     `ex2x2MatrixB`, `ex2x2MatrixB_def`, `isHermitian_ex2x2MatrixB`,
     `not_hasCommonIsotropicVec_ex2x2`, `pencilNumericalRange_ex2x2_eq_univ`,

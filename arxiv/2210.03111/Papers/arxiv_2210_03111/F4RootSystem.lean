@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.StdBasis
 This module formalizes the exceptional root system $F_4$, its positive half $F_4^+$, its Euclidean
 trigonometric $\vee$-system structure, and the sharp commutativity characterization ($r = -2q$ or
 $r = -4q$, `main.tex:1283-1290, 1394, 2401-2403`) of Maali Alkadhem and Misha Feigin,
-*Commutativity equations and their trigonometric solutions* (`arXiv:2210.03111v2`), under standard
+*Commutativity equations and their trigonometric solutions* (`arXiv:2210.03111v1`), under standard
 Lean axioms:
 
 1. Half-integer lattice parameterization (`IntQuad`, `f4TupleVec`, `f4PosConfig`, `f4Config`,

@@ -20,12 +20,12 @@ Formalizes all remaining results from Section 3 of Mostafa Hassanlou, Ebrahim Ab
 Arpatapeh, and Sepideh Nasresfahani, *"Product-type operators between minimal Möbius invariant
 spaces and Zygmund type spaces"* (`arXiv:2210.04336v1`, `main.tex:318-445`):
 
-* **Theorem 3.1** (`\label{th15}`, `main.tex:320-325`): Essential norm equivalence
+* **Theorem 3.1** (`main.tex:320-325`): Essential norm equivalence
   $\|T^m_{u,v,\varphi}\|_e \approx \max_{1 \le i \le 6} E_i \approx \max_{k \in \mathfrak{Q}} F_k$
   for $m > 2$ (`theorem_3_1`).
-* **Theorem 3.2** (`\label{th112}`, `main.tex:413-420`): Essential norm equivalence for $m = 2$
+* **Theorem 3.2** (`main.tex:413-420`): Essential norm equivalence for $m = 2$
   (`theorem_3_2`).
-* **Theorem 3.3** (`\label{th112z}`, `main.tex:421-428`):
+* **Theorem 3.3** (`main.tex:421-428`):
   - **Source Discrepancy & Counterexample** (`theorem_3_3_unweighted_counterexample`,
     `theorem_3_3_unweighted_not_equiv`): The first $\limsup$ in `main.tex:425` omits the factor
     $(1 - |z|^2)^\alpha$; for $\alpha = 4$, $u(z) = z^2$, $v(z) = -\frac{2}{3}z^3$,
@@ -33,7 +33,7 @@ spaces and Zygmund type spaces"* (`arXiv:2210.04336v1`, `main.tex:318-445`):
     ($\|T_{u,v,\varphi}\|_e = 0$) whereas the unweighted right-hand side equals $2 > 0$.
   - **Sharp Repair** (`theorem_3_3`): Restoring the weight $(1 - |z|^2)^\alpha$ on the first
     $\limsup$ (matching Theorem 2.7 and Theorem 3.2) yields the full essential norm equivalence.
-* **Corollary 3.4** (`\label{th16}`, `main.tex:430-442`): Compactness characterizations for $m > 2$
+* **Corollary 3.4** (`main.tex:430-442`): Compactness characterizations for $m > 2$
   (`corollary_3_4`), $m = 2$ (`corollary_3_4_m2`), and $m = 1$ (`corollary_3_4_m1`).
 * **Remark 3.5** (`main.tex:443-445`): Specializations to weighted composition operators
   $u C_\varphi$ ($v = 0$) and generalized weighted composition operators
@@ -179,7 +179,7 @@ private lemma essentialNorm_equiv_engine (m N : ℕ) (S : Finset ℕ) (hSne : S.
 
 /-! ## Theorem 3.1: Essential Norm of $T^m_{u,v,\varphi}$ for $m > 2$ -/
 
-/-- **Theorem 3.1** (`\label{th15}`, `main.tex:320-325`):
+/-- **Theorem 3.1** (`main.tex:320-325`):
 For every integer $m > 2$, there exist positive constants $C_1, C_2, C_3, C_4 > 0$ (depending only
 on $m$) such that for all $\alpha \in \mathbb{R}$ (in particular $\alpha > 0$), all
 $u, v, \varphi \in H(\mathbb{D})$ with $\varphi : \mathbb{D} \to \mathbb{D}$, and every bounded
@@ -232,7 +232,7 @@ private lemma term_nonneg (α : ℝ) {φ : ℂ → ℂ}
     nlinarith [mem_ball_zero_iff.mp (hφ_maps hz), norm_nonneg (φ z)]
   exact div_nonneg (mul_nonneg (Real.rpow_nonneg h1z α) (norm_nonneg _)) (pow_nonneg h1φ k)
 
-/-- **Theorem 3.2** (`\label{th112}`, `main.tex:413-420`):
+/-- **Theorem 3.2** (`main.tex:413-420`):
 There exist universal positive constants $C_1, C_2, C_3, C_4 > 0$ such that for all
 $\alpha \in \mathbb{R}$ (in particular $\alpha > 0$), all $u, v, \varphi \in H(\mathbb{D})$ with
 $\varphi : \mathbb{D} \to \mathbb{D}$, and every bounded operator
@@ -362,7 +362,7 @@ private lemma iteratedDeriv2_m1_on_minimalMoebius {u v φ : ℂ → ℂ}
       ∑ k ∈ Finset.range 4, coeffM1 u v φ k z * iteratedDeriv k f (φ z) :=
   iteratedDeriv_two_genStevicSharmaFun_one_eq_sum hu hv hφ hφ_maps f.differentiableOn hz
 
-/-- **Theorem 3.3 (Sharp Repair)** (`\label{th112z}`, `main.tex:421-428`):
+/-- **Theorem 3.3 (Sharp Repair)** (`main.tex:421-428`):
 Restoring the missing weight $(1 - |z|^2)^\alpha$ on the first $\limsup$ in `main.tex:425`
 (matching Theorem 2.7 at `main.tex:310` and Theorem 3.2 at `main.tex:417`), there exist universal
 positive constants $C_1, C_2, C_3, C_4 > 0$ such that for all $\alpha \in \mathbb{R}$ (in
@@ -465,8 +465,7 @@ theorem theorem_3_3 :
       _ ≤ (genStevicSharmaCLM hT).essentialNorm := hres.2.2.1
   · exact hres.2.2.2.trans (mul_le_mul_of_nonneg_left hmaxF_le h4.le)
 
-/-- **Source Discrepancy Counterexample for Literal Theorem 3.3** (`\label{th112z}`,
-`main.tex:421-428`):
+/-- **Source Discrepancy Counterexample for Literal Theorem 3.3** (`main.tex:421-428`):
 Because `main.tex:425` omits the weight $(1 - |z|^2)^\alpha$ on the first $\limsup$, the literal
 formula fails: for $\alpha = 4 > 0$, $u(z) = z^2$, $v(z) = -\frac{2}{3} z^3$, and $\varphi(z) = z$,
 the operator $T_{u,v,\varphi} : B_1 \to \mathcal{Z}_4$ is bounded and compact
@@ -652,7 +651,7 @@ theorem theorem_3_3_unweighted_not_equiv :
 
 /-! ## Corollary 3.4: Compactness Characterizations -/
 
-/-- **Corollary 3.4** (`\label{th16}`, `main.tex:430-440`):
+/-- **Corollary 3.4** (`main.tex:430-440`):
 Let $\alpha \in \mathbb{R}$ (in particular $\alpha > 0$), $u, v, \varphi \in H(\mathbb{D})$,
 $\varphi : \mathbb{D} \to \mathbb{D}$, $m > 2$, and suppose
 $T^m_{u,v,\varphi} : B_1 \to \mathcal{Z}_\alpha$ is bounded. Then the following are equivalent:

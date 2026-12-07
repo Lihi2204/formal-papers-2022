@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Richard Evan Schwartz, "Trisecting the 9-vertex complex projective plane", arXiv:2205.00595 (v1),
-https://arxiv.org/abs/2205.00595v1. Original paper copyright (c) 2022 the author(s), licensed
+Richard Evan Schwartz, "Trisecting the 9-vertex complex projective plane", arXiv:2205.00595 (v4),
+https://arxiv.org/abs/2205.00595v4. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author
@@ -16,7 +16,7 @@ public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Map
 This module defines Kühnel's $9$-vertex triangulation $\mathbb{CP}^2_9$, its symmetries $S$ and $T$
 with their induced homeomorphisms on $|\mathbb{CP}^2_9|$, and the $13$-vertex symmetry-breaking
 subdivision `cp2NineSubdiv` from Section 4 of Richard Evan Schwartz's *Trisecting the $9$-vertex
-complex projective plane* (`arXiv:2205.00595v1`), together with finite bitmask encodings used for
+complex projective plane* (`arXiv:2205.00595v4`), together with finite bitmask encodings used for
 exact verification.
 
 ## Main declarations
@@ -31,7 +31,7 @@ exact verification.
 
 ## Source correspondence
 
-* `CP2paper.tex` (`arXiv:2205.00595v1`), Section 4
+* `CP2paper.tex` (`arXiv:2205.00595v4`), Section 4
   (lines 396–454).
 
 ## Formalization Notes

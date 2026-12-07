@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rui Sun, "U-duality and Courant Algebroid
-   in Exceptional Field Theory", arXiv:2211.08286 (v1), https://arxiv.org/abs/2211.08286.
+   in Exceptional Field Theory", arXiv:2211.08286 (v2), https://arxiv.org/abs/2211.08286.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.LinearAlgebra.StdBasis
 # Higher Exceptional Field Theories (`E₆`, `E₇`), `E_d` Extended Bundles, and Table 1
 
 Formalization of Section 6 and Table 1 of Rui Sun, *U-duality and Courant Algebroid in
-Exceptional Field Theory* (`arXiv:2211.08286v1`), under standard Lean axioms:
+Exceptional Field Theory* (`arXiv:2211.08286v2`), under standard Lean axioms:
 
 1. **`E₆` Exceptional Field Theory**: `27`-dimensional extended index `E6Index` (`6 + 15 + 6`),
    6D Levi-Civita dualizations `e6DualTrivector`, `e6DualScalar`, and printed `e6DualScalarPaper`,

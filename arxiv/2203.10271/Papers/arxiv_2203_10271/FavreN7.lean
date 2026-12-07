@@ -56,12 +56,12 @@ $$[e_2, e_3] = e_6, \quad [e_2, e_4] = e_7, \quad [e_2, e_5] = -e_7, \quad [e_3,
 ## Source correspondence
 
 * Section 3 of V. V. Gorbatsevich, *On maximal extensions of nilpotent Lie algebras*,
-  `arXiv:2203.10271v1` (counterexample to Šnobl's conjecture using $K \oplus \mathfrak{n}_7$ and
+  `arXiv:2203.10271` (counterexample to Šnobl's conjecture using $K \oplus \mathfrak{n}_7$ and
   B. Omirov's derivation-dimension calculation for Favre's 7-dimensional algebra).
 
 ## Formalization Notes
 
-* In Section 3 of `arXiv:2203.10271v1`, the text suggests taking the central derivation sending the
+* In Section 3 of `arXiv:2203.10271`, the text suggests taking the central derivation sending the
   first basis vector $X_1$ to $X_7$ (and all other basis vectors to $0$) to construct the
   non-split extension $R_2$ with $\dim \mathrm{Der}(R_2) = 12$. For Favre's 7-dimensional Lie
   algebra, `favreCentralDeriv1` ($e_1 \mapsto e_7$) is inner (`favreCentralDeriv1_eq_ad`), and
@@ -268,8 +268,10 @@ theorem e7_def : e7 K = ⟨0, 0, 0, 0, 0, 0, 1⟩ := (rfl)
 @[simp] theorem lie_e2_e4 : ⁅e2 K, e4 K⁆ = e7 K := by ext <;> simp [e2_def, e4_def, e7_def]
 @[simp] theorem lie_e2_e5 : ⁅e2 K, e5 K⁆ = -e7 K := by ext <;> simp [e2_def, e5_def, e7_def]
 @[simp] theorem lie_e3_e4 : ⁅e3 K, e4 K⁆ = e7 K := by ext <;> simp [e3_def, e4_def, e7_def]
-@[simp] theorem e7_lie (x : FavreN7 K) : ⁅e7 K, x⁆ = 0 := by ext <;> simp [e7_def]
-@[simp] theorem lie_e7 (x : FavreN7 K) : ⁅x, e7 K⁆ = 0 := by ext <;> simp [e7_def]
+@[simp] theorem e7_lie (x : FavreN7 K) : ⁅e7 K, x⁆ = 0 := by
+  cases x; ext <;> simp [e7_def]
+@[simp] theorem lie_e7 (x : FavreN7 K) : ⁅x, e7 K⁆ = 0 := by
+  cases x; ext <;> simp [e7_def]
 
 /-- Coordinate `K`-linear equivalence `FavreN7 K ≃ₗ[K] (Fin 7 → K)`. -/
 def favreN7EquivFun : FavreN7 K ≃ₗ[K] (Fin 7 → K) where
@@ -281,7 +283,7 @@ def favreN7EquivFun : FavreN7 K ≃ₗ[K] (Fin 7 → K) where
   map_smul' _ _ := by ext i; fin_cases i <;> rfl
 
 theorem favreN7EquivFun_def (a : FavreN7 K) :
-    favreN7EquivFun K a = ![a.x1, a.x2, a.x3, a.x4, a.x5, a.x6, a.x7] := (rfl)
+    favreN7EquivFun K a = ![a.x1, a.x2, a.x3, a.x4, a.x5, a.x6, a.x7] := by rfl
 @[simp, grind =] theorem favreN7EquivFun_apply (a : FavreN7 K) :
     favreN7EquivFun K a = ![a.x1, a.x2, a.x3, a.x4, a.x5, a.x6, a.x7] := (rfl)
 @[simp, grind =] theorem favreN7EquivFun_symm_apply (v : Fin 7 → K) :

@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuhki Hosoya, "On the Fragility of the
-   Basis on the Hamilton-Jacobi-Bellman Equation in Economic Dynamics", arXiv:2203.10595 (v1),
+   Basis on the Hamilton-Jacobi-Bellman Equation in Economic Dynamics", arXiv:2203.10595 (v4),
    https://arxiv.org/abs/2203.10595, DOI: https://doi.org/10.1016/j.jmateco.2024.102940.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 /-!
 # Theorem 1: Existence of Continuous-Consumption Solutions Implies Classical HJB Solution
 
-Main theorem of Section 4 (proved in Appendix Section B) of Hosoya (`arXiv:2203.10595v1`): under
+Main theorem of Section 4 (proved in Appendix Section B) of Hosoya (`arXiv:2203.10595v4`): under
 Assumptions R, U, and F, if every initial capital stock $k > 0$ admits a solution to the optimal
 growth problem with continuous consumption, then the value function $\bar{V}$ is a classical
 solution to the stationary Hamilton--Jacobi--Bellman equation on $\mathbb{R}_{++}$.
@@ -41,7 +41,7 @@ solution to the stationary Hamilton--Jacobi--Bellman equation on $\mathbb{R}_{++
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.10595v1`):
+* `main.tex` (`arXiv:2203.10595v4`):
   Section 4 (`Theorem 1`), Appendix Subsection B.2.
 
 ## Formalization Notes

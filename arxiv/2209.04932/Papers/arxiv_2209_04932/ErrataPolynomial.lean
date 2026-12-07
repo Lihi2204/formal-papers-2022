@@ -302,8 +302,8 @@ theorem errata_remainder_rk_S_gt_one :
 
 /-! ### Erratum 4: Missing `d < p` hypothesis in symmetric multilinear form lemma (L609, L639) -/
 
-/-- Counterexample to Lemma `\label{unique symmetric multilinear form}` (`main.tex`, line 609) and
-Proposition `\label{Main theorem for alphabets of size 2}` (`main.tex`, line 639) when $d < p$
+/-- Counterexample to Lemma 3.9 (unique symmetric multilinear form, `main.tex`, line 609) and
+Proposition 3.11 (main theorem for alphabets of size 2, `main.tex`, line 639) when $d < p$
 is omitted: for $p = 3$, $d = 3$, $S = \{0, 1\}$, and $Q = X_0 X_1 X_2$, there is no symmetric
 $3$-linear form $m : (\mathbb{F}_3^3)^3 \to \mathbb{F}_3$ satisfying $Q(y) = m(y, y, y)$ for all
 $y \in \mathbb{F}_3^3$. -/

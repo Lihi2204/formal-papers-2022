@@ -44,15 +44,15 @@ establishes simultaneous pointwise and weighted $L^1$ approximation for `unitMon
 ## Source correspondence
 
 Supports the measurability and countable-supremum reduction in the empirical-process bounds of
-`supplement.tex` (`\ref{thrm-pwl-rate}`, `\ref{thrm-pwc-rate}`,
-and `\ref{corollary-pwc-rate}`).
+`supplement.tex` (Theorem 2, Theorem 4,
+and Corollary 1).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -66,7 +66,7 @@ namespace Papers.arxiv_2205_00336
 section RatStepApproximation
 
 /-- Piecewise-constant rational step function evaluated via the number of knots `k i ≤ t`. -/
-def ratStepFun {m : ℕ} (k : Fin m → ℚ) (v : Fin (m + 1) → ℚ) (t : ℝ) : ℝ :=
+@[expose] def ratStepFun {m : ℕ} (k : Fin m → ℚ) (v : Fin (m + 1) → ℚ) (t : ℝ) : ℝ :=
   v ⟨(Finset.univ.filter fun i : Fin m ↦ (k i : ℝ) ≤ t).card,
     Nat.lt_succ_of_le ((Finset.card_filter_le _ _).trans_eq (Finset.card_fin m))⟩
 
@@ -82,12 +82,12 @@ theorem ratStepFun_apply {m : ℕ} (k : Fin m → ℚ) (v : Fin (m + 1) → ℚ)
         Nat.lt_succ_of_le ((Finset.card_filter_le _ _).trans_eq (Finset.card_fin m))⟩ := rfl
 
 /-- Countable rational step functions inside `unitMonoClass`. -/
-def ratUnitMonoClass : Set (ℝ → ℝ) :=
+@[expose] def ratUnitMonoClass : Set (ℝ → ℝ) :=
   {q | ∃ p : Σ m : ℕ, (Fin m → ℚ) × (Fin (m + 1) → ℚ), q = ratStepFun p.2.1 p.2.2} ∩
     unitMonoClass
 
 /-- Countable rational step functions inside `unitBVClass`. -/
-def ratUnitBVClass : Set (ℝ → ℝ) :=
+@[expose] def ratUnitBVClass : Set (ℝ → ℝ) :=
   {q | ∃ p : Σ m : ℕ, (Fin m → ℚ) × (Fin (m + 1) → ℚ), q = ratStepFun p.2.1 p.2.2} ∩
     unitBVClass
 

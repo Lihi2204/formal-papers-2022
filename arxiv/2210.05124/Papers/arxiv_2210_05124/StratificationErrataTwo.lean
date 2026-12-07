@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abigail Hickok, "Persistence Diagram
-   Bundles: A Multidimensional Generalization of Vineyards", arXiv:2210.05124,
+   Bundles: A Multidimensional Generalization of Vineyards", arXiv:2210.05124 (v2),
    https://arxiv.org/abs/2210.05124. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 Explicit, compiling counterexample on the compact 2-manifold
 `Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1` demonstrating that `IsStrictWeakOrder` cannot be
-weakened to `IsStrictOrder` on `prec₀` in `\label{lem:Zboundary}` (`theory.tex:1236-1254`),
+weakened to `IsStrictOrder` on `prec₀` in Lemma A.8 (`theory.tex:1236-1254`),
 proved under standard Lean axioms.
 
 ## Main declarations
@@ -34,10 +34,10 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 - `theory.tex` (`arXiv:2210.05124v2`):
-  `\label{lem:Zboundary}` (lines 1236–1288).
+  Lemma A.8 (lines 1236–1288).
 
 ## Formalization notes
-See `Papers/arxiv_2210_05124/README.md` (`## Formalization Notes`, Section 2).
+See `README.md` (`## Formalization Notes`, Section 2).
 -/
 
 public section
@@ -821,7 +821,7 @@ private lemma erratum2_hreg :
       exacts [erratum2Set10_sub, erratum2Set20_sub, erratum2Set21_sub]
     · rw [heq]; exact ⟨0, by simp, erratum2Set01_sub⟩
 
-/-- **Refinement 2 counterexample (`\label{lem:Zboundary}`, `theory.tex:1236-1254`):**
+/-- **Refinement 2 counterexample (Lemma A.8, `theory.tex:1236-1254`):**
 `erratum2Filtration` on `(simplex2Complex, S²)` at `a = 0` satisfies smoothness, face
 monotonicity, `0 ∈ perturbationCone 7`, and full `IsOrderStrataRegular (𝓡 2)` (including
 `IsCodimensionProper`, graph transversality, arbitrary-intersection submanifolds, and tangent-space

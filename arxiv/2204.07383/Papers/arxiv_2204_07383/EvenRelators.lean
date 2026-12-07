@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg Chistov, Ruslan Magdiev, "Geodesic
-   words in central extension of the Klein bottle group", arXiv:2204.07383 (v1),
+   words in central extension of the Klein bottle group", arXiv:2204.07383 (v2),
    https://arxiv.org/abs/2204.07383. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.GroupTheory.PresentedGroup
 # Evenly Presented Groups, Geodesic Languages, Dehn Area, and Dead-End Criteria
 
 General combinatorial and geometric group theory framework of Chistov and Magdiev,
-*Geodesic words in central extension of the Klein bottle group* (`arXiv:2204.07383v1`), formalized
+*Geodesic words in central extension of the Klein bottle group* (`arXiv:2204.07383v2`), formalized
 under standard Lean axioms:
 1. **Presentation generators and geodesic languages**: `presentedGenerators`, `signedLetterInv`,
    free reduction and subword heredity of geodesic words, and `geodesicWordEquivGeodesicLanguage`.

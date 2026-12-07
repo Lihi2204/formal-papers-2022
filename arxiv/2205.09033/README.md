@@ -1,17 +1,19 @@
-# Formalization of *A visual tour via the Definite Integration $\int_{a}^{b}\frac{1}{x}dx$* (`arXiv:2205.09033v1`)
+# Formalization of *A visual tour via the Definite Integration $\int_{a}^{b}\frac{1}{x}dx$* (`arXiv:2205.09033v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record minor statement discrepancies and typographical slips encountered in the
 compiled LaTeX source (`Visual_tour_via_integration.tex`,
-`arXiv:2205.09033v1`), together with their compiled Lean 4 counterexample theorems (verified under
+`arXiv:2205.09033v3`), together with their compiled Lean 4 counterexample theorems (verified under
 standard Lean axioms) and adjusted formulations.
 
 ---
 
 ### 1. Boundary case `n = 1` for `1 - γ_n > 0` in Section 6 (`Tour-5`, line 172)
 
-- **Source location**: `Visual_tour_via_integration.tex`, Section 6 (`Tour-5`), line 172 (`arXiv:2205.09033v1`).
+- **Source location**: `Visual_tour_via_integration.tex`, Section 6 (`Tour-5`), line 172 (`arXiv:2205.09033v3`).
 - **Source statement**: *"It is seen from the figure that $\{1 - \gamma_n\}$ is strictly monotone
   increasing, and $1 - \gamma_n > 0$. That is $\{\gamma_n\}$ is strictly monotone decreasing sequence
   and $\gamma_n$ is bounded above by $1$."*
@@ -30,7 +32,7 @@ standard Lean axioms) and adjusted formulations.
 
 ### 2. Typographical reciprocal `1 / n` for `1 / (n + 1)` in Section 6 (`Tour-5`, line 187)
 
-- **Source location**: `Visual_tour_via_integration.tex`, Section 6 (`Tour-5`), line 187 (`arXiv:2205.09033v1`).
+- **Source location**: `Visual_tour_via_integration.tex`, Section 6 (`Tour-5`), line 187 (`arXiv:2205.09033v3`).
 - **Source statement**: Applying Figure 13 ($\ln b - \ln a > \frac{b - a}{b}$ for $b > a > 0$) with
   $a = n$ and $b = n + 1$, the source writes:
   $$\gamma_n > \ln(n + 1) - \ln n > \frac{1}{n} > 0.$$
@@ -53,7 +55,7 @@ standard Lean axioms) and adjusted formulations.
 
 ### 3. Upper-rectangle bound direction for `Γ_{n+1} - Γ_n` in Section 6 (`Tour-5`, line 198)
 
-- **Source location**: `Visual_tour_via_integration.tex`, Section 6 (`Tour-5`), lines 192–198 (`arXiv:2205.09033v1`).
+- **Source location**: `Visual_tour_via_integration.tex`, Section 6 (`Tour-5`), lines 192–198 (`arXiv:2205.09033v3`).
 - **Source statement**: Writing
   $\Gamma_{n+1} - \Gamma_n = \frac{1}{n + 1} - \left(\ln(n + \frac{3}{2}) - \ln(n + \frac{1}{2})\right)$,
   the text cites Figure 14 ($\ln b - \ln a < \frac{b - a}{a}$) to write:
@@ -80,7 +82,7 @@ standard Lean axioms) and adjusted formulations.
 - **Title**: *A visual tour via the Definite Integration $\int_{a}^{b}\frac{1}{x}dx$*
 - **Author(s)**: Bikash Chakraborty
 - **Copyright**: Copyright © 2022 Bikash Chakraborty (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.09033 (`arXiv:2205.09033v1`); arXiv math.HO (2022)
+- **Source**: https://arxiv.org/abs/2205.09033 (`arXiv:2205.09033v3`); arXiv math.HO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -91,7 +93,7 @@ standard Lean axioms) and adjusted formulations.
 
 This formalization covers every mathematical definition, area comparison, intermediate step,
 theorem, remark, and corollary in the compiled LaTeX source
-`Visual_tour_via_integration.tex` (`arXiv:2205.09033v1`). All
+`Visual_tour_via_integration.tex` (`arXiv:2205.09033v3`). All
 proofs are complete (`0` `sorry`s) and verified under standard Lean axioms. Minor Section 6
 statement discrepancies together with their compiled counterexample theorems and adjusted formulations
 are documented in `## Formalization Notes`. In addition, in `Visual_tour_via_integration.tex` line

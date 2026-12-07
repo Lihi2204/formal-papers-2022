@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Margarita P. Castro, Merve Bodur, Yongjia
    Song, "Markov Chain-based Policies for Multi-stage Stochastic Integer Linear Programming with
-   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v1),
+   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v2),
    https://arxiv.org/abs/2207.14779. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.NormNum
 # SDDP Subproblems, Policy-Graph Invariance, and Local-Copy Formulation
 
 This module formalizes Sections 3.1.1–3.1.2 and 3.2.2 (including Example 3 / Figure 3) of Castro,
-Bodur, and Song (`arXiv:2207.14779v1`) under standard Lean axioms:
+Bodur, and Song (`arXiv:2207.14779v2`) under standard Lean axioms:
 
 1. **Parent-separated Bellman value function and policy-graph invariance**:
    `MSILP.aggParentCostToGo`, unconditional invariance across `SDDPSubproblemKey`
@@ -57,14 +57,14 @@ Repaired Benders optimality cuts, Farkas feasibility cuts, and `S-LB`/`S-UB` bou
 ## Source correspondence
 
 * `\label{sec:sddp}`, `\label{eq:sub_zcopy}`–`\label{eq:sddp_cut}`, and Section 3.2.2
-  (`sec-methodology.tex`, `arXiv:2207.14779v1`).
+  (`sec-methodology.tex`, `arXiv:2207.14779v2`).
 
 ## Formalization Notes
 
-* `sec-methodology.tex` lines 142–144 (`arXiv:2207.14779v1`) omit $-D_{\sigma'}^\top
+* `sec-methodology.tex` lines 142–144 (`arXiv:2207.14779v2`) omit $-D_{\sigma'}^\top
   \pi^{\eqref{eq:sub_allvars}}$ on $\zeta_{\phi(n')}$ and child-cut $\beta$ dual terms in the
   displayed SDDP Benders cut (`exists_printedSDDPCut_invalid`).
-* `sec-methodology.tex` line 244 (`arXiv:2207.14779v1`) states that $\sigma(n) = \sigma(n')$
+* `sec-methodology.tex` line 244 (`arXiv:2207.14779v2`) states that $\sigma(n) = \sigma(n')$
   implies identical `LDR-T`/`LDR-M` cost-to-go functions; at stage $t \ge 3$ with $A_n \neq 0$ (or
   $B_n \neq 0$), differing parents cause unequal `ldrNodeVal`
   (`exists_ldrT_ldrM_mismatch_of_same_sddpSubproblemKey`; sharp repair in

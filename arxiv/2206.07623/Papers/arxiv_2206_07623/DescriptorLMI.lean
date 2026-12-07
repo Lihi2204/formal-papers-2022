@@ -47,13 +47,14 @@ nonlinear differential-algebraic equation (NDAE) observer proof.
 ## Source correspondence
 
 Corresponds to the matrix inequality transformations and $\mathcal{S}$-lemma step in the proof
-of Theorem 1 (`\label{theorm:H_inf}`, `arxiv_final.tex` lines 353–487) of `arXiv:2206.07623v1`.
+of `Theorem 1` (`arxiv_final.tex:353-487`, Eq. `(15)` at `arxiv_final.tex:340`) of
+`arXiv:2206.07623v1`.
 
 ## Formalization notes
 
-In `arxiv_final.tex` lines 351 and 485, the paper writes `Z^{\perp\top}` with dimensions
-`n_a × n` (and `n × n`) and `Z^{\perp\top} Z = 0`, whereas `X Z + Z^{\perp\top} Y` with
-`Y ∈ ℝ^{n_a × n}` requires `Z_perpT` of shape `n × n_a` satisfying `Zᵀ * Z_perpT = 0` and
+In `arxiv_final.tex:351` and `arxiv_final.tex:485`, the paper writes `Z^{\perp\top}` with
+dimensions `n_a × n` (and `n × n`) and `Z^{\perp\top} Z = 0`, whereas `X Z + Z^{\perp\top} Y`
+with `Y ∈ ℝ^{n_a × n}` requires `Z_perpT` of shape `n × n_a` satisfying `Zᵀ * Z_perpT = 0` and
 `Z_perpTᵀ * Z = 0`. Moreover, `IsUnit P` is required for the gain recovery `L = (Pᵀ)⁻¹ * Rᵀ`
 to satisfy `Pᵀ * L = Rᵀ`.
 -/
@@ -287,7 +288,7 @@ private lemma mul_inv_cancel_of_isUnit {α : Type*} [Fintype α] [DecidableEq α
   let _ : Invertible A := hA.invertible
   exact Matrix.mul_inv_of_invertible A
 
-/-- Expresses `Z = M⁻¹ * fromBlocks 1 0 0 0 * N⁻¹` (Eq. `(eq:proof-eq-2a)`). -/
+/-- Expresses `Z = M⁻¹ * fromBlocks 1 0 0 0 * N⁻¹` (Eq. `(23a)`, `arxiv_final.tex:439`). -/
 theorem DescriptorDecomposition.Z_eq (D : DescriptorDecomposition n_d n_a) :
     D.Z = D.M⁻¹ * fromBlocks (1 : Matrix n_d n_d ℝ) 0 0 (0 : Matrix n_a n_a ℝ) * D.N⁻¹ := by
   calc D.Z = (D.M⁻¹ * D.M) * D.Z * (D.N * D.N⁻¹) := by

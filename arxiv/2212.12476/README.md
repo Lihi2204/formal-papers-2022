@@ -1,5 +1,7 @@
 # Symmetries of the Black-Scholes-Merton Equation for European Options (`arXiv:2212.12476v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of L.N. Bakirova, M.A. Shurygina, and V.V. Shurygin, jr., *Symmetries of the Black-Scholes-Merton equation for European options* (`arXiv:2212.12476v1`, 2022-12-03, `math.AP`), covering all definitions, Lie point symmetry classifications, commutator tables, invariant subalgebra reductions, reduced ODEs, and exact special/closed-form solutions in `main.tex`.
 
 All theorems are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero registered `PaperLib` megatheorems, zero conditional `RH`/`GRH` axioms, and zero conjecture hypotheses. All declarations live strictly in `namespace Papers.arxiv_2212_12476` on canonical `Mathlib` and `PaperLib` carriers (`Manifold.ScalarPdeVectorField 3`, `Manifold.ScalarJet3 3`, `Manifold.IsScalarPde3SymmetryOn`, `Complex.kummerM`, `Complex.tricomiU`, `Real.whittakerM`, `Real.whittakerW`, `Real.besselJ`, `Real.besselY`).

@@ -18,10 +18,10 @@ import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.FinCases
 
 /-!
-# Anomalous `2-(5^3, 5, 1)` and `2-(7^3, 7, 1)` Witnesses (`arXiv:2202.04588v1`, Section 6)
+# Anomalous `2-(5^3, 5, 1)` and `2-(7^3, 7, 1)` Witnesses (`arXiv:2202.04588v2`, Section 6)
 
 Formalizes Theorem 6.2 and Corollary 6.3 (`main.tex` L909–911) of Marco
-Buratti and Anamari Nakić, *"Super-regular Steiner 2-designs"* (`arXiv:2202.04588v1`), constructing
+Buratti and Anamari Nakić, *"Super-regular Steiner 2-designs"* (`arXiv:2202.04588v2`), constructing
 explicit anomalous `2-(5^3, 5, 1)` and `2-(7^3, 7, 1)` designs and deducing anomalous
 `2-(p^n, p, 1)` designs for `p ∈ {5, 7}` and all `n ≥ 3`, under standard Lean axioms.
 
@@ -34,7 +34,7 @@ explicit anomalous `2-(5^3, 5, 1)` and `2-(7^3, 7, 1)` designs and deducing anom
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.04588v1`):
+- `main.tex` (`arXiv:2202.04588v2`):
   - Section 6 (`L818-L915`): Theorem 6.2 and Corollary 6.3.
 
 ## Formalization Notes

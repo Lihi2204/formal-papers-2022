@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mátyás Domokos, Botond Miklósi, "Symmetric
-   polynomials over finite fields", arXiv:2211.08124, https://arxiv.org/abs/2211.08124v1. Original
+   polynomials over finite fields", arXiv:2211.08124, https://arxiv.org/abs/2211.08124v2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.FinCases
 # Separation and Irreplaceability Results over 11-Element Fields
 
 This module formalizes the remaining `q = 11` results of Subsection 4.5 (`subsec:p=11`) of Domokos
-and Miklósi, *Symmetric polynomials over finite fields* (`arXiv:2211.08124v1`):
+and Miklósi, *Symmetric polynomials over finite fields* (`arXiv:2211.08124v2`):
 
 * `subsec_p11_n10_separating`: `{s_1^{(10)}, ..., s_7^{(10)}, s_{10}^{(10)}}` is a symmetric
   separating set in `F[x_1, ..., x_{10}]^{S_{10}}` for any 11-element field `F`, proved by
@@ -43,7 +43,7 @@ and Miklósi, *Symmetric polynomials over finite fields* (`arXiv:2211.08124v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2211.08124v1`), Subsection 4.5
+* `main.tex` (`arXiv:2211.08124v2`), Subsection 4.5
   (`subsec:p=11`): `subsec_p11_n10_separating`, `subsec_p11_n10_minimal_separating`,
   `subsec_p11_not_isIrreplaceable_8_all`, `subsec_p11_not_isIrreplaceable_8_range`,
   `subsec_p11_not_isIrreplaceable_9_9`, `subsec_p11_not_isIrreplaceable_10_9`.

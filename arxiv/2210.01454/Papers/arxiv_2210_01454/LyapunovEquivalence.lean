@@ -27,11 +27,11 @@ zinc solidification benchmark, under standard Lean axioms.
 
 ## Main declarations
 
-* **Closed-loop state squared norm (`\eqref{eq:Phi-def}`)**: `stefanStateNormSq`,
+* **Closed-loop state squared norm (Eq. (68))**: `stefanStateNormSq`,
   `stefanStateNormSq_nonneg`, `stefanStateNormSq_zero_eq`, `stefanStateNormSq_eq_zero_iff`,
   `stefanStateNormSq_eq_zero_iff_of_isOnePhaseStefanSolution`, `continuousOn_stefanStateNormSq`.
-* **Combined Lyapunov weights, decay rate, and event-schedule decay (`\eqref{eq:Vbar-def}`–
-  `\eqref{eq:Vbar-der}`)**: `stefanLyapunovWeightQ`, `stefanLyapunovWeightQ_pos`,
+* **Combined Lyapunov weights, decay rate, and event-schedule decay (Eqs. (76)–(77))**:
+  `stefanLyapunovWeightQ`, `stefanLyapunovWeightQ_pos`,
   `stefanLyapunovWeightP`, `stefanLyapunovWeightP_pos`, `stefanCombinedDecayBarB`,
   `stefanCombinedDecayBarB_pos`, `stefanCombinedDecayBarB_eq_min`,
   `combined_lyapunov_dissipation_le`, `exp_decay_of_deriv_le_on_Ioi`,
@@ -48,27 +48,27 @@ zinc solidification benchmark, under standard Lean axioms.
 
 ## Source correspondence
 
-Labels refer to `tex/{Analysis,Simulations}.tex`
+Equations refer to `tex/{Analysis,Simulations}.tex`
 (`arXiv:2210.01454v1`):
-* `\label{eq:Phi-def}` (`Analysis.tex`, line 90): `stefanStateNormSq`, `stefanStateNormSq_nonneg`,
+* Eq. (68) (`Analysis.tex`, line 90): `stefanStateNormSq`, `stefanStateNormSq_nonneg`,
   `stefanStateNormSq_zero_eq`, `stefanStateNormSq_eq_zero_iff`, `continuousOn_stefanStateNormSq`,
   `combined_energy_le_stefanStateNormSq`, `stefanStateNormSq_le_combined_energy`.
-* `\label{eq:Vbar-def}` and `\label{eq:Vbar-der}` (`Analysis.tex`, lines 129–139):
+* Eqs. (76)–(77) (`Analysis.tex`, lines 129–139):
   `stefanLyapunovWeightQ`, `stefanLyapunovWeightP`, `stefanCombinedDecayBarB`,
   `combined_lyapunov_dissipation_le`, `exp_decay_of_piecewise_deriv_le_on_schedule`,
   `exp_decay_of_piecewise_deriv_le_on_schedule_of_le`.
-* `\label{eq:m1-sol}` (`Analysis.tex`, line 47): `m1_paper_formula_pde_counterexample`.
+* Eq. (61) (`Analysis.tex`, line 47): `m1_paper_formula_pde_counterexample`.
 * `Simulations.tex` (line 2): `stefanLinearInitTemp`, `stefanInitEnergyDeficit_linearInitTemp`,
   `section_five_zinc_simulation_assumptions`.
 
 ## Formalization Notes
 
-* In `\eqref{eq:m1-sol}` (`tex/Analysis.tex`, line 47), the linear $h_3(t_j)$ coefficient is printed
+* In Eq. (61) (`tex/Analysis.tex`, line 47), the linear $h_3(t_j)$ coefficient is printed
   as $c_2(c_1 + c_2(1 - \delta_2))$ rather than $(\mu_1 + c_1 + (1 - \delta_2)c_2)c_2$;
   `m1_paper_formula_pde_counterexample` exhibits a genuine closed-loop Stefan PDE trajectory on
   which the actual margin $m_1(t)$ strictly differs from the printed quadratic throughout
   $(t_0, t_1)$.
-* In `\eqref{eq:Vbar-der}` (`tex/Analysis.tex`, line 135), combining
+* In Eq. (77) (`tex/Analysis.tex`, line 135), combining
   $\dot V + p \dot V_h \le -b V - \frac{2 s_r}{k^2} h_3^2 - \frac{p c_1^2 \mu_1}{2} h_1^2 +
   a \dot s V$ with $\bar V = V + p\bigl(\frac{1}{2} h_3^2 + c_1 \mu_1 h_1^2\bigr)$ at
   $p = \frac{8 s_r}{c_2 k^2 (1 - \delta_2)}$ yields the decay rate
@@ -80,7 +80,7 @@ Labels refer to `tex/{Analysis,Simulations}.tex`
   fails for every $\varepsilon > 0$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_01454
 
@@ -93,6 +93,7 @@ section StateNorm
 $\Phi(t) = \int_0^{s(t)} (T(x, t) - T_{\mathrm{m}})^2\,\mathrm{d}x + (s(t) - s_r)^2 +
 q_{\mathrm{c}}(t)^2$ measuring distance from the melting-setpoint equilibrium
 $(T \equiv T_{\mathrm{m}}, s = s_r, q_{\mathrm{c}} = 0)$. -/
+@[expose]
 noncomputable def stefanStateNormSq (Tm sr : ℝ) (T : ℝ → ℝ → ℝ) (s qc : ℝ → ℝ) (t : ℝ) : ℝ :=
   (∫ x in (0 : ℝ)..(s t), (T x t - Tm) ^ 2) + (s t - sr) ^ 2 + qc t ^ 2
 theorem stefanStateNormSq_def (Tm sr : ℝ) (T : ℝ → ℝ → ℝ) (s qc : ℝ → ℝ) :
@@ -232,7 +233,7 @@ end StateNorm
 section CombinedDissipationAndScheduleDecay
 
 /-- Auxiliary $h_1$-CBF weight $q = 2 c_1 \mu_1$ inside `stefanActuatorLyapunov`. -/
-def stefanLyapunovWeightQ (c₁ μ₁ : ℝ) : ℝ := 2 * c₁ * μ₁
+@[expose] def stefanLyapunovWeightQ (c₁ μ₁ : ℝ) : ℝ := 2 * c₁ * μ₁
 theorem stefanLyapunovWeightQ_def (c₁ μ₁ : ℝ) : stefanLyapunovWeightQ c₁ μ₁ = 2 * c₁ * μ₁ := rfl
 @[simp, grind =] theorem stefanLyapunovWeightQ_apply (c₁ μ₁ : ℝ) :
     stefanLyapunovWeightQ c₁ μ₁ = 2 * c₁ * μ₁ := rfl
@@ -242,6 +243,7 @@ theorem stefanLyapunovWeightQ_pos {c₁ μ₁ : ℝ} (hc₁ : 0 < c₁) (hμ₁ 
 
 /-- Combined Lyapunov coupling weight $p = \frac{8 s_r}{c_2 k^2 (1 - \delta_2)}$ scaling
 `stefanActuatorLyapunov` in $\bar V = V + p V_h$. -/
+@[expose]
 noncomputable def stefanLyapunovWeightP (k sr c₂ δ₂ : ℝ) : ℝ := 8 * sr / (c₂ * k ^ 2 * (1 - δ₂))
 theorem stefanLyapunovWeightP_def (k sr c₂ δ₂ : ℝ) :
     stefanLyapunovWeightP k sr c₂ δ₂ = 8 * sr / (c₂ * k ^ 2 * (1 - δ₂)) := rfl
@@ -256,7 +258,7 @@ theorem stefanLyapunovWeightP_pos {k sr c₂ δ₂ : ℝ}
 /-- Combined Lyapunov exponential decay rate
 $\bar b = \min\bigl\{b, \min\bigl\{\frac{c_2(1 - \delta_2)}{2}, \frac{c_1}{2}\bigr\}\bigr\}$ for
 $\bar V = V + p V_h$. -/
-noncomputable def stefanCombinedDecayBarB (b c₁ c₂ δ₂ : ℝ) : ℝ :=
+@[expose] noncomputable def stefanCombinedDecayBarB (b c₁ c₂ δ₂ : ℝ) : ℝ :=
   min b (min (c₂ * (1 - δ₂) / 2) (c₁ / 2))
 theorem stefanCombinedDecayBarB_def (b c₁ c₂ δ₂ : ℝ) :
     stefanCombinedDecayBarB b c₁ c₂ δ₂ = min b (min (c₂ * (1 - δ₂) / 2) (c₁ / 2)) := rfl
@@ -449,7 +451,7 @@ section NormEquivalence
 
 /-- Explicit initial-condition-independent positive upper norm-equivalence constant bounding the
 combined backstepping-actuator Lyapunov functional $\bar V(t)$ by `stefanStateNormSq`. -/
-noncomputable def stefanCombinedUpperConst (α β k sr c₁ ε p q : ℝ) : ℝ :=
+@[expose] noncomputable def stefanCombinedUpperConst (α β k sr c₁ ε p q : ℝ) : ℝ :=
   (1 / (2 * α) + ε / (2 * β)) * stefanBackstepFwdL2Const α β c₁ ε sr +
     p * (1 + (c₁ ^ 2 + q / 2) * (2 * k ^ 2 * sr / α ^ 2 + 2 * k ^ 2 / β ^ 2))
 theorem stefanCombinedUpperConst_def (α β k sr c₁ ε p q : ℝ) : stefanCombinedUpperConst α β k sr
@@ -472,7 +474,7 @@ theorem stefanCombinedUpperConst_pos {α β : ℝ} (k : ℝ) {sr : ℝ} (c₁ : 
   linarith [mul_pos h1 (stefanBackstepFwdL2Const_pos α β c₁ ε hsr)]
 /-- Explicit initial-condition-independent positive lower norm-equivalence constant bounding
 `stefanStateNormSq` by the combined backstepping-actuator Lyapunov functional $\bar V(t)$. -/
-noncomputable def stefanCombinedLowerConst (α β sr c₁ ε p q : ℝ) : ℝ :=
+@[expose] noncomputable def stefanCombinedLowerConst (α β sr c₁ ε p q : ℝ) : ℝ :=
   (2 * α + 2 * β / ε) * stefanBackstepInvL2Const α β c₁ ε sr + (4 / p + 4 * c₁ ^ 2 / (p * q))
 theorem stefanCombinedLowerConst_def (α β sr c₁ ε p q : ℝ) : stefanCombinedLowerConst α β sr c₁ ε
     p q = (2 * α + 2 * β / ε) * stefanBackstepInvL2Const α β c₁ ε sr +
@@ -883,7 +885,7 @@ theorem combined_lyapunov_paper_barB_pde_counterexample :
 
 /-- Linear initial liquid temperature profile $T_0(x) = \bar T (1 - x / s_0) + T_{\mathrm{m}}$
 used in the zinc solidification simulation. -/
-noncomputable def stefanLinearInitTemp (Tbar Tm s₀ x : ℝ) : ℝ := Tbar * (1 - x / s₀) + Tm
+@[expose] noncomputable def stefanLinearInitTemp (Tbar Tm s₀ x : ℝ) : ℝ := Tbar * (1 - x / s₀) + Tm
 theorem stefanLinearInitTemp_def (Tbar Tm s₀ : ℝ) :
     stefanLinearInitTemp Tbar Tm s₀ = fun x ↦ Tbar * (1 - x / s₀) + Tm := rfl
 @[simp, grind =] theorem stefanLinearInitTemp_apply (Tbar Tm s₀ x : ℝ) :

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Bruce Pell, Samantha Brozak, Tin Phan,
    Fuqing Wu, Yang Kuang, "The emergence of a virus variant: dynamics of a competition model
    with cross-immunity time-delay validated by wastewater surveillance data for COVID-19",
-   arXiv:2209.07563 (v1), https://arxiv.org/abs/2209.07563v1. Original paper copyright (c) 2022
+   arXiv:2209.07563 (v2), https://arxiv.org/abs/2209.07563v2. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Papers.arxiv_2209_07563.VolterraAsymptotics
 
 Global asymptotic stability of the disease-free equilibrium $E_0$, the strain-1 dominance
 equilibrium $E_1$, and the strain-2 dominance equilibrium $E_2$ for Section 2 of Pell, Brozak,
-Phan, Wu, and Kuang (`arXiv:2209.07563v1`) across all cross-immunity delays $\tau \ge 0$ and for
+Phan, Wu, and Kuang (`arXiv:2209.07563v2`) across all cross-immunity delays $\tau \ge 0$ and for
 the zero-delay ODE on invariant orthant faces, proved under standard Lean axioms.
 
 ## Main declarations
@@ -43,7 +43,7 @@ the zero-delay ODE on invariant orthant faces, proved under standard Lean axioms
 
 ## Source correspondence
 
-* `Draft6.tex` (`arXiv:2209.07563v1`), Section 2:
+* `Draft6.tex` (`arXiv:2209.07563v2`), Section 2:
   - Theorem 5 (`\label{GAS E0}`, L406–440): global stability of $E_0$ for $\max(R_1, R_2) < 1$.
   - Theorem 7 (`\label{GS E1}`, L489–543): global stability of $E_1$ for $R_1 > 1$,
     $d \le \gamma_1 + d_1$, $R_2 < 1$, $R_2 < \frac{a \beta_1}{d(\gamma_1 R_1 + d_1)}$, and

@@ -16,7 +16,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gonzalo Contreras-Aso, Regino Criado,
 Miguel Romance, "Can the PageRank centrality be manipulated to obtain any desired ranking?"
 ("Parametric control of PageRank centrality rankings: a geometrical approach"),
-arXiv:2211.12929 (v1), https://arxiv.org/abs/2211.12929, DOI: 10.1063/5.0156226,
+arXiv:2211.12929 (v2), https://arxiv.org/abs/2211.12929, DOI: 10.1063/5.0156226,
 Chaos 33, 083152 (2023). Original paper copyright (c) 2022 Gonzalo Contreras-Aso,
 Regino Criado, Miguel Romance, licensed under Creative Commons Attribution 4.0
 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), provided without
@@ -41,7 +41,7 @@ import Mathlib.Tactic.Ring
 Formalization of Equations (IV.7)–(IV.10), Theorem 4.4, and concrete comparison witnesses for
 Section 4.1 ("Comparison to the monoplex result") of Gonzalo Contreras-Aso, Regino Criado, and
 Miguel Romance, *Can the PageRank centrality be manipulated to obtain any desired ranking?*
-(`arXiv:2211.12929v1`).
+(`arXiv:2211.12929v2`).
 
 We formalize:
 1. **Geometric Properties of the Biplex PageRank Simplex Map**:

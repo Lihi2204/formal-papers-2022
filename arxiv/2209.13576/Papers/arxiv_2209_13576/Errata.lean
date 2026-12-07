@@ -23,8 +23,8 @@ import Papers.arxiv_2209_13576.MetricalProps
 /-!
 # Formalization Notes Counterexamples and Sharp Repairs for `arXiv:2209.13576v1`
 
-Genuine-carrier counterexamples and sharp repairs for the five mathematical errata identified in
-B. Chaouchi, M. Kostić, and D. Velinov (`arXiv:2209.13576v1`):
+Genuine-carrier counterexamples and sharp repairs for the five mathematical discrepancies
+identified in B. Chaouchi, M. Kostić, and D. Velinov (`arXiv:2209.13576v1`):
 
 1. **Proposition 2.6** (`main.tex:321-328`): under the literal
    `k`-independent witness quantifier of Definition 2.5(ii) (`main.tex:310`) and multivalued
@@ -35,8 +35,8 @@ B. Chaouchi, M. Kostić, and D. Velinov (`arXiv:2209.13576v1`):
 2. **Proposition 2.11** (`main.tex:435-489`): literal condition `(e)`
    (`main.tex:447-451`) fails on `C(K)` (even restricted to continuous functions `H`) and collapses
    every `P_K` to the zero pseudometric whenever `Λ'' ≠ {0}`; omitting `(e)` / uniform-shift
-   approximation `\eqref{crisis}` refutes both Parts `(i)` and `(ii)` on `F(t) = t`; and even
-   under `\eqref{crisis}` with zero error, Part `(ii)` fails for general nonempty `Λ' ⊆ Λ''`
+   approximation `Eq. (2.4)` refutes both Parts `(i)` and `(ii)` on `F(t) = t`; and even
+   under `Eq. (2.4)` with zero error, Part `(ii)` fails for general nonempty `Λ' ⊆ Λ''`
    (e.g. `F(t) = exp(i t)` on `Λ' = π + 2πℤ`). All four branches are repaired non-vacuously in
    `StrongApproximation.lean`.
 3. **Example 2.12** (`main.tex:535-538`): for `c ≠ 0` and a continuous
@@ -271,7 +271,7 @@ theorem prop26CounterexampleFun_continuous :
     Continuous (fun t : EuclideanSpace ℝ (Fin 1) ↦ prop26CounterexampleFun t PUnit.unit) :=
   continuous_prop26Real.comp (PiLp.continuous_apply 2 (fun _ ↦ ℝ) 0)
 
-/-- Compact-restriction monotonicity (`\eqref{poginuo}` of `main.tex:324-327`) holds for
+/-- Compact-restriction monotonicity (`Eq. (2.2)` of `main.tex:324-327`) holds for
 `prop26CounterexampleFun` with constant `c_K = 1` for all compact `K ⊆ K'`. -/
 theorem prop26Counterexample_restriction_mono_one
     {K K' : Set (EuclideanSpace ℝ (Fin 1))} (hsub : K ⊆ K') (x : PUnit)
@@ -303,7 +303,7 @@ theorem prop26Counterexample_restriction_mono_one
   have hle := (pseudonorm_supBoundedPseudometric_le_iff hm' hp_nonneg).mp le_rfl (ι t)
   simpa [ι] using hle
 
-/-- Condition `\eqref{poginuo}` in the exact existential hypothesis form of
+/-- Condition `Eq. (2.2)` in the exact existential hypothesis form of
 `MetricalProps.bebutovUniformlyRecurrentType1PerK_of_bebutovPerK`. -/
 theorem prop26Counterexample_restriction_mono :
     ∀ K (_hK : IsCompactInter (univ : Set (EuclideanSpace ℝ (Fin 1))) K),
@@ -992,7 +992,7 @@ theorem prop211_cond_e_false_continuous (n : ℕ) :
   linarith
 
 /-- The unbounded linear test function `F(t; _) = t₀` on `ℝ^1 × PUnit → ℂ` used to show that
-Proposition 2.11(i)–(ii) fail when condition `(e)` / uniform-shift approximation `\eqref{crisis}`
+Proposition 2.11(i)–(ii) fail when condition `(e)` / uniform-shift approximation `Eq. (2.4)`
 is dropped. -/
 def prop211LinearFun (t : EuclideanSpace ℝ (Fin 1)) (_ : PUnit) : ℂ := (t 0 : ℂ)
 
@@ -1102,7 +1102,7 @@ theorem prop211LinearFun_isLevitanStronglyAlmostPeriodic :
       nlinarith
 
 /-- Refutation of Proposition 2.11(i) (`main.tex:454-455`) without condition `(e)` / uniform-shift
-approximation `\eqref{crisis}`: `prop211LinearFun` is Levitan strongly almost periodic on `C(K)`
+approximation `Eq. (2.4)`: `prop211LinearFun` is Levitan strongly almost periodic on `C(K)`
 yet fails Levitan normality for the integer shift sequence `k ↦ EuclideanSpace.single 0 (k : ℝ)`.
 -/
 theorem prop211LinearFun_not_isLevitanNormal :
@@ -1134,7 +1134,7 @@ theorem prop211LinearFun_not_isLevitanNormal :
   linarith
 
 /-- Refutation of Proposition 2.11(ii) (`main.tex:456-457`) without condition `(e)` / uniform-shift
-approximation `\eqref{crisis}`: `prop211LinearFun` is Levitan strongly almost periodic on `C(K)`
+approximation `Eq. (2.4)`: `prop211LinearFun` is Levitan strongly almost periodic on `C(K)`
 yet fails Levitan almost periodicity on `Λ = Λ' = ℝ`. -/
 theorem prop211LinearFun_not_isLevitanAlmostPeriodic :
     ¬ IsLevitanAlmostPeriodic (univ : Set (EuclideanSpace ℝ (Fin 1))) univ id (fun _ _ _ ↦ 1)
@@ -1180,6 +1180,15 @@ satisfies `|F(t + τ) - F(t)| = 2` identically. -/
 def prop211OddPiSet : Set (EuclideanSpace ℝ (Fin 1)) :=
   {τ | ∃ k : ℤ, τ 0 = Real.pi + 2 * Real.pi * (k : ℝ)}
 
+/-- Definitional unfolding of `prop211OddPiSet`. -/
+theorem prop211OddPiSet_def :
+    prop211OddPiSet = {τ : EuclideanSpace ℝ (Fin 1) |
+      ∃ k : ℤ, τ 0 = Real.pi + 2 * Real.pi * (k : ℝ)} := by rfl
+
+/-- Membership characterization for `prop211OddPiSet`. -/
+@[simp] theorem mem_prop211OddPiSet_iff {τ : EuclideanSpace ℝ (Fin 1)} :
+    τ ∈ prop211OddPiSet ↔ ∃ k : ℤ, τ 0 = Real.pi + 2 * Real.pi * (k : ℝ) := by rfl
+
 /-- `prop211OddPiSet` is nonempty (`EuclideanSpace.single 0 π ∈ prop211OddPiSet`) and contained in
 `lambdaShift univ`. -/
 theorem prop211OddPiSet_nonempty_and_subset :
@@ -1189,7 +1198,7 @@ theorem prop211OddPiSet_nonempty_and_subset :
     fun _ _ ↦ by simp [lambdaShift_def]⟩
 
 /-- `prop211ExpUnitFun` is a trigonometric polynomial (hence satisfies both
-`IsLevitanStronglyAlmostPeriodic` and uniform-shift approximation `\eqref{crisis}` with zero
+`IsLevitanStronglyAlmostPeriodic` and uniform-shift approximation `Eq. (2.4)` with zero
 error). -/
 theorem prop211ExpUnitFun_isTrigPoly :
     IsTrigPoly (univ : Set (EuclideanSpace ℝ (Fin 1))) prop211ExpUnitFun := by
@@ -1202,7 +1211,7 @@ theorem prop211ExpUnitFun_isTrigPoly :
   simp [prop211ExpUnitFun_apply, h0]
 
 /-- Refutation of Proposition 2.11(ii) (`main.tex:456-457`) for general nonempty `Λ' ⊆ Λ''`: even
-though `prop211ExpUnitFun` is a trigonometric polynomial (satisfying `\eqref{crisis}` identically
+though `prop211ExpUnitFun` is a trigonometric polynomial (satisfying `Eq. (2.4)` identically
 with zero error), it is not Levitan `(id, 1, {univ}, π + 2πℤ, I, C(K))`-almost periodic. -/
 theorem prop211ExpUnitFun_not_isLevitanAlmostPeriodic_oddPi :
     ¬ IsLevitanAlmostPeriodic (univ : Set (EuclideanSpace ℝ (Fin 1))) prop211OddPiSet id

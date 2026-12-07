@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hamed Sadeghi, Sebastian Banert, Pontus
    Giselsson, "Incorporating History and Deviations in Forward--Backward Splitting",
-   arXiv:2208.05498 (v1), https://arxiv.org/abs/2208.05498. Original paper copyright (c) 2022 the
+   arXiv:2208.05498 (v2), https://arxiv.org/abs/2208.05498. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ $\lambda_n = (1 - \gamma\hat{\beta}/4)^e (1 + n)^e$, its tunable convergence rat
 the accelerated forward--backward algorithm ($e = 1$), the accelerated proximal point method
 ($C = 0$), and the preconditioned Halpern iteration ($A = 0$, $\gamma\beta = 2$) from
 Sadeghi--Banert--Giselsson (*Incorporating History and Deviations in Forward--Backward
-Splitting*, `arXiv:2208.05498v1`).
+Splitting*, `arXiv:2208.05498v2`).
 
 ## Main declarations
 

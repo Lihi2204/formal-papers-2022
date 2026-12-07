@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jungtaek Oh, "Run and Frequency quotas for
-   q-binary trials", arXiv:2206.13053, https://arxiv.org/abs/2206.13053v1. Original paper
+   q-binary trials", arXiv:2206.13053, https://arxiv.org/abs/2206.13053v6. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ Exact probability mass functions, classical $q = 1$ specializations, $q \to 1^-$
 theorems, and rational counterexamples under standard Lean axioms for $\widehat{W}_S,
 \widehat{W}_L, \widetilde{W}_S, \widetilde{W}_L$ in Section 4 (Theorems 4.1–4.4 and Remarks 15,
 20, 21, 26) of Jungtaek Oh, *"Run and Frequency quotas for $q$-binary trials"*
-(`arXiv:2206.13053v1`, `q-sooner_and_laterf_combine_2022-12-03.tex`).
+(`arXiv:2206.13053v6`, `q-sooner_and_laterf_combine_2022-12-03.tex`).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ theorems, and rational counterexamples under standard Lean axioms for $\widehat{
 
 ## Formalization Notes
 
-* `\label{thm:4.2}` (line 4367) and Remark 20 (line 4730) of `arXiv:2206.13053v1` start the inner
+* `\label{thm:4.2}` (line 4367) and Remark 20 (line 4730) of `arXiv:2206.13053v6` start the inner
   sum at $s = k_1$ instead of $s = 1$
   (`laterFreqSuccRunFailFailWaitingTime_counterexample_printed_thm_4_2`,
   `laterFreqSuccRunFailFailWaitingTime_one_counterexample_printed_remark_20`).

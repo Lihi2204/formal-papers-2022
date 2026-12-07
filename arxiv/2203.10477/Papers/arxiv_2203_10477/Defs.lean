@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fei Wei, Anna Zhao, "A Non-iterative
-   Overlapping Schwarz Waveform Relaxation Algorithm for Wave Equation", arXiv:2203.10477v1,
+   Overlapping Schwarz Waveform Relaxation Algorithm for Wave Equation", arXiv:2203.10477v2,
    https://arxiv.org/abs/2203.10477. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,13 +12,13 @@ module
 public import PaperLib.Analysis.PDE.Wave1D.Basic
 
 /-!
-# Domain Decomposition Setup and Waveform Definitions for RSWR (`arXiv:2203.10477v1`)
+# Domain Decomposition Setup and Waveform Definitions for RSWR (`arXiv:2203.10477v2`)
 
 This module formalizes the one-dimensional wave initial-boundary value problem, overlapping
 two-subdomain and $N$-subdomain spatial partitions, boundary flux input/output waveforms,
 corresponding waveforms, and predictive initial-boundary value problems from Section 2.1,
 Section 2.2, Section 2.3, and Section 3 of Fei Wei and Anna Zhao, *A Non-iterative Overlapping
-Schwarz Waveform Relaxation Algorithm for Wave Equation*, `arXiv:2203.10477v1`.
+Schwarz Waveform Relaxation Algorithm for Wave Equation*, `arXiv:2203.10477v2`.
 
 All results are proved under standard Lean axioms using the shared carrier `Wave1D.IsWave1DSolOn`
 from `PaperLib.Analysis.PDE.Wave1D.Basic`.

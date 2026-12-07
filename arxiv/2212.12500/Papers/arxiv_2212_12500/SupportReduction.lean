@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, "Better bounds for the
-   union-closed sets conjecture using the entropy approach", arXiv:2212.12500v1,
+   union-closed sets conjecture using the entropy approach", arXiv:2212.12500v2,
    https://arxiv.org/abs/2212.12500. Copyright © 2022 Stijn Cambie, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
    CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ import Mathlib.Topology.Order.Compact
 
 Formalizes the independent and dependent mass-splitting support reductions off `(1/2, 1)` and
 Karamata concavity/submodularity for `x ↦ h(min(x, 1/2))` of Cambie (2022),
-`arXiv:2212.12500v1`, under standard Lean axioms.
+`arXiv:2212.12500v2`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,10 +42,10 @@ Karamata concavity/submodularity for `x ↦ h(min(x, 1/2))` of Cambie (2022),
 
 ## Source correspondence
 
-* `UCconj.tex:260-299`: `red1Kernel`, `lem_red1_finite`.
-* `UCconj.tex:301-326`: `lem_red_part2_finite`,
+* `main.tex:298-337`: `red1Kernel`, `lem_red1_finite`.
+* `main.tex:339-364`: `lem_red_part2_finite`,
   `reduction_to_no_half_one`.
-* `UCconj.tex:347-357` (`Claim`): `minHalfBinEntropy_concaveOn`,
+* `main.tex:394-404` (`Claim`): `minHalfBinEntropy_concaveOn`,
   `minHalfBinEntropy_submodular_swap`.
 -/
 

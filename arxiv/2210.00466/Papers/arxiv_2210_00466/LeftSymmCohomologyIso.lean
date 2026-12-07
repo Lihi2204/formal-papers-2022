@@ -37,16 +37,16 @@ algebra and its applications*, `arXiv:2210.00466`, `main.tex:430-447`) under sta
 
 ## Main declarations
 
-- `Papers.«arxiv-2210.00466».leftSymmCoboundary_one_eq_zero_iff`,
-  `Papers.«arxiv-2210.00466».leftSymmCoboundary_comp_succ`
-- `Papers.«arxiv-2210.00466».LeftSymmCocycle`,
-  `Papers.«arxiv-2210.00466».LeftSymmCohomologyOne`,
-  `Papers.«arxiv-2210.00466».LeftSymmCohomology`,
-  `Papers.«arxiv-2210.00466».leftSymmSecondCohomologyEquiv`
-- `Papers.«arxiv-2210.00466».lieCohomologyEquivLeftSymmCohomology`,
-  `Papers.«arxiv-2210.00466».lieCohomologyZeroEquivLeftSymmCohomologyOne`,
-  `Papers.«arxiv-2210.00466».lieCohomologyOneEquivLeftSymmCohomologyTwo`,
-  `Papers.«arxiv-2210.00466».rankOneLeftSymm_cohomology_iso`
+- `Papers.arxiv_2210_00466.leftSymmCoboundary_one_eq_zero_iff`,
+  `Papers.arxiv_2210_00466.leftSymmCoboundary_comp_succ`
+- `Papers.arxiv_2210_00466.LeftSymmCocycle`,
+  `Papers.arxiv_2210_00466.LeftSymmCohomologyOne`,
+  `Papers.arxiv_2210_00466.LeftSymmCohomology`,
+  `Papers.arxiv_2210_00466.leftSymmSecondCohomologyEquiv`
+- `Papers.arxiv_2210_00466.lieCohomologyEquivLeftSymmCohomology`,
+  `Papers.arxiv_2210_00466.lieCohomologyZeroEquivLeftSymmCohomologyOne`,
+  `Papers.arxiv_2210_00466.lieCohomologyOneEquivLeftSymmCohomologyTwo`,
+  `Papers.arxiv_2210_00466.rankOneLeftSymm_cohomology_iso`
 -/
 
 public section

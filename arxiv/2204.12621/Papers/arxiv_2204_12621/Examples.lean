@@ -21,7 +21,7 @@ import Mathlib.Analysis.PSeries
 # Tensor-Product RKHS Examples and Joint Intended-Domain Non-Vacuity
 
 Formalization of `Example \ref{ex:tp}` (`main.tex` L1603--1639, `\eqref{eq:tp}`) of Dolbeault,
-Krieg, and Ullrich (`arXiv:2204.12621v1`), together with explicit joint intended-domain
+Krieg, and Ullrich (`arXiv:2204.12621v2`), together with explicit joint intended-domain
 non-vacuity witnesses for all headline theorems of the formalization under standard Lean axioms.
 
 ## Main declarations
@@ -39,7 +39,7 @@ non-vacuity witnesses for all headline theorems of the formalization under stand
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2204.12621v1`, Section 8,
+* `main.tex` (`arXiv:2204.12621v2`, Section 8,
   `Example \ref{ex:tp}` L1603--1639, `\eqref{eq:tp}` L1623--1625).
 
 ## Formalization Notes

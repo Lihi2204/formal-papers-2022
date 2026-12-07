@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. R. Rajagopal, Casey Rodriguez, "On an
-   elastic strain-limiting special Cosserat rod model", arXiv:2205.10875 (v1),
+   elastic strain-limiting special Cosserat rod model", arXiv:2205.10875 (v2),
    https://arxiv.org/abs/2205.10875. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ This module formalizes Proposition 4.6, circular-helix centerline integration, t
 pure-bending specialization (`θ = π / 2`, `M₃ = 0`), large-couple `M₁ → ±∞` limits, and
 Proposition 4.6 typographical counterexamples of Section 4.3 ("Rod subject to isolated contact
 couples") of K. R. Rajagopal and Casey Rodriguez, *"On an elastic strain-limiting special
-Cosserat rod model"* (`arXiv:2205.10875v1`), under standard Lean axioms.
+Cosserat rod model"* (`arXiv:2205.10875v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Cosserat rod model"* (`arXiv:2205.10875v1`), under standard Lean axioms.
 
 ## Formalization Notes
 
-Two typographical slips in Proposition 4.6 of `arXiv:2205.10875v1` are accompanied by
+Two typographical slips in Proposition 4.6 of `arXiv:2205.10875v2` are accompanied by
 genuine-carrier strain-limited equilibrium counterexamples:
 1. Line 1280 omits `1 / α ^ 2` in `\varphi(s)` from `\sin\theta \varphi' = -u M₁` with
    `u = [1 + Q^*(m, n)^{p / 2}]^{-1 / p} / α ^ 2` (retained in `\psi(s)` and line 1328); refuted

@@ -11,6 +11,7 @@ module
    authors or copyright holders is implied. See README.md. -/
 
 public import Papers.arxiv_2207_04379.OperatorEquations
+public import Papers.arxiv_2207_04379.PadicPrelims
 
 import TauCeti.NumberTheory.Padics.PadicIntegers
 
@@ -48,7 +49,7 @@ $p \ge 3$ from §3.2 of `arXiv:2207.04379v1`:
 
 - `main.tex` (`arXiv:2207.04379v1`):
   - §3.2, line 440: `twoPeriodicDiscriminant`.
-  - §3.2, Theorem 7 (`\label{NPer2}`, `\eqref{no}`, lines 442–469):
+  - §3.2, Theorem 7 (eq. (3.13), lines 442–469):
     `norm_sub_four_lt_one_iff_canonicalDigit_zero`,
     `norm_sub_four_lt_one_iff_canonicalDigit_zero_eq_four`,
     `exists_sq_twoPeriodicDiscriminant_odd_iff`,
@@ -63,11 +64,11 @@ $p \ge 3$ from §3.2 of `arXiv:2207.04379v1`:
 
 ## Source formalization notes
 
-- **Theorem 7 (`\label{NPer2}`, eq. `\eqref{no}`, lines 451–452 of `arXiv:2207.04379v1`)**:
+- **Theorem 7 (eq. (3.13), lines 451–452 of `arXiv:2207.04379v1`)**:
   In the proof (line 468), the last two branches on $|\theta|_p = 1$ are derived under
   $\theta \equiv 4 \pmod p$ (i.e. $|\theta - 4|_p < 1$, meaning $\theta_0 = 4$ for $p \ge 5$ and
   $\theta_0 = 1$ for $p = 3$; see `natCard_twoPeriodicPointSet_three_thirteen_witness`). In
-  `\eqref{no}`, the guard $|\theta - 4|_p < 1$ is omitted from lines 451–452, so those clauses
+  eq. (3.13), the guard $|\theta - 4|_p < 1$ is omitted from lines 451–452, so those clauses
   overlap with lines 449–450 when $|\theta|_p = |\theta - 4|_p = 1$
   (`natCard_twoPeriodicPointSet_five_three_counterexample` and
   `natCard_twoPeriodicPointSet_five_two_counterexample`).

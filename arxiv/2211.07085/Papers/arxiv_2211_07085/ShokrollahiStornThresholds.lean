@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hsiao-Wen Yu, Cheng-En Lee, Ruhui Zhang,
    Cheng-Shang Chang, Duan-Shin Lee, "Degree-degree Correlated Low-density Parity-check Codes
-   Over a Binary Erasure Channel", arXiv:2211.07085 (v1), https://arxiv.org/abs/2211.07085.
+   Over a Binary Erasure Channel", arXiv:2211.07085 (v2), https://arxiv.org/abs/2211.07085.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,11 +21,11 @@ import Mathlib.Tactic.Ring
 import Papers.arxiv_2211_07085.BenchmarkCerts
 
 /-!
-# Shokrollahi–Storn Benchmark Threshold Separation (`arXiv:2211.07085v1`)
+# Shokrollahi–Storn Benchmark Threshold Separation (`arXiv:2211.07085v2`)
 
 Rigorous decoding-threshold upper bound on the independent Shokrollahi–Storn (2000) LDPC ensemble,
 lower bound on the marginal-matched correlated benchmark ensemble via `ssCorStep_chain` and linear
-tail contraction, and strict threshold separation theorem for `arXiv:2211.07085v1`, proved under
+tail contraction, and strict threshold separation theorem for `arXiv:2211.07085v2`, proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -39,7 +39,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `arXiv2023.tex` (`arXiv:2211.07085v1`):
+Anchored to `arXiv2023.tex` (`arXiv:2211.07085v2`):
 - Section I (`lines 523–524`), Section IV-B (`\label{sec:generalnum}`, lines 1392–1460), and
   Appendix D.1 (`\label{eq:ss0000app}`–`\label{eq:impr1111a}`, lines 1877–1957).
   The formalization uses the exact §IV-B 4-decimal marginals summing to `1` rather than the

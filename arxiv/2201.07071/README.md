@@ -1,5 +1,7 @@
 # Counting Characters of Small Degree in Upper Unitriangular Groups (`arXiv:2201.07071v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two minor statement discrepancies found while formalizing Maria Loukaki, *Counting characters of small degree in upper unitriangular groups*, `arXiv:2201.07071v1` (`main.tex`). Each entry cites the exact compiled source location, describes the discrepancy and its sharp correction, and references a compiling Lean counterexample on genuine upper-unitriangular matrix groups together with the verified amended theorem.

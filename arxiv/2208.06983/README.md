@@ -1,26 +1,28 @@
 # Rényi Cross-Entropy Measures for Common Distributions and Processes with Memory
 
-Formalization in Lean 4 of Ferenc Cole Thierrin, Fady Alajaji, and Tamás Linder, *Rényi Cross-Entropy Measures for Common Distributions and Processes with Memory* (`arXiv:2208.06983v1`). All definitions, theorems, and counterexamples are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using canonical Mathlib, TauCeti, and PaperLib carriers.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Ferenc Cole Thierrin, Fady Alajaji, and Tamás Linder, *Rényi Cross-Entropy Measures for Common Distributions and Processes with Memory* (`arXiv:2208.06983v2`). All definitions, theorems, and counterexamples are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using canonical Mathlib, TauCeti, and PaperLib carriers.
 
 ## Source & Attribution
 
 - **Title**: *R\'{e}nyi Cross-Entropy Measures for Common Distributions and Processes with Memory*
 - **Author(s)**: Ferenc Cole Thierrin, Fady Alajaji, Tamás Linder
 - **Copyright**: Copyright © 2022 Ferenc Cole Thierrin, Fady Alajaji, Tamás Linder (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.06983 (`arXiv:2208.06983v1`); DOI: https://doi.org/10.3390/e24101417; Entropy, Vol. 24, Issue, 10, October 2022
+- **Source**: https://arxiv.org/abs/2208.06983 (`arXiv:2208.06983v2`); DOI: https://doi.org/10.3390/e24101417; Entropy, Vol. 24, Issue, 10, October 2022
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Compiled source: `conference_101719.tex` (`arXiv:2208.06983v1`). All compiled sections (Sections 1–5 and Appendix A; the inactive `\iffalse ... \fi` draft block in lines 104–139 of the source TeX is outside the compiled paper) are formalized under standard Lean axioms with zero additional axioms:
+Compiled source: `conference_101719.tex` (`arXiv:2208.06983v2`). All compiled sections (Sections 1–5 and Appendix A; the inactive `\iffalse ... \fi` draft block in lines 104–139 of the source TeX is outside the compiled paper) are formalized under standard Lean axioms with zero additional axioms:
 
 - **Sections 1 & 2**: Discrete and differential Rényi and Natural Rényi cross-entropy definitions, identity-distribution (`p = q`) reductions, `α → 1` Shannon limits, and the general exponential-family master identities (`\eqref{eq:three}` and `\eqref{eq:nat}`), together with a concrete instantiation on the exponential family (`exponentialExpFamily`).
 - **Section 3 & Appendix A (Tables 1 & 2)**: Exact closed-form formulas for `h_α(f₁; f₂)` and `h̃_α(f₁; f₂)` across all 14 distribution pairs (Beta, scaled Chi, non-scaled Chi, Chi-squared, Exponential, Gamma, univariate Gaussian, multivariate Gaussian, Gumbel, Half-Normal, Laplace, Maxwell–Boltzmann, Pareto, and Rayleigh), including Shannon cross-entropies for univariate and multivariate Gaussians.
 - **Section 4 (Table 3)**: Asymptotic Shannon, Rényi, and Natural Rényi differential cross-entropy rates between stationary zero-mean Gaussian processes with bounded positive even `2π`-periodic spectral densities `f` and `g`, proved via multilevel Toeplitz matrices, the Szegő eigenvalue distribution theorem, concavity of `log det`, Loewner matrix inversion antitonicity, and projective-limit `IsGaussianProcess` finite-block laws.
 - **Section 5 (Table 4)**: Asymptotic Shannon, Rényi, and Natural Rényi cross-entropy rates between finite-alphabet time-invariant Markov sources `(p, P)` and `(q, Q)` (for arbitrary stochastic `P` when `p` is stationary, for any unichain `P` under arbitrary initial `p` in the Shannon case, and for arbitrary stochastic `P` with positive `Q, p, q` in the Rényi and Natural Rényi cases), linked directly to `TauCeti.Probability.markovChainLaw` prefix laws and proved via Perron–Frobenius growth asymptotics.
-- **Source Discrepancies**: Several typographical and formula discrepancies in Appendix A and Tables 1–3 of `arXiv:2208.06983v1` are resolved in the main modules and paired with explicit compiling counterexamples in `Papers/arxiv_2208_06983/Errata.lean` and [Formalization Notes](#formalization-notes). Note that the Maxwell–Boltzmann entry in Table 1 (`\label{RenDivTable}`, Row 12) is mathematically exact for `0 < α` via Legendre's Gamma duplication formula (`maxwellBoltzmann_diffRenyiCrossEntropy_table1`).
+- **Source Discrepancies**: Several typographical and formula discrepancies in Appendix A and Tables 1–3 of `arXiv:2208.06983v2` are resolved in the main modules and paired with explicit compiling counterexamples in `Papers/arxiv_2208_06983/Errata.lean` and [Formalization Notes](#formalization-notes). Note that the Maxwell–Boltzmann entry in Table 1 (`\label{RenDivTable}`, Row 12) is mathematically exact for `0 < α` via Legendre's Gamma duplication formula (`maxwellBoltzmann_diffRenyiCrossEntropy_table1`).
 
 ## Module Map
 
@@ -37,7 +39,7 @@ Compiled source: `conference_101719.tex` (`arXiv:2208.06983v1`). All compiled se
 
 ## Formalization Notes
 
-Compiled source: `conference_101719.tex` (`arXiv:2208.06983v1`, Ferenc Cole Thierrin, Fady Alajaji, Tamás Linder, *Rényi Cross-Entropy Measures for Common Distributions and Processes with Memory*, *Entropy* Vol. 24, Issue 10, October 2022). Only compiled lines strictly before `\end{document}` (excluding the `\iffalse ... \fi` block at lines 104–139) are examined.
+Compiled source: `conference_101719.tex` (`arXiv:2208.06983v2`, Ferenc Cole Thierrin, Fady Alajaji, Tamás Linder, *Rényi Cross-Entropy Measures for Common Distributions and Processes with Memory*, *Entropy* Vol. 24, Issue 10, October 2022). Only compiled lines strictly before `\end{document}` (excluding the `\iffalse ... \fi` block at lines 104–139) are examined.
 
 Every mathematical discrepancy below is witnessed by an explicit compiling counterexample on canonical carriers under the paper's standing assumptions in `Papers/arxiv_2208_06983/Errata.lean`, alongside the proved corrected formula in the corresponding module (all declarations live in `namespace Papers.arxiv_2208_06983`).
 

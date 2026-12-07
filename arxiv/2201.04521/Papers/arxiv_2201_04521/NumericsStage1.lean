@@ -82,19 +82,19 @@ def gamma4 {S : TrafficSignal} (G : SLGrid S) (i j : ℕ) (τ a : ℝ) : ℝ :=
 lemma gamma1_def {S : TrafficSignal} (G : SLGrid S) (i j : ℕ) (τ a : ℝ) :
     gamma1 G i j τ a = bilinearWeight10 (G.gridPos (i - 1)) (G.gridPos i) (G.gridVel j)
       (G.gridVel (j + 1)) (dCoord (slFoot (G.gridState i j) a τ))
-      (vCoord (slFoot (G.gridState i j) a τ)) := by rw [gamma1]
+      (vCoord (slFoot (G.gridState i j) a τ)) := by have _ := G; rw [gamma1]
 lemma gamma2_def {S : TrafficSignal} (G : SLGrid S) (i j : ℕ) (τ a : ℝ) :
     gamma2 G i j τ a = bilinearWeight11 (G.gridPos (i - 1)) (G.gridPos i) (G.gridVel j)
       (G.gridVel (j + 1)) (dCoord (slFoot (G.gridState i j) a τ))
-      (vCoord (slFoot (G.gridState i j) a τ)) := by rw [gamma2]
+      (vCoord (slFoot (G.gridState i j) a τ)) := by have _ := G; rw [gamma2]
 lemma gamma3_def {S : TrafficSignal} (G : SLGrid S) (i j : ℕ) (τ a : ℝ) :
     gamma3 G i j τ a = bilinearWeight01 (G.gridPos (i - 1)) (G.gridPos i) (G.gridVel j)
       (G.gridVel (j + 1)) (dCoord (slFoot (G.gridState i j) a τ))
-      (vCoord (slFoot (G.gridState i j) a τ)) := by rw [gamma3]
+      (vCoord (slFoot (G.gridState i j) a τ)) := by have _ := G; rw [gamma3]
 lemma gamma4_def {S : TrafficSignal} (G : SLGrid S) (i j : ℕ) (τ a : ℝ) :
     gamma4 G i j τ a = bilinearWeight00 (G.gridPos (i - 1)) (G.gridPos i) (G.gridVel j)
       (G.gridVel (j + 1)) (dCoord (slFoot (G.gridState i j) a τ))
-      (vCoord (slFoot (G.gridState i j) a τ)) := by rw [gamma4]
+      (vCoord (slFoot (G.gridState i j) a τ)) := by have _ := G; rw [gamma4]
 
 /-- Stage-1 cell bilinear interpolant $Q(\tilde{\x}_{ij}^a)$ on
 $[d_{i-1}, d_i] \times [v_j, v_{j+1}]$. -/
@@ -109,7 +109,7 @@ lemma stage1FootInterp_def {S : TrafficSignal} (G : SLGrid S) (Q : ℕ → ℕ �
       bilinearCellInterp (G.gridPos (i - 1)) (G.gridPos i) (G.gridVel j) (G.gridVel (j + 1))
         (Q (i - 1) j) (Q i j) (Q (i - 1) (j + 1)) (Q i (j + 1))
         (dCoord (slFoot (G.gridState i j) a τ)) (vCoord (slFoot (G.gridState i j) a τ)) := by
-  rw [stage1FootInterp]
+  have _ := G; rw [stage1FootInterp]
 
 /-- Exact expansion $Q(\tilde{\x}_{ij}^a) = \gamma_1 Q_{i,j} + \gamma_2 Q_{i,j+1} +
 \gamma_3 Q_{i-1,j+1} + \gamma_4 Q_{i-1,j}$. -/
@@ -118,8 +118,8 @@ theorem stage1FootInterp_eq_gamma_sum {S : TrafficSignal} (G : SLGrid S) (Q : �
     stage1FootInterp G Q i j τ a =
       gamma1 G i j τ a * Q i j + gamma2 G i j τ a * Q i (j + 1) +
         gamma3 G i j τ a * Q (i - 1) (j + 1) + gamma4 G i j τ a * Q (i - 1) j := by
-  rw [stage1FootInterp_def, bilinearCellInterp_apply, gamma1_def, gamma2_def, gamma3_def,
-    gamma4_def]; ring
+  rw [stage1FootInterp_def G, bilinearCellInterp_apply, gamma1_def G, gamma2_def G,
+    gamma3_def G, gamma4_def G]; ring
 
 /-- Partition of unity $\gamma_1(a) + \gamma_2(a) + \gamma_3(a) + \gamma_4(a) = 1$. -/
 theorem gamma_sum_eq_one {S : TrafficSignal} (G : SLGrid S) (i j : ℕ) (τ a : ℝ) :
@@ -229,16 +229,17 @@ lemma stage1CoupledRHS_def {S : TrafficSignal} (G : SLGrid S) (Q : ℕ → ℕ �
     (τ q a : ℝ) : stage1CoupledRHS G Q i j τ q a = gamma1 G i j τ a * q +
       (τ * runningCost S (G.gridState i j) a + gamma2 G i j τ a * Q i (j + 1) +
         gamma3 G i j τ a * Q (i - 1) (j + 1) + gamma4 G i j τ a * Q (i - 1) j) := by
-  rw [stage1CoupledRHS]
+  have _ := G; rw [stage1CoupledRHS]
 lemma stage1DecoupledRatio_def {S : TrafficSignal} (G : SLGrid S) (Q : ℕ → ℕ → ℝ) (i j : ℕ)
     (τ a : ℝ) : stage1DecoupledRatio G Q i j τ a =
       (τ * runningCost S (G.gridState i j) a + gamma2 G i j τ a * Q i (j + 1) +
         gamma3 G i j τ a * Q (i - 1) (j + 1) + gamma4 G i j τ a * Q (i - 1) j) /
-        (1 - gamma1 G i j τ a) := by rw [stage1DecoupledRatio]
+        (1 - gamma1 G i j τ a) := by
+  have _ := G; rw [stage1DecoupledRatio]
 theorem stage1CoupledRHS_self {S : TrafficSignal} (G : SLGrid S) (Q : ℕ → ℕ → ℝ) (i j : ℕ)
     (τ a : ℝ) : stage1CoupledRHS G Q i j τ (Q i j) a =
       τ * runningCost S (G.gridState i j) a + stage1FootInterp G Q i j τ a := by
-  rw [stage1CoupledRHS_def, stage1FootInterp_eq_gamma_sum]; ring
+  rw [stage1CoupledRHS_def G, stage1FootInterp_eq_gamma_sum G]; ring
 
 /-- Global coupled Stage-1 stationary semi-Lagrangian grid system on $\{0, \dots, N_d\} \times
 \{0, \dots, N_v\}$. -/
@@ -259,7 +260,8 @@ lemma isStage1CoupledSolution_def {S : TrafficSignal} (G : SLGrid S) (τ : ℝ) 
             (dCoord (slFoot (G.gridState i G.Nv) 0 τ))) ∧
         (∀ i, 1 ≤ i → i ≤ G.Nd → ∀ j < G.Nv, Q i j =
           sInf ((fun a ↦ τ * runningCost S (G.gridState i j) a +
-            stage1FootInterp G Q i j τ a) '' Set.Icc 0 S.beta))) := by rw [IsStage1CoupledSolution]
+            stage1FootInterp G Q i j τ a) '' Set.Icc 0 S.beta))) := by
+  have _ := G; rw [IsStage1CoupledSolution]
 @[simp, grind =] lemma isStage1CoupledSolution_iff {S : TrafficSignal} {G : SLGrid S} {τ : ℝ}
     {Q : ℕ → ℕ → ℝ} : IsStage1CoupledSolution G τ Q ↔
       (∀ j ≤ G.Nv, Q 0 j = 0) ∧
@@ -493,7 +495,7 @@ def stage1SweepSolve {S : TrafficSignal} (G : SLGrid S) (τ : ℝ) : ℕ → ℕ
 lemma stage1SweepSolve_succ_Nv {S : TrafficSignal} (G : SLGrid S) (τ : ℝ) (i : ℕ) :
     stage1SweepSolve G τ (i + 1) G.Nv =
       stage1SweepSolve G τ i G.Nv + S.c3 * (G.dd / S.vBar) := by
-  rw [stage1SweepSolve, Nat.sub_self, stage1SweepColAux]
+  have _ := G; rw [stage1SweepSolve, Nat.sub_self, stage1SweepColAux]
 
 theorem stage1SweepSolve_speedLimit {S : TrafficSignal} (G : SLGrid S) (τ : ℝ) (i : ℕ) :
     stage1SweepSolve G τ i G.Nv = S.c3 * (((i : ℝ) * G.dd) / S.vBar) := by

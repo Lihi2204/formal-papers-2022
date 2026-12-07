@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei N. Soklakov, "Information Geometry
-   of Risks and Returns", arXiv:2206.08753 (v1), https://arxiv.org/abs/2206.08753. Original
+   of Risks and Returns", arXiv:2206.08753 (v3), https://arxiv.org/abs/2206.08753. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import TauCeti.InformationTheory.KullbackLeibler.ChangeOfReference
 # Information Geometry of Risks and Returns: Core Definitions and Specific Risk
 
 Formalization in Lean 4 under standard Lean axioms of the foundational concepts from Andrei N.
-Soklakov, *Information Geometry of Risks and Returns* (`arXiv:2206.08753v1`): payoff pricing,
+Soklakov, *Information Geometry of Risks and Returns* (`arXiv:2206.08753v3`): payoff pricing,
 investor equivalence between payoffs and implied views, Arrow–Pratt relative risk aversion,
 parametric sensitivities, the exponential score product as the risk-neutral limit of CRRA-optimal
 products, specific risk and portfolio risk as expected-return spreads, and the

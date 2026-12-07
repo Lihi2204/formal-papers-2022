@@ -42,8 +42,8 @@ between the layering and composite rate bounds at $S = \mathcal{S}(d)$.
 ## Source correspondence
 
 In `arXiv:2209.10017`:
-- `induction.tex:37-44` (`\label{claim1}`): `layerCondEntropy_claim1`.
-- `induction.tex:287`, `lemma7.tex:116`, `160-162` (`\label{newgrandefinale10}`):
+- `induction.tex:37-44` (Claim 4.1, Eq. (34)): `layerCondEntropy_claim1`.
+- `induction.tex:287`, `lemma7.tex:116`, `160-162` (Eq. (113)):
   `layerCondEntropy_mono_cond`, `sum_layerCondEntropy_telescope`.
 - `compressforward.tex:615-626`: `sum_layerCondEntropy_full`,
   `layerRateBound_full_eq_compositeRateBound`.
@@ -503,7 +503,7 @@ theorem layerRateBound_full_eq_compositeRateBound [∀ i, Fintype (X i)] [∀ i,
     (P : PMF ((∀ i : Fin d, X i) × (∀ i : Fin d, Y i) × (∀ i : relayNodes d, Yhat i.1)))
     (L : Layering d) :
     layerRateBound P L (relayNodes d) = compositeRateBound L.three_le P (relayNodes d) := by
-  rw [layerRateBound_def, compositeRateBound_def, sum_layerCondEntropy_full]
+  rw [layerRateBound_def, compositeRateBound_def, sum_layerCondEntropy_full P L]
 
 end LayerCondEntropyProps
 

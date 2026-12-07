@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lassi Paunonen, Jukka-Pekka Humaloja, "On
-   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v1),
-   https://arxiv.org/abs/2203.09871v1, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
+   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v2),
+   https://arxiv.org/abs/2203.09871v2, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,9 +12,9 @@ module
 -/
 
 public import Papers.arxiv_2203_09871.AdmissiblePerturbation
-public import Mathlib.Topology.ContinuousMap.Compact
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.Topology.MetricSpace.Contracting
 import Mathlib.Topology.Order.ProjIcc
 
@@ -23,7 +23,7 @@ import Mathlib.Topology.Order.ProjIcc
 
 Operator-theoretic Volterra fixed-point machinery and closed-loop semigroup construction for
 Section 3 of Paunonen and Humaloja (2022), *On Robust Regulation of PDEs: from Abstract Methods to
-PDE Controllers* (`arXiv:2203.09871v1`):
+PDE Controllers* (`arXiv:2203.09871v2`):
 - `exists_volterraFixedPoint`: global unique continuous fixed point on $[0, \infty)$ for causal
   $L^2$-Volterra operators on $C([0, T], Z)$ via iterated Banach contractions, together with
   linear growth bounds on compact horizons.
@@ -31,10 +31,10 @@ PDE Controllers* (`arXiv:2203.09871v1`):
   (`AdmissibleControlOperator.inputMap_bound_nat`, `unforced_obs_l2_nat_of_unit`,
   `AdmissibleControlOperator.traj_obs_l2_causal_nat`).
 - `canonicalClosedLoop`: unconditional construction of `ClosedLoopRegulationSystem plant ctrl` for
-  any `PlantWithDisturbance` and any `AbstractController` (`[Pau16a, Thm. 3]`, `\eqref{eq:CLsys}`).
+  any `PlantWithDisturbance` and any `AbstractController` (`[Pau16a, Thm. 3]`, Eq. (6)).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -627,7 +627,7 @@ theorem exists_closedLoop_controller_map
 
 /-- Global existence, uniqueness, and unforced $C_0$-semigroup construction for the closed-loop
 system formed by any `PlantWithDisturbance` and any `AbstractController` (`[Pau16a, Thm. 3]`,
-`\eqref{eq:CLsys}`). -/
+Eq. (6)). -/
 def canonicalClosedLoop (plant : PlantWithDisturbance X U U_d Y)
     (ctrl : AbstractController Z U Y) :
     ClosedLoopRegulationSystem plant ctrl := by
@@ -704,7 +704,7 @@ def canonicalClosedLoop (plant : PlantWithDisturbance X U U_d Y)
       intro t ht
       rw [plant.isPlantTrajectory_eq_plantState hp1 ht,
         plant.isPlantTrajectory_eq_plantState hp2 ht]
-      dsimp only [PlantWithDisturbance.plantState_def]
+      rw [PlantWithDisturbance.plantState_def, PlantWithDisturbance.plantState_def]
       congr 2
       refine plant.controlChannel.inputMap_congr ht ?_
       filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
@@ -1164,7 +1164,7 @@ def canonicalClosedLoop (plant : PlantWithDisturbance X U U_d Y)
     have hzt_le : ‖z_unf p (t : ℝ)‖ ≤ Cz * ‖p‖ := hz_bound_T (t : ℝ) ht_mem
     have hxt_le : ‖x_unf p (t : ℝ)‖ ≤ Cx * ‖p‖ := by
       rw [plant.isPlantTrajectory_eq_plantState (hp_unf p) t.coe_nonneg]
-      dsimp only [PlantWithDisturbance.plantState_def]
+      rw [PlantWithDisturbance.plantState_def]
       have hd0 : plant.distChannel.inputMap (t : ℝ) 0 = 0 :=
         plant.distChannel.inputMap_zero_fun (t : ℝ)
       rw [hd0, add_zero]

@@ -20,7 +20,7 @@ import Mathlib.Data.Fin.Tuple.Sort
 # Section 2 Vaaler Reduction, Dyadic $k$-Tuple Decomposition, Case I, and Bilinearization
 
 This module formalizes the dyadic exponential-sum reduction in Section 2 of Wei Zhang,
-*On fractional sums of the divisor functions*, `arXiv:2207.00923v1` (lines 296--380):
+*On fractional sums of the divisor functions*, `arXiv:2207.00923v2` (lines 296--380):
 
 1. **Vaaler sawtooth reduction**: bounding sawtooth sums weighted by $\tau_k(d)$ via
    exponential sums $S_\delta$ (`abs_sum_Ioc_divisorCount_sawtooth_le`).
@@ -52,9 +52,9 @@ This module formalizes the dyadic exponential-sum reduction in Section 2 of Wei 
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2207.00923v1`), Section 2 (lines 296--380):
-- Equation `\label{c2}` (lines 299--306): `abs_sum_Ioc_divisorCount_sawtooth_le`.
-- Equations `\label{k1}`, `\label{k2}` (lines 311--324): `dyadicBlock`, `dyadicBlockScale`,
+`main.tex` (`arXiv:2207.00923v2`), Section 2 (lines 296--380):
+- Equation (2.4) (lines 299--306): `abs_sum_Ioc_divisorCount_sawtooth_le`.
+- Equations (2.5) and (2.6) (lines 311--324): `dyadicBlock`, `dyadicBlockScale`,
   `boxExpSum`, `sum_Ioc_divisorCount_stdExp_eq_sum_boxes`, `boxExpSum_perm`,
   `exists_sorted_perm_boxExpSum`, `prod_dyadicBlockScale_bounds_of_nonempty`,
   `prod_dyadicBlockScale_bounds_of_boxExpSum_ne_zero`.

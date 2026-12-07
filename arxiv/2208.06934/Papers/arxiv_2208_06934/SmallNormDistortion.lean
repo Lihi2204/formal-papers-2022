@@ -46,7 +46,7 @@ import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 # Section 3 Small-Norm Holomorphicity, Distortion, and Pointwise Covering
 
 This module formalizes the remaining Section 3 consequences of Martin Chuaqui and Rodrigo
-Hernández, *Families of Homomorphic Mappings in the Polydisk* (`arXiv:2208.06934v1`), proved in
+Hernández, *Families of Homomorphic Mappings in the Polydisk* (`arXiv:2208.06934v2`), proved in
 Lean under standard Lean axioms: global holomorphicity and hyperplane avoidance in the small-norm
 regime `n √n α ≤ 1 / 6.1`, two-sided norm bounds for normalized solutions of canonical completely
 integrable Schwarzian PDE systems, two-sided Jacobian determinant bounds for mappings in

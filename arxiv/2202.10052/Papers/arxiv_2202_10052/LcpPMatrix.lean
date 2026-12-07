@@ -26,7 +26,7 @@ specialization to classical MAP at $Q = (A A^\top)^{-1}$, $\lambda = 1$), Append
 Definition , Proposition ,
 Lemma , Lemma ), and Appendix B of Jan Harold Alcantara and Ching-pei Lee, *Global convergence and
 acceleration of projection methods for feasibility problems involving union convex sets*
-(`arXiv:2202.10052v1`, `pm-lcp.tex`, lines 4442–4769 and
+(`arXiv:2202.10052v4`, `pm-lcp.tex`, lines 4442–4769 and
 6006–6344), under standard Lean axioms.
 
 ## Main declarations & source correspondence

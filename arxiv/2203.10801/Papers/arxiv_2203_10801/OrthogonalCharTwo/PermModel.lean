@@ -58,7 +58,7 @@ Sections 4 and 5.4 of `arXiv:2203.10801`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open QuadraticMap TauCeti.QuadraticMap
 
@@ -331,7 +331,7 @@ lemma equivalent_of_basis_eq {V₁ V₂ : Type*} [AddCommGroup V₁] [Module (ZM
   exact hsum_val Finset.univ (b₁.repr x)
 
 /-- The symmetric quadratic form `Q_sym(x) = ∑_{i < j} x_i x_j` on `Fin N → ZMod 2`. -/
-def permSymmetricForm (N : ℕ) : QuadraticForm (ZMod 2) (Fin N → ZMod 2) :=
+@[expose] def permSymmetricForm (N : ℕ) : QuadraticForm (ZMod 2) (Fin N → ZMod 2) :=
   ∑ i : Fin N, ∑ j : Fin N,
     if i.1 < j.1 then QuadraticMap.proj (R := ZMod 2) (A := ZMod 2) i j else 0
 
@@ -342,7 +342,7 @@ theorem permSymmetricForm_apply {N : ℕ} (x : Fin N → ZMod 2) :
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_; split_ifs <;> rfl
 
 /-- The even-weight hyperplane `{x : Fin N → ZMod 2 | ∑ i, x i = 0}` of `Fin N → ZMod 2`. -/
-def permEvenSubspace (N : ℕ) : Submodule (ZMod 2) (Fin N → ZMod 2) where
+@[expose] def permEvenSubspace (N : ℕ) : Submodule (ZMod 2) (Fin N → ZMod 2) where
   carrier := {x | ∑ i : Fin N, x i = 0}
   zero_mem' := by simp
   add_mem' {a b} ha hb := by
@@ -357,7 +357,7 @@ theorem mem_permEvenSubspace_iff {N : ℕ} (x : Fin N → ZMod 2) :
     x ∈ permEvenSubspace N ↔ ∑ i : Fin N, x i = 0 := Iff.rfl
 
 /-- Restriction of `permSymmetricForm N` to the even-weight hyperplane `permEvenSubspace N`. -/
-def permEvenForm (N : ℕ) : QuadraticForm (ZMod 2) (permEvenSubspace N) :=
+@[expose] def permEvenForm (N : ℕ) : QuadraticForm (ZMod 2) (permEvenSubspace N) :=
   (permSymmetricForm N).restrict (permEvenSubspace N)
 
 @[simp, grind =]
@@ -411,7 +411,7 @@ lemma polarBilin_permEvenForm {N : ℕ} (x y : permEvenSubspace N) :
   rw [polarBilin_permSymmetricForm, x.2, zero_mul, zero_add]
 
 /-- The adjacent swap vector `e_r + e_{r+1}` in `permEvenSubspace N`. -/
-def permSwapVec (N : ℕ) (r : Fin (N - 1)) : permEvenSubspace N :=
+@[expose] def permSwapVec (N : ℕ) (r : Fin (N - 1)) : permEvenSubspace N :=
   ⟨fun i : Fin N ↦ (if i.1 = r.1 then 1 else 0) + (if i.1 = r.1 + 1 then 1 else 0), by
     change ∑ i : Fin N, ((if i.1 = r.1 then (1 : ZMod 2) else 0) +
       (if i.1 = r.1 + 1 then 1 else 0)) = 0

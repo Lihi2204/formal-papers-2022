@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jaap Storm, Wouter Kager, Michel Mandjes,
-   Sem Borst, "Stability of a Stochastic Ring Network", arXiv:2206.07006 (v1),
+   Sem Borst, "Stability of a Stochastic Ring Network", arXiv:2206.07006 (v2),
    https://arxiv.org/abs/2206.07006, DOI: https://doi.org/10.1016/j.peva.2023.102355. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ Formalization of the norm-scaled continuous-time queueing processes, fluid limit
 (`\label{Thm: main thm convergence fluid limit}`), positive recurrence from fluid model stability
 (`\label{Prop: original Markov chain pos rec if fluid limit model is stable}`), and their proofs in
 Appendix B (`\label{sec: appendix convergence fluid limit}`) of *Stability of a Stochastic Ring
-Network* (`arXiv:2206.07006v1`, Pieter Jacob Storm, Wouter Kager, Michel Mandjes, Sem Borst),
+Network* (`arXiv:2206.07006v2`, Pieter Jacob Storm, Wouter Kager, Michel Mandjes, Sem Borst),
 proved under standard Lean axioms.
 
 ## Main declarations

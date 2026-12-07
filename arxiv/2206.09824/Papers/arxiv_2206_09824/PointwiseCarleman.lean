@@ -35,12 +35,20 @@ the operator definitions and initial conjugation estimates in
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2206.09824v1`), Section 3, Theorem 3.1
-(`\label{thmCarpointwise}`, `\eqref{CarEst}`, `\eqref{divU}`),
-and Steps 3–5 of its proof.
+(Eqs. (3.3)–(3.4), `main.tex` lines 478–497), and Steps 3–5 of its proof.
 
 ## Formalization Notes
 
-None.
+* In `main.tex` line 480 (`arXiv:2206.09824v1`), Theorem 3.1 states that $\beta_0 > 0$ depends only
+  on $\|A\|_{C^1(\overline{\Omega})}$ and $\Lambda$. As reflected in Steps 3–5 of the paper's own
+  proof and in Corollary 3.1, $\beta_0$ also depends on $(\Omega, \mathbf{x}_0, d)$ (and
+  $\|A\|_{C^2(\overline{\Omega})}$); `not_theorem_3_1_beta0_indep_of_domain` in
+  `Papers.arxiv_2206_09824.Beta0Counterexample` refutes domain/observation-point uniformity of
+  $\beta_0$ even at fixed $d = 2$, $\Lambda = 2$, and $\|A\|_{C^1} \le 4$. Accordingly,
+  `theorem_3_1_pointwise_carleman` quantifies `∃ β₀ > 0` inside the binders for $\Omega$,
+  $\mathbf{x}_0$, $A$, $\Lambda$, and $d$.
+* See `Papers.arxiv_2206_09824.IntegralCarleman` (`not_theorem_3_1_at_frontier`) for the
+  requirement $\mathbf{x}_0 \notin \overline{\Omega}$ (`main.tex` line 471).
 -/
 
 public section

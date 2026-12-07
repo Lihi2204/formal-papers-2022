@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Buhmann, Yuan Xu, "Positive definite
-   functions on a regular domain", arXiv:2204.05696v1, https://arxiv.org/abs/2204.05696, DOI:
+   functions on a regular domain", arXiv:2204.05696v3, https://arxiv.org/abs/2204.05696, DOI:
    https://doi.org/10.1093/imanum/drae074. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ import TauCeti.RingTheory.MvPolynomial.Homogeneous
 # Solid Hyperboloid Geometry, Positive Definite Functions, and Counterexamples
 
 Formalizes Section 4.3 (first part) of Buhmann and Xu, *Positive definite functions on a regular
-domain* (`arXiv:2204.05696v1`, `main.tex`, lines 820--865), under
+domain* (`arXiv:2204.05696v3`, `main.tex`, lines 820--865), under
 standard Lean axioms: the solid hyperboloid ${}_\varrho\mathbb{X}^{d+1}$, its closed and open
 upper/lower sheets ${}_\varrho\mathbb{X}_{\pm}^{d+1}$ and $\mathring{\mathbb{X}}_{\pm}^{d+1}$
 (including the apex behavior at $\varrho = 0$), geodesic distance and dimension-corrected isometric
@@ -70,20 +70,20 @@ All declarations reside in `namespace Papers.«arxiv-2204.05696»`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2204.05696v1`), Section 4.3
+* `main.tex` (`arXiv:2204.05696v3`), Section 4.3
   (`\label{eq:mapX-S+}`, `\label{thm:PDF-X}`, lines 820--865, 886--889).
 
 ## Formalization notes
 
-* **Apex omission at $\varrho = 0$ (`arXiv:2204.05696v1`, `main.tex`, line 832)**: defining
+* **Apex omission at $\varrho = 0$ (`arXiv:2204.05696v3`, `main.tex`, line 832)**: defining
   ${}_\varrho\mathbb{X}_{\pm}^{d+1}$ via $\mathrm{sign}(t) = \pm 1$ omits $(0, 0)$ when
   $\varrho = 0$ (`apex_mem_solidHyperboloid`, `apex_notMem_solidHyperboloid_signPos`,
   `apex_notMem_solidHyperboloid_signNeg`); repaired via `0 ≤ t` and `t ≤ 0`.
-* **Dimension drop in `\label{eq:mapX-S+}` (`arXiv:2204.05696v1`, `main.tex`, lines 844--848)**:
+* **Dimension drop in `\label{eq:mapX-S+}` (`arXiv:2204.05696v3`, `main.tex`, lines 844--848)**:
   $\xi(x, t) = (x, \sqrt{t^2 - \varrho^2 - \|x\|^2}, \sqrt{1 + \varrho^2 - t^2})$ has $d + 2$
   coordinates and maps bijectively onto $\mathbb{S}^{d+1}_{d+1,+} \subset \mathbb{R}^{d+2}$ rather
   than $\mathbb{S}^d_{d,+} \subset \mathbb{R}^{d+1}$ (`upperSolidHyperboloidEquiv`).
-* **Wrong parameter & closed-sheet antipodes in `\label{thm:PDF-X}` (`arXiv:2204.05696v1`,
+* **Wrong parameter & closed-sheet antipodes in `\label{thm:PDF-X}` (`arXiv:2204.05696v3`,
   `main.tex`, lines 857--864)**: uses $C_n^{(d-1)/2}$ instead of $C_n^{d/2}$, failing
   $\Phi({}_\varrho\mathbb{X}_+^3)$ at $d = 2$
   (`not_isPosDefOnDomain_upperSolidHyperboloid_gegenbauer_half_two`) and degenerating at $d = 1$

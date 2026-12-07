@@ -30,9 +30,9 @@ import TauCeti.Analysis.Calculus.Taylor.Basic
 /-!
 # Second- and Third-Order Modified Patankar Multi-Step (MPMS) Schemes
 
-Formalization of Section 2.2 of Zhu, Huang, and Yang (`arXiv:2211.05600`):
-the second-order Modified Patankar multi-step scheme (MPMS2, `\eqref{equation2.6}`) and the
-third-order Modified Patankar multi-step scheme (MPMS3, `\eqref{equation2.13}`), including:
+Formalization of Section 2.2 of Zhu, Huang, and Yang (`arXiv:2211.05600v1`):
+the second-order Modified Patankar multi-step scheme (MPMS2, `Eq. (2.8)`) and the
+third-order Modified Patankar multi-step scheme (MPMS3, `Eq. (2.15)`), including:
 * Total mass conservation (`mpms2_conservative` and `mpms3_conservative`),
 * Unconditional positivity preservation (`mpms2_pos_preserving` and `mpms3_pos_preserving`),
 * Exact exponent conditions `r + 2s - 3 = 0` (MPMS2) and `r = -3s + 6`, `p = 3s - 8` (MPMS3),
@@ -66,8 +66,7 @@ third-order Modified Patankar multi-step scheme (MPMS3, `\eqref{equation2.13}`),
 
 ## Source correspondence
 
-* `paper.tex` (`\eqref{equation2.5}`–`\eqref{equation2.14}`,
-  `\eqref{sufficient cond}`, `\eqref{sufficient cond1}`): lines 197–355.
+* `paper.tex` (`Eq. (2.7)`–`Eq. (2.16)`, `Eq. (2.14)`, `Eq. (2.21)`): lines 197–355.
 
 ## Formalization Notes
 
@@ -78,7 +77,7 @@ third-order Modified Patankar multi-step scheme (MPMS3, `\eqref{equation2.13}`),
   `mpms3_pos_preserving`, and `mpms3_nonneg_preserving` state the exact hypotheses explicitly.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_05600
 
@@ -98,8 +97,8 @@ noncomputable def mpms2Sigma {ι : Type*} (s r : ℝ)
 lemma mpms2Sigma_apply {ι : Type*} (s r : ℝ)
     (cPrev2 cPrev1 cCurr : ι → ℝ) (i : ι) :
     mpms2Sigma s r cPrev2 cPrev1 cCurr i =
-      (cCurr i) ^ s * (cPrev1 i) ^ r * (cPrev2 i) ^ (1 - r - s) :=
-  rfl
+      (cCurr i) ^ s * (cPrev1 i) ^ r * (cPrev2 i) ^ (1 - r - s) := by
+  unfold mpms2Sigma; rfl
 
 /-- Strict positivity of `mpms2Sigma` when `cPrev2`, `cPrev1`, and `cCurr` are strictly positive. -/
 lemma mpms2Sigma_pos {ι : Type*} (s r : ℝ) {cPrev2 cPrev1 cCurr : ι → ℝ}
@@ -125,8 +124,8 @@ lemma mpms2Step_def {ι : Type*} [Fintype ι] [DecidableEq ι]
     mpms2Step sys dt s r cPrev2 cPrev1 cCurr =
       patankarSolve ((3 / 2 : ℝ) * dt) (sys.p cCurr) (sys.d cCurr)
         (mpms2Sigma s r cPrev2 cPrev1 cCurr)
-        (fun i ↦ (1 / 4 : ℝ) * cPrev2 i + (3 / 4 : ℝ) * cCurr i) :=
-  rfl
+        (fun i ↦ (1 / 4 : ℝ) * cPrev2 i + (3 / 4 : ℝ) * cCurr i) := by
+  unfold mpms2Step; rfl
 
 /-- Total mass conservation of the second-order MPMS2 scheme:
 `∑_i c_i^{n+1} = 1/4 ∑_i c_i^{n-2} + 3/4 ∑_i c_i^n`. -/
@@ -136,6 +135,7 @@ theorem mpms2_conservative {ι : Type*} [Fintype ι] [DecidableEq ι]
     (h2 : ∀ i, 0 < cPrev2 i) (h1 : ∀ i, 0 < cPrev1 i) (h0 : ∀ i, 0 < cCurr i) :
     ∑ i, mpms2Step sys dt s r cPrev2 cPrev1 cCurr i =
       (1 / 4 : ℝ) * ∑ i, cPrev2 i + (3 / 4 : ℝ) * ∑ i, cCurr i := by
+  rw [ProdDestrSystem.isBalanced_def] at hbal
   have hc0 : ∀ i, 0 ≤ cCurr i := fun i ↦ (h0 i).le
   rw [mpms2Step_def, sum_patankarSolve (by linarith)
     (fun i j ↦ (hbal cCurr hc0 i j).2) (fun i j ↦ (hbal cCurr hc0 i j).1)
@@ -169,6 +169,7 @@ theorem mpms2_pos_preserving {ι : Type*} [Fintype ι] [DecidableEq ι]
     {cPrev2 cPrev1 cCurr : ι → ℝ}
     (h2 : ∀ i, 0 < cPrev2 i) (h1 : ∀ i, 0 < cPrev1 i) (h0 : ∀ i, 0 < cCurr i) (i : ι) :
     0 < mpms2Step sys dt s r cPrev2 cPrev1 cCurr i := by
+  rw [ProdDestrSystem.isBalanced_def] at hbal
   have hc0 : ∀ j, 0 ≤ cCurr j := fun j ↦ (h0 j).le
   refine patankarSolve_pos (by linarith)
     (fun k j ↦ (hbal cCurr hc0 k j).2) (fun k j ↦ (hbal cCurr hc0 k j).1)
@@ -183,6 +184,7 @@ theorem mpms2_nonneg_preserving {ι : Type*} [Fintype ι] [DecidableEq ι]
     (h2 : ∀ i, 0 ≤ cPrev2 i) (h0 : ∀ i, 0 ≤ cCurr i)
     (hσ : ∀ i, 0 < mpms2Sigma s r cPrev2 cPrev1 cCurr i) (i : ι) :
     0 ≤ mpms2Step sys dt s r cPrev2 cPrev1 cCurr i := by
+  rw [ProdDestrSystem.isBalanced_def] at hbal
   refine patankarSolve_nonneg (by linarith)
     (fun k j ↦ (hbal cCurr h0 k j).2) (fun k j ↦ (hbal cCurr h0 k j).1)
     hσ (fun j ↦ ?_) i
@@ -202,7 +204,8 @@ noncomputable def mpms3Sigma {ι : Type*} (s r pExp : ℝ)
 lemma mpms3Sigma_apply {ι : Type*} (s r pExp : ℝ)
     (cPrev3 cPrev2 cPrev1 cCurr : ι → ℝ) (i : ι) :
     mpms3Sigma s r pExp cPrev3 cPrev2 cPrev1 cCurr i =
-      (cCurr i) ^ s * (cPrev1 i) ^ r * (cPrev2 i) ^ pExp * (cPrev3 i) ^ (1 - r - s - pExp) :=
+      (cCurr i) ^ s * (cPrev1 i) ^ r * (cPrev2 i) ^ pExp * (cPrev3 i) ^ (1 - r - s - pExp) := by
+  unfold mpms3Sigma
   rfl
 
 /-- Strict positivity of `mpms3Sigma` when all four history states are strictly positive. -/
@@ -236,7 +239,8 @@ lemma mpms3Step_def {ι : Type*} [Fintype ι] [DecidableEq ι]
         (fun i j ↦ (4 / 9 : ℝ) * sys.p cPrev3 i j + (16 / 9 : ℝ) * sys.p cCurr i j)
         (fun i j ↦ (4 / 9 : ℝ) * sys.d cPrev3 i j + (16 / 9 : ℝ) * sys.d cCurr i j)
         (mpms3Sigma s r pExp cPrev3 cPrev2 cPrev1 cCurr)
-        (fun i ↦ (11 / 27 : ℝ) * cPrev3 i + (16 / 27 : ℝ) * cCurr i) :=
+        (fun i ↦ (11 / 27 : ℝ) * cPrev3 i + (16 / 27 : ℝ) * cCurr i) := by
+  unfold mpms3Step
   rfl
 
 /-- Total mass conservation of the third-order MPMS3 scheme:
@@ -248,6 +252,7 @@ theorem mpms3_conservative {ι : Type*} [Fintype ι] [DecidableEq ι]
     (h1 : ∀ i, 0 < cPrev1 i) (h0 : ∀ i, 0 < cCurr i) :
     ∑ i, mpms3Step sys dt s r pExp cPrev3 cPrev2 cPrev1 cCurr i =
       (11 / 27 : ℝ) * ∑ i, cPrev3 i + (16 / 27 : ℝ) * ∑ i, cCurr i := by
+  rw [ProdDestrSystem.isBalanced_def] at hbal
   have hc30 : ∀ i, 0 ≤ cPrev3 i := fun i ↦ (h3 i).le
   have hc00 : ∀ i, 0 ≤ cCurr i := fun i ↦ (h0 i).le
   rw [mpms3Step_def, sum_patankarSolve hdt
@@ -286,6 +291,7 @@ theorem mpms3_pos_preserving {ι : Type*} [Fintype ι] [DecidableEq ι]
     (h3 : ∀ i, 0 < cPrev3 i) (h2 : ∀ i, 0 < cPrev2 i)
     (h1 : ∀ i, 0 < cPrev1 i) (h0 : ∀ i, 0 < cCurr i) (i : ι) :
     0 < mpms3Step sys dt s r pExp cPrev3 cPrev2 cPrev1 cCurr i := by
+  rw [ProdDestrSystem.isBalanced_def] at hbal
   have hc30 : ∀ j, 0 ≤ cPrev3 j := fun j ↦ (h3 j).le
   have hc00 : ∀ j, 0 ≤ cCurr j := fun j ↦ (h0 j).le
   refine patankarSolve_pos hdt
@@ -303,6 +309,7 @@ theorem mpms3_nonneg_preserving {ι : Type*} [Fintype ι] [DecidableEq ι]
     (h3 : ∀ i, 0 ≤ cPrev3 i) (h0 : ∀ i, 0 ≤ cCurr i)
     (hσ : ∀ i, 0 < mpms3Sigma s r pExp cPrev3 cPrev2 cPrev1 cCurr i) (i : ι) :
     0 ≤ mpms3Step sys dt s r pExp cPrev3 cPrev2 cPrev1 cCurr i := by
+  rw [ProdDestrSystem.isBalanced_def] at hbal
   refine patankarSolve_nonneg hdt
     (fun k j ↦ by rw [(hbal cPrev3 h3 k j).2, (hbal cCurr h0 k j).2])
     (fun k j ↦ add_nonneg (mul_nonneg (by norm_num) (hbal cPrev3 h3 k j).1)
@@ -410,7 +417,7 @@ private lemma second_deriv_log_comp_sub_mul_zero {φ : ℝ → ℝ} {tStar m : �
   have hφ0 : φ tStar ≠ 0 := hpos.ne'
   field_simp
 
-/-- Second-order weight consistency (`\eqref{sufficient cond}`): for any `C²` positive trajectory
+/-- Second-order weight consistency (`Eq. (2.14)`): for any `C²` positive trajectory
 `c` and exponents `s, r` satisfying `r + 2 * s - 3 = 0`, the MPMS2 weight satisfies
 `σ_i(Δt) - c_i(t_{n+1}) = O(Δt^2)` as `Δt → 0`. -/
 theorem mpms2Sigma_isBigO {ι : Type*} {c : ι → ℝ → ℝ} {tStar : ℝ}
@@ -501,7 +508,7 @@ theorem mpms2Sigma_isBigO {ι : Type*} {c : ι → ℝ → ℝ} {tStar : ℝ}
   rw [hrhs, Real.exp_add (Real.log (c i tStar)), Real.exp_log (hpos i)]
   ring
 
-/-- Third-order weight consistency (`\eqref{sufficient cond1}`): for any `C³` positive trajectory
+/-- Third-order weight consistency (`Eq. (2.21)`): for any `C³` positive trajectory
 `c` and exponents `s, r, p` satisfying `r = -3 * s + 6` and `p = 3 * s - 8`, the MPMS3 weight
 satisfies `σ_i(Δt) - c_i(t_{n+1}) = O(Δt^3)` as `Δt → 0`. -/
 theorem mpms3Sigma_isBigO {ι : Type*} {c : ι → ℝ → ℝ} {tStar : ℝ}
@@ -684,7 +691,7 @@ theorem mpms3Sigma_isBigO {ι : Type*} {c : ι → ℝ → ℝ} {tStar : ℝ}
 
 /-! ### Explicit Multi-Step Truncation Consistency and Full MPMS2/MPMS3 Order -/
 
-/-- Explicit second-order SSP multi-step local truncation error `(2.5)`:
+/-- Explicit second-order SSP multi-step local truncation error (`Eq. (2.7)`):
 `1/4 f(t_* - 3Δt) + 3/4 f(t_* - Δt) + 3/2 Δt f'(t_* - Δt) - f(t_*) = O(Δt^3)`. -/
 theorem explicitMS2_truncation_isBigO {f : ℝ → ℝ} (hf : ContDiff ℝ 4 f) (tStar : ℝ) :
     (fun dt : ℝ ↦ (1 / 4 : ℝ) * f (tStar - 3 * dt) + (3 / 4 : ℝ) * f (tStar - dt) +
@@ -809,7 +816,7 @@ theorem explicitMS2_truncation_isBigO {f : ℝ → ℝ} (hf : ContDiff ℝ 4 f) 
     ring
   exact isBigO_pow_succ_of_contDiffOn_of_taylor_zero zero_lt_one hg_cd.contDiffOn htaylor
 
-/-- Second-order local truncation error of the MPMS2 scheme (`\eqref{equation2.6}`): along any
+/-- Second-order local truncation error of the MPMS2 scheme (`Eq. (2.8)`): along any
 `C⁴` positive solution `c` of `dc_i/dt = P_i(c) - D_i(c)` with continuous production–destruction
 rates and `r + 2 * s - 3 = 0`, the exact solution satisfies the MPMS2 discrete equation up to
 `O(Δt^3)`. -/
@@ -955,7 +962,7 @@ theorem mpms2_local_truncation_order {ι : Type*} [Fintype ι]
     ring
   linarith [hsum_id]
 
-/-- Third-order local truncation error of the MPMS3 scheme (`\eqref{equation2.13}`): along any
+/-- Third-order local truncation error of the MPMS3 scheme (`Eq. (2.15)`): along any
 `C⁵` positive solution `c` of `dc_i/dt = P_i(c) - D_i(c)` with continuous production–destruction
 rates and `r = -3 * s + 6`, `p = 3 * s - 8`, the exact solution satisfies the MPMS3 discrete
 equation up to `O(Δt^4)`. -/
@@ -1292,7 +1299,7 @@ theorem mpms3_exponents_exists_neg {s r pExp : ℝ}
   push Not at h
   linarith
 
-/-- One-step local error of the solved MPMS2 iterate (`\eqref{equation2.6}`): along any `C⁴`
+/-- One-step local error of the solved MPMS2 iterate (`Eq. (2.8)`): along any `C⁴`
 positive solution `c` of a balanced production–destruction system with continuous rates and
 `r + 2 * s - 3 = 0`, `mpms2Step ... i - c i tStar = O(Δt^3)` as `Δt → 0⁺`. -/
 theorem mpms2Step_local_error_isBigO {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -1307,6 +1314,7 @@ theorem mpms2Step_local_error_isBigO {ι : Type*} [Fintype ι] [DecidableEq ι]
       (fun j ↦ c j (tStar - 2 * dt))
       (fun j ↦ c j (tStar - dt)) i - c i tStar) =O[𝓝[≥] (0 : ℝ)]
       (fun dt : ℝ ↦ dt ^ 3) := by
+  rw [ProdDestrSystem.isBalanced_def] at hbal
   let res : ι → ℝ → ℝ := fun j dt ↦
     let cPrev2 := fun k ↦ c k (tStar - 3 * dt)
     let cPrev1 := fun k ↦ c k (tStar - 2 * dt)
@@ -1348,7 +1356,7 @@ theorem mpms2Step_local_error_isBigO {ι : Type*} [Fintype ι] [DecidableEq ι]
     exact hbound
   exact hle_bigO.trans hsum_bigO
 
-/-- One-step local error of the solved MPMS3 iterate (`\eqref{equation2.13}`): along any `C⁵`
+/-- One-step local error of the solved MPMS3 iterate (`Eq. (2.15)`): along any `C⁵`
 positive solution `c` of a balanced production–destruction system with continuous rates and
 `r = -3 * s + 6`, `p = 3 * s - 8`, `mpms3Step ... i - c i tStar = O(Δt^4)` as `Δt → 0⁺`. -/
 theorem mpms3Step_local_error_isBigO {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -1366,6 +1374,7 @@ theorem mpms3Step_local_error_isBigO {ι : Type*} [Fintype ι] [DecidableEq ι]
       (fun j ↦ c j (tStar - 2 * dt))
       (fun j ↦ c j (tStar - dt)) i - c i tStar) =O[𝓝[≥] (0 : ℝ)]
       (fun dt : ℝ ↦ dt ^ 4) := by
+  rw [ProdDestrSystem.isBalanced_def] at hbal
   let res : ι → ℝ → ℝ := fun j dt ↦
     let cPrev3 := fun k ↦ c k (tStar - 4 * dt)
     let cPrev2 := fun k ↦ c k (tStar - 3 * dt)

@@ -52,7 +52,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* Formalized version: `arXiv:2206.11158v1` (`0templateArxiv.tex`, Section 4, lines 750–797).
+* Formalized version: `arXiv:2206.11158v2` (`0templateArxiv.tex`, Section 4, lines 750–797).
 * Residual sign-mixing after the first waveform step (lines 754–755):
   `sum_updateBlockCoeffs_block_eq_zero`, `exists_pos_and_neg_updateBlockCoeffs`,
   `mixedSignWitnessSeq`, `mpResidual_mixedSignWitnessSeq`.

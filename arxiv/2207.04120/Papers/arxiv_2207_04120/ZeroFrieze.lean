@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juan Pablo Maldonado, "Frieze matrices and
-   infinite frieze patterns with coefficients", arXiv:2207.04120 (v1),
+   infinite frieze patterns with coefficients", arXiv:2207.04120 (v3),
    https://arxiv.org/abs/2207.04120. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ This module constructs the `k`-th `0`-frieze `InfiniteFrieze.kthZeroFrieze` over
 characteristic-zero integral domain, proves diagonal and first-superdiagonal compatibility for
 `triangulatedForm` and `subdiagX` on `M^+(k, n)` and `M^-(k, n)` with `kthZeroFrieze`, and
 formalizes the infinite frieze and `0`-frieze examples in Subsection `\label{0-friezes}` of
-`arXiv:2207.04120v1` (`figureOneInfiniteFrieze`, `periodicRationalInfiniteFrieze` with its
+`arXiv:2207.04120v3` (`figureOneInfiniteFrieze`, `periodicRationalInfiniteFrieze` with its
 `kthZeroFrieze` evaluations, and `nonPeriodicMinorInfiniteFrieze`), proved under standard Lean
 axioms.
 -/

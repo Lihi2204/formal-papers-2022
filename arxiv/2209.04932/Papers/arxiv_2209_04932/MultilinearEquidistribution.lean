@@ -23,29 +23,28 @@ import Mathlib.Data.ZMod.Basic
 # Equidistribution of Multilinear Forms on Restricted Alphabets (§3.2 & §1.1)
 
 Inverse bounds relating the restricted-alphabet and distributional bias of $d$-linear forms over
-$\mathbb{Z}/p\mathbb{Z}$ to their tensor partition rank, formalizing Section 3.2 and Proposition
-`\label{bounded analytic rank implies bounded partition rank for restricted alphabets}` of Gowers
+$\mathbb{Z}/p\mathbb{Z}$ to their tensor partition rank, formalizing Section 3.2 and Proposition 1.8
+(bounded analytic rank implies bounded partition rank for restricted alphabets) of Gowers
 and Karam (`arXiv:2209.04932`) under standard Lean axioms and the `TensorRank` Janzer–Milićević
 analytic-vs-partition rank pillar.
 
 ## Main declarations
 
 - `multilinearBound`, `multilinearBound_nonneg`, `partitionRank_le_multilinearBound_of_bias_ge`:
-  recursive bound $B_{d, p, c}(\varepsilon)$ and Proposition
-  `\label{Equidistribution of multilinear forms for distributions}` (`main.tex`, line 539).
+  recursive bound $B_{d, p, c}(\varepsilon)$ and Proposition 3.5
+  (equidistribution of multilinear forms for distributions, `main.tex`, line 539).
 - `restrictedAnalyticPartitionBound`, `restrictedAnalyticPartitionBound_nonneg`,
   `partitionRank_le_of_biasMultilinearSet_ge`: restricted-alphabet partition rank bound
   $A_{d, p, (S_1, \dots, S_d)}(-\log_p \varepsilon)$ for all primes $p \ge 2$ (`main.tex`,
-  Proposition line 194).
+  Proposition 1.8, line 194).
 
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2209.04932`):
-- Proposition `\label{Equidistribution of multilinear forms for distributions}` (line 539):
+- Proposition 3.5 (equidistribution of multilinear forms for distributions, line 539):
   `multilinearBound`, `partitionRank_le_multilinearBound_of_bias_ge`.
-- Proposition `\label{bounded analytic rank implies bounded partition rank for restricted
-  alphabets}` (line 194): `restrictedAnalyticPartitionBound`,
-  `partitionRank_le_of_biasMultilinearSet_ge`.
+- Proposition 1.8 (bounded analytic rank implies bounded partition rank for restricted alphabets,
+  line 194): `restrictedAnalyticPartitionBound`, `partitionRank_le_of_biasMultilinearSet_ge`.
 
 ## Formalization notes
 
@@ -416,9 +415,9 @@ end MultilinearDistributions
 
 section RestrictedAlphabets
 
-/-- Restricted-alphabet bound $A_{d, p, (S_1, \dots, S_d)}(r)$ from Proposition
-`\label{bounded analytic rank implies bounded partition rank for restricted alphabets}`
-(`main.tex`, line 194): `janzerMilicevicBound` when $p = 2$, and
+/-- Restricted-alphabet bound $A_{d, p, (S_1, \dots, S_d)}(r)$ from Proposition 1.8
+(bounded analytic rank implies bounded partition rank for restricted alphabets,
+`main.tex`, line 194): `janzerMilicevicBound` when $p = 2$, and
 `multilinearBound d p (1 / 2) (p ^ (-r))` when $p \ne 2$. -/
 noncomputable def restrictedAnalyticPartitionBound (d p : ℕ) (r : ℝ) : ℝ :=
   if p = 2 then

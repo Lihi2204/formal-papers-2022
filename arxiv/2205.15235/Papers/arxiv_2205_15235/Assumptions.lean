@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Udaya Ghai, Zhou Lu, Elad Hazan,
-   "Non-convex online learning via algorithmic equivalence", arXiv:2205.15235 (v1),
+   "Non-convex online learning via algorithmic equivalence", arXiv:2205.15235 (v2),
    https://arxiv.org/abs/2205.15235. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,11 +21,11 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import TauCeti.Analysis.Convex.Intrinsic
 
 /-!
-# Foundations, Algorithms, and Reparameterization Assumptions (`arXiv:2205.15235v1`)
+# Foundations, Algorithms, and Reparameterization Assumptions (`arXiv:2205.15235v2`)
 
 This module defines the online convex optimization setting, Bregman projections, Online Mirror
 Descent (OMD), reparameterized Online Gradient Descent (OGD), and Assumptions 1–3 from Ghai–Lu–
-Hazan (`arXiv:2205.15235v1`, Sections 2–3), built directly on canonical `Mathlib`, `TauCeti`, and
+Hazan (`arXiv:2205.15235v2`, Sections 2–3), built directly on canonical `Mathlib`, `TauCeti`, and
 `PaperLib` carriers (`EuclideanSpace ℝ (Fin d)`, `bregmanDivergence`, `Optimization.bregmanProx`,
 `Optimization.convexProj`, `TauCeti.hessianOperator`, `StrongConvexOn`).
 

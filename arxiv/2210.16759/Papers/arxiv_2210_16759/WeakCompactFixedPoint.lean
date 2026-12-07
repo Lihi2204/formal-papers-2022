@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rachna Aggarwal, Krishnendu Gongopadhyay,
    Mukund Madhav Mishra, "Fixed points and normal automorphisms of the unit ball of bounded
-   operators on $\mathbb{C}^n$", arXiv:2210.16759 (v1), https://arxiv.org/abs/2210.16759, DOI:
+   operators on $\mathbb{C}^n$", arXiv:2210.16759 (v4), https://arxiv.org/abs/2210.16759, DOI:
    https://doi.org/10.1007/s43037-023-00255-4. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import TauCeti.Analysis.InnerProductSpace.NormalOperator
 /-!
 # Weak-Star Compact Fixed-Point Existence and Eigenvector Fixed Points
 
-Formalizes Section 5 (first half) of `arXiv:2210.16759v1`:
+Formalizes Section 5 (first half) of `arXiv:2210.16759v4`:
 1. Existence of fixed points in the closed unit ball $\overline{\mathcal{B}}$ of
    $B(\mathbb{C}^n, H)$ for every holomorphic automorphism of $\mathcal{B}$ (Franzoni's
    Corollary 2.4, `main.tex` lines 619–621), proved via weak-$*$ compactness in

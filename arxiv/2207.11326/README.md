@@ -1,5 +1,7 @@
 # On the Almkvist--Meurman Theorem for Bernoulli Polynomials (`arXiv:2207.11326`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ira M. Gessel's paper *"On the Almkvist--Meurman theorem for Bernoulli polynomials"*.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Ira M. Gessel's paper *"On the Almkvist--Meurman theorem
 - **Title**: On the Almkvist--Meurman theorem for Bernoulli polynomials
 - **Author**: Ira M. Gessel
 - **Publication**: *Integers* 23 (2023), Paper No. A14, 10 pp
-- **arXiv**: [`arXiv:2207.11326`](https://arxiv.org/abs/2207.11326) (revised January 25, 2023)
+- **arXiv**: [`arXiv:2207.11326v2`](https://arxiv.org/abs/2207.11326) (revised January 25, 2023)
 - **Original Copyright & License**: Original paper copyright (c) 2022 Ira M. Gessel, distributed under the Creative Commons Attribution 4.0 International License ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), legal code at https://creativecommons.org/licenses/by/4.0/legalcode), provided as-is without warranties of any kind (Section 5 of CC BY 4.0).
 - **Adaptation & Non-Endorsement**: Adapted (AI-generated Lean 4 formalization) by translating and formalizing the mathematical definitions, statements, and proofs in Lean 4; no endorsement by the original author is implied.
 

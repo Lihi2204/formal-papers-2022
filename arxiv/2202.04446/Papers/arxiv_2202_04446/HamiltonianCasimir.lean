@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Darryl D. Holm, Ruiao Hu, Oliver D. Street,
    "Coupling of waves to sea surface currents via horizontal density gradients",
-   arXiv:2202.04446 (v1), https://arxiv.org/abs/2202.04446, DOI:
+   arXiv:2202.04446 (v2), https://arxiv.org/abs/2202.04446, DOI:
    https://doi.org/10.1007/978-3-031-18988-3_8. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -30,7 +30,7 @@ import TauCeti.Analysis.Calculus.IteratedFDeriv.Prod
 Formalizes the spatial integration-by-parts identities on $[0, 1]^2$, the block-diagonal
 matrix equivalence `\eqref{FS-diag-brkt-tau-B}`, and the exact first variation of the printed
 Hamiltonian `\eqref{QPV-sys-erg}` from Section 2.3 (, lines 613–664) of
-Holm–Hu–Street (`arXiv:2202.04446v1`). See `Papers.arxiv_2202_04446.HamiltonianEnergy` for the
+Holm–Hu–Street (`arXiv:2202.04446v2`). See `Papers.arxiv_2202_04446.HamiltonianEnergy` for the
 counterexample and repaired Legendre-transform Hamiltonian, and
 `Papers.arxiv_2202_04446.CasimirInvariants` for Theorem 4.
 
@@ -49,7 +49,7 @@ counterexample and repaired Legendre-transform Hamiltonian, and
 ## Source correspondence
 
 * Section 2.3 (, lines 613–664) of `main.tex`
-  (`arXiv:2202.04446v1`).
+  (`arXiv:2202.04446v2`).
 
 ## Formalization Notes
 

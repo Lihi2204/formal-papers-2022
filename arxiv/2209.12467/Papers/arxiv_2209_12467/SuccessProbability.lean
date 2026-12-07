@@ -10,7 +10,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Morinaga, Kazuto Fukuchi, Jun Sakuma,
    Youhei Akimoto, "Convergence rate of the (1+1)-evolution strategy on locally strongly convex
-   functions with lipschitz continuous gradient", arXiv:2209.12467 (v1),
+   functions with lipschitz continuous gradient", arXiv:2209.12467 (v4),
    https://arxiv.org/abs/2209.12467, DOI: https://doi.org/10.1109/TEVC.2023.3266955. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -33,7 +33,7 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 
 Formalizes Section III.C (`subsec:Success probability`, L849–1104) and Appendix E
 (`apdx:lemma:successprobability`, `apdx:cor:successprobability`, `apdx:lemma:cases`, L2839–3370) of
-Morinaga, Fukuchi, Sakuma, and Akimoto (`arXiv:2209.12467v1`): Lemma 4 (`lemma:successprobability`)
+Morinaga, Fukuchi, Sakuma, and Akimoto (`arXiv:2209.12467v4`): Lemma 4 (`lemma:successprobability`)
 and strict variants, Corollary 2 (`cor:successprobability`) with monotonicity and uniform `supVStd`
 bounds, and Lemma 5 (`lemma:cases`).
 

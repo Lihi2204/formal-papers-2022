@@ -48,7 +48,7 @@ together with uniqueness on the upper half-plane.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2201.05690v1`, Appendix 2.1, lines 615–616):
+* `main.tex` (`arXiv:2201.05690v5`, Appendix 2.1, lines 615–616):
   * : `signedStieltjes`.
   * : `tendsto_integral_boundedContinuousFunction_im_signedStieltjes` and
     `tendsto_intervalIntegral_im_signedStieltjes`.

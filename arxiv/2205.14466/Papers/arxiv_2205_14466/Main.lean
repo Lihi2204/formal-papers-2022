@@ -18,17 +18,16 @@ public import Papers.arxiv_2205_14466.LowerBoundsPath
 /-!
 # Main Characterization Theorems (`arXiv:2205.14466`)
 
-Formalization of Section 5 (`\label{sec-proof}`) and the main results of Chiba–Furuya
-(`arXiv:2205.14466v2`):
+Formalization of Section 5 and the main results of Chiba–Furuya (`arXiv:2205.14466v2`):
 
-* **Theorem 1.1 (`\label{mainthm}`)**: `mainthm_i`, `mainthm_ii`, `mainthm` — characterization of
+* **Theorem 1.1**: `mainthm_i`, `mainthm_ii`, `mainthm` — characterization of
   finite connected forbidden families satisfying `(P-inspc)` and `(P-inspp)`.
-* **Theorem 5.1 (`\label{mainthm-cor}`)**: `mainthm_cor_i`, `mainthm_cor_ii`, `mainthm_cor_iii`,
+* **Theorem 5.1**: `mainthm_cor_i`, `mainthm_cor_ii`, `mainthm_cor_iii`,
   `mainthm_cor_iv`, `mainthm_cor` — characterizations of `(P-insc)`, `(P-insp)`, `(P-inpc)`, and
   `(P-inpp)`.
-* **Theorem 5.2 (`\label{mainthm-3}`)**: `mainthm_3_i`, `mainthm_3_ii`, `mainthm_3` —
+* **Theorem 5.2**: `mainthm_3_i`, `mainthm_3_ii`, `mainthm_3` —
   characterizations of `(P-ispc)` and `(P-ispp)`.
-* **Intended-domain non-vacuity and historical v1 note**: `nonvacuity_k33_all_free`,
+* **Intended-domain non-vacuity and eccentricity-vs-diameter witness**: `nonvacuity_k33_all_free`,
   `nonvacuity_n4_families`, and `errata_diam_gt_bfsEcc_path3`.
 
 **Axiom scope**: All declarations in this module—including the cover-number characterizations
@@ -49,20 +48,21 @@ Formalization of Section 5 (`\label{sec-proof}`) and the main results of Chiba�
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2205.14466v2`):
-* `\label{mainthm}`: `mainthm_i`, `mainthm_ii`, `mainthm`.
-* `\label{mainthm-cor}`: `mainthm_cor_i`–`mainthm_cor_iv`, `mainthm_cor`.
-* `\label{mainthm-3}`: `mainthm_3_i`, `mainthm_3_ii`, `mainthm_3`.
+* Theorem 1.1: `mainthm_i`, `mainthm_ii`, `mainthm`.
+* Theorem 5.1: `mainthm_cor_i`–`mainthm_cor_iv`, `mainthm_cor`.
+* Theorem 5.2: `mainthm_3_i`, `mainthm_3_ii`, `mainthm_3`.
 
 ## Formalization notes
 
-* `errata_diam_gt_bfsEcc_path3` verifies on `pathGraph 3` that the proof-step inequality
-  `diam(H) ≤ ecc_H(x₀)` stated in `arXiv:2205.14466v1` (resolved in `arXiv:2205.14466v2` via Claim
-  3.2) does not hold in general (`bfsEcc (pathGraph 3) 1 = 1 < 2 ≤ (pathGraph 3).diam`). The main
-  results are unaffected; `DominationLemma.furuya_domination_le_of_exists_ecc_le` and
+* `errata_diam_gt_bfsEcc_path3` verifies on `pathGraph 3` that the naive inequality
+  `diam(H) ≤ ecc_H(x₀)` from an earlier preprint revision (resolved in `arXiv:2205.14466v2` via
+  Claim 3.2 using `diam(G_h) ≤ 2 · ecc_{G_h}(u_h)`) does not hold in general
+  (`bfsEcc (pathGraph 3) 1 = 1 < 2 ≤ (pathGraph 3).diam`). The main results are unaffected;
+  `DominationLemma.furuya_domination_le_of_exists_ecc_le` and
   `LayerDecomp.prop_indstar_{one,two}_of_exists_ecc_le` hold directly under bounded eccentricity.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_14466
 
@@ -257,11 +257,11 @@ private lemma exists_order_le_witness {ℋ : Set FinGraph} (hfin : ℋ.Finite) (
 
 end NecessityHelpers
 
-/-! ### 2. Theorem 1 (`\label{mainthm}`) -/
+/-! ### 2. Theorem 1.1 -/
 
 section MainTheorem
 
-/-- Theorem 1(i) (`\label{mainthm}` (i)): a finite family `ℋ` of connected graphs satisfies
+/-- Theorem 1.1(i): a finite family `ℋ` of connected graphs satisfies
 `(P-inspc)` if and only if `ℋ ≤ {K_n, S^*_n, F^{(1)}_n, F^{(2)}_n, F^{(3)}_n}` for some
 integer `n ≥ 4`. -/
 theorem mainthm_i (ℋ : Set FinGraph) (hfin : ℋ.Finite) (hconn : ∀ H ∈ ℋ, H.Connected) :
@@ -288,7 +288,7 @@ theorem mainthm_i (ℋ : Set FinGraph) (hfin : ℋ.Finite) (hconn : ∀ H ∈ �
       isInducedSubgraphFree_finGraph_graphF3_iff] at hfree
     exact mainthm_2_i hn hGconn hfree.1 hfree.2.1 hfree.2.2.1 hfree.2.2.2.1 hfree.2.2.2.2
 
-/-- Theorem 1(ii) (`\label{mainthm}` (ii)): a finite family `ℋ` of connected graphs satisfies
+/-- Theorem 1.1(ii): a finite family `ℋ` of connected graphs satisfies
 `(P-inspp)` if and only if
 `ℋ ≤ {K_n, S^*_n, \tilde{S}_n, F^{(1)}_n, F^{(2)}_n, F^{(4)}_n, F^{(5)}_n}` for some integer
 `n ≥ 4` (proved strictly under standard Lean axioms). -/
@@ -321,7 +321,7 @@ theorem mainthm_ii (ℋ : Set FinGraph) (hfin : ℋ.Finite) (hconn : ∀ H ∈ �
     exact mainthm_2_ii hn hGconn hfree.1 hfree.2.1 hfree.2.2.1 hfree.2.2.2.1
       hfree.2.2.2.2.1 hfree.2.2.2.2.2.1 hfree.2.2.2.2.2.2
 
-/-- Theorem 1 (`\label{mainthm}`): characterization of `(P-inspc)` and `(P-inspp)` for
+/-- Theorem 1.1: characterization of `(P-inspc)` and `(P-inspp)` for
 finite families of connected graphs. -/
 theorem mainthm (ℋ : Set FinGraph) (hfin : ℋ.Finite) (hconn : ∀ H ∈ ℋ, H.Connected) :
     (IsRamseyBoundedFor (fun G ↦ inspc G) ℋ ↔
@@ -336,11 +336,11 @@ theorem mainthm (ℋ : Set FinGraph) (hfin : ℋ.Finite) (hconn : ∀ H ∈ ℋ,
 
 end MainTheorem
 
-/-! ### 3. Theorem 5.1 (`\label{mainthm-cor}`) -/
+/-! ### 3. Theorem 5.1 -/
 
 section Theorem51
 
-/-- Theorem 5.1(i) (`\label{mainthm-cor}` (i)): `(P-insc)` iff `ℋ ≤ {K_n, S^*_n, P_n}` (`4 ≤ n`).
+/-- Theorem 5.1(i): `(P-insc)` iff `ℋ ≤ {K_n, S^*_n, P_n}` (`4 ≤ n`).
 Generalizes the paper statement by not requiring `ℋ` to be finite or its members to be
 connected. -/
 theorem mainthm_cor_i (ℋ : Set FinGraph) :
@@ -366,7 +366,7 @@ theorem mainthm_cor_i (ℋ : Set FinGraph) :
       isInducedSubgraphFree_finGraph_path_iff] at hfree
     exact mainthm_star_path_i hn hGconn hfree.1 hfree.2.1 hfree.2.2
 
-/-- Theorem 5.1(ii) (`\label{mainthm-cor}` (ii)): `(P-insp)` iff
+/-- Theorem 5.1(ii): `(P-insp)` iff
 `ℋ ≤ {K_n, S^*_n, \tilde{S}_n, P_n}` (`4 ≤ n`), proved strictly under standard Lean axioms.
 Generalizes the paper statement by not requiring `ℋ` to be finite or its members to be
 connected. -/
@@ -398,7 +398,7 @@ theorem mainthm_cor_ii (ℋ : Set FinGraph) :
       isInducedSubgraphFree_finGraph_path_iff] at hfree
     exact mainthm_star_path_ii hn hGconn hfree.1 hfree.2.1 hfree.2.2.1 hfree.2.2.2
 
-/-- Theorem 5.1(iii) (`\label{mainthm-cor}` (iii)): `(P-inpc)` iff
+/-- Theorem 5.1(iii): `(P-inpc)` iff
 `ℋ ≤ {K_n, K_{1,n}, F^{(1)}_n, F^{(2)}_n}` (`4 ≤ n`). -/
 theorem mainthm_cor_iii (ℋ : Set FinGraph) (hfin : ℋ.Finite) (hconn : ∀ H ∈ ℋ, H.Connected) :
     IsRamseyBoundedFor (fun G ↦ inpc G) ℋ ↔
@@ -421,7 +421,7 @@ theorem mainthm_cor_iii (ℋ : Set FinGraph) (hfin : ℋ.Finite) (hconn : ∀ H 
       isInducedSubgraphFree_finGraph_graphF2_iff] at hfree
     exact mainthm_star_path_iii hn hGconn hfree.1 hfree.2.1 hfree.2.2.1 hfree.2.2.2
 
-/-- Theorem 5.1(iv) (`\label{mainthm-cor}` (iv)): `(P-inpp)` iff
+/-- Theorem 5.1(iv): `(P-inpp)` iff
 `ℋ ≤ {K_n, K_{1,n}, F^{(1)}_n, F^{(2)}_n, F^{(4)}_n, F^{(5)}_n}` (`4 ≤ n`), proved strictly
 under standard Lean axioms. -/
 theorem mainthm_cor_iv (ℋ : Set FinGraph) (hfin : ℋ.Finite) (hconn : ∀ H ∈ ℋ, H.Connected) :
@@ -455,7 +455,7 @@ theorem mainthm_cor_iv (ℋ : Set FinGraph) (hfin : ℋ.Finite) (hconn : ∀ H �
     exact mainthm_star_path_iv hn hGconn hfree.1 hfree.2.1 hfree.2.2.1
       hfree.2.2.2.1 hfree.2.2.2.2.1 hfree.2.2.2.2.2
 
-/-- Theorem 5.1 (`\label{mainthm-cor}`): characterizations of `(P-insc)`, `(P-insp)`, `(P-inpc)`,
+/-- Theorem 5.1: characterizations of `(P-insc)`, `(P-insp)`, `(P-inpc)`,
 and `(P-inpp)` for finite families of connected graphs. -/
 theorem mainthm_cor (ℋ : Set FinGraph) (hfin : ℋ.Finite) (hconn : ∀ H ∈ ℋ, H.Connected) :
     (IsRamseyBoundedFor (fun G ↦ insc G) ℋ ↔
@@ -476,11 +476,11 @@ theorem mainthm_cor (ℋ : Set FinGraph) (hfin : ℋ.Finite) (hconn : ∀ H ∈ 
 
 end Theorem51
 
-/-! ### 4. Theorem 5.2 (`\label{mainthm-3}`) -/
+/-! ### 4. Theorem 5.2 -/
 
 section Theorem52
 
-/-- Theorem 5.2(i) (`\label{mainthm-3}` (i)): `(P-ispc)` iff
+/-- Theorem 5.2(i): `(P-ispc)` iff
 `ℋ ≤ {K_n, K_{1,n}, F^{(1)}_n, F^{(2)}_n}` (`4 ≤ n`). -/
 theorem mainthm_3_i (ℋ : Set FinGraph) (hfin : ℋ.Finite) (hconn : ∀ H ∈ ℋ, H.Connected) :
     IsRamseyBoundedFor (fun G ↦ ispc G) ℋ ↔
@@ -497,7 +497,7 @@ theorem mainthm_3_i (ℋ : Set FinGraph) (hfin : ℋ.Finite) (hconn : ∀ H ∈ 
       isInducedSubgraphFree_finGraph_graphF2_iff] at hfree
     exact mainthm_isometric_i hn hGconn hfree.1 hfree.2.1 hfree.2.2.1 hfree.2.2.2
 
-/-- Theorem 5.2(ii) (`\label{mainthm-3}` (ii)): `(P-ispp)` iff
+/-- Theorem 5.2(ii): `(P-ispp)` iff
 `ℋ ≤ {K_n, K_{1,n}, F^{(1)}_n, F^{(2)}_n, F^{(4)}_n, F^{(5)}_n}` (`4 ≤ n`), proved strictly
 under standard Lean axioms. -/
 theorem mainthm_3_ii (ℋ : Set FinGraph) (hfin : ℋ.Finite) (hconn : ∀ H ∈ ℋ, H.Connected) :
@@ -518,7 +518,7 @@ theorem mainthm_3_ii (ℋ : Set FinGraph) (hfin : ℋ.Finite) (hconn : ∀ H ∈
     exact mainthm_isometric_ii hn hGconn hfree.1 hfree.2.1 hfree.2.2.1
       hfree.2.2.2.1 hfree.2.2.2.2.1 hfree.2.2.2.2.2
 
-/-- Theorem 5.2 (`\label{mainthm-3}`): characterizations of `(P-ispc)` and `(P-ispp)` for finite
+/-- Theorem 5.2: characterizations of `(P-ispc)` and `(P-ispp)` for finite
 families of connected graphs. -/
 theorem mainthm_3 (ℋ : Set FinGraph) (hfin : ℋ.Finite) (hconn : ∀ H ∈ ℋ, H.Connected) :
     (IsRamseyBoundedFor (fun G ↦ ispc G) ℋ ↔
@@ -653,7 +653,7 @@ private lemma four_le_order_of_iso {W : Type} [Fintype W] {G₀ : SimpleGraph W}
   rw [FinGraph.order_eq, ← Nat.card_fin H.1, Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card]
   exact hle
 
-/-- Non-vacuity check on `n = 4`: the canonical `n = 4` forbidden families of Theorems 1, 5.1, and
+/-- Non-vacuity check on `n = 4`: the canonical `n = 4` forbidden families of Theorems 1.1, 5.1, and
 5.2 are finite families of connected graphs of order at least `4`, and every member's `IsFamilyFree`
 hypotheses are jointly satisfied by `K_{3,3}`. -/
 theorem nonvacuity_n4_families :
@@ -704,8 +704,8 @@ theorem nonvacuity_n4_families :
     rcases hH with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp
   exact ⟨hfin₁, hconn₁, hfin₂, hconn₂, hfree₁, hfree₂⟩
 
-/-- Counterexample witnessing that the proof-step inequality `diam(H) ≤ ecc_H(x₀)` cited in
-`main.tex` L2271, L4101, and L4133 (`arXiv:2205.14466v1`) does not
+/-- Counterexample witnessing that the naive inequality `diam(H) ≤ ecc_H(x₀)` (in contrast to
+the sharp bound `diam(H) ≤ 2 · ecc_H(x₀)` used in Claim 3.2 of `arXiv:2205.14466v2`) does not
 hold in general: for the finite connected path graph `pathGraph 3` centered at vertex `1`,
 `bfsEcc (pathGraph 3) 1 = 1` whereas `(pathGraph 3).diam ≥ 2`. -/
 theorem errata_diam_gt_bfsEcc_path3 :

@@ -13,7 +13,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Michael Bowling, John D. Martin, David Abel,
-Will Dabney, "Settling the Reward Hypothesis", arXiv:2212.10420 (v1),
+Will Dabney, "Settling the Reward Hypothesis", arXiv:2212.10420 (v2),
 https://arxiv.org/abs/2212.10420. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -36,7 +36,7 @@ Formalization of Section 6.1 (Axiom 6 , Theorem 6.1
 , Axiom 7 , and Theorem 6.2
 `\additivitytheorem`) and Appendix B / Section 9 (proofs of Theorems 6.1 and 6.2 and Lemma 9.2,
 ) of Bowling, Martin, Abel, and Dabney, *Settling the Reward Hypothesis*
-(`arXiv:2212.10420v1`, `icml_paper.tex`).
+(`arXiv:2212.10420v2`, `icml_paper.tex`).
 
 ## Main declarations
 
@@ -72,7 +72,7 @@ Formalization of Section 6.1 (Axiom 6 , Theorem 6.1
 
 ## Source correspondence
 
-Corresponds to `icml_paper.tex` (`arXiv:2212.10420v1`):
+Corresponds to `icml_paper.tex` (`arXiv:2212.10420v2`):
 - Section 6.1 (, ,
   , `\additivitytheorem`, lines 494–521):
   `IsMemorylessPref`,

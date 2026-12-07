@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicklas Sindlev Andersen, Marco Chiarandini,
    and Kristian Debrabant, "A Comparison of Different Approaches to Dynamic Origin-Destination
-   Matrix Estimation in Urban Traffic", arXiv:2202.00099 (v1), https://arxiv.org/abs/2202.00099.
+   Matrix Estimation in Urban Traffic", arXiv:2202.00099 (v2), https://arxiv.org/abs/2202.00099.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -29,7 +29,7 @@ expectation on the canonical Rademacher hypercube $\iota \to \mathrm{Bool}$, exa
 unbiasedness for affine and quadratic objectives, Spall asymptotic unbiasedness as $b \to 0$ for
 Fréchet-differentiable objectives, and cubic $O(b^2)$ finite-step bias sharpness from Section 4.1.2
 of Andersen, Chiarandini, and Debrabant, *"A Comparison of Different Approaches to Dynamic
-Origin-Destination Matrix Estimation in Urban Traffic"*, `arXiv:2202.00099v1`.
+Origin-Destination Matrix Estimation in Urban Traffic"*, `arXiv:2202.00099v2`.
 
 ## Main declarations
 
@@ -79,7 +79,7 @@ Origin-Destination Matrix Estimation in Urban Traffic"*, `arXiv:2202.00099v1`.
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2202.00099v1`):
+`main.tex` (`arXiv:2202.00099v2`):
 * Section 4.1.2 (An Assignment Matrix-free Approach), Eq. (14):
   `IsRademacherVec`, `recipPerturbVec`, `spsaStepSchedule`, `spsaFixedStep`,
   `spsa_integer_perturbation`, `spsaOneSidedGrad`, `spsaCountGrad`, `rademacherSign`,

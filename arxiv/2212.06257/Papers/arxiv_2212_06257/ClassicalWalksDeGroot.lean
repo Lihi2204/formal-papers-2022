@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucas Böttcher, Mason A. Porter, "Complex
-   networks with complex weights", arXiv:2212.06257 (v1), https://arxiv.org/abs/2212.06257, DOI:
+   networks with complex weights", arXiv:2212.06257 (v2), https://arxiv.org/abs/2212.06257, DOI:
    https://doi.org/10.1103/PhysRevE.109.024314. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 Formalization of continuous-time random walks (CTRWs), left- and right-stochastic walk
 Hamiltonians, unweighted and weighted continuous-time DeGroot consensus dynamics, connected-graph
 consensus convergence, and classical consensus order parameter bounds from Böttcher and Porter,
-*Complex networks with complex weights* (`arXiv:2212.06257v1`).
+*Complex networks with complex weights* (`arXiv:2212.06257v2`).
 
 ## Main declarations
 

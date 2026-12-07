@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2212.00610"
     source_category: "arxiv"
     arxiv: "2212.00610"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     venue: "Australasian Journal of Combinatorics Volume 86(3) (2023), Pages 458-476"
 
 related_formalizations:

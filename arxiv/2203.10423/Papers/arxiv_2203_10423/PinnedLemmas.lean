@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thang Pham, Steven Senger, Dung The Tran,
-   "The Erdos-Falconer distance problem in the tree setting", arXiv:2203.10423 (v1),
+   "The Erdos-Falconer distance problem in the tree setting", arXiv:2203.10423 (v3),
    https://arxiv.org/abs/2203.10423. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Pinned Nonzero Distance Bounds over Prime and Arbitrary Fields
 
 This module establishes the two-set pinned nonzero planar distance set lower bounds from Section 2
-of Pham–Senger–Tran (`arXiv:2203.10423v1`) over prime fields $\mathbb{Z}/p\mathbb{Z}$ and over
+of Pham–Senger–Tran (`arXiv:2203.10423v3`) over prime fields $\mathbb{Z}/p\mathbb{Z}$ and over
 arbitrary fields $F$, combining the Murphy–Petridis–Pham–Rudnev–Stevens non-isotropic isosceles
 triple bounds (`PlanarDistance.murphy_isoscelesTriples_prime_le`,
 `PlanarDistance.murphy_isoscelesTriples_prime_le_cube_div`, and
@@ -55,7 +55,7 @@ estimates and Cauchy–Schwarz second-moment arguments.
 
 ## Source correspondence
 
-- `arXiv:2203.10423v1` (`main.tex`):
+- `arXiv:2203.10423v3` (`main.tex`):
   - Theorem 2.1 (`\label{2.1}`, lines 140–146): `theorem_2_1_murphy_prime`.
   - Lemma 2.2 (`\label{54}`, lines 148–175): `lemma_2_2_medium_size_strong`,
     `lemma_2_2_medium_size`.

@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2205.06518"
     source_category: "arxiv"
     arxiv: "2205.06518"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     submitted_date: "2022-05-13"
     updated_date: "2023-03-16"
     doi: "10.1016/j.camwa.2023.02.019"

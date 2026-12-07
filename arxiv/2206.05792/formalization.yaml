@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2206.05792"
     source_category: "arxiv"
     arxiv: "2206.05792"
+    arxiv_version: "v1"
     submitted_date: "2022-06-12"
     doi: "10.1016/j.aml.2022.108127"
     venue: "Applied Mathematics Letters, Volume 132 (October 2022), paper #"

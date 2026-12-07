@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anindya Goswami, Kuldip Singh Patel,
    Pradeep Kumar Sahu, "A novel difference equation approach for the stability and robustness of
-   compact schemes for variable coefficient PDEs", arXiv:2209.02873 (v1),
+   compact schemes for variable coefficient PDEs", arXiv:2209.02873 (v3),
    https://arxiv.org/abs/2209.02873. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -49,7 +49,7 @@ strict row diagonal dominance / invertibility results.
 
 ## Source correspondence
 
-* `revision_1.tex` (`arXiv:2209.02873v1`):
+* `revision_1.tex` (`arXiv:2209.02873v3`):
   Section 3 (Eqs. (39)–(43), Remark 9, lines 503–505)
   and Section 5 (`a(z) = z + 1`, `b(z) = (z + 1)^2` on `[0, 1]`).
 

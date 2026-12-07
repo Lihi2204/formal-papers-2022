@@ -10,6 +10,8 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 README.md. -/
 
 public import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
+public import Mathlib.LinearAlgebra.CrossProduct
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 public import Papers.arxiv_2210_09125.Basic
@@ -18,20 +20,23 @@ import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Convex.StrictCombination
 import Mathlib.Analysis.InnerProductSpace.Convex
 import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Geometry.Euclidean.Angle.Unoriented.CrossProduct
 
 /-!
 # Discrete Dirichlet Energy, Schur Complement Reduction, and SDMCE Existence
 
-Variational energy models, Schur complement reduction, discrete maximum principle, compactness and
-global existence theory, and a 5-vertex unit-disk triangulation witness from Sections 2, 2.1, 3,
-3.1, and 5 of Zhong-Heng Tan and Zhenyue Zhang, *Stable Discrete Minimization of Conformal Energy
-for Disk Conformal Parameterization* (`arXiv:2210.09125v1`).
+Variational energy models (for arbitrary target coordinate dimension `W` and 3D triangulated
+surfaces via the cross-product area `meshArea3D`), Schur complement reduction, discrete maximum
+principle, compactness and global existence theory, and a 5-vertex unit-disk triangulation witness
+from Sections 2, 2.1, 3, 3.1, and 5 of Zhong-Heng Tan and Zhenyue Zhang, *Stable Discrete
+Minimization of Conformal Energy for Disk Conformal Parameterization* (`arXiv:2210.09125v1`).
 
 ## Main declarations
 
-* **Energies & comparisons**: `Papers.arxiv_2210_09125.dirichletEnergy`,
+* **Energies, 3D mesh area, & comparisons**: `Papers.arxiv_2210_09125.dirichletEnergy`,
   `Papers.arxiv_2210_09125.discreteConformalEnergy`,
   `Papers.arxiv_2210_09125.ccemConformalEnergy`,
+  `Papers.arxiv_2210_09125.meshArea3D`, `Papers.arxiv_2210_09125.meshArea3D_eq_half_sum_sin_angle`,
   `Papers.arxiv_2210_09125.areaDeviation`, `Papers.arxiv_2210_09125.areaPenalty`,
   `Papers.arxiv_2210_09125.diskAreaDeviation`, `Papers.arxiv_2210_09125.sdmceObj`,
   `Papers.arxiv_2210_09125.sdmceEstAreaObj`,
@@ -74,17 +79,17 @@ for Disk Conformal Parameterization* (`arXiv:2210.09125v1`).
 ## Source correspondence
 
 * `SMDCE_R.tex` (`arXiv:2210.09125v1`):
-  - Section 2 (, lines 111–122) & Section 5
-    (, lines 750–758): `dirichletEnergy`, `discreteConformalEnergy`.
-  - Section 2.1 (, ,
-    lines 141–162): `areaDeviation`, `areaPenalty`, `sdmceObj`, `sdmceEstAreaObj`,
+  - Section 2 (lines 111–122) & Section 5
+    (lines 750–758): `dirichletEnergy`, `discreteConformalEnergy`.
+  - Section 2.1 (eq. `(area)`, `(discr conformal energy)`, `(discr conformal energy-Af)`,
+    lines 135–162): `meshArea3D`, `meshArea3D_eq_half_sum_sin_angle`, `areaDeviation`,
+    `areaPenalty`, `sdmceObj`, `sdmceEstAreaObj`,
     `sdmceObj_le_sdmceEstAreaObj`, `sdmceObj_minimizer_chain`,
     `sInf_sdmceObj_le_sInf_sdmceEstAreaObj`, `sdmceObj_lt_const_unit_circle`,
     `sdmceEstAreaObj_unbound_arg_counterexample`.
-  - Section 3 (, , lines 221–230): `ccemConformalEnergy`,
+  - Section 3 (lines 221–230): `ccemConformalEnergy`,
     `ccemConformalEnergy_const_eq_zero`, `degeneration_const_map`.
-  - Section 3.1 (, , ,
-    lines 253–313): `diskAreaDeviation`, `harmonicExt`, `schurMat`,
+  - Section 3.1 (lines 253–313): `diskAreaDeviation`, `harmonicExt`, `schurMat`,
     `frobInner_fromBlocks_mul_fromRows`, `dirichletEnergy_fromBlocks_harmonicExt`,
     `frobInner_fromBlocks_eq_schur_add`, `dirichletEnergy_harmonicExt_le`, `schurMat_transpose`,
     `posSemidef_schurMat`, `schurMat_mulVec_one`, `const_vecMul_schurMat`,
@@ -98,12 +103,14 @@ for Disk Conformal Parameterization* (`arXiv:2210.09125v1`).
 * In `SMDCE_R.tex` (`arXiv:2210.09125v1`), Section 2.1, line 160, the upper bound writes
   `+\mu \varepsilon_A(f)` with an unbound `f` rather than `+\mu \varepsilon_A(f^*)` at the
   minimizer $F^* = f^*$; `sdmceEstAreaObj_unbound_arg_counterexample` constructs a concrete
-  counterexample on `wheel4Laplacian` at `μ = 2`, while `sdmceObj_minimizer_chain` and
-  `sInf_sdmceEstAreaObj_le_of_mem` establish the sharp comparison chain with the penalty
+  counterexample on `wheel4Laplacian` at `μ = 1 / 2` (where the collapsed unit-circle map `Fstar`
+  is a genuine global minimizer of `sdmceObj` on `S`, and taking `f` to be the inscribed square
+  yields a value strictly below `sInf (sdmceEstAreaObj ... '' S)`), while `sdmceObj_minimizer_chain`
+  and `sInf_sdmceEstAreaObj_le_of_mem` establish the sharp comparison chain with the penalty
   evaluated at `Fstar`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix
 open scoped Topology
@@ -148,18 +155,22 @@ theorem frobInner_posDef_mul_self_eq_zero_iff {m n : Type*} [Fintype m] [Fintype
     exact congr_fun hzero i
   · rintro rfl; rw [Matrix.mul_zero, frobInner_zero_left]
 
-/-- Discrete Dirichlet energy $\mathcal{E}_D^d(f) = \frac{1}{2}\langle LF, F \rangle$. -/
-noncomputable def dirichletEnergy (L : Matrix V V ℝ) (F : Matrix V (Fin 2) ℝ) : ℝ :=
+/-- Discrete Dirichlet energy $\mathcal{E}_D^d(f) = \frac{1}{2}\langle LF, F \rangle$ for an
+arbitrary target coordinate space `W`. -/
+noncomputable def dirichletEnergy {W : Type*} [Fintype W] (L : Matrix V V ℝ)
+    (F : Matrix V W ℝ) : ℝ :=
   (1 / 2 : ℝ) * frobInner (L * F) F
 
 /-- Definitional expansion of `dirichletEnergy`. -/
-theorem dirichletEnergy_def (L : Matrix V V ℝ) (F : Matrix V (Fin 2) ℝ) :
-    dirichletEnergy L F = (1 / 2 : ℝ) * frobInner (L * F) F := rfl
+theorem dirichletEnergy_def {W : Type*} [Fintype W] (L : Matrix V V ℝ) (F : Matrix V W ℝ) :
+    dirichletEnergy L F = (1 / 2 : ℝ) * frobInner (L * F) F := by rfl
 
 /-- Continuity of `dirichletEnergy L` in `F`. -/
 @[continuity, fun_prop]
-theorem continuous_dirichletEnergy (L : Matrix V V ℝ) : Continuous (dirichletEnergy L) := by
-  rw [show dirichletEnergy L = fun F ↦ (1 / 2 : ℝ) * ∑ i, ∑ j, (L * F) i j * F i j from
+theorem continuous_dirichletEnergy {W : Type*} [Fintype W] (L : Matrix V V ℝ) :
+    Continuous (dirichletEnergy (W := W) L) := by
+  rw [show (dirichletEnergy (W := W) L) =
+      fun F ↦ (1 / 2 : ℝ) * ∑ i, ∑ j, (L * F) i j * F i j from
     funext fun F ↦ by rw [dirichletEnergy_def, frobInner_def]]
   refine Continuous.const_mul
     (continuous_finsetSum _ fun i _ ↦ continuous_finsetSum _ fun j _ ↦ ?_) _
@@ -167,8 +178,8 @@ theorem continuous_dirichletEnergy (L : Matrix V V ℝ) : Continuous (dirichletE
     (continuous_id.matrix_elem i j)
 
 /-- Nonnegativity of `dirichletEnergy L F` when `L.PosSemidef`. -/
-theorem dirichletEnergy_nonneg {L : Matrix V V ℝ} (hL : L.PosSemidef) (F : Matrix V (Fin 2) ℝ) :
-    0 ≤ dirichletEnergy L F := by
+theorem dirichletEnergy_nonneg {W : Type*} [Fintype W] {L : Matrix V V ℝ} (hL : L.PosSemidef)
+    (F : Matrix V W ℝ) : 0 ≤ dirichletEnergy L F := by
   rw [dirichletEnergy_def]
   exact mul_nonneg (by norm_num) (frobInner_posSemidef_mul_self_nonneg hL F)
 
@@ -181,7 +192,8 @@ private lemma mul_const_matrix_eq_zero_of_mulVec_one {m n : Type*} [Fintype m]
 
 /-- Vanishing of `dirichletEnergy L` on constant coordinate matrices when `L *ᵥ 1 = 0`. -/
 @[simp]
-theorem dirichletEnergy_const {L : Matrix V V ℝ} (hL : L *ᵥ (fun _ ↦ 1) = 0) (c : Fin 2 → ℝ) :
+theorem dirichletEnergy_const {W : Type*} [Fintype W] {L : Matrix V V ℝ}
+    (hL : L *ᵥ (fun _ ↦ 1) = 0) (c : W → ℝ) :
     dirichletEnergy L (Matrix.of fun (_ : V) j ↦ c j) = 0 := by
   rw [dirichletEnergy_def, mul_const_matrix_eq_zero_of_mulVec_one hL c, frobInner_zero_left,
     mul_zero]
@@ -200,8 +212,8 @@ theorem dirichletEnergy_neg_y (L : Matrix V V ℝ) (F : Matrix V (Fin 2) ℝ) :
   rw [hx, hy, Matrix.mulVec_neg, dotProduct_neg, neg_dotProduct, neg_neg]
 
 /-- Translation invariance of `dirichletEnergy L` when `Lᵀ = L` and `L *ᵥ (fun _ ↦ 1) = 0`. -/
-theorem dirichletEnergy_add_const {L : Matrix V V ℝ} (hLsymm : Lᵀ = L)
-    (hLrow : L *ᵥ (fun _ ↦ 1) = 0) (F : Matrix V (Fin 2) ℝ) (c : Fin 2 → ℝ) :
+theorem dirichletEnergy_add_const {W : Type*} [Fintype W] {L : Matrix V V ℝ} (hLsymm : Lᵀ = L)
+    (hLrow : L *ᵥ (fun _ ↦ 1) = 0) (F : Matrix V W ℝ) (c : W → ℝ) :
     dirichletEnergy L (F + Matrix.of fun _ j ↦ c j) = dirichletEnergy L F := by
   have hLC := mul_const_matrix_eq_zero_of_mulVec_one hLrow c
   have hcross : frobInner (L * F) (Matrix.of fun (_ : V) j ↦ c j) = 0 := by
@@ -209,18 +221,20 @@ theorem dirichletEnergy_add_const {L : Matrix V V ℝ} (hLsymm : Lᵀ = L)
   rw [dirichletEnergy_def, dirichletEnergy_def, Matrix.mul_add, hLC, add_zero, frobInner_add_right,
     hcross, add_zero]
 
-/-- Discrete conformal energy $\mathcal{E}_C^d(f) = \mathcal{E}_D^d(f) - \mathcal{A}^*$. -/
-noncomputable def discreteConformalEnergy (L : Matrix V V ℝ) (Astar : ℝ)
-    (F : Matrix V (Fin 2) ℝ) : ℝ := dirichletEnergy L F - Astar
+/-- Discrete conformal energy $\mathcal{E}_C^d(f) = \mathcal{E}_D^d(f) - \mathcal{A}^*$ for an
+arbitrary target coordinate space `W`. -/
+noncomputable def discreteConformalEnergy {W : Type*} [Fintype W] (L : Matrix V V ℝ) (Astar : ℝ)
+    (F : Matrix V W ℝ) : ℝ := dirichletEnergy L F - Astar
 
 /-- Definitional expansion of `discreteConformalEnergy`. -/
-theorem discreteConformalEnergy_def (L : Matrix V V ℝ) (Astar : ℝ) (F : Matrix V (Fin 2) ℝ) :
-    discreteConformalEnergy L Astar F = dirichletEnergy L F - Astar := rfl
+theorem discreteConformalEnergy_def {W : Type*} [Fintype W] (L : Matrix V V ℝ) (Astar : ℝ)
+    (F : Matrix V W ℝ) :
+    discreteConformalEnergy L Astar F = dirichletEnergy L F - Astar := by rfl
 
 /-- Constant maps achieve discrete conformal energy `-Astar` when `L *ᵥ (fun _ ↦ 1) = 0`. -/
 @[simp]
-theorem discreteConformalEnergy_const {L : Matrix V V ℝ} (hL : L *ᵥ (fun _ ↦ 1) = 0)
-    (Astar : ℝ) (c : Fin 2 → ℝ) :
+theorem discreteConformalEnergy_const {W : Type*} [Fintype W] {L : Matrix V V ℝ}
+    (hL : L *ᵥ (fun _ ↦ 1) = 0) (Astar : ℝ) (c : W → ℝ) :
     discreteConformalEnergy L Astar (Matrix.of fun (_ : V) j ↦ c j) = -Astar := by
   rw [discreteConformalEnergy_def, dirichletEnergy_const hL c, zero_sub]
 
@@ -232,8 +246,8 @@ theorem discreteConformalEnergy_neg_y (L : Matrix V V ℝ) (Astar : ℝ) (F : Ma
   rw [discreteConformalEnergy_def, discreteConformalEnergy_def, dirichletEnergy_neg_y]
 
 /-- Translation invariance of `discreteConformalEnergy` when `Lᵀ = L` and `L *ᵥ 1 = 0`. -/
-theorem discreteConformalEnergy_add_const {L : Matrix V V ℝ} (hLsymm : Lᵀ = L)
-    (hLrow : L *ᵥ (fun _ ↦ 1) = 0) (Astar : ℝ) (F : Matrix V (Fin 2) ℝ) (c : Fin 2 → ℝ) :
+theorem discreteConformalEnergy_add_const {W : Type*} [Fintype W] {L : Matrix V V ℝ}
+    (hLsymm : Lᵀ = L) (hLrow : L *ᵥ (fun _ ↦ 1) = 0) (Astar : ℝ) (F : Matrix V W ℝ) (c : W → ℝ) :
     discreteConformalEnergy L Astar (F + Matrix.of fun _ j ↦ c j) =
       discreteConformalEnergy L Astar F := by
   rw [discreteConformalEnergy_def, discreteConformalEnergy_def,
@@ -241,28 +255,87 @@ theorem discreteConformalEnergy_add_const {L : Matrix V V ℝ} (hLsymm : Lᵀ = 
 
 /-- CCEM conformal energy
 $\widetilde{\mathcal{E}}_C^d(f) = \frac{1}{2}\langle LF, F \rangle - A(F)$. -/
-noncomputable def ccemConformalEnergy (L : Matrix V V ℝ) (A : Matrix V (Fin 2) ℝ → ℝ)
-    (F : Matrix V (Fin 2) ℝ) : ℝ := dirichletEnergy L F - A F
+noncomputable def ccemConformalEnergy {W : Type*} [Fintype W] (L : Matrix V V ℝ)
+    (A : Matrix V W ℝ → ℝ) (F : Matrix V W ℝ) : ℝ := dirichletEnergy L F - A F
 
 /-- Definitional expansion of `ccemConformalEnergy`. -/
-theorem ccemConformalEnergy_def (L : Matrix V V ℝ) (A : Matrix V (Fin 2) ℝ → ℝ)
-    (F : Matrix V (Fin 2) ℝ) : ccemConformalEnergy L A F = dirichletEnergy L F - A F := rfl
+theorem ccemConformalEnergy_def {W : Type*} [Fintype W] (L : Matrix V V ℝ)
+    (A : Matrix V W ℝ → ℝ) (F : Matrix V W ℝ) :
+    ccemConformalEnergy L A F = dirichletEnergy L F - A F := by rfl
+
+/-- Discrete triangle-mesh area in $\mathbb{R}^3$ (`SMDCE_R.tex`, Section 2.1, eq. `(area)`):
+$A(f) = \frac{1}{2}\sum_{V_{ijk} \in T} \|(f_i - f_k) \times (f_j - f_k)\|_2$. -/
+noncomputable def meshArea3D {V : Type*} (T : Finset (V × V × V))
+    (F : Matrix V (Fin 3) ℝ) : ℝ :=
+  (1 / 2 : ℝ) * ∑ t ∈ T,
+    ‖(WithLp.toLp 2 (crossProduct (F t.1 - F t.2.2) (F t.2.1 - F t.2.2)) :
+      EuclideanSpace ℝ (Fin 3))‖
+
+/-- Definitional expansion of `meshArea3D`. -/
+theorem meshArea3D_def {V : Type*} (T : Finset (V × V × V)) (F : Matrix V (Fin 3) ℝ) :
+    meshArea3D T F = (1 / 2 : ℝ) * ∑ t ∈ T,
+      ‖(WithLp.toLp 2 (crossProduct (F t.1 - F t.2.2) (F t.2.1 - F t.2.2)) :
+        EuclideanSpace ℝ (Fin 3))‖ := by rfl
+
+/-- Nonnegativity of the 3D discrete mesh area `meshArea3D`. -/
+theorem meshArea3D_nonneg {V : Type*} (T : Finset (V × V × V)) (F : Matrix V (Fin 3) ℝ) :
+    0 ≤ meshArea3D T F := by
+  rw [meshArea3D_def]
+  exact mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)
+
+/-- Vanishing of `meshArea3D` on any collapsed constant map in `ℝ³`. -/
+@[simp]
+theorem meshArea3D_const {V : Type*} (T : Finset (V × V × V)) (c : Fin 3 → ℝ) :
+    meshArea3D T (Matrix.of fun (_ : V) j ↦ c j) = 0 := by
+  rw [meshArea3D_def, mul_eq_zero]
+  right
+  refine Finset.sum_eq_zero fun t _ ↦ ?_
+  have hdiff : (Matrix.of fun (_ : V) j ↦ c j) t.1 -
+      (Matrix.of fun (_ : V) j ↦ c j) t.2.2 = 0 := by ext j; simp
+  rw [hdiff, map_zero, LinearMap.zero_apply]
+  exact norm_zero (E := EuclideanSpace ℝ (Fin 3))
+
+/-- **Area-angle identity (`SMDCE_R.tex`, Section 2.1, eq. `(area)`)**:
+$\frac{1}{2}\sum \|(f_i - f_k) \times (f_j - f_k)\|_2 =
+\frac{1}{2}\sum \sin\theta_{ij}\|f_j - f_k\|_2 \|f_k - f_i\|_2$. -/
+theorem meshArea3D_eq_half_sum_sin_angle {V : Type*} (T : Finset (V × V × V))
+    (F : Matrix V (Fin 3) ℝ) :
+    meshArea3D T F = (1 / 2 : ℝ) * ∑ t ∈ T,
+      Real.sin (InnerProductGeometry.angle
+        (WithLp.toLp 2 (F t.2.1 - F t.2.2) : EuclideanSpace ℝ (Fin 3))
+        (WithLp.toLp 2 (F t.1 - F t.2.2) : EuclideanSpace ℝ (Fin 3))) *
+        ‖(WithLp.toLp 2 (F t.2.1 - F t.2.2) : EuclideanSpace ℝ (Fin 3))‖ *
+        ‖(WithLp.toLp 2 (F t.2.2 - F t.1) : EuclideanSpace ℝ (Fin 3))‖ := by
+  rw [meshArea3D_def]
+  congr 1
+  refine Finset.sum_congr rfl fun t _ ↦ ?_
+  rw [InnerProductGeometry.norm_toLp_symm_crossProduct, InnerProductGeometry.angle_comm]
+  have hnorm_ki :
+      ‖(WithLp.toLp 2 (F t.2.2 - F t.1) : EuclideanSpace ℝ (Fin 3))‖ =
+        ‖(WithLp.toLp 2 (F t.1 - F t.2.2) : EuclideanSpace ℝ (Fin 3))‖ := by
+    have hneg : (WithLp.toLp 2 (F t.2.2 - F t.1) : EuclideanSpace ℝ (Fin 3)) =
+        -(WithLp.toLp 2 (F t.1 - F t.2.2) : EuclideanSpace ℝ (Fin 3)) := by
+      ext j; simp
+    rw [hneg, norm_neg]
+  rw [hnorm_ki]
+  ring
 
 /-- Area deviation $\mathcal{A}^* - A$. -/
 def areaDeviation (Astar A : ℝ) : ℝ := Astar - A
 
 /-- Definitional expansion of `areaDeviation`. -/
-theorem areaDeviation_def (Astar A : ℝ) : areaDeviation Astar A = Astar - A := rfl
+theorem areaDeviation_def (Astar A : ℝ) : areaDeviation Astar A = Astar - A := by rfl
 
 /-- Quadratic area deviation penalty $\varepsilon_A = \frac{1}{2}(\mathcal{A}^* - A)^2$. -/
 noncomputable def areaPenalty (Astar A : ℝ) : ℝ := (1 / 2 : ℝ) * (Astar - A) ^ 2
 
 /-- Definitional expansion of `areaPenalty`. -/
-theorem areaPenalty_def (Astar A : ℝ) : areaPenalty Astar A = (1 / 2 : ℝ) * (Astar - A) ^ 2 := rfl
+theorem areaPenalty_def (Astar A : ℝ) :
+    areaPenalty Astar A = (1 / 2 : ℝ) * (Astar - A) ^ 2 := by rfl
 
 /-- Representation of `areaPenalty` in terms of `areaDeviation`. -/
 theorem areaPenalty_eq_half_areaDeviation_sq (Astar A : ℝ) :
-    areaPenalty Astar A = (1 / 2 : ℝ) * (areaDeviation Astar A) ^ 2 := rfl
+    areaPenalty Astar A = (1 / 2 : ℝ) * (areaDeviation Astar A) ^ 2 := by rfl
 
 /-- Nonnegativity of `areaPenalty`. -/
 theorem areaPenalty_nonneg (Astar A : ℝ) : 0 ≤ areaPenalty Astar A := by
@@ -274,11 +347,11 @@ noncomputable def diskAreaDeviation {n : ℕ} (F : Matrix (Fin n) (Fin 2) ℝ) :
 
 /-- Definitional expansion of `diskAreaDeviation`. -/
 theorem diskAreaDeviation_def {n : ℕ} (F : Matrix (Fin n) (Fin 2) ℝ) :
-    diskAreaDeviation F = Real.pi - diskArea F := rfl
+    diskAreaDeviation F = Real.pi - diskArea F := by rfl
 
 /-- `diskAreaDeviation F` equals `areaDeviation Real.pi (diskArea F)`. -/
 theorem diskAreaDeviation_eq_areaDeviation {n : ℕ} (F : Matrix (Fin n) (Fin 2) ℝ) :
-    diskAreaDeviation F = areaDeviation Real.pi (diskArea F) := rfl
+    diskAreaDeviation F = areaDeviation Real.pi (diskArea F) := by rfl
 
 /-- A collapsed constant boundary map has `diskAreaDeviation` equal to `π`. -/
 @[simp]
@@ -287,43 +360,48 @@ theorem diskAreaDeviation_const {n : ℕ} (c : Fin 2 → ℝ) :
   rw [diskAreaDeviation_def, diskArea_const, sub_zero]
 
 /-- Penalized SDMCE objective $\frac{1}{2}\langle LF, F \rangle - \mathcal{A}^* +
-\frac{\mu}{2}(\mathcal{A}^* - A(F))^2$. -/
-noncomputable def sdmceObj (L : Matrix V V ℝ) (Astar μ : ℝ) (A : Matrix V (Fin 2) ℝ → ℝ)
-    (F : Matrix V (Fin 2) ℝ) : ℝ := dirichletEnergy L F - Astar + μ * areaPenalty Astar (A F)
+\frac{\mu}{2}(\mathcal{A}^* - A(F))^2$ for an arbitrary target coordinate space `W`. -/
+noncomputable def sdmceObj {W : Type*} [Fintype W] (L : Matrix V V ℝ) (Astar μ : ℝ)
+    (A : Matrix V W ℝ → ℝ) (F : Matrix V W ℝ) : ℝ :=
+  dirichletEnergy L F - Astar + μ * areaPenalty Astar (A F)
 
 /-- Definitional expansion of `sdmceObj`. -/
-theorem sdmceObj_def (L : Matrix V V ℝ) (Astar μ : ℝ) (A : Matrix V (Fin 2) ℝ → ℝ)
-    (F : Matrix V (Fin 2) ℝ) :
-    sdmceObj L Astar μ A F = dirichletEnergy L F - Astar + μ * areaPenalty Astar (A F) := rfl
+theorem sdmceObj_def {W : Type*} [Fintype W] (L : Matrix V V ℝ) (Astar μ : ℝ)
+    (A : Matrix V W ℝ → ℝ) (F : Matrix V W ℝ) :
+    sdmceObj L Astar μ A F = dirichletEnergy L F - Astar + μ * areaPenalty Astar (A F) := by rfl
 
 /-- Estimated-area SDMCE objective $\frac{1}{2}\langle LF, F \rangle - A(F) +
-\frac{\mu}{2}(\mathcal{A}^* - A(F))^2$. -/
-noncomputable def sdmceEstAreaObj (L : Matrix V V ℝ) (Astar μ : ℝ)
-    (A : Matrix V (Fin 2) ℝ → ℝ) (F : Matrix V (Fin 2) ℝ) : ℝ :=
+\frac{\mu}{2}(\mathcal{A}^* - A(F))^2$ for an arbitrary target coordinate space `W`. -/
+noncomputable def sdmceEstAreaObj {W : Type*} [Fintype W] (L : Matrix V V ℝ) (Astar μ : ℝ)
+    (A : Matrix V W ℝ → ℝ) (F : Matrix V W ℝ) : ℝ :=
   dirichletEnergy L F - A F + μ * areaPenalty Astar (A F)
 
 /-- Definitional expansion of `sdmceEstAreaObj`. -/
-theorem sdmceEstAreaObj_def (L : Matrix V V ℝ) (Astar μ : ℝ) (A : Matrix V (Fin 2) ℝ → ℝ)
-    (F : Matrix V (Fin 2) ℝ) :
-    sdmceEstAreaObj L Astar μ A F = dirichletEnergy L F - A F + μ * areaPenalty Astar (A F) := rfl
+theorem sdmceEstAreaObj_def {W : Type*} [Fintype W] (L : Matrix V V ℝ) (Astar μ : ℝ)
+    (A : Matrix V W ℝ → ℝ) (F : Matrix V W ℝ) :
+    sdmceEstAreaObj L Astar μ A F =
+      dirichletEnergy L F - A F + μ * areaPenalty Astar (A F) := by rfl
 
 /-- **Degeneration of CCEM**: when `L *ᵥ 1 = 0` and `A` vanishes on a constant map,
 `ccemConformalEnergy L A` vanishes on that constant map. -/
-theorem ccemConformalEnergy_const_eq_zero {L : Matrix V V ℝ} (hL : L *ᵥ (fun _ ↦ 1) = 0)
-    {A : Matrix V (Fin 2) ℝ → ℝ} {c : Fin 2 → ℝ} (hA : A (Matrix.of fun (_ : V) j ↦ c j) = 0) :
+theorem ccemConformalEnergy_const_eq_zero {W : Type*} [Fintype W] {L : Matrix V V ℝ}
+    (hL : L *ᵥ (fun _ ↦ 1) = 0) {A : Matrix V W ℝ → ℝ} {c : W → ℝ}
+    (hA : A (Matrix.of fun (_ : V) j ↦ c j) = 0) :
     ccemConformalEnergy L A (Matrix.of fun (_ : V) j ↦ c j) = 0 := by
   rw [ccemConformalEnergy_def, dirichletEnergy_const hL c, hA, sub_zero]
 
 /-- Value of `sdmceObj` on a collapsed constant map when `L *ᵥ 1 = 0` and `A` vanishes on it. -/
-theorem sdmceObj_const {L : Matrix V V ℝ} (hL : L *ᵥ (fun _ ↦ 1) = 0) (Astar μ : ℝ)
-    {A : Matrix V (Fin 2) ℝ → ℝ} {c : Fin 2 → ℝ} (hA : A (Matrix.of fun (_ : V) j ↦ c j) = 0) :
+theorem sdmceObj_const {W : Type*} [Fintype W] {L : Matrix V V ℝ} (hL : L *ᵥ (fun _ ↦ 1) = 0)
+    (Astar μ : ℝ) {A : Matrix V W ℝ → ℝ} {c : W → ℝ}
+    (hA : A (Matrix.of fun (_ : V) j ↦ c j) = 0) :
     sdmceObj L Astar μ A (Matrix.of fun (_ : V) j ↦ c j) = -Astar + (μ / 2) * Astar ^ 2 := by
   rw [sdmceObj_def, dirichletEnergy_const hL c, hA, areaPenalty_def, sub_zero, zero_sub]; ring
 
 /-- Fourfold degeneration summary at a collapsed constant map when `L *ᵥ 1 = 0` and `A` vanishes
 on it. -/
-theorem degeneration_const_map {L : Matrix V V ℝ} (hL : L *ᵥ (fun _ ↦ 1) = 0) (μ : ℝ)
-    {A : Matrix V (Fin 2) ℝ → ℝ} {c : Fin 2 → ℝ} (hA : A (Matrix.of fun (_ : V) j ↦ c j) = 0) :
+theorem degeneration_const_map {W : Type*} [Fintype W] {L : Matrix V V ℝ}
+    (hL : L *ᵥ (fun _ ↦ 1) = 0) (μ : ℝ) {A : Matrix V W ℝ → ℝ} {c : W → ℝ}
+    (hA : A (Matrix.of fun (_ : V) j ↦ c j) = 0) :
     let F := Matrix.of fun (_ : V) j ↦ c j
     ccemConformalEnergy L A F = 0 ∧ dirichletEnergy L F = 0 ∧
       discreteConformalEnergy L Real.pi F = -Real.pi ∧
@@ -332,22 +410,22 @@ theorem degeneration_const_map {L : Matrix V V ℝ} (hL : L *ᵥ (fun _ ↦ 1) =
     discreteConformalEnergy_const hL Real.pi c, sdmceObj_const hL Real.pi μ hA⟩
 
 /-- Exact difference `sdmceEstAreaObj L Astar μ A F - sdmceObj L Astar μ A F = Astar - A F`. -/
-theorem sdmceEstAreaObj_sub_sdmceObj (L : Matrix V V ℝ) (Astar μ : ℝ)
-    (A : Matrix V (Fin 2) ℝ → ℝ) (F : Matrix V (Fin 2) ℝ) :
+theorem sdmceEstAreaObj_sub_sdmceObj {W : Type*} [Fintype W] (L : Matrix V V ℝ) (Astar μ : ℝ)
+    (A : Matrix V W ℝ → ℝ) (F : Matrix V W ℝ) :
     sdmceEstAreaObj L Astar μ A F - sdmceObj L Astar μ A F = Astar - A F := by
   rw [sdmceEstAreaObj_def, sdmceObj_def]; ring
 
 /-- Pointwise comparison: if `A F ≤ Astar`, then `sdmceObj L Astar μ A F ≤ sdmceEstAreaObj ...`.
 -/
-theorem sdmceObj_le_sdmceEstAreaObj {L : Matrix V V ℝ} {Astar μ : ℝ}
-    {A : Matrix V (Fin 2) ℝ → ℝ} {F : Matrix V (Fin 2) ℝ} (hA : A F ≤ Astar) :
+theorem sdmceObj_le_sdmceEstAreaObj {W : Type*} [Fintype W] {L : Matrix V V ℝ} {Astar μ : ℝ}
+    {A : Matrix V W ℝ → ℝ} {F : Matrix V W ℝ} (hA : A F ≤ Astar) :
     sdmceObj L Astar μ A F ≤ sdmceEstAreaObj L Astar μ A F := by
   linarith [sdmceEstAreaObj_sub_sdmceObj L Astar μ A F]
 
 /-- Minimizer comparison chain between `sdmceObj` and `sdmceEstAreaObj` on any feasible set `S`
 where `∀ F ∈ S, A F ≤ Astar`. -/
-theorem sdmceObj_minimizer_chain {L : Matrix V V ℝ} {Astar μ : ℝ}
-    {A : Matrix V (Fin 2) ℝ → ℝ} {S : Set (Matrix V (Fin 2) ℝ)} {Fstar Fhat : Matrix V (Fin 2) ℝ}
+theorem sdmceObj_minimizer_chain {W : Type*} [Fintype W] {L : Matrix V V ℝ} {Astar μ : ℝ}
+    {A : Matrix V W ℝ → ℝ} {S : Set (Matrix V W ℝ)} {Fstar Fhat : Matrix V W ℝ}
     (hFstar_mem : Fstar ∈ S) (hFhat_mem : Fhat ∈ S)
     (hFstar_min : IsMinOn (sdmceObj L Astar μ A) S Fstar)
     (hFhat_min : IsMinOn (sdmceEstAreaObj L Astar μ A) S Fhat) (hA : ∀ F ∈ S, A F ≤ Astar) :
@@ -358,17 +436,17 @@ theorem sdmceObj_minimizer_chain {L : Matrix V V ℝ} {Astar μ : ℝ}
     hFhat_min hFstar_mem, by linarith [sdmceEstAreaObj_sub_sdmceObj L Astar μ A Fstar]⟩
 
 /-- Lower bound `-Astar` for `sdmceObj L Astar μ A '' S` when `L.PosSemidef` and `0 ≤ μ`. -/
-theorem bddBelow_image_sdmceObj {L : Matrix V V ℝ} (hL : L.PosSemidef) {Astar μ : ℝ}
-    (hμ : 0 ≤ μ) (A : Matrix V (Fin 2) ℝ → ℝ) (S : Set (Matrix V (Fin 2) ℝ)) :
+theorem bddBelow_image_sdmceObj {W : Type*} [Fintype W] {L : Matrix V V ℝ} (hL : L.PosSemidef)
+    {Astar μ : ℝ} (hμ : 0 ≤ μ) (A : Matrix V W ℝ → ℝ) (S : Set (Matrix V W ℝ)) :
     BddBelow (sdmceObj L Astar μ A '' S) := by
   refine ⟨-Astar, ?_⟩; rintro y ⟨F, _, rfl⟩; rw [sdmceObj_def]
   linarith [dirichletEnergy_nonneg hL F, mul_nonneg hμ (areaPenalty_nonneg Astar (A F))]
 
 /-- Infimum comparison between `sdmceObj` and `sdmceEstAreaObj` on any nonempty `S` when
 `L.PosSemidef`, `0 ≤ μ`, and `∀ F ∈ S, A F ≤ Astar`. -/
-theorem sInf_sdmceObj_le_sInf_sdmceEstAreaObj {L : Matrix V V ℝ} (hL : L.PosSemidef)
-    {Astar μ : ℝ} (hμ : 0 ≤ μ) {A : Matrix V (Fin 2) ℝ → ℝ}
-    {S : Set (Matrix V (Fin 2) ℝ)} (hS : S.Nonempty) (hA : ∀ F ∈ S, A F ≤ Astar) :
+theorem sInf_sdmceObj_le_sInf_sdmceEstAreaObj {W : Type*} [Fintype W] {L : Matrix V V ℝ}
+    (hL : L.PosSemidef) {Astar μ : ℝ} (hμ : 0 ≤ μ) {A : Matrix V W ℝ → ℝ}
+    {S : Set (Matrix V W ℝ)} (hS : S.Nonempty) (hA : ∀ F ∈ S, A F ≤ Astar) :
     BddBelow (sdmceObj L Astar μ A '' S) ∧ BddBelow (sdmceEstAreaObj L Astar μ A '' S) ∧
       sInf (sdmceObj L Astar μ A '' S) ≤ sInf (sdmceEstAreaObj L Astar μ A '' S) := by
   have hbdd1 := bddBelow_image_sdmceObj (Astar := Astar) hL hμ A S
@@ -381,9 +459,9 @@ theorem sInf_sdmceObj_le_sInf_sdmceEstAreaObj {L : Matrix V V ℝ} (hL : L.PosSe
   exact (csInf_le hbdd1 ⟨F, hF, rfl⟩).trans (sdmceObj_le_sdmceEstAreaObj (hA F hF))
 
 /-- Upper bound on `sInf (sdmceEstAreaObj L Astar μ A '' S)` at any `Fstar ∈ S`. -/
-theorem sInf_sdmceEstAreaObj_le_of_mem {L : Matrix V V ℝ} (hL : L.PosSemidef)
-    {Astar μ : ℝ} (hμ : 0 ≤ μ) {A : Matrix V (Fin 2) ℝ → ℝ}
-    {S : Set (Matrix V (Fin 2) ℝ)} {Fstar : Matrix V (Fin 2) ℝ}
+theorem sInf_sdmceEstAreaObj_le_of_mem {W : Type*} [Fintype W] {L : Matrix V V ℝ}
+    (hL : L.PosSemidef) {Astar μ : ℝ} (hμ : 0 ≤ μ) {A : Matrix V W ℝ → ℝ}
+    {S : Set (Matrix V W ℝ)} {Fstar : Matrix V W ℝ}
     (hFstar : Fstar ∈ S) (hA : ∀ F ∈ S, A F ≤ Astar) :
     sInf (sdmceEstAreaObj L Astar μ A '' S) ≤ sdmceEstAreaObj L Astar μ A Fstar :=
   csInf_le (sInf_sdmceObj_le_sInf_sdmceEstAreaObj hL hμ ⟨Fstar, hFstar⟩ hA).2.1
@@ -449,7 +527,7 @@ noncomputable def schurMat (Lbb : Matrix Γ Γ ℝ) (Lbi : Matrix Γ Γc ℝ)
 /-- Definitional expansion of `schurMat`. -/
 theorem schurMat_def (Lbb : Matrix Γ Γ ℝ) (Lbi : Matrix Γ Γc ℝ)
     (Lib : Matrix Γc Γ ℝ) (Lii : Matrix Γc Γc ℝ) :
-    schurMat Lbb Lbi Lib Lii = Lbb - Lbi * Lii⁻¹ * Lib := rfl
+    schurMat Lbb Lbi Lib Lii = Lbb - Lbi * Lii⁻¹ * Lib := by rfl
 
 /-- Symmetry of `schurMat` when `Lbbᵀ = Lbb`, `Liiᵀ = Lii`, and `Lib = Lbiᵀ`. -/
 theorem schurMat_transpose {Lbb : Matrix Γ Γ ℝ} {Lbi : Matrix Γ Γc ℝ}
@@ -461,7 +539,7 @@ theorem schurMat_transpose {Lbb : Matrix Γ Γ ℝ} {Lbi : Matrix Γ Γc ℝ}
 
 /-- Positive semidefiniteness equivalence for a symmetric `2 × 2` block matrix with `Lii.PosDef`.
 -/
-theorem posSemidef_schurMat_iff [Finite Γ] (Lbb : Matrix Γ Γ ℝ) (Lbi : Matrix Γ Γc ℝ)
+theorem posSemidef_schurMat_iff (Lbb : Matrix Γ Γ ℝ) (Lbi : Matrix Γ Γc ℝ)
     {Lii : Matrix Γc Γc ℝ} (hLii : Lii.PosDef) :
     (Matrix.fromBlocks Lbb Lbi Lbiᵀ Lii).PosSemidef ↔ (schurMat Lbb Lbi Lbiᵀ Lii).PosSemidef := by
   let _ := hLii.isUnit.invertible
@@ -470,7 +548,7 @@ theorem posSemidef_schurMat_iff [Finite Γ] (Lbb : Matrix Γ Γ ℝ) (Lbi : Matr
 
 /-- Positive semidefiniteness of `schurMat` inherited from
 `(fromBlocks Lbb Lbi Lbiᵀ Lii).PosSemidef` and `Lii.PosDef`. -/
-theorem posSemidef_schurMat [Finite Γ] {Lbb : Matrix Γ Γ ℝ} {Lbi : Matrix Γ Γc ℝ}
+theorem posSemidef_schurMat {Lbb : Matrix Γ Γ ℝ} {Lbi : Matrix Γ Γc ℝ}
     {Lii : Matrix Γc Γc ℝ} (hL : (Matrix.fromBlocks Lbb Lbi Lbiᵀ Lii).PosSemidef)
     (hLii : Lii.PosDef) : (schurMat Lbb Lbi Lbiᵀ Lii).PosSemidef :=
   (posSemidef_schurMat_iff Lbb Lbi hLii).mp hL
@@ -487,7 +565,7 @@ noncomputable def harmonicExt (Lii : Matrix Γc Γc ℝ) (Lib : Matrix Γc Γ �
 
 /-- Definitional expansion of `harmonicExt`. -/
 theorem harmonicExt_def (Lii : Matrix Γc Γc ℝ) (Lib : Matrix Γc Γ ℝ) (Fb : Matrix Γ (Fin 2) ℝ) :
-    harmonicExt Lii Lib Fb = -(Lii⁻¹ * Lib * Fb) := rfl
+    harmonicExt Lii Lib Fb = -(Lii⁻¹ * Lib * Fb) := by rfl
 
 /-- When `IsUnit Lii`, `harmonicExt Lii Lib Fb` solves `Lib * Fb + Lii * Fi = 0`. -/
 theorem harmonicExt_satisfies_interior_eq {Lii : Matrix Γc Γc ℝ} (hLii : IsUnit Lii)
@@ -726,7 +804,7 @@ noncomputable def reducedSdmceObj {n : ℕ} (S : Matrix (Fin n) (Fin n) ℝ) (μ
 theorem reducedSdmceObj_def {n : ℕ} (S : Matrix (Fin n) (Fin n) ℝ) (μ : ℝ)
     (Fb : Matrix (Fin n) (Fin 2) ℝ) :
     reducedSdmceObj S μ Fb =
-      dirichletEnergy S Fb - Real.pi + (μ / 2) * (diskAreaDeviation Fb) ^ 2 := rfl
+      dirichletEnergy S Fb - Real.pi + (μ / 2) * (diskAreaDeviation Fb) ^ 2 := by rfl
 
 /-- Compatibility of `reducedSdmceObj` with `sdmceObj` at `Astar = π` and `A = diskArea`. -/
 theorem reducedSdmceObj_eq_sdmceObj {n : ℕ} (S : Matrix (Fin n) (Fin n) ℝ) (μ : ℝ)
@@ -764,7 +842,7 @@ theorem fullDiskSdmceObj_def {n : ℕ} {Γc : Type*} [Fintype Γc]
     (L : Matrix (Fin n ⊕ Γc) (Fin n ⊕ Γc) ℝ) (μ : ℝ) (F : Matrix (Fin n ⊕ Γc) (Fin 2) ℝ) :
     fullDiskSdmceObj L μ F =
       dirichletEnergy L F - Real.pi +
-        (μ / 2) * (diskAreaDeviation (F.submatrix Sum.inl id)) ^ 2 := rfl
+        (μ / 2) * (diskAreaDeviation (F.submatrix Sum.inl id)) ^ 2 := by rfl
 
 /-- Compatibility of `fullDiskSdmceObj` with `sdmceObj` at `Astar = π`. -/
 theorem fullDiskSdmceObj_eq_sdmceObj {n : ℕ} {Γc : Type*} [Fintype Γc]
@@ -775,7 +853,7 @@ theorem fullDiskSdmceObj_eq_sdmceObj {n : ℕ} {Γc : Type*} [Fintype Γc]
 
 private lemma submatrix_inl_fromRows {n : ℕ} {Γc : Type*}
     (Fb : Matrix (Fin n) (Fin 2) ℝ) (Fi : Matrix Γc (Fin 2) ℝ) :
-    (Matrix.fromRows Fb Fi).submatrix Sum.inl id = Fb := rfl
+    (Matrix.fromRows Fb Fi).submatrix Sum.inl id = Fb := by rfl
 
 private lemma fromRows_submatrix_split {n : ℕ} {Γc : Type*} (F : Matrix (Fin n ⊕ Γc) (Fin 2) ℝ) :
     Matrix.fromRows (F.submatrix Sum.inl id) (F.submatrix Sum.inr id) = F := by
@@ -1207,7 +1285,7 @@ theorem wheel4_square_dominates_collapsed {u : EuclideanSpace ℝ (Fin 2)} (hu :
   have hdom_full := sdmceObj_lt_const_unit_circle wheel4Laplacian_mulVec_one hu
     (A := fun G : Matrix (Fin 4 ⊕ Fin 1) (Fin 2) ℝ ↦ diskArea (G.submatrix Sum.inl id))
     (F₀ := F) (by
-      have hsub : Fconst.submatrix Sum.inl id = Matrix.of fun (_ : Fin 4) j ↦ u j := rfl
+      have hsub : Fconst.submatrix Sum.inl id = Matrix.of fun (_ : Fin 4) j ↦ u j := by rfl
       rw [hsub, diskArea_const])
     (by rw [submatrix_inl_fromRows, hA]; norm_num)
     (by rw [submatrix_inl_fromRows, hA]; linarith [Real.pi_gt_three]) hthresh
@@ -1223,7 +1301,7 @@ theorem wheel4_square_dominates_collapsed {u : EuclideanSpace ℝ (Fin 2)} (hu :
         wheel4Lbb, wheel4Lbi] <;> norm_num)
       (by ext i; fin_cases i; simp [Matrix.mulVec, dotProduct, wheel4Lib, wheel4Lii])
   have harea_c : diskAreaDeviation (Fconst.submatrix Sum.inl id) = Real.pi := by
-    have hsub : Fconst.submatrix Sum.inl id = Matrix.of fun (_ : Fin 4) j ↦ u j := rfl
+    have hsub : Fconst.submatrix Sum.inl id = Matrix.of fun (_ : Fin 4) j ↦ u j := by rfl
     rw [hsub, diskAreaDeviation_const]
   have hred : reducedSdmceObj (schurMat wheel4Lbb wheel4Lbi wheel4Lib wheel4Lii) μ Fb <
       reducedSdmceObj (schurMat wheel4Lbb wheel4Lbi wheel4Lib wheel4Lii) μ
@@ -1238,32 +1316,100 @@ theorem wheel4_square_dominates_collapsed {u : EuclideanSpace ℝ (Fin 2)} (hu :
     linarith
   exact ⟨hfull, hred⟩
 
-/-- Concrete counterexample on the 5-vertex wheel triangulation `wheel4Laplacian` at `μ = 2`
-showing that evaluating the area penalty at an unbound feasible map `f` rather than at `Fstar`
-yields a value strictly below `sdmceEstAreaObj wheel4Laplacian Real.pi 2 A Fstar`. -/
+private lemma wheel4SchurMat_dirichletEnergy_ge (Gb : Matrix (Fin 4) (Fin 2) ℝ) :
+    3 * |diskArea Gb| ≤
+      dirichletEnergy (schurMat wheel4Lbb wheel4Lbi wheel4Lib wheel4Lii) Gb := by
+  let u0 : ℝ := Gb 0 0 - Gb 2 0
+  let u1 : ℝ := Gb 0 1 - Gb 2 1
+  let v0 : ℝ := Gb 1 0 - Gb 3 0
+  let v1 : ℝ := Gb 1 1 - Gb 3 1
+  have hdiag :
+      dirichletEnergy (schurMat wheel4Lbb wheel4Lbi wheel4Lib wheel4Lii) Gb -
+        (3 / 4 : ℝ) * (u0 ^ 2 + u1 ^ 2 + v0 ^ 2 + v1 ^ 2) =
+      (5 / 8 : ℝ) * ((Gb 0 0 + Gb 2 0 - Gb 1 0 - Gb 3 0) ^ 2 +
+        (Gb 0 1 + Gb 2 1 - Gb 1 1 - Gb 3 1) ^ 2) := by
+    rw [dirichletEnergy_def, frobInner_def, wheel4SchurMat_eq]
+    simp only [Fin.sum_univ_four, Fin.sum_univ_two, Matrix.mul_apply, Matrix.of_apply, u0, u1, v0,
+      v1]
+    norm_num
+    ring
+  have hE : (3 / 4 : ℝ) * (u0 ^ 2 + u1 ^ 2 + v0 ^ 2 + v1 ^ 2) ≤
+      dirichletEnergy (schurMat wheel4Lbb wheel4Lbi wheel4Lib wheel4Lii) Gb := by
+    have hsq : 0 ≤ (5 / 8 : ℝ) * ((Gb 0 0 + Gb 2 0 - Gb 1 0 - Gb 3 0) ^ 2 +
+        (Gb 0 1 + Gb 2 1 - Gb 1 1 - Gb 3 1) ^ 2) := by positivity
+    linarith
+  have harea : 2 * diskArea Gb = u0 * v1 - u1 * v0 := by
+    rw [diskArea_eq_half_sum_det, Fin.sum_univ_four]
+    have hr0 : (finRotate 4).symm 0 = 3 := by decide
+    have hr1 : (finRotate 4).symm 1 = 0 := by decide
+    have hr2 : (finRotate 4).symm 2 = 1 := by decide
+    have hr3 : (finRotate 4).symm 3 = 2 := by decide
+    rw [hr0, hr1, hr2, hr3]
+    dsimp only [u0, u1, v0, v1]
+    ring
+  have hdet1 : 2 * (u0 * v1 - u1 * v0) ≤ u0 ^ 2 + u1 ^ 2 + v0 ^ 2 + v1 ^ 2 := by
+    nlinarith [sq_nonneg (u0 - v1), sq_nonneg (u1 + v0)]
+  have hdet2 : -(2 * (u0 * v1 - u1 * v0)) ≤ u0 ^ 2 + u1 ^ 2 + v0 ^ 2 + v1 ^ 2 := by
+    nlinarith [sq_nonneg (u0 + v1), sq_nonneg (u1 - v0)]
+  have habs : 2 * |2 * diskArea Gb| ≤ u0 ^ 2 + u1 ^ 2 + v0 ^ 2 + v1 ^ 2 := by
+    rw [harea]
+    have hle : |u0 * v1 - u1 * v0| ≤ (u0 ^ 2 + u1 ^ 2 + v0 ^ 2 + v1 ^ 2) / 2 :=
+      abs_le.mpr ⟨by linarith, by linarith⟩
+    linarith
+  have habs' : 4 * |diskArea Gb| ≤ u0 ^ 2 + u1 ^ 2 + v0 ^ 2 + v1 ^ 2 := by
+    have h2 : |2 * diskArea Gb| = 2 * |diskArea Gb| := by
+      rw [abs_mul, abs_of_pos (by norm_num)]
+    linarith
+  linarith
+
+private lemma wheel4Laplacian_dirichletEnergy_ge (G : Matrix (Fin 4 ⊕ Fin 1) (Fin 2) ℝ) :
+    3 * |diskArea (G.submatrix Sum.inl id)| ≤ dirichletEnergy wheel4Laplacian G := by
+  have h1 := wheel4SchurMat_dirichletEnergy_ge (G.submatrix Sum.inl id)
+  have h2 := dirichletEnergy_harmonicExt_le wheel4Lbb wheel4Lbi wheel4Lii_posDef
+    (G.submatrix Sum.inl id) (G.submatrix Sum.inr id)
+  rw [dirichletEnergy_fromBlocks_harmonicExt _ _ _ wheel4Lii_posDef.isUnit,
+    fromRows_submatrix_split] at h2
+  have hL : Matrix.fromBlocks wheel4Lbb wheel4Lbi wheel4Lbiᵀ wheel4Lii = wheel4Laplacian := by
+    rw [wheel4Laplacian, wheel4Lib_eq_transpose]
+  rw [hL] at h2
+  exact h1.trans h2
+
+/-- Concrete counterexample on the 5-vertex wheel triangulation `wheel4Laplacian` at `μ = 1 / 2`:
+the collapsed constant map `Fstar` is a genuine global minimizer of `sdmceObj` on the feasible
+set `S := {G | IsUnitBoundary (G.submatrix Sum.inl id)}`, yet evaluating the area penalty at an
+unbound feasible map `f ∈ S` (the inscribed square) yields a value strictly below
+`sInf (sdmceEstAreaObj wheel4Laplacian Real.pi (1 / 2) A '' S)`. -/
 theorem sdmceEstAreaObj_unbound_arg_counterexample :
+    let S : Set (Matrix (Fin 4 ⊕ Fin 1) (Fin 2) ℝ) :=
+      {G | IsUnitBoundary (G.submatrix Sum.inl id)}
     let A : Matrix (Fin 4 ⊕ Fin 1) (Fin 2) ℝ → ℝ := fun G ↦ diskArea (G.submatrix Sum.inl id)
     let Fstar : Matrix (Fin 4 ⊕ Fin 1) (Fin 2) ℝ :=
       Matrix.of fun _ j ↦ (!₂[(1 : ℝ), 0] : EuclideanSpace ℝ (Fin 2)) j
     let f : Matrix (Fin 4 ⊕ Fin 1) (Fin 2) ℝ :=
       Matrix.fromRows (angleMatrix (regularAngles 4))
         (harmonicExt wheel4Lii wheel4Lib (angleMatrix (regularAngles 4)))
-    IsUnitBoundary (Fstar.submatrix Sum.inl id) ∧
-      IsUnitBoundary (f.submatrix Sum.inl id) ∧
-      dirichletEnergy wheel4Laplacian Fstar - A Fstar + 2 * areaPenalty Real.pi (A f) <
-        sdmceEstAreaObj wheel4Laplacian Real.pi 2 A Fstar := by
+    Fstar ∈ S ∧
+      IsMinOn (sdmceObj wheel4Laplacian Real.pi (1 / 2) A) S Fstar ∧
+      f ∈ S ∧
+      BddBelow (sdmceEstAreaObj wheel4Laplacian Real.pi (1 / 2) A '' S) ∧
+      dirichletEnergy wheel4Laplacian Fstar - A Fstar +
+          (1 / 2 : ℝ) * areaPenalty Real.pi (A f) <
+        sInf (sdmceEstAreaObj wheel4Laplacian Real.pi (1 / 2) A '' S) := by
   dsimp only
+  set S : Set (Matrix (Fin 4 ⊕ Fin 1) (Fin 2) ℝ) :=
+    {G | IsUnitBoundary (G.submatrix Sum.inl id)}
   set A : Matrix (Fin 4 ⊕ Fin 1) (Fin 2) ℝ → ℝ := fun G ↦ diskArea (G.submatrix Sum.inl id)
   set Fstar : Matrix (Fin 4 ⊕ Fin 1) (Fin 2) ℝ :=
     Matrix.of fun _ j ↦ (!₂[(1 : ℝ), 0] : EuclideanSpace ℝ (Fin 2)) j
   set f : Matrix (Fin 4 ⊕ Fin 1) (Fin 2) ℝ :=
     Matrix.fromRows (angleMatrix (regularAngles 4))
       (harmonicExt wheel4Lii wheel4Lib (angleMatrix (regularAngles 4)))
-  have hFstar_unit : IsUnitBoundary (Fstar.submatrix Sum.inl id) := by
+  have hFstar_unit : Fstar ∈ S := by
+    change IsUnitBoundary (Fstar.submatrix Sum.inl id)
     rw [isUnitBoundary_iff_norm_eq_one]
     intro i
     have hrow : (WithLp.toLp 2 ((Fstar.submatrix Sum.inl id) i) : EuclideanSpace ℝ (Fin 2)) =
-        !₂[(1 : ℝ), 0] := rfl
+        !₂[(1 : ℝ), 0] := by rfl
     rw [hrow, EuclideanSpace.norm_eq, Fin.sum_univ_two]
     simp
   have hFstar_dir : dirichletEnergy wheel4Laplacian Fstar = 0 :=
@@ -1271,17 +1417,68 @@ theorem sdmceEstAreaObj_unbound_arg_counterexample :
   have hFstar_area : A Fstar = 0 := by
     change diskArea (Fstar.submatrix Sum.inl id) = 0
     have hsub : Fstar.submatrix Sum.inl id =
-        Matrix.of fun (_ : Fin 4) j ↦ (!₂[(1 : ℝ), 0] : EuclideanSpace ℝ (Fin 2)) j := rfl
+        Matrix.of fun (_ : Fin 4) j ↦ (!₂[(1 : ℝ), 0] : EuclideanSpace ℝ (Fin 2)) j := by rfl
     rw [hsub, diskArea_const]
+  have hf_unit : f ∈ S := by
+    simpa [S, f, submatrix_inl_fromRows] using isUnitBoundary_angleMatrix (regularAngles 4)
   have hf_area : A f = 2 := by
     change diskArea (f.submatrix Sum.inl id) = 2
     rw [submatrix_inl_fromRows, diskArea_angleMatrix_regularAngles_four]
-  refine ⟨hFstar_unit, ?_, ?_⟩
-  · simpa [f, submatrix_inl_fromRows] using isUnitBoundary_angleMatrix (regularAngles 4)
-  · change dirichletEnergy wheel4Laplacian Fstar - A Fstar + 2 * areaPenalty Real.pi (A f) <
-      dirichletEnergy wheel4Laplacian Fstar - A Fstar + 2 * areaPenalty Real.pi (A Fstar)
-    rw [hFstar_dir, hFstar_area, hf_area, areaPenalty_def, areaPenalty_def]
+  have hFstar_min : IsMinOn (sdmceObj wheel4Laplacian Real.pi (1 / 2) A) S Fstar := by
+    intro G _
+    change sdmceObj wheel4Laplacian Real.pi (1 / 2) A Fstar ≤
+      sdmceObj wheel4Laplacian Real.pi (1 / 2) A G
+    rw [sdmceObj_def, hFstar_dir, hFstar_area, sdmceObj_def, areaPenalty_def, areaPenalty_def]
+    have hpi4 : Real.pi < 4 := Real.pi_lt_four
+    have hE0 := dirichletEnergy_nonneg wheel4Laplacian_posSemidef G
+    have hEa : 3 * A G ≤ dirichletEnergy wheel4Laplacian G :=
+      (mul_le_mul_of_nonneg_left (le_abs_self _) (by norm_num)).trans
+        (wheel4Laplacian_dirichletEnergy_ge G)
+    rcases le_total (A G) 0 with ha | ha <;> nlinarith [sq_nonneg (A G), Real.pi_pos]
+  have hlb_est : ∀ G : Matrix (Fin 4 ⊕ Fin 1) (Fin 2) ℝ,
+      Real.pi ^ 2 / 4 ≤ sdmceEstAreaObj wheel4Laplacian Real.pi (1 / 2) A G := by
+    intro G
+    rw [sdmceEstAreaObj_def, areaPenalty_def]
+    have hpi4 : Real.pi < 4 := Real.pi_lt_four
+    have hE0 := dirichletEnergy_nonneg wheel4Laplacian_posSemidef G
+    have hEa : 3 * A G ≤ dirichletEnergy wheel4Laplacian G :=
+      (mul_le_mul_of_nonneg_left (le_abs_self _) (by norm_num)).trans
+        (wheel4Laplacian_dirichletEnergy_ge G)
+    rcases le_total (A G) 0 with ha | ha <;> nlinarith [sq_nonneg (A G), Real.pi_pos]
+  have hbdd : BddBelow (sdmceEstAreaObj wheel4Laplacian Real.pi (1 / 2) A '' S) :=
+    ⟨Real.pi ^ 2 / 4, by rintro y ⟨G, _, rfl⟩; exact hlb_est G⟩
+  have hsInf_ge : Real.pi ^ 2 / 4 ≤
+      sInf (sdmceEstAreaObj wheel4Laplacian Real.pi (1 / 2) A '' S) :=
+    le_csInf ⟨_, ⟨Fstar, hFstar_unit, rfl⟩⟩ (by rintro y ⟨G, _, rfl⟩; exact hlb_est G)
+  have hlt : dirichletEnergy wheel4Laplacian Fstar - A Fstar +
+      (1 / 2 : ℝ) * areaPenalty Real.pi (A f) < Real.pi ^ 2 / 4 := by
+    rw [hFstar_dir, hFstar_area, hf_area, areaPenalty_def]
     nlinarith [Real.pi_gt_three]
+  exact ⟨hFstar_unit, hFstar_min, hf_unit, hbdd, hlt.trans_le hsInf_ge⟩
+
+/-- Concrete 3D witness for `meshArea3D`, `meshArea3D_eq_half_sum_sin_angle`, and `sdmceObj` on
+`Matrix (Fin 3) (Fin 3) ℝ`: the right triangle `(1, 0, 0), (0, 1, 0), (0, 0, 0)` has `meshArea3D`
+equal to `1 / 2` and positive `sdmceObj` deviation penalty. -/
+theorem sdmceObj_3d_triangle_witness (μ : ℝ) :
+    let T : Finset (Fin 3 × Fin 3 × Fin 3) := {(0, 1, 2)}
+    let F : Matrix (Fin 3) (Fin 3) ℝ := !![1, 0, 0; 0, 1, 0; 0, 0, 0]
+    let L : Matrix (Fin 3) (Fin 3) ℝ := 0
+    meshArea3D T F = 1 / 2 ∧
+      sdmceObj L 1 μ (meshArea3D T) F = -1 + μ / 8 := by
+  dsimp only
+  set T : Finset (Fin 3 × Fin 3 × Fin 3) := {(0, 1, 2)}
+  set F : Matrix (Fin 3) (Fin 3) ℝ := !![1, 0, 0; 0, 1, 0; 0, 0, 0]
+  have harea : meshArea3D T F = 1 / 2 := by
+    rw [meshArea3D_def, Finset.sum_singleton]
+    have hcross : crossProduct (F 0 - F 2) (F 1 - F 2) = ![0, 0, 1] := by
+      ext j
+      fin_cases j <;> simp [cross_apply, F]
+    rw [hcross, EuclideanSpace.norm_eq, Fin.sum_univ_three]
+    norm_num
+  refine ⟨harea, ?_⟩
+  rw [sdmceObj_def, dirichletEnergy_def, Matrix.zero_mul, frobInner_zero_left, mul_zero,
+    areaPenalty_def, harea]
+  ring
 
 end ReducedAndExistence
 

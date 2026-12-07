@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John K. Aceti, Jeremy Brazas, "Elements of
-   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v1),
+   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v2),
    https://arxiv.org/abs/2208.06645, DOI: https://doi.org/10.2140/pjm.2023.322.221. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Ball
 /-!
 # Open-Cover Stars, Star Refinements, Stone's Paracompactness Lemma, and $LC^n$ Spaces
 
-First part of Section 4 ("Recursive Extension Lemmas") of Aceti–Brazas (`arXiv:2208.06645v1`):
+First part of Section 4 ("Recursive Extension Lemmas") of Aceti–Brazas (`arXiv:2208.06645v2`):
 open-cover stars $\mathrm{St}(A, \mathcal{U})$, barycentric-star refinements
 ($\mathcal{V} \succeq_* \mathcal{U}$), star refinements ($\mathcal{V} \succeq_{**} \mathcal{U}$),
 Stone's barycentric-star characterization of paracompactness, bundled subcomplex realization
@@ -65,7 +65,7 @@ All declarations below reside in `namespace Papers.arxiv_2208_06645`:
 
 ## Source correspondence
 
-- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v1`,
+- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v2`,
   Section 4): cover stars $\mathrm{St}(A, \mathcal{U})$ and monotonicity (line 374), Definition 4.1
   (lines 376–384), Lemma 4.2 (, lines 386–388), and Definition 4.3
   (lines 390–392).

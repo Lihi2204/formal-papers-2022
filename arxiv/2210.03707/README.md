@@ -1,6 +1,8 @@
 # Rigidity Results for Mean Curvature Flow Graphical Translators Moving in Non-Graphical Direction
 
-Lean 4 formalization of **John Man Shun Ma, Yuan Shyong Ooi, and Juncheol Pyo**, *"Rigidity results for mean curvature flow graphical translators moving in non-graphical direction"*, `arXiv:2210.03707` (*Proceedings of the American Mathematical Society*, 2023, DOI: `https://doi.org/10.1090/proc/16546`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **John Man Shun Ma, Yuan Shyong Ooi, and Juncheol Pyo**, *"Rigidity results for mean curvature flow graphical translators moving in non-graphical direction"*, `arXiv:2210.03707v1` (submitted 2022-10-07; published in *Proceedings of the American Mathematical Society*, 2023, DOI: `https://doi.org/10.1090/proc/16546`).
 
 ## Formalization Notes
 
@@ -10,15 +12,19 @@ Lean 4 formalization of **John Man Shun Ma, Yuan Shyong Ooi, and Juncheol Pyo**,
 
 - **Title**: *Rigidity results for mean curvature flow graphical translators moving in non-graphical direction*
 - **Author(s)**: John Man Shun Ma, Yuan Shyong Ooi, Juncheol Pyo
-- **Copyright**: Copyright © 2023 John Man Shun Ma, Yuan Shyong Ooi, Juncheol Pyo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.03707 (`arXiv:2210.03707`), DOI: https://doi.org/10.1090/proc/16546 (*Proc. Amer. Math. Soc.*)
+- **Copyright**: Copyright © 2022 John Man Shun Ma, Yuan Shyong Ooi, Juncheol Pyo (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2210.03707v1 (`arXiv:2210.03707v1`, submitted 2022-10-07), DOI: https://doi.org/10.1090/proc/16546 (*Proc. Amer. Math. Soc.*, 2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` documentation are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Exports
 
-Every section, lemma, proposition, theorem, corollary, and higher-dimensional counterexample in `arXiv:2210.03707` is formalized in `namespace Papers.arxiv_2210_03707` across the modules under `Papers/arxiv_2210_03707/`.
+Every section, lemma, proposition, theorem, corollary, and higher-dimensional counterexample in `arXiv:2210.03707v1` is formalized in `namespace Papers.arxiv_2210_03707` across the modules under `Papers/arxiv_2210_03707/`.
+
+All declarations are verified under the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) plus two external `PaperLib` background-literature megatheorem axioms declared in `formalization.yaml`:
+- `PaperLib.TranslatingSoliton.hoffman_ilmanen_martin_white_complete_vertical_translator_2d` (Hoffman–Ilmanen–Martín–White 2D complete vertical graphical translator classification, used in `MeanConvex.lean`),
+- `TranslatingSoliton.ilmanen_white_brendle_small_entropy_blowdown_2d` (Ilmanen–White–Brendle small-entropy blow-down classification, used in `SmallEntropy.lean`).
 
 ## Module & Theorem Map
 

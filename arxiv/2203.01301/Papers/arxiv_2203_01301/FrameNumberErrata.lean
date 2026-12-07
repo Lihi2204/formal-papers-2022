@@ -18,7 +18,7 @@ public import Mathlib.Analysis.Matrix.Spectrum
 This module completes the full `Option ℕ∞` frame-number results and formalizes compiling
 counterexamples and sharp repairs for two Section 2.2 formalization notes in
 *Frames of iterations and vector-valued model spaces* by Carlos Cabrelli, Ursula Molter, and Daniel
-Suárez (`arXiv:2203.01301v1`):
+Suárez (`arXiv:2203.01301v3`):
 
 1. **Full `Option ℕ∞` Frame Numbers**: similarity invariance of `unilateralFrameNumber` and
    `bilateralFrameNumber`, and `unilateralFrameNumber (rankOneCLM f g) = none` when

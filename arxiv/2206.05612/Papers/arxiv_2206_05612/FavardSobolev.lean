@@ -20,7 +20,7 @@ public import Papers.arxiv_2206_05612.HessenbergFormal
 
 Formalization of Theorem 2 (`\label{ThCharact-HessenS}`), Theorem 3 (`\label{ThFavardSobolev}`),
 and Section 4 (`Favard type theorems`) of Pijeira-Cabrera, Decalo-Salgado, and Pérez-Yzquierdo,
-*Hessenberg-Sobolev matrices and Favard type theorems* (arXiv:2206.05612v1):
+*Hessenberg-Sobolev matrices and Favard type theorems* (arXiv:2206.05612v3):
 1. **Operator characterization of Hessenberg-Sobolev matrices**: a non-degenerate lower
    Hessenberg infinite matrix `G` is a Hessenberg-Sobolev matrix of finite index `d` if and only if
    `Ψ(G, 2d + 1) = 0` and `Ψ(G, 2d) ≠ 0`.

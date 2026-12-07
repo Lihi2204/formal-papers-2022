@@ -24,7 +24,7 @@ Formalizes the individual plug-in EV charging model, lower-dimensional window se
 homothetic inner approximations, and homogeneous (`σ = 0`) exact recovery against both inner
 and outer approximations from Feras Al Taha, Tyrone Vincent, and Eilyan Bitar, *"An Efficient
 Method for Quantifying the Aggregate Flexibility of Plug-in Electric Vehicle Populations"*
-(`arXiv:2207.07067v1`), under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2207.07067v3`), under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Main declarations

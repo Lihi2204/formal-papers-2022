@@ -46,14 +46,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "None"
+  divergences: "Section 4's heuristic (d = 1) and conjectural (general degree d) focal-sheet winding relations w^{β₁}_p = n⁺_p - d and w^{β₂}_p = n⁻_p - d are taken as explicit hypotheses in surface_focal_winding_relations and surface_total_normals_eq, matching the source paper's unproved Section 4 discussion; Section 3's external cusp-index relation 2 r^β = ν + 2 r^α (Waters [21]) is likewise taken as an explicit hypothesis in section_three_matrix_identity."
 
 review:
   status: "agent-reviewed"

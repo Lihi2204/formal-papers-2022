@@ -1,16 +1,18 @@
 # Box Constraints and Weighted Sparsity Regularization for Identifying Sources in Elliptic PDEs
 
-Lean 4 formalization of `arXiv:2206.06069v1` by Ole Løseth Elvetun and Bjørn Fredrik Nielsen, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external pillar axioms or unproven conjecture hypotheses.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2206.06069v2` by Ole Løseth Elvetun and Bjørn Fredrik Nielsen, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external pillar axioms or unproven conjecture hypotheses.
 
 ## Formalization Notes
 
-The notes below record minor statement discrepancies encountered while formalizing the compiled TeX source of Ole Løseth Elvetun and Bjørn Fredrik Nielsen, *"Box constraints and weighted sparsity regularization for identifying sources in elliptic PDEs"*, `arXiv:2206.06069v1` (https://arxiv.org/abs/2206.06069). Each item below satisfies all standing assumptions of the preprint — in particular, nontrivial null space $\mathcal{N}(\mathsf{A}) \neq \{\mathbf{0}\}$ and $\mathbf{e}_i \notin \mathcal{N}(\mathsf{A})$ for every standard basis vector $\mathbf{e}_i$ — and is accompanied by both a compiling Lean counterexample to the literal phrasing and a proved amended theorem under standard Lean axioms.
+The notes below record minor statement discrepancies encountered while formalizing the compiled TeX source of Ole Løseth Elvetun and Bjørn Fredrik Nielsen, *"Box constraints and weighted sparsity regularization for identifying sources in elliptic PDEs"*, `arXiv:2206.06069v2` (https://arxiv.org/abs/2206.06069). Each item below satisfies all standing assumptions of the preprint — in particular, nontrivial null space $\mathcal{N}(\mathsf{A}) \neq \{\mathbf{0}\}$ and $\mathbf{e}_i \notin \mathcal{N}(\mathsf{A})$ for every standard basis vector $\mathbf{e}_i$ — and is accompanied by both a compiling Lean counterexample to the literal phrasing and a proved amended theorem under standard Lean axioms.
 
 ---
 
 ### 1. Signed vs. Nonnegative Box Feasibility in Equation (27), Corollary 2.1.4, and Corollary 2.3.1
 
-- **Source location (`arXiv:2206.06069v1`)**: Subsection 2.2, equation  (equation `(27)`, line 458) and Corollary 2.1.4 (, lines 461–474); Subsection 2.4, Corollary 2.3.1 (lines 803–818, equation  / `(51)`, and proof line 822).
+- **Source location (`arXiv:2206.06069v2`)**: Subsection 2.2, equation  (equation `(27)`, line 458) and Corollary 2.1.4 (, lines 461–474); Subsection 2.4, Corollary 2.3.1 (lines 803–818, equation  / `(51)`, and proof line 822).
 - **Note**: Equation `(27)` defines the admissible upper-bound set for $\mathbf{x}^* = k \sum_{j \in \mathcal{J}} \mathbf{e}_j$ ($k > 0$) by
   $$S = \left\{ s \;\middle|\; \exists \mathbf{x} \text{ such that } \|\mathbf{x}\|_\infty \le s \text{ and } \mathsf{A}\mathbf{x} = \mathsf{A} k \sum_{j \in \mathcal{J}} \mathbf{e}_j \right\},$$
   which permits negative coordinates $x_i \in [-s, 0)$, whereas the optimal-value function $g(s)$ in Corollary 2.1.4 and the regularized functional $\mathcal{T}_\alpha$ in Corollary 2.3.1 restrict $\mathbf{x}$ to the nonnegative box $0 \le \mathbf{x} \le s$. In Corollary 2.3.1 (line 822), a witness $\mathbf{z}$ from $S$ is substituted into $\mathcal{T}_\alpha(\mathbf{y}) \le \mathcal{T}_\alpha(\mathbf{z})$, which requires $0 \le \mathbf{z} \le s$.
@@ -27,7 +29,7 @@ The notes below record minor statement discrepancies encountered while formalizi
 
 ### 2. Full-Support ($\mathcal{J}^c = \emptyset$) Negative-Margin Case in Theorem 2.3 and Equation (52)
 
-- **Source location (`arXiv:2206.06069v1`)**: Subsection 2.4, Theorem 2.3 (, lines 686–711, proof line 754) and Corollary 2.3.1, equation  (`(52)`, line 814).
+- **Source location (`arXiv:2206.06069v2`)**: Subsection 2.4, Theorem 2.3 (, lines 686–711, proof line 754) and Corollary 2.3.1, equation  (`(52)`, line 814).
 - **Note**: Theorem 2.3 assumes only $\gamma < 1$ in `(41)`–`(42)` and claims a constant $c = c(\mathbf{x}^*, \mathbf{d})$ independent of $\alpha$, $\gamma$, and $s$ such that $\left|\|\mathsf{W}\mathbf{y}\|_1 - \|\mathsf{W}\mathbf{x}^*\|_1\right| \le c \sqrt{\alpha} / (1 - \gamma)$. In line 754 of the proof, the inequality $\sum_{\mathcal{J}^c} y_i w_i \le \|\mathsf{W}\mathbf{x}^*\|_1 - \sum_{\mathcal{J}} y_i w_i$ is multiplied by $-\gamma$ without reversing direction, which implicitly uses $\gamma \ge 0$. When $\mathcal{J}^c \neq \emptyset$, Cauchy–Schwarz on any $i_0 \in \mathcal{J}^c$ bounds $1 - \gamma \le 1 + \|\mathbf{d}\|_2$, so the theorem still holds for arbitrary signed $\gamma < 1$ after absorbing $1 + \|\mathbf{d}\|_2$ into $c$. When $\mathcal{J}^c = \emptyset$ (full support), however, `(42)` holds vacuously for every $\gamma < 1$ with fixed $\mathbf{x}^*$ and $\mathbf{d}$, sending $c \sqrt{\alpha} / (1 - \gamma) \to 0$ as $\gamma \to -\infty$ while $\left|\|\mathsf{W}\mathbf{y}\|_1 - \|\mathsf{W}\mathbf{x}^*\|_1\right| > 0$ remains independent of $\gamma$.
 - **Counterexample (`Papers.arxiv_2206_06069.exists_full_support_neg_margin_counterexample`)**: For $\mathsf{A} = \begin{bmatrix} 1 & 1 \end{bmatrix} \in \mathbb{R}^{1 \times 2}$ ($\dim \mathcal{N}(\mathsf{A}) = 1 > 0$, $\mathbf{e}_0, \mathbf{e}_1 \notin \mathcal{N}(\mathsf{A})$), $\mathbf{x}^* = (1, 1)^T$, $\mathbf{d} = \frac{1}{\sqrt{2}}(1, 1)^T$, $\alpha = 1/4$, and $s = 1$, `(41)`–`(42)` hold for all $\gamma < 1$, yet for every $c \in \mathbb{R}$ there exists $\gamma < 1$ such that the minimizer $\mathbf{y}$ violates `(44)` (`Papers/arxiv_2206_06069/Sharpness.lean`).
 - **Amended statements**: Both sharp regimes are formalized:
@@ -38,7 +40,7 @@ The notes below record minor statement discrepancies encountered while formalizi
 
 ### 3. Pairwise Column Linear Independence in the Cited Single-Source Property (15)
 
-- **Source location (`arXiv:2206.06069v1`)**: Subsection 2.1, equation  (`(15)`, lines 227–233), citing Theorem 4.2 of O. L. Elvetun and B. F. Nielsen, *Inverse Problems and Imaging* 15(4):599–618, 2021 (`[Elv21]`) and Theorem 2.1 of *Int. J. Numer. Anal. Model.* 18(6):740–757, 2021 (`[Elv21b]`).
+- **Source location (`arXiv:2206.06069v2`)**: Subsection 2.1, equation  (`(15)`, lines 227–233), citing Theorem 4.2 of O. L. Elvetun and B. F. Nielsen, *Inverse Problems and Imaging* 15(4):599–618, 2021 (`[Elv21]`) and Theorem 2.1 of *Int. J. Numer. Anal. Model.* 18(6):740–757, 2021 (`[Elv21b]`).
 - **Note**: Under the standing assumption $\mathbf{e}_i \notin \mathcal{N}(\mathsf{A})$, index $j$ is always a maximizer of $i \mapsto |[\mathsf{W}^{-1}\mathsf{A}^\dagger \mathsf{A}\mathbf{e}_j]_i|$ (`Papers.arxiv_2206_06069.abs_inv_colProjDiag_pinvProj_single_le`), so $j \in \arg\max_i |[\mathsf{W}^{-1}\mathbf{x}^\dagger]_i|$ holds unconditionally. For $j$ to be the *unique* maximizer (so that $\mathsf{W}^{-1}\mathbf{x}^\dagger$ unambiguously identifies $j$, as in `[Elv21, Theorem 4.2]`), pairwise linear independence of the columns $\{\mathsf{A}\mathbf{e}_i, \mathsf{A}\mathbf{e}_j\}$ ($i \neq j$) is necessary and sufficient (`Papers.arxiv_2206_06069.abs_inv_colProjDiag_pinvProj_single_lt_iff`), as illustrated on $\mathsf{A} = \begin{bmatrix} 1 & 1 \end{bmatrix}$ where $|[\mathsf{W}^{-1}\mathsf{P}\mathbf{e}_0]_1| = |[\mathsf{W}^{-1}\mathsf{P}\mathbf{e}_0]_0| = 1/\sqrt{2}$ (`Papers.arxiv_2206_06069.exists_collinear_cols_nonunique_argmax` in `Papers/arxiv_2206_06069/WeightMatrix.lean`).
 
 ## Source & Attribution
@@ -46,14 +48,14 @@ The notes below record minor statement discrepancies encountered while formalizi
 - **Title**: *Box constraints and weighted sparsity regularization for identifying sources in elliptic PDEs*
 - **Authors**: Ole Løseth Elvetun and Bjørn Fredrik Nielsen (Faculty of Science and Technology, Norwegian University of Life Sciences)
 - **Copyright**: Copyright © 2022 Ole Løseth Elvetun and Bjørn Fredrik Nielsen (retained under the license below)
-- **Source**: https://arxiv.org/abs/2206.06069 (`arXiv:2206.06069v1`, submitted 2022-06-13)
+- **Source**: https://arxiv.org/abs/2206.06069 (`arXiv:2206.06069v2`, submitted 2022-06-13)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/; full legal code at https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original work is provided under CC BY 4.0 without warranties of any kind; see Section 5 (Disclaimer of Warranties and Limitation of Liability) of https://creativecommons.org/licenses/by/4.0/legalcode.
 - **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2206_06069.lean` and `Papers/arxiv_2206_06069/*.lean`) and companion markdown files (`README.md`) constitute an AI-generated formalization adapted from `arXiv:2206.06069v1` by translating and formalizing its mathematical definitions, theorems, and proofs in Lean 4, together with explicit statement refinements and counterexamples recorded in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-As noted in the abstract and Section 2 of `arXiv:2206.06069v1`, the analytical theory in the preprint is developed for discretized finite-dimensional problems on Euclidean spaces ($\mathsf{A} \in \mathbb{R}^{m \times n}$ with potentially large null space $\mathcal{N}(\mathsf{A})$), while infinite-dimensional counterparts are left open.
+As noted in the abstract and Section 2 of `arXiv:2206.06069v2`, the analytical theory in the preprint is developed for discretized finite-dimensional problems on Euclidean spaces ($\mathsf{A} \in \mathbb{R}^{m \times n}$ with potentially large null space $\mathcal{N}(\mathsf{A})$), while infinite-dimensional counterparts are left open.
 
 - **Formalized under standard Lean axioms**:
   - Sections 1–2 continuous-to-discrete $L^2(\Omega, \mu)$ cell discretization: normalized indicator basis functions (`Papers.arxiv_2206_06069.cellBasisLp`), $L^2$-orthonormality under positive finite cell measure and null-measure overlaps (`Papers.arxiv_2206_06069.orthonormal_cellBasisLp`), finite source synthesis $f = \sum_i x_i \phi_i$ (`Papers.arxiv_2206_06069.sourceSynthesisLp`), and exact equivalence between the reduced Hilbert-space objective and the discrete Euclidean weighted-$\ell^1$ objective (`Papers.arxiv_2206_06069.reducedSourceObjective_eq_discrete`).
@@ -67,7 +69,7 @@ As noted in the abstract and Section 2 of `arXiv:2206.06069v1`, the analytical t
 
 ## Section-to-Module Mapping
 
-| Preprint Section (`arXiv:2206.06069v1`) | Lean Module | Key Declarations |
+| Preprint Section (`arXiv:2206.06069v2`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Diagonal-weighted $\ell^1$ seminorms & convex subdifferentials | `PaperLib.Optimization.NonsmoothOptimization.WeightedL1` (`PaperLib/Optimization/NonsmoothOptimization/WeightedL1.lean`) | `Optimization.diagWeightedL1`, `Optimization.diagWeightedL1Set`, `Optimization.mem_subdifferential_diagWeightedL1_of_nonneg_iff`, `Optimization.subdifferential_diagWeightedL1_eq_image_diagonal` |
 | Extended-box weighted basis pursuit, weighted Lasso & LP-duality KKT | `PaperLib.Optimization.BoxProjection.BasisPursuit` (`PaperLib/Optimization/BoxProjection/BasisPursuit.lean`) | `BoxProjection.isCompact_extendedBox_coe`, `Optimization.IsBoxBasisPursuitSol`, `Optimization.exists_isBoxBasisPursuitSol_of_feasible`, `Optimization.IsBoxWeightedLassoMin`, `Optimization.exists_isBoxWeightedLassoMin`, `Optimization.IsNonnegBasisPursuitKKT`, `Optimization.isBoxBasisPursuitSol_top_iff_exists_kkt` |

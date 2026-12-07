@@ -64,7 +64,7 @@ together with counterexamples to the unscaled literal Proposition 5.1 displays a
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.02460v1`):
+* `main.tex` (`arXiv:2203.02460v2`):
   - Proposition 5.1 (`L1684–1793`): tail bounds (`L1727–1742`, `L1760–1769`), conditional
     characteristic function identity (`L1772–1777`), tail variance limit (`L1779–1787`), repaired
     asymptotic factorization (`tendsto_charFun_N_n_1_X_errorRemY1_sub`,

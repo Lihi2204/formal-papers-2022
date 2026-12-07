@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Natalia L. Oliveira, Jing Lei, Ryan J.
    Tibshirani, "Unbiased Test Error Estimation in the Poisson Means Problem via Coupled
-   Bootstrap Techniques", arXiv:2212.01943 (v1), https://arxiv.org/abs/2212.01943. Original
+   Bootstrap Techniques", arXiv:2212.01943 (v3), https://arxiv.org/abs/2212.01943. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Poisson.Basic
 /-!
 # Reducible Variance Bound of the Coupled Bootstrap Estimator
 
-Section 4.3 and Appendix C.2 of `arXiv:2212.01943v1` under standard Lean axioms: noiseless diagonal
+Section 4.3 and Appendix C.2 of `arXiv:2212.01943v3` under standard Lean axioms: noiseless diagonal
 score `cbNoiselessDiagScore`, non-asymptotic intermediate bound `cbRVar_le_shrunk`, and the exact
 unconditional coordinatewise `O(p / B)` bound `cbRVar_bound` on `(0, q]` under `h_score ∈ L²`,
 `h_score^2 * ⟨Y, 1_n⟩ ∈ L¹`, and `∇_i φ(g(Y)) ∈ L²`.

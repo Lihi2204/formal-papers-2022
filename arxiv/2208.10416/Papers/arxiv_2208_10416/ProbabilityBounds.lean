@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jian-Feng Cai, Jae Kyu Choi, Jianbin Yang,
-   "Approximation Theory of Wavelet Frame Based Image Restoration", arXiv:2208.10416,
+   "Approximation Theory of Wavelet Frame Based Image Restoration", arXiv:2208.10416v1,
    https://arxiv.org/abs/2208.10416, DOI: https://doi.org/10.1016/j.acha.2024.101712. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -28,7 +28,7 @@ import Mathlib.Topology.MetricSpace.Cover
 Probabilistic concentration bounds, prediction error Lipschitz stability, uniform covering-number
 ratio inequality, and high-probability $\ell_2$ restoration error bounds for Jian-Feng Cai,
 Jae Kyu Choi, and Jianbin Yang,
-*Approximation Theory of Wavelet Frame Based Image Restoration* (`arXiv:2208.10416`), proved under
+*Approximation Theory of Wavelet Frame Based Image Restoration* (`arXiv:2208.10416v1`), proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -40,35 +40,35 @@ standard Lean axioms.
   and union of sample-dependent hypothesis spaces across all $m$-subsets.
 * `Papers.arxiv_2208_10416.bernstein_ratio_tail_iid`,
   `Papers.arxiv_2208_10416.bernstein_ratio_tail_withoutReplacement`: ratio Bernstein tail
-  inequality (`Lemma 2`) for i.i.d. and finite-population without-replacement sampling.
+  inequality (`Lemma 3.1`) for i.i.d. and finite-population without-replacement sampling.
 * `Papers.arxiv_2208_10416.lemma4_subsetError`, `Papers.arxiv_2208_10416.lemma4_fullError`:
   $\ell_\infty$-Lipschitz continuity of empirical and full-grid mean squared prediction errors
-  (`Lemma 4`).
+  (`Lemma 3.2`).
 * `Papers.arxiv_2208_10416.prop2_ratio_prob_bound`: uniform covering-net ratio probability
-  inequality (`Proposition 2`).
+  inequality (`Proposition 3.3`).
 * `Papers.arxiv_2208_10416.remark2_fullError_prob_bound`,
   `Papers.arxiv_2208_10416.theorem1_prob_bound_of_mem_set`,
   `Papers.arxiv_2208_10416.theorem1_prob_bound`,
   `Papers.arxiv_2208_10416.theorem1_prob_bound_union`,
   `Papers.arxiv_2208_10416.theorem1_prob_bound_exact`: forward-model (`Remark 2.2`) and image
-  (`Theorem 1`) high-probability $\ell_2$ restoration error bounds.
+  (`Theorem 2.1`) high-probability $\ell_2$ restoration error bounds.
 
 ## Source correspondence
 
-* `FrameApproximation_ArXiv.tex` (`arXiv:2208.10416`):
-  - `Theorem 1` (`\label{Th1}`, lines 803–808) and `Remark 2.2` (lines 810–815).
-  - `Lemma 2` (`\label{Lemma2}`, lines 1106–1111).
-  - `Lemma 4` (`\label{Lemma4}`, lines 1122–1138).
-  - `Proposition 2` (`\label{Prop2}`, lines 1142–1205) and proof of `Theorem 1` (lines 1209–1247).
+* `FrameApproximation_ArXiv.tex` (`arXiv:2208.10416v1`):
+  - `Theorem 2.1` (lines 803–808) and `Remark 2.2` (lines 810–815).
+  - `Lemma 3.1` (lines 1106–1111).
+  - `Lemma 3.2` (lines 1122–1138).
+  - `Proposition 3.3` (lines 1142–1205) and proof of `Theorem 2.1` (lines 1209–1247).
 
 ## Formalization Notes
 
-* In `\label{HypothesisSpace}` (line 784), $\mathscr{M}$ includes the sample-dependent constraint
+* In Eq. (2.16) (line 784), $\mathscr{M}$ includes the sample-dependent constraint
   $\frac{1}{|\boldsymbol{\Lambda}|}\sum_{\mathbf{k} \in \boldsymbol{\Lambda}}
   |(\mathbf{A}\mathbf{u})[\mathbf{k}] - \mathbf{g}[\mathbf{k}]|^2 \le \eta^2$, whereas
-  `Proposition 2` (`\label{Prop2}`, lines 1149–1168) fixes a deterministic covering net prior to
-  drawing the random $m$-subset $\boldsymbol{\Lambda}$ (and `Theorem 4` relaxes $\mathscr{M}$ to
-  the sample-independent set $\widetilde{\mathscr{M}}$). We provide `Theorem 1` for arbitrary
+  `Proposition 3.3` (lines 1149–1168) fixes a deterministic covering net prior to
+  drawing the random $m$-subset $\boldsymbol{\Lambda}$ (and `Theorem 2.3` relaxes $\mathscr{M}$ to
+  the sample-independent set $\widetilde{\mathscr{M}}$). We provide `Theorem 2.1` for arbitrary
   deterministic supersets $S \subseteq [0, M]^{\boldsymbol{\Omega}}$
   (`theorem1_prob_bound_of_mem_set`), specialized both to the sample-independent wavelet-box space
   `HypothesisSpaceNoData` (`theorem1_prob_bound`, `theorem1_prob_bound_exact`) and to the union

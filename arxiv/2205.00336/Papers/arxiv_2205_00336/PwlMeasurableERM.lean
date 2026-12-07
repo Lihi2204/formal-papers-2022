@@ -30,16 +30,19 @@ unconditionally on a non-degenerate Gaussian sequence family under standard Lean
 
 - `Papers.arxiv_2205_00336.exists_measurable_isSUREMinimizer`: measurable $\varepsilon$-ERM
   existence on `classD1` for every $\varepsilon > 0$.
-- `Papers.arxiv_2205_00336.exists_pwl_sure_excess_risk_isBigO`: unconditional Theorem
-  `\ref{thrm-pwl-rate}` existence of a measurable $\varepsilon_n$-SURE minimizer achieving the
+- `Papers.arxiv_2205_00336.exists_pwl_sure_excess_risk_isBigO`: unconditional Theorem 2
+  existence of a measurable $\varepsilon_n$-SURE minimizer achieving the
   $n^{-1/2}(C_n + \sqrt{\log n})^2$ excess-risk rate whenever $\varepsilon_n > 0$ decays at that
   rate.
 - `Papers.arxiv_2205_00336.exists_pwl_sure_rate_joint_witness`: concrete non-degenerate
-  intended-domain joint non-vacuity witness for Theorem `\ref{thrm-pwl-rate}`.
+  intended-domain joint non-vacuity witness for Theorem 2.
+- `Papers.arxiv_2205_00336.not_exists_isSUREMinimizer_zero`: explicit counterexample showing
+  exact $\varepsilon = 0$ SURE minimizers over `classD1` need not exist when `rightDeriv` jumps
+  discontinuously at flat plateaus.
 
 ## Source correspondence
 
-Supports `\eqref{eq-estimator1}` and Theorem `\ref{thrm-pwl-rate}` in
+Supports Eq. (9) and Theorem 2 in
 `paper.tex` (lines 176–209).
 
 ## Formalization Notes
@@ -1238,16 +1241,15 @@ theorem exists_measurable_isSUREMinimizer {σ : ℝ} (hσ : 0 < σ) {n : ℕ} (h
 
 end MeasurableSUREMinimizer
 
-/-! ### 2. Unconditional Theorem `\ref{thrm-pwl-rate}` Existence and Joint Non-Vacuity -/
+/-! ### 2. Unconditional Theorem 2 Existence and Joint Non-Vacuity -/
 
 section UnconditionalPwlRate
 
-/-- **Unconditional Theorem `\ref{thrm-pwl-rate}` existence**: given any Gaussian sequence model
+/-- **Unconditional Theorem 2 existence**: given any Gaussian sequence model
 with $\sigma > 0$ and any positive tolerance schedule $\varepsilon_n > 0$ satisfying
 $\varepsilon_n = \mathcal{O}(n^{-1/2}(C_n + \sqrt{\log n})^2)$, there exists a Borel-measurable
 data-driven $\varepsilon_n$-SURE minimizer `dhat` whose oracle loss is automatically
-a.e.-strongly measurable and satisfies the compound excess-risk bound of Theorem
-`\ref{thrm-pwl-rate}`. -/
+a.e.-strongly measurable and satisfies the compound excess-risk bound of Theorem 2. -/
 theorem exists_pwl_sure_excess_risk_isBigO {σ : ℝ} (hσ : 0 < σ)
     (Ω : ℕ → Type*) [∀ n, MeasurableSpace (Ω n)] (P : ∀ n, Measure (Ω n))
     (θ : ∀ n, Fin n → ℝ) (C : ℕ → ℝ) (hθ : ∀ n i, |θ n i| ≤ C n)
@@ -1287,8 +1289,8 @@ theorem exists_pwl_sure_excess_risk_isBigO {σ : ℝ} (hσ : 0 < σ)
     pwl_sure_excess_risk_isBigO hσ Ω P θ C hθ X hindep hlaw dhat ε
       (fun n ↦ (hε_pos n).le) hε_bigO (fun n hn ω ↦ hd_erm n hn (fun i ↦ X n i ω)) hd_meas⟩
 
-/-- Concrete non-degenerate intended-domain joint non-vacuity witness for Theorem
-`\ref{thrm-pwl-rate}` (`pwl_sure_excess_risk_isBigO` and `exists_pwl_sure_excess_risk_isBigO`),
+/-- Concrete non-degenerate intended-domain joint non-vacuity witness for Theorem 2
+(`pwl_sure_excess_risk_isBigO` and `exists_pwl_sure_excess_risk_isBigO`),
 with non-constant means $\theta_n(i) = (-1)^i$, $\sigma = 1$, and
 $\varepsilon_n = (n + 1)^{-1/2}$. -/
 theorem exists_pwl_sure_rate_joint_witness :
@@ -1347,6 +1349,148 @@ theorem exists_pwl_sure_rate_joint_witness :
     exists_pwl_sure_excess_risk_isBigO zero_lt_one Ω P θ C hθ X hindep hlaw ε hε_pos hε_bigO
   refine ⟨Ω, inferInstance, P, hprob, θ, C, X, dhat, ε, hθ, hindep, hlaw, hε_pos, hε_bigO,
     hd_erm, hd_meas, ⟨0, 1, by norm_num [θ]⟩, hd_rate⟩
+
+/-- Explicit counterexample showing that an exact ($\varepsilon = 0$) minimizer of `sureLossRight`
+over `classD1` need not exist: for `σ = 1`, `n = 2`, `b = 0`, and `x = ![0, 1]`, every
+`d ∈ classD1 1 hn 0 x` satisfies `-(15 / 16 : ℝ) < sureLossRight 1 d x`, whereas piecewise-linear
+`gapFun` approximations approach `-(15 / 16 : ℝ)`. -/
+theorem not_exists_isSUREMinimizer_zero :
+    ¬ ∃ dhat : ℝ → ℝ, IsSUREMinimizer 1 (by norm_num : 0 < 2) 0 ![0, 1] dhat 0 := by
+  rintro ⟨dhat, hd_mem, hd_min⟩
+  have hn : (0 : ℕ) < 2 := by norm_num
+  let x : Fin 2 → ℝ := ![0, 1]
+  let y : Fin 2 → ℝ := x ∘ Tuple.sort x
+  have hy_mono : Monotone y := Tuple.monotone_sort x
+  have hmin : sampleMin hn x = 0 := by
+    refine le_antisymm (by simpa [x] using sampleMin_le hn x 0) (Finset.le_inf' _ _ fun i _ ↦ ?_)
+    fin_cases i <;> norm_num [x]
+  have hmax : sampleMax hn x = 1 := by
+    refine le_antisymm (Finset.sup'_le _ _ fun i _ ↦ ?_) (by simpa [x] using le_sampleMax hn x 1)
+    fin_cases i <;> norm_num [x]
+  have hy0 : y ⟨0, hn⟩ = 0 := (sorted_eq_sampleMin hn x).trans hmin
+  have hy1 : y ⟨1, by omega⟩ = 1 := (sorted_eq_sampleMax hn x).trans hmax
+  have hgapA0 : gapA y 0 = 0 := by rw [gapA_def]; exact hy0
+  have hgapB0 : gapB y 0 = 1 := by rw [gapB_def]; exact hy1
+  have hgap0 : gapA y 0 < gapB y 0 := by rw [hgapA0, hgapB0]; exact zero_lt_one
+  have htau : tauBound 1 hn 0 x = 1 := by rw [tauBound_def, hmin, hmax]; norm_num
+  have hx0 : x 0 = 0 := rfl
+  have hx1 : x 1 = 1 := rfl
+  have eval_gapFun : ∀ (β₀ : ℝ) (L s r : Fin 1 → ℝ),
+      (∀ m, 0 ≤ r m ∧ r m ≤ 1) →
+      gapFun hn y β₀ L s r (x 0) = β₀ ∧
+      gapFun hn y β₀ L s r (x 1) = β₀ + L 0 * r 0 + s 0 * (1 - r 0) := fun β₀ L s r hr ↦ by
+    refine ⟨?_, ?_⟩
+    · rw [gapFun_def, gapHinge_sum_eq' hn hy_mono L s r (fun z ↦ max (x 0 - z) 0), hx0,
+        Fin.sum_univ_one, hgapA0, hgapB0, gapU_def, hgapA0, hgapB0]
+      simp [show (0 : ℝ) < 1 from zero_lt_one, (hr 0).1]
+    · rw [gapFun_right_eq hn hy_mono β₀ L s r hr (by rw [hy1, hx1]), gapEnd_def,
+        Fin.sum_univ_one, hgapA0, hgapB0]
+      simp only [show (0 : ℝ) < 1 from zero_lt_one, ↓reduceIte, sub_zero, mul_one]; ring
+  have gapTV_eq_two : ∀ (L s : Fin 1 → ℝ),
+      gapTV y L s = |L 0| + |s 0 - L 0| + |s 0| := fun L s ↦ by
+    rw [gapTV_eq, Fin.sum_univ_one, Fin.sum_univ_one, Fin.val_zero, prevSlope_zero,
+      show (2 - 1 : ℕ) = 1 from rfl, prevSlope_succ, dite_eq_left Nat.zero_lt_one,
+      show (⟨0, Nat.zero_lt_one⟩ : Fin 1) = 0 from rfl, ite_eq_left hgap0, ite_eq_left hgap0,
+      ite_eq_left hgap0, sub_zero]
+  obtain ⟨L₀, s₀, r₀, hcond, htv_le, _, hev, _, heq, _, _⟩ :=
+    exists_hinge_pwl_of_mem_classD1 hn le_rfl x hd_mem
+  have hL0_nn : 0 ≤ L₀ 0 := (hcond 0).1
+  have hs0_nn : 0 ≤ s₀ 0 := (hcond 0).2.1
+  have hr0_pos : 0 < r₀ 0 := (hcond 0).2.2.1
+  have hr0_lt : r₀ 0 < 1 := (hcond 0).2.2.2
+  have htv1 : |L₀ 0| + |s₀ 0 - L₀ 0| + |s₀ 0| ≤ 1 := by
+    rw [← gapTV_eq_two L₀ s₀]; exact htv_le.trans htau.le
+  have hL0_le : L₀ 0 ≤ 1 / 2 := by
+    linarith only [htv1, abs_of_nonneg hL0_nn, abs_of_nonneg hs0_nn,
+      le_abs_self (L₀ 0 - s₀ 0), abs_sub_comm (s₀ 0) (L₀ 0)]
+  have hs0_le : s₀ 0 ≤ 1 / 2 := by
+    linarith only [htv1, abs_of_nonneg hL0_nn, abs_of_nonneg hs0_nn, le_abs_self (s₀ 0 - L₀ 0)]
+  obtain ⟨hg0, hg1⟩ := eval_gapFun (dhat (sampleMin hn x)) L₀ s₀ r₀
+    (fun m ↦ ⟨(hcond m).2.2.1.le, (hcond m).2.2.2.le⟩)
+  have hd0_eq : dhat (sampleMin hn x) = dhat (x 0) := by rw [hmin, hx0]
+  have hdiff : dhat (x 1) - dhat (x 0) = L₀ 0 * r₀ 0 + s₀ 0 * (1 - r₀ 0) := by
+    have h0 := (hev 0).symm.trans (hg0.trans hd0_eq)
+    have h1 := (hev 1).symm.trans (hg1.trans (by rw [hd0_eq]))
+    linarith only [h0, h1]
+  have hdiff_le : dhat (x 1) - dhat (x 0) ≤ 1 / 2 := by
+    rw [hdiff]; nlinarith only [hL0_le, hs0_le, hr0_pos, hr0_lt]
+  have hu_nn : 0 ≤ rightDeriv dhat (x 0) :=
+    (rightDeriv_nonneg_and_le_tauBound_of_mem_classD1 le_rfl hd_mem (x 0)).1
+  have hv_nn : 0 ≤ rightDeriv dhat (x 1) :=
+    (rightDeriv_nonneg_and_le_tauBound_of_mem_classD1 le_rfl hd_mem (x 1)).1
+  have hloss_gt : -(15 / 16 : ℝ) < sureLossRight 1 dhat x := by
+    have hsure : sureLossRight 1 dhat x =
+        4⁻¹ * (1 - (dhat (x 1) - dhat (x 0))) ^ 2 +
+          4⁻¹ * (dhat (x 0) + dhat (x 1) - 1) ^ 2 +
+          (rightDeriv dhat (x 0) + rightDeriv dhat (x 1)) - 1 := by
+      rw [sureLossRight_def, Fin.sum_univ_two, Fin.sum_univ_two, hx0, hx1]; ring
+    rw [hsure]
+    have hsq2 : 0 ≤ 4⁻¹ * (dhat (x 0) + dhat (x 1) - 1) ^ 2 := by positivity
+    rcases eq_or_lt_of_le hu_nn with hu0 | hu_pos
+    · have hL0_zero : L₀ 0 = 0 := by
+        have hrd := heq 0 (by rw [hmax, hx0]; norm_num : x 0 < sampleMax hn x)
+        rw [rightDeriv_gapFun_sample hn x _ L₀ s₀ r₀ (fun m ↦ (hcond m).2.2) 0,
+          Fin.sum_univ_one] at hrd
+        change (if gapA y 0 < gapB y 0 ∧ gapA y 0 ≤ x 0 ∧ x 0 < gapB y 0 then L₀ 0 else 0) =
+          rightDeriv dhat (x 0) at hrd
+        rw [hgapA0, hgapB0, hx0, ite_eq_left (by norm_num)] at hrd
+        rw [← hx0] at hrd
+        linarith only [hrd, hu0]
+      have hdiff_lt : dhat (x 1) - dhat (x 0) < 1 / 2 := by
+        rw [hdiff, hL0_zero, zero_mul, zero_add]; nlinarith only [hs0_le, hr0_pos, hr0_lt]
+      have hgap_gt : (1 / 2 : ℝ) < 1 - (dhat (x 1) - dhat (x 0)) := by linarith only [hdiff_lt]
+      have hsq_gt : (1 / 16 : ℝ) < 4⁻¹ * (1 - (dhat (x 1) - dhat (x 0))) ^ 2 := by
+        nlinarith only [hgap_gt]
+      linarith only [hsq_gt, hsq2, hu_nn, hv_nn]
+    · have hgap_ge : (1 / 2 : ℝ) ≤ 1 - (dhat (x 1) - dhat (x 0)) := by linarith only [hdiff_le]
+      have hsq_ge : (1 / 16 : ℝ) ≤ 4⁻¹ * (1 - (dhat (x 1) - dhat (x 0))) ^ 2 := by
+        nlinarith only [hgap_ge]
+      linarith only [hsq_ge, hsq2, hu_pos, hv_nn]
+  let η : ℝ := min (1 / 8) ((sureLossRight 1 dhat x + 15 / 16) / 2)
+  have hη_pos : 0 < η := lt_min (by norm_num) (by linarith only [hloss_gt])
+  have hη_le1 : η ≤ 1 / 8 := min_le_left _ _
+  have hη_le2 : η ≤ (sureLossRight 1 dhat x + 15 / 16) / 2 := min_le_right _ _
+  have hη1_pos : 0 < 1 - η := by linarith only [hη_le1]
+  let β₀ : ℝ := 1 / 4 + η
+  let L : Fin 1 → ℝ := fun _ ↦ 0
+  let s : Fin 1 → ℝ := fun _ ↦ (1 / 2 - 2 * η) / (1 - η)
+  let r : Fin 1 → ℝ := fun _ ↦ η
+  let d_η : ℝ → ℝ := gapFun hn y β₀ L s r
+  have hr_mem : ∀ m, 0 < r m ∧ r m < 1 := fun _ ↦ ⟨hη_pos, by linarith only [hη_le1]⟩
+  have hs_nn : ∀ m, 0 ≤ s m := fun _ ↦ div_nonneg (by linarith only [hη_le1]) hη1_pos.le
+  have hend_eq : gapEnd y β₀ L s r = 3 / 4 - η := by
+    rw [gapEnd_def, Fin.sum_univ_one, hgapA0, hgapB0, ite_eq_left (by norm_num)]
+    simp only [β₀, L, s, r, zero_mul, zero_add, sub_zero, mul_one]
+    field_simp [hη1_pos.ne']; ring
+  have htv_dη : gapTV y L s ≤ tauBound 1 hn 0 x := by
+    rw [gapTV_eq_two, htau, show L 0 = 0 from rfl, abs_zero, zero_add, sub_zero,
+      abs_of_nonneg (hs_nn 0), show s 0 = (1 / 2 - 2 * η) / (1 - η) from rfl, ← two_mul,
+      show 2 * ((1 / 2 - 2 * η) / (1 - η)) = (1 - 4 * η) / (1 - η) by ring]
+    exact (div_le_one hη1_pos).mpr (by linarith only [hη_pos])
+  have hd_η_mem : d_η ∈ classD1 1 hn 0 x :=
+    gapFun_mem_classD1 hn x β₀ L s r (fun _ ↦ le_rfl) hs_nn hr_mem
+      (by rw [hmin]; dsimp [β₀]; linarith only [hη_pos])
+      (by rw [hend_eq, hmax]; linarith only [hη_pos]) htv_dη
+  obtain ⟨hdη0, hdη1⟩ := eval_gapFun β₀ L s r (fun m ↦ ⟨(hr_mem m).1.le, (hr_mem m).2.le⟩)
+  have hdη1' : d_η (x 1) = 3 / 4 - η := by
+    dsimp [d_η]; rw [hdη1]; dsimp [β₀, L, s, r]; field_simp [hη1_pos.ne']; ring
+  have hrdη0 : rightDeriv d_η (x 0) = 0 := by
+    dsimp [d_η]; rw [rightDeriv_gapFun_sample hn x β₀ L s r hr_mem 0, Fin.sum_univ_one]; simp [L]
+  have hrdη1 : rightDeriv d_η (x 1) = 0 := by
+    dsimp [d_η]; rw [rightDeriv_gapFun_sample hn x β₀ L s r hr_mem 1, Fin.sum_univ_one]
+    change (if gapA y 0 < gapB y 0 ∧ gapA y 0 ≤ x 1 ∧ x 1 < gapB y 0 then L 0 else 0) = 0
+    rw [hgapA0, hgapB0, hx1]; norm_num
+  have hsure_η : sureLossRight 1 d_η x = -(15 / 16 : ℝ) + η * (1 / 2 + η) := by
+    dsimp only [d_η]
+    rw [sureLossRight_def, Fin.sum_univ_two, Fin.sum_univ_two, hdη0]
+    change (↑2)⁻¹ * ((x 0 - β₀) ^ 2 + (x 1 - d_η (x 1)) ^ 2) +
+        2 * 1 ^ 2 * (↑2)⁻¹ * (rightDeriv d_η (x 0) + rightDeriv d_η (x 1)) - 1 ^ 2 = _
+    rw [hdη1', hrdη0, hrdη1, hx0, hx1]; dsimp [β₀]; ring
+  have hlt : sureLossRight 1 d_η x < sureLossRight 1 dhat x := by
+    rw [hsure_η]
+    nlinarith only [hη_pos, hη_le1, hη_le2,
+      mul_le_of_le_one_right hη_pos.le (by linarith only [hη_le1] : 1 / 2 + η ≤ 1)]
+  linarith only [hlt, hd_min d_η hd_η_mem]
 
 end UnconditionalPwlRate
 

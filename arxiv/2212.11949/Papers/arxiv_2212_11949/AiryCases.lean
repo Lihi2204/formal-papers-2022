@@ -298,12 +298,53 @@ theorem heatAiry_pde (x t : ℝ) : deriv (fun τ : ℝ ↦ heatAiry x τ) t =
         ((hasDerivAt_id x).const_sub (t ^ 2)))).congr_of_eventuallyEq
           (Eventually.of_forall fun _ ↦ rfl); exact ((hexp_x x).mul hcomb).congr_deriv (by ring)
   rw [ht.deriv, hx2.deriv]
-/-- Macdonald `K_{1/3}` representation of `airyI1W0` on `(-α ^ 2, ∞)` for `α > 0`. -/
+/-- Macdonald `K_{1/3}` representation of `airyI1W0` on `(-α ^ 2, ∞)` for `α > 0` (Remark 4.1(b),
+the exact real domain `x + α ^ 2 > 0` where `|arg(x + α ^ 2)| < 2π / 3` in `(2.4)`). -/
 theorem airyI1W0_eq_besselK {α : ℝ} (hα : 0 < α) (x : ℝ) (hx : -α ^ 2 < x) :
     airyI1W0 α x = Real.exp (2 / 3 * α ^ 3) / (Real.pi * Real.sqrt 3) * Real.exp (α * x) *
       Real.sqrt (x + α ^ 2) * Real.besselK (1 / 3) (2 / 3 * (x + α ^ 2) ^ (3 / 2 : ℝ)) := by
   rw [airyI1W0_eq_gaussAiry hα, Real.gaussAiry_eq_besselK hα hx,
     show α * (x + 2 / 3 * α ^ 2) = 2 / 3 * α ^ 3 + α * x by ring, Real.exp_add]; ring
+/-- Exact positive value of `airyI1W0 α` at the boundary point `x = -α ^ 2`. -/
+theorem airyI1W0_at_neg_sq (α : ℝ) :
+    airyI1W0 α (-α ^ 2) =
+      Real.exp (-(α ^ 3 / 3)) * ((3 : ℝ) ^ (-2 / 3 : ℝ) / Real.Gamma (2 / 3)) := by
+  rw [airyI1W0_def, neg_add_cancel, Real.airyAi_zero]
+  congr 1; ring_nf
+/-- Bessel `J_{±1/3}` representation of `airyI1W0` on `(-∞, -α ^ 2)` (complementing Remark 4.1(b)
+outside the `|arg(x + α ^ 2)| < 2π / 3` sector of `(2.4)`). -/
+theorem airyI1W0_eq_besselJ_of_lt (α x : ℝ) (hx : x < -α ^ 2) :
+    airyI1W0 α x = Real.exp (2 / 3 * α ^ 3) / 3 * Real.exp (α * x) *
+      Real.sqrt (-(x + α ^ 2)) *
+        ((Complex.besselJ (-1 / 3)
+            ((2 / 3 * (-(x + α ^ 2)) ^ (3 / 2 : ℝ) : ℝ) : ℂ)).re +
+          (Complex.besselJ (1 / 3)
+            ((2 / 3 * (-(x + α ^ 2)) ^ (3 / 2 : ℝ) : ℝ) : ℂ)).re) := by
+  have hy : 0 < -(x + α ^ 2) := by linarith
+  rw [airyI1W0_eq_exp_mul_airyAi, show x + α ^ 2 = -(-(x + α ^ 2)) by ring,
+    Real.airyAi_neg_eq_besselJ_re hy]
+  ring
+/-- For `x ≤ -α ^ 2`, the real Macdonald argument `2 / 3 * (x + α ^ 2) ^ (3 / 2 : ℝ)` is `0`
+(so `¬ Real.BesselKIntegrable`) and the totalized real `K_{1/3}` expression vanishes, whereas
+`0 < airyI1W0 α (-α ^ 2)`. -/
+theorem airyI1W0_besselK_domain_erratum {α x : ℝ} (hx : x ≤ -α ^ 2) :
+    ¬ Real.BesselKIntegrable (1 / 3) (2 / 3 * (x + α ^ 2) ^ (3 / 2 : ℝ)) ∧
+      Real.exp (2 / 3 * α ^ 3) / (Real.pi * Real.sqrt 3) * Real.exp (α * x) *
+        Real.sqrt (x + α ^ 2) *
+          Real.besselK (1 / 3) (2 / 3 * (x + α ^ 2) ^ (3 / 2 : ℝ)) = 0 ∧
+      0 < airyI1W0 α (-α ^ 2) := by
+  have hle : x + α ^ 2 ≤ 0 := by linarith
+  have hrpow : (x + α ^ 2) ^ (3 / 2 : ℝ) = 0 := by
+    rcases eq_or_lt_of_le hle with heq | hlt
+    · rw [heq, Real.zero_rpow (by norm_num)]
+    · rw [Real.rpow_def_of_neg hlt, show (3 / 2 : ℝ) * Real.pi = Real.pi + Real.pi / 2 by ring,
+        Real.cos_add_pi_div_two, Real.sin_pi, neg_zero, mul_zero]
+  refine ⟨?_, ?_, ?_⟩
+  · rw [hrpow, mul_zero]; exact Real.not_besselKIntegrable_of_nonpos (1 / 3) le_rfl
+  · rw [Real.sqrt_eq_zero_of_nonpos hle, mul_zero, zero_mul]
+  · rw [airyI1W0_at_neg_sq]
+    have hgamma : 0 < Real.Gamma (2 / 3) := Real.Gamma_pos_of_pos (by norm_num)
+    positivity
 /-- Three-variable Hermite moment sequence `H_n(0, α, 1)` via its three-term recurrence. -/
 @[expose] def threeVarHermite0 : ℕ → ℝ → ℝ
   | 0, _ => 1 | 1, _ => 0 | 2, α => 2 * α

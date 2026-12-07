@@ -29,16 +29,16 @@ import Mathlib.Topology.MetricSpace.Contracting
 Formalization of Section 3.2 (and Appendix A.1 integral representation) of Della Noce and
 Cournède (`arXiv:2207.01748`):
 
-* `meanFieldCompetitionIndex`, `meanFieldRhs` — mean-field competition index and ODE (Eq. (18)).
+* `meanFieldCompetitionIndex`, `meanFieldRhs` — mean-field competition index and ODE (Eq. (23)).
 * `existsUnique_meanFieldFlow`, `meanFieldFlow`, `meanFieldFlow_zero`, `meanFieldFlow_pos`,
-  `hasDerivWithinAt_meanFieldFlow` — Theorem 1 (`eq:org5810f15`) via the weighted Banach space
-  `𝒮ℒ_{t₀,δt}`, contraction `Φ`, moment propagation, and Grönwall growth (Eq. (24)).
-* `meanFieldMeasure`, `meanFieldMeasure_zero` — mean-field distribution `μ_∞(t)` (Eq. (25)).
-* `meanFieldFlow_integral_eq`, `meanFieldFlow_mem_Ioo` — integral representation (Eq. (32)) and
+  `hasDerivWithinAt_meanFieldFlow` — Theorem 1 (Eq. (23)) via the weighted Banach space
+  `𝒮ℒ_{t₀,δt}`, contraction `Φ`, moment propagation, and Grönwall growth (Eq. (31)).
+* `meanFieldMeasure`, `meanFieldMeasure_zero` — mean-field distribution `μ_∞(t)` (Eq. (38)).
+* `meanFieldFlow_integral_eq`, `meanFieldFlow_mem_Ioo` — integral representation (Eq. (56)) and
   strict invariant bounds `sₘ < s_∞(t, s₀, θ) < S`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped NNReal Topology
@@ -289,7 +289,7 @@ private theorem exists_logMeanFieldSol_on_Icc (sₘ Rₘ σᵣ σₓ γₘ : ℝ
   exact ⟨r, hr_cont, hr_bound, hr_sol⟩
 
 /-- Global existence and uniqueness of the logarithmic-size mean-field flow `r_∞` on `ℝ`
-(`schneider_article.tex`, Eq. (20)). -/
+(`schneider_article.tex`, Eq. (25)). -/
 private theorem existsUnique_logMeanFieldFlow (sₘ Rₘ σᵣ σₓ γₘ : ℝ)
     (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hσᵣ : 0 < σᵣ) (hγₘ : 0 < γₘ) (clamp : Bool)
     {ν₀ : WMeas} [IsProbabilityMeasure ν₀] (hsq : Integrable (fun w ↦ w.1 ^ 2) ν₀) :
@@ -496,9 +496,10 @@ private lemma hasDerivWithinAt_logMeanFieldFlow (sₘ Rₘ σᵣ σₓ γₘ : �
       rw [uIcc_of_le ht] at hs
       exact (timeClamp_of_mem ⟨hs.1, hs.2.trans (by linarith)⟩ r₁ θ₁).symm
 
-/-! ### Theorem 1 (`eq:org5810f15`), mean-field measure (Eq. (25)), and invariant bounds -/
+/-! ### Theorem 1 (Eq. (23)), mean-field measure (Eq. (38)), and invariant bounds -/
 
-/-- Mean-field competition index `𝒞(s, t, s₀, θ)` (`schneider_article.tex`, Eq. (18)). -/
+/-- Mean-field competition index `𝒞(s, t, s₀, θ)` (`schneider_article.tex`, Eq. (23)). -/
+@[expose, nolint defsWithUnderscore]
 def meanFieldCompetitionIndex (sₘ Rₘ σᵣ σₓ : ℝ)
     (μ₀ : ProbabilityMeasure (ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ))
     (s : ℝ → ℝ → EuclideanSpace ℝ (Fin 2) × ℝ × ℝ → ℝ)
@@ -515,7 +516,8 @@ lemma meanFieldCompetitionIndex_def (sₘ Rₘ σᵣ σₓ : ℝ)
         ∂(μ₀ : Measure (ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ)) :=
   rfl
 
-/-- Right-hand side of the mean-field size ODE (`schneider_article.tex`, Eq. (18)). -/
+/-- Right-hand side of the mean-field size ODE (`schneider_article.tex`, Eq. (23)). -/
+@[expose, nolint defsWithUnderscore]
 def meanFieldRhs (sₘ Rₘ σᵣ σₓ : ℝ)
     (μ₀ : ProbabilityMeasure (ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ))
     (s : ℝ → ℝ → EuclideanSpace ℝ (Fin 2) × ℝ × ℝ → ℝ)
@@ -684,7 +686,7 @@ private lemma meanFieldFlowCand_spec (sₘ Rₘ σᵣ σₓ γₘ : ℝ)
     rw [hval] at hdrv; exact hdrv.congr_of_eventuallyEq heq_f.symm (hs_dom ht hs₀ hθ)
   · intro t s₀ θ hnot; dsimp only [s]; rw [meanFieldFlowCand]; split_ifs; rfl
 
-/-- **Theorem 1** (`schneider_article.tex`, Eq. (18)): global existence and uniqueness of the
+/-- **Theorem 1** (`schneider_article.tex`, Eq. (23)): global existence and uniqueness of the
 mean-field flow `s_∞(t, s₀, θ) = sₘ exp(r_∞(t, log(s₀ / sₘ), θ))` on `[0, ∞) × (0, ∞) × Θ`. -/
 theorem existsUnique_meanFieldFlow {sₘ Rₘ σᵣ σₓ γₘ : ℝ}
     (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hσᵣ : 0 < σᵣ) (hγₘ : 0 < γₘ)
@@ -832,6 +834,7 @@ theorem existsUnique_meanFieldFlow {sₘ Rₘ σᵣ σₓ γₘ : ℝ}
   · rw [hs'_out t s₀ θ hdom]; dsimp only [s]; rw [meanFieldFlowCand, dite_eq_right hdom]
 
 /-- The unique global mean-field flow `s_∞(t, s₀, θ)` (`schneider_article.tex`, Theorem 1). -/
+@[expose, nolint defsWithUnderscore]
 def meanFieldFlow (sₘ Rₘ σᵣ σₓ γₘ : ℝ)
     (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hσᵣ : 0 < σᵣ) (hγₘ : 0 < γₘ)
     {μ₀ : ProbabilityMeasure (ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ)}
@@ -909,7 +912,8 @@ theorem hasDerivWithinAt_meanFieldFlow {sₘ Rₘ σᵣ σₓ γₘ : ℝ}
     s₀ θ hs₀ hθ t ht
 
 /-- Mean-field population distribution `μ_∞(t) = (s_∞(t, ·, ·), Id_Θ)# μ₀` (`schneider_article.tex`,
-Eq. (25)). -/
+Eq. (38)). -/
+@[expose, nolint defsWithUnderscore]
 def meanFieldMeasure (sₘ Rₘ σᵣ σₓ γₘ : ℝ)
     (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hσᵣ : 0 < σᵣ) (hγₘ : 0 < γₘ)
     {μ₀ : ProbabilityMeasure (ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ)}
@@ -1032,7 +1036,7 @@ private lemma logMeanFieldFlow_variation_of_constants (sₘ Rₘ σᵣ σₓ γ�
   rw [hint_pull] at hmul; linarith
 
 /-- Variation-of-constants integral representation of `s_∞(t, s₀, θ)` (`schneider_article.tex`,
-Eq. (32)). -/
+Eq. (56)). -/
 theorem meanFieldFlow_integral_eq {sₘ Rₘ σᵣ σₓ γₘ : ℝ}
     (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hσᵣ : 0 < σᵣ) (hγₘ : 0 < γₘ)
     {μ₀ : ProbabilityMeasure (ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ)}

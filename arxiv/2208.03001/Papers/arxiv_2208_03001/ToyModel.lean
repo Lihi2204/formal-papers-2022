@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph Samuel, "Born-Oppenheimer and the
-   Geometry of Ray Space", arXiv:2208.03001 (v1), https://arxiv.org/abs/2208.03001v1, DOI:
+   Geometry of Ray Space", arXiv:2208.03001 (v2), https://arxiv.org/abs/2208.03001v2, DOI:
    https://doi.org/10.1088/1751-8121/aca63b. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -36,7 +36,7 @@ import Mathlib.Tactic.LinearCombination
 # The Spin-1/2 Toy Model and Reduced Hamiltonian (Sections 1–3)
 
 This module formalizes Sections 1–3 of Joseph Samuel, *Born-Oppenheimer and the Geometry of Ray
-Space: an application to cold atoms* (`arXiv:2208.03001v1`), under standard Lean axioms.
+Space: an application to cold atoms* (`arXiv:2208.03001v2`), under standard Lean axioms.
 
 ## Main results
 
@@ -62,7 +62,7 @@ Space: an application to cold atoms* (`arXiv:2208.03001v1`), under standard Lean
 ## Source correspondence
 
 Corresponds to Sections 1–3 (eqs. `(hamiltonian)`–`(geometricscalarpotential)`) of
-`mainclean.tex` (`arXiv:2208.03001v1`).
+`mainclean.tex` (`arXiv:2208.03001v2`).
 
 ## Formalization Notes
 

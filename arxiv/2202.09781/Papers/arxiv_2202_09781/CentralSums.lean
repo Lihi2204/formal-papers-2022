@@ -23,7 +23,7 @@ public import TauCeti.Algebra.Polynomial.Laurent.Basic
 
 This module formalizes the Laurent-polynomial cyclotomic congruence bridge and all Section 3
 results and intermediate $q$-binomial factor reductions from Yifan Chen, Chang Xu, and Xiaoxia
-Wang, *"Some new results about $q$-trinomial coefficients"* (`arXiv:2202.09781v1`), proved under
+Wang, *"Some new results about $q$-trinomial coefficients"* (`arXiv:2202.09781v2`), proved under
 standard Lean axioms:
 
 1. **Laurent-polynomial cyclotomic bridge**: canonical `Polynomial.toLaurent` embeddings of
@@ -60,7 +60,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2202.09781v1`, Section 3, lines 309–374):
+`main.tex` (`arXiv:2202.09781v2`, Section 3, lines 309–374):
 
 - Theorem 3.1 (lines 312–318, 337–353): `thm7_sum_shifted_central_qBinom`,
   `thm7_sum_shifted_central_qBinom_ring`, `thm7_sum_shifted_central_qBinom_nat`,

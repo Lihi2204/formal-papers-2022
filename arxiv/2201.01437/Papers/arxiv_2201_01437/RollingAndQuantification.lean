@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Baichuan Mo, Haris N. Koutsopoulos, Max
    Zuo-Jun Shen, Jinhua Zhao, "Robust Path Recommendations During Public Transit Disruptions
-   Under Demand Uncertainty", arXiv:2201.01437, https://arxiv.org/abs/2201.01437, DOI:
-   https://doi.org/10.1016/j.trb.2023.02.004. Original paper copyright (c) 2025 the author(s),
+   Under Demand Uncertainty", arXiv:2201.01437v2, https://arxiv.org/abs/2201.01437, DOI:
+   https://doi.org/10.1016/j.trb.2023.02.004. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.Ring.Real
 This module formalizes the adaptive rolling-horizon path-recommendation rollout policy and the
 synthetic historical demand and sample covariance uncertainty-set quantification from Baichuan Mo,
 Haris N. Koutsopoulos, Max Zuo-Jun Shen, and Jinhua Zhao, *Robust Path Recommendations During
-Public Transit Disruptions Under Demand Uncertainty* (`arXiv:2201.01437`).
+Public Transit Disruptions Under Demand Uncertainty* (`arXiv:2201.01437v2`).
 
 ## Main declarations
 
@@ -49,12 +49,12 @@ Public Transit Disruptions Under Demand Uncertainty* (`arXiv:2201.01437`).
 
 ## Source correspondence
 
-- `main.tex`, Section 4.1 (Solving the model with rolling horizon,
-  lines 656–660): `TailHorizon`, `tailHorizon_nonempty`, `rollingHorizonPolicy`,
+- `main.tex`, Section 4.1 (Solving the model in a rolling horizon,
+  lines 666–678): `TailHorizon`, `tailHorizon_nonempty`, `rollingHorizonPolicy`,
   `validPathShares_rollingHorizonPolicy`, `rollingHorizonPolicy_congr_current`,
   `rollingHorizonPolicy_eq_of_le`.
 - `main.tex`, Sections 5.1–5.2 (Parameter setting and quantification
-  of uncertainty sets, lines 693–712): `syntheticDemandSample`, `syntheticDemandSample_mem_Icc`,
+  of uncertainty sets, lines 714–732): `syntheticDemandSample`, `syntheticDemandSample_mem_Icc`,
   `seven_tenths_mul_le_syntheticDemandSample`, `syntheticDemandSample_le_nine_tenths_mul`,
   `sampleMeanDemand`, `sum_sub_sampleMeanDemand_eq_zero`, `sampleDeviationFactor`,
   `sampleCovMatrix`, `sampleCovMatrix_apply`, `posSemidef_sampleCovMatrix`, `sampleLowerBound`,
@@ -300,7 +300,7 @@ theorem sampleCovMatrix_def (samples : Fin (M + 1) → (H_idx × K_idx → ℝ))
           (samples m hk₂ - sampleMeanDemand samples hk₂)) := by rw [hsq]
 
 /-- Positive semidefiniteness of the empirical covariance matrix `sampleCovMatrix samples`. -/
-theorem posSemidef_sampleCovMatrix [Finite H_idx] [Finite K_idx]
+theorem posSemidef_sampleCovMatrix
     (samples : Fin (M + 1) → (H_idx × K_idx → ℝ)) :
     (sampleCovMatrix samples).PosSemidef := by
   rw [sampleCovMatrix_def]

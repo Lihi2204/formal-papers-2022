@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Fullwood, Arthur J. Parzygnat, "On
-   quantum states over time", arXiv:2202.03607 (v1), https://arxiv.org/abs/2202.03607, DOI:
+   quantum states over time", arXiv:2202.03607 (v3), https://arxiv.org/abs/2202.03607, DOI:
    https://doi.org/10.1098/rspa.2022.0104. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ This module formalizes the bloom $\mathrm{bloom}_F$, swapped bloom $\overline{\m
 basis-independent Jamiołkowski cup and cap maps with zig-zag identities, the channel state
 $\mathscr{S}[F]$ and channel density $\mathscr{D}[F]$, the Choi–Jamiołkowski linear isomorphisms,
 and the bloom density product lemmas from Fullwood and Parzygnat, *On quantum states over time*
-(`arXiv:2202.03607v1`).
+(`arXiv:2202.03607v3`).
 
 ## Main declarations
 

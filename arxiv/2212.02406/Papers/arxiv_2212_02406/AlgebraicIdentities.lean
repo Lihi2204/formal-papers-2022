@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcus Engsig, Qingjie Yang,
    "Generalization of Higher Order Methods for Fast Iterative Matrix Inversion Suitable for GPU
-   Acceleration", arXiv:2212.02406 (v1), https://arxiv.org/abs/2212.02406. Original paper
+   Acceleration", arXiv:2212.02406 (v3), https://arxiv.org/abs/2212.02406. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -64,15 +64,16 @@ Nested Neumann matrix inversion iteration and its special cases under standard L
 
 ## Source correspondence
 
-- `nestedNeumann.tex` (`arXiv:2212.02406v1`):
-  - , , Proof 2: `one_sub_neumannSeries_mul`,
-    `one_sub_nestedNeumann_succ_mul`, `one_sub_nestedNeumann_mul`.
-  - Corollary 1 (, , Proof 3):
+- `nestedNeumann.tex` (`arXiv:2212.02406v3`):
+  - §2.1 NS, §2.4 NN Theorem, Appendix 2 Proof (Eqs. (1), (9), lines 55–59, 104–114, 335–428):
+    `one_sub_neumannSeries_mul`, `one_sub_nestedNeumann_succ_mul`, `one_sub_nestedNeumann_mul`.
+  - Corollary 1 (Eqs. (11), (36), (37), Appendix 3 Proof, lines 124–130, 430–466):
     `nestedNeumann_succ_eq_sum_mul`, `commute_nestedNeumann_factor`,
     `nestedNeumann_succ_eq_prod_sum`, `nestedNeumann_succ_eq_listProd_sum`.
-  - Corollary 2 (, Proof 4): `geom_sum_pow_mul_eq_range`,
-    `nestedNeumann_eq_neumannSeries`, `nestedNeumann_succ_eq_neumannSeries`.
-  - Corollary 4:
+  - Corollary 2 (Eqs. (13), (39), Appendix 4 Proof, lines 140–147, 468–493):
+    `geom_sum_pow_mul_eq_range`, `nestedNeumann_eq_neumannSeries`,
+    `nestedNeumann_succ_eq_neumannSeries`.
+  - Corollary 4 (Eqs. (4)–(7), (17)–(19), lines 74–97, 170–192):
     `scalar_newtonStep_inv`, `scalar_chebyshevStep_inv`, `newtonStep_eq_sub_mul`,
     `newtonStep_eq_benIsraelStep`, `newtonStep_eq_neumannSeries_one`,
     `nestedNeumann_one_eq_newtonIter`, `newtonIter_eq_benIsraelIter`,
@@ -80,11 +81,10 @@ Nested Neumann matrix inversion iteration and its special cases under standard L
     `nestedNeumann_two_eq_chebyshevIter`, `newtonIter_succ_eq_neumannSeries`,
     `chebyshevIter_succ_eq_neumannSeries`, `chebyshevNeumannSeries_eq_neumannSeries`,
     `newtonNeumannSeries_eq_neumannSeries`.
-  - Corollary 6 (, ,
-    , Proof 7): `geom_sum_two_mul`, `geom_sum_two_pow_eq_noncommProd`,
-    `geom_sum_two_pow_eq_listProd`, `neumannSeries_two_pow_sub_one_eq_prod`,
-    `neumannSeries_chebyshevIter_two_pow_sub_one`.
-  - Section `Pseudo Code` (Algorithms 1 & 2): `alg1DenseNNLoop_eq_nestedNeumann`,
+  - Corollary 6 (Eqs. (22), (51), (52), Appendix 7 Proof, lines 209–231, 580–595):
+    `geom_sum_two_mul`, `geom_sum_two_pow_eq_noncommProd`, `geom_sum_two_pow_eq_listProd`,
+    `neumannSeries_two_pow_sub_one_eq_prod`, `neumannSeries_chebyshevIter_two_pow_sub_one`.
+  - §3 Pseudo Code (Algorithms 1 & 2, lines 234–275): `alg1DenseNNLoop_eq_nestedNeumann`,
     `alg1DenseNN_eq_nestedNeumann`, `alg2SparseLoop_eq_geom_sum_mul`,
     `alg2SparseFactorizedNS_eq_neumannSeries_mul`.
 -/

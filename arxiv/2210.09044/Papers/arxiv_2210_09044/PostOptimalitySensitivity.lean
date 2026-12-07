@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph Hart, Bart van Bloemen Waanders,
    "Hyper-differential sensitivity analysis with respect to model discrepancy: Optimal solution
-   updating", arXiv:2210.09044 (v1), https://arxiv.org/abs/2210.09044v1, DOI:
+   updating", arXiv:2210.09044 (v3), https://arxiv.org/abs/2210.09044v3, DOI:
    https://doi.org/10.1016/j.cma.2023.116082. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -33,7 +33,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 This module formalizes the parameterized optimization formulation, first- and second-order
 optimality operators, Implicit Function Theorem sensitivity operator, and Chain/Product Rule
 Kronecker representation of the mixed second-derivative matrix `B` from Sections 2 and 3 of
-`arXiv:2210.09044v1`.
+`arXiv:2210.09044v3`.
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ Kronecker representation of the mixed second-derivative matrix `B` from Sections
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2210.09044v1`): Section 2 and Section 3.
+* `main.tex` (`arXiv:2210.09044v3`): Section 2 and Section 3.
 
 ## Formalization Notes
 

@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2212.01280"
     source_category: "arxiv"
     arxiv: "2212.01280"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     doi: "10.1007/s00208-024-02831-x"
     venue: "Mathematische Annalen"
 

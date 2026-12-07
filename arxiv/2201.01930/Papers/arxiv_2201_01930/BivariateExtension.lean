@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Mrinmoy Datta, Trygve Johnsen, "Codes from symmetric
-polynomials", arXiv:2201.01930 (v1), https://arxiv.org/abs/2201.01930. Original
+polynomials", arXiv:2201.01930 (v3), https://arxiv.org/abs/2201.01930. Original
 paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 
 This module formalizes the scalar-extension code $(\mathcal{C}_2)^{(s)} = \mathcal{C}_2
 \otimes_{\mathbb{F}_q} \mathbb{F}_{q^s}$ and Corollary 5.5 from Section 5 (lines 695–708) of
-Mrinmoy Datta and Trygve Johnsen, *Codes from symmetric polynomials* (`arXiv:2201.01930v1`):
+Mrinmoy Datta and Trygve Johnsen, *Codes from symmetric polynomials* (`arXiv:2201.01930v3`):
 
 1. **Extension code $(\mathcal{C}_m)_E$ (`extensionSymmCode`)**: defined via the canonical
    `CodingTheory.scalarExtend E (symmCode F m)`, shown to be $E$-linearly isomorphic to the

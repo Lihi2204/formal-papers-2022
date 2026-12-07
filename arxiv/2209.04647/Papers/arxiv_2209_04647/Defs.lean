@@ -17,7 +17,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Preliminaries: Coded Caching, MapReduce Distributed Computing, and Rainbow $k$-APs
 
-This module formalizes Section II (`\label{pre}`) and Definition V.1 of Min Xu, Zixiang Xu,
+This module formalizes Section II and Definition V.1 of Min Xu, Zixiang Xu,
 Gennian Ge, and Min-Qian Liu, *"A generic framework for coded caching and distributed computation
 schemes"* (`arXiv:2209.04647v1`), under standard Lean axioms:
 
@@ -40,7 +40,7 @@ schemes"* (`arXiv:2209.04647v1`), under standard Lean axioms:
    Pach--Tomon exponents $\alpha(C)$ and $\beta(C)$, the $(\alpha, \beta)$-only rainbow $3$-APs set
    predicate (`IsAlphaBetaOnlyRainbowThreeAPSet`), and the exact power identities for
    `(C^d)^(pachTomonAlpha C)` and `(C^d)^(pachTomonBeta C)` (with the full proof of Theorem II.1
-   `\label{thm:pach}` in `Papers.«arxiv-2209.04647».PachTomon`).
+   in `Papers.arxiv_2209_04647.PachTomon`).
 
 ## Main declarations
 
@@ -74,13 +74,13 @@ schemes"* (`arXiv:2209.04647v1`), under standard Lean axioms:
   - Section II.C Definition II.1 (lines 152--155): `IsOnlyRainbowAP`,
     `IsOnlyRainbowAP.mul_card_le_two_mul_colors_mul_succ`,
     `IsOnlyRainbowAP.half_le_colors_of_icc`.
-  - Section II.C Theorem II.1 (`\label{thm:pach}`, lines 156--160) & Section V.A Definition V.2
+  - Section II.C Theorem II.1 (lines 156--160) & Section V.A Definition V.2
     (line 427): `pachTomonAlpha`, `pachTomonBeta`, `IsAlphaBetaOnlyRainbowThreeAPSet`,
     `rpow_pachTomonAlpha_eq`, `rpow_pachTomonBeta_eq` (full theorem proved in
-    `Papers.«arxiv-2209.04647».PachTomon`).
+    `Papers.arxiv_2209_04647.PachTomon`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_04647
 
@@ -111,7 +111,7 @@ namespace CentralizedCachingScheme
 variable {K N F S : ℕ} {α : Type*}
 
 /-- The set of `(packet, file)` pairs `(p, i) ∈ Fin F × Fin N` cached by user `u : Fin K`. -/
-def userCachedPackets (C : CentralizedCachingScheme K N F S α) (u : Fin K) :
+@[expose] def userCachedPackets (C : CentralizedCachingScheme K N F S α) (u : Fin K) :
     Finset (Fin F × Fin N) :=
   (Finset.univ ×ˢ Finset.univ).filter (fun pi : Fin F × Fin N ↦ u ∈ C.packetUsers pi.1 pi.2)
 
@@ -124,11 +124,11 @@ lemma userCachedPackets_def (C : CentralizedCachingScheme K N F S α) (u : Fin K
 lemma mem_userCachedPackets_iff (C : CentralizedCachingScheme K N F S α) (u : Fin K)
     (pi : Fin F × Fin N) :
     pi ∈ C.userCachedPackets u ↔ u ∈ C.packetUsers pi.1 pi.2 := by
-  simp [userCachedPackets_def]
+  simp [C.userCachedPackets_def]
 
 /-- The transmission rate `R = S / F` of a centralized coded caching scheme sending `S` coded
 packets when each file consists of `F` packets. -/
-noncomputable def rate (_C : CentralizedCachingScheme K N F S α) : ℝ :=
+@[expose] noncomputable def rate (_C : CentralizedCachingScheme K N F S α) : ℝ :=
   (S : ℝ) / (F : ℝ)
 
 lemma rate_def (C : CentralizedCachingScheme K N F S α) :
@@ -139,7 +139,7 @@ lemma rate_def (C : CentralizedCachingScheme K N F S α) :
 2. every user `u` decodes every packet `p` of their demanded file `W (d u)` for every demand
    vector `d` and library `W`, and
 3. the transmission rate `S / F` is at most `R`. -/
-def IsCachingScheme (C : CentralizedCachingScheme K N F S α) (R M : ℝ) : Prop :=
+@[expose] def IsCachingScheme (C : CentralizedCachingScheme K N F S α) (R M : ℝ) : Prop :=
   (∀ u : Fin K, ((C.userCachedPackets u).card : ℝ) ≤ M * (F : ℝ)) ∧
     (∀ (d : Fin K → Fin N) (W : Fin N → Fin F → α) (u : Fin K) (p : Fin F),
       C.decode u d (fun p' i' _ ↦ W i' p') (C.broadcast d W) p = W (d u) p) ∧
@@ -158,12 +158,13 @@ lemma isCachingScheme_iff (C : CentralizedCachingScheme K N F S α) (R M : ℝ) 
       (∀ u : Fin K, ((C.userCachedPackets u).card : ℝ) ≤ M * (F : ℝ)) ∧
         (∀ (d : Fin K → Fin N) (W : Fin N → Fin F → α) (u : Fin K) (p : Fin F),
           C.decode u d (fun p' i' _ ↦ W i' p') (C.broadcast d W) p = W (d u) p) ∧
-        C.rate ≤ R := Iff.rfl
+        C.rate ≤ R := by
+  rw [C.isCachingScheme_def]
 
 end CentralizedCachingScheme
 
 /-- Individual term `s - (s / ⌊N / s⌋) * M` in the Maddah-Ali--Niesen cut-set lower bound. -/
-noncomputable def cutSetBoundTerm (N : ℕ) (M : ℝ) (s : ℕ) : ℝ :=
+@[expose] noncomputable def cutSetBoundTerm (N : ℕ) (M : ℝ) (s : ℕ) : ℝ :=
   (s : ℝ) - ((s : ℝ) / ((N / s : ℕ) : ℝ)) * M
 
 lemma cutSetBoundTerm_def (N : ℕ) (M : ℝ) (s : ℕ) :
@@ -172,7 +173,7 @@ lemma cutSetBoundTerm_def (N : ℕ) (M : ℝ) (s : ℕ) :
 /-- The Maddah-Ali--Niesen cut-set lower bound expression
 `max_{s ∈ {1, ..., min(N, K)}} (s - (s / ⌊N / s⌋) * M)` for `1 ≤ min N K`
 (`0` when `min N K = 0`). -/
-noncomputable def cutSetLowerBound (K N : ℕ) (M : ℝ) : ℝ :=
+@[expose] noncomputable def cutSetLowerBound (K N : ℕ) (M : ℝ) : ℝ :=
   if h : (Icc 1 (min N K)).Nonempty then
     (Icc 1 (min N K)).sup' h (cutSetBoundTerm N M)
   else 0
@@ -195,7 +196,7 @@ theorem cutSetBoundTerm_le_cutSetLowerBound {K N s : ℕ} (M : ℝ)
 
 /-- The Maddah-Ali--Niesen centralized coded caching transmission rate
 `R = K * (1 - M / N) * (1 / (1 + K * M / N))`. -/
-noncomputable def manRate (K N : ℕ) (M : ℝ) : ℝ :=
+@[expose] noncomputable def manRate (K N : ℕ) (M : ℝ) : ℝ :=
   (K : ℝ) * (1 - M / (N : ℝ)) * (1 / (1 + (K : ℝ) * M / (N : ℝ)))
 
 lemma manRate_def (K N : ℕ) (M : ℝ) :
@@ -229,7 +230,7 @@ namespace MapReduceDecomposition
 variable {Q N : ℕ} {𝒲 𝒱 𝒴 : Type*}
 
 /-- The intermediate value `v_{j, n} = g_{j, n}(W_n)` for function `j` and file `n`. -/
-def intermediateValue (D : MapReduceDecomposition Q N 𝒲 𝒱 𝒴) (W : Fin N → 𝒲)
+@[expose] def intermediateValue (D : MapReduceDecomposition Q N 𝒲 𝒱 𝒴) (W : Fin N → 𝒲)
     (j : Fin Q) (n : Fin N) : 𝒱 :=
   D.mapFn j n (W n)
 
@@ -238,7 +239,7 @@ lemma intermediateValue_def (D : MapReduceDecomposition Q N 𝒲 𝒱 𝒴) (W :
     D.intermediateValue W j n = D.mapFn j n (W n) := rfl
 
 /-- The `j`-th target function `φ_j(W₁, ..., W_N) = f_j(g_{j, 1}(W₁), ..., g_{j, N}(W_N))`. -/
-def evalFunction (D : MapReduceDecomposition Q N 𝒲 𝒱 𝒴) (j : Fin Q) (W : Fin N → 𝒲) : 𝒴 :=
+@[expose] def evalFunction (D : MapReduceDecomposition Q N 𝒲 𝒱 𝒴) (j : Fin Q) (W : Fin N → 𝒲) : 𝒴 :=
   D.reduceFn j (fun n ↦ D.intermediateValue W j n)
 
 lemma evalFunction_def (D : MapReduceDecomposition Q N 𝒲 𝒱 𝒴) (j : Fin Q) (W : Fin N → 𝒲) :
@@ -248,7 +249,7 @@ end MapReduceDecomposition
 
 /-- The MapReduce computation load `r = (∑_{k ∈ 𝒜} |ℳ_k|) / |ℬ|`, measuring the average number of
 work nodes storing each file. -/
-noncomputable def computationLoad {𝒜 ℬ : Type*} [Fintype 𝒜] [Fintype ℬ]
+@[expose] noncomputable def computationLoad {𝒜 ℬ : Type*} [Fintype 𝒜] [Fintype ℬ]
     (ℳ : 𝒜 → Finset ℬ) : ℝ :=
   (∑ k : 𝒜, ((ℳ k).card : ℝ)) / (Fintype.card ℬ : ℝ)
 
@@ -265,7 +266,7 @@ theorem computationLoad_of_const_card {𝒜 ℬ : Type*} [Fintype 𝒜] [Fintype
 /-- The MapReduce shuffle communication load `L = (∑_{k ∈ 𝒜} |X_k|) / (Q * N * T)`, where
 `msgBits k` is the bit length `|X_k|` of the message broadcast by work node `k` and each
 intermediate value has `T` bits. -/
-noncomputable def communicationLoad {𝒜 : Type*} [Fintype 𝒜]
+@[expose] noncomputable def communicationLoad {𝒜 : Type*} [Fintype 𝒜]
     (Q N T : ℕ) (msgBits : 𝒜 → ℕ) : ℝ :=
   (∑ k : 𝒜, (msgBits k : ℝ)) / ((Q : ℝ) * (N : ℝ) * (T : ℝ))
 
@@ -275,7 +276,7 @@ lemma communicationLoad_def {𝒜 : Type*} [Fintype 𝒜] (Q N T : ℕ) (msgBits
 
 /-- The Li et al. optimal MapReduce communication--computation tradeoff
 `L*(K, r) = (1 / r) * (1 - r / K)`. -/
-noncomputable def optimalCommunicationLoad (K : ℕ) (r : ℝ) : ℝ :=
+@[expose] noncomputable def optimalCommunicationLoad (K : ℕ) (r : ℝ) : ℝ :=
   (1 / r) * (1 - r / (K : ℝ))
 
 lemma optimalCommunicationLoad_def (K : ℕ) (r : ℝ) :
@@ -302,7 +303,7 @@ theorem optimalCommunicationLoad_four_two :
 /-- A subset `A ⊆ Icc 1 n` equipped with a coloring `Φ : ℕ → κ` is an **only rainbow `k`-APs set**
 (Definition II.1) if `A ⊆ Icc 1 n` and every `k`-term arithmetic progression `Q ∈ arithProgs n k`
 contained in `A` is rainbow under `Φ` (all elements of `Q` receive distinct colors). -/
-def IsOnlyRainbowAP {κ : Type*} (n k : ℕ) (A : Finset ℕ) (Φ : ℕ → κ) : Prop :=
+@[expose] def IsOnlyRainbowAP {κ : Type*} (n k : ℕ) (A : Finset ℕ) (Φ : ℕ → κ) : Prop :=
   A ⊆ Icc 1 n ∧ ∀ Q ∈ arithProgs n k, Q ⊆ A → Set.InjOn Φ (Q : Set ℕ)
 
 lemma isOnlyRainbowAP_def {κ : Type*} (n k : ℕ) (A : Finset ℕ) (Φ : ℕ → κ) :
@@ -470,16 +471,16 @@ theorem IsOnlyRainbowAP.half_le_colors_of_icc {κ : Type*} [DecidableEq κ]
   nlinarith
 
 /-- The Pach--Tomon density exponent `α(C) = 1 - 1 / (18 * C^6 * log C)` from Theorem II.1
-(`\label{thm:pach}`, line 157). -/
-noncomputable def pachTomonAlpha (C : ℕ) : ℝ :=
+(line 157). -/
+@[expose] noncomputable def pachTomonAlpha (C : ℕ) : ℝ :=
   1 - 1 / (18 * (C : ℝ) ^ 6 * Real.log (C : ℝ))
 
 lemma pachTomonAlpha_def (C : ℕ) :
     pachTomonAlpha C = 1 - 1 / (18 * (C : ℝ) ^ 6 * Real.log (C : ℝ)) := rfl
 
 /-- The Pach--Tomon color exponent `β(C) = log_C (10 * C^(16 / C) * log₂ C)` from Theorem II.1
-(`\label{thm:pach}`, line 157). -/
-noncomputable def pachTomonBeta (C : ℕ) : ℝ :=
+(line 157). -/
+@[expose] noncomputable def pachTomonBeta (C : ℕ) : ℝ :=
   Real.logb (C : ℝ) (10 * (C : ℝ) ^ (16 / (C : ℝ)) * Real.logb 2 (C : ℝ))
 
 lemma pachTomonBeta_def (C : ℕ) :
@@ -489,7 +490,7 @@ lemma pachTomonBeta_def (C : ℕ) :
 /-- A subset `A ⊆ Icc 1 n` with coloring `χ : ℕ → κ` is an **`(α, β)`-only rainbow `3`-APs set** in
 `[n]` (Section II.C line 159 and Section V.A Definition V.2 line 427) if `A` is an only rainbow
 `3`-APs set under `χ`, `|A| ≥ n - n^α`, and `χ` uses at most `n^β` colors on `A`. -/
-def IsAlphaBetaOnlyRainbowThreeAPSet {κ : Type*} [DecidableEq κ] (n : ℕ) (α β : ℝ)
+@[expose] def IsAlphaBetaOnlyRainbowThreeAPSet {κ : Type*} [DecidableEq κ] (n : ℕ) (α β : ℝ)
     (A : Finset ℕ) (χ : ℕ → κ) : Prop :=
   IsOnlyRainbowAP n 3 A χ ∧
     (n : ℝ) - (n : ℝ) ^ α ≤ (A.card : ℝ) ∧

@@ -49,7 +49,7 @@ parity theorems for Ramanujan's third-order mock theta function $\nu(q)$.
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2202.03329v1`), Section 4
+`main.tex` (`arXiv:2202.03329v2`), Section 4
 (, lines 378--549): Lemma 4.1, Example 3, Theorem 4.2, Theorem 4.3,
 Corollary 4.4, and Remark (lines 547--549).
 

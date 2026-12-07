@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Grübel, Richard Krug, Martin Schmidt,
    Winnifried Wollner, "A Successive Linear Relaxation Method for MINLPs with Multivariate
-   Lipschitz Continuous Nonlinearities", arXiv:2208.06444 (v1), https://arxiv.org/abs/2208.06444.
+   Lipschitz Continuous Nonlinearities", arXiv:2208.06444 (v2), https://arxiv.org/abs/2208.06444.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -36,7 +36,7 @@ import Mathlib.Topology.Order.IntermediateValue
 This module formalizes under standard Lean axioms the stationary isothermal real-gas pipe
 physics, the implicit subsonic pressure law $p(x, p_u, \chi)$, joint strict Fréchet
 differentiability via the Banach-space inverse function theorem, and first-order partial
-derivatives and sign laws of `arXiv:2208.06444v1` (second-order derivatives are continued in
+derivatives and sign laws of `arXiv:2208.06444v2` (second-order derivatives are continued in
 `Papers.arxiv_2208_06444.GasPipeSecondOrder`).
 
 ## Main declarations

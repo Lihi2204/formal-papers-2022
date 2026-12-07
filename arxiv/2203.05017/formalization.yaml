@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2203.05017"
     source_category: "arxiv"
     arxiv: "2203.05017"
+    arxiv_version: "v1"
     submitted_date: "2022-03-06"
     venue: "Nonlinear Dynamics and Systems Theory 23 (1) (2023) 46-57"
 

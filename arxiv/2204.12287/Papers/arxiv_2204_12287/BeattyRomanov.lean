@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yong-Gao Chen, Yuchen Ding, "Quantitative
-   results of the Romanov type representation functions", arXiv:2204.12287 (v1),
+   results of the Romanov type representation functions", arXiv:2204.12287 (v4),
    https://arxiv.org/abs/2204.12287, DOI: https://doi.org/10.1093/qmath/haad022. Original paper
-   copyright (c) 2023 the author(s), licensed under CC BY 4.0
+   copyright (c) 2022-2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,8 +27,8 @@ import Papers.arxiv_2204_12287.LinearClustersDensity
 # Quantitative Romanov-Type Representation Bounds along Shifted Beatty Sequences
 
 This module proves Section 5 of Yong-Gao Chen and Yuchen Ding, *Quantitative results of the
-Romanov type representation functions* (`arXiv:2204.12287`), establishing Theorem `\ref{M}`,
-Theorem `\ref{thm1}`, and Theorem `\ref{outline}` for shifted Beatty sequences
+Romanov type representation functions* (`arXiv:2204.12287v4`), establishing Theorem 1.5,
+Theorem 1.1, and Theorem 5.16 for shifted Beatty sequences
 $\mathcal{A} = \{\lfloor \beta k + \gamma \rfloor : k \ge 1\}$ (`Beatty.shiftedSet β γ`)
 whenever $\beta > 1$ is irrational with bounded partial quotients and $0 \le \gamma < \beta$, inside
 `Papers.arxiv_2204_12287.Beatty`.
@@ -42,17 +42,17 @@ megatheorem `Int.maynard_dense_clusters`), modulo-$\beta$ shift reduction (`Beat
 
 - `Beatty.shiftedSet_theorem_M_smooth_uniform`, `Beatty.shiftedSet_theorem_M_uniform`,
   `Beatty.shiftedSet_theorem_M`: uniform-in-$\gamma$ and fixed-$\gamma$ analogues of
-  Theorem `\ref{M}` along `Beatty.shiftedSet β γ`.
+  Theorem 1.5 along `Beatty.shiftedSet β γ`.
 - `Beatty.shiftedSet_theorem_1_uniform`, `Beatty.shiftedSet_theorem_1_seq_uniform`:
   uniform-in-$\gamma$ quantitative Romanov-type lower bounds along `Beatty.shiftedSet β γ`.
-- `Beatty.theorem_outline`: Theorem `\ref{outline}` showing
+- `Beatty.theorem_outline`: Theorem 5.16 showing
   $\limsup_{n \to \infty,\, n \in \mathcal{A}} f_{\mathscr{A}, \mathscr{L}}(n) / \log\log n > 0$.
 - `Beatty.theorem_outline_sqrt_two`: explicit non-vacuity witness at $\beta = \sqrt{2}$,
   $\gamma = 0$, $a_i = 2^{i + 1}$, and $\ell_i = 1$.
 
 ## Source correspondence
 
-- `main.tex`, Section 5 (lines 1002–1076): Theorem `\ref{outline}`.
+- `main.tex`, Section 5 (lines 1002–1076): Theorem 5.16.
 
 ## Formalization Notes
 
@@ -256,9 +256,9 @@ private lemma log_two_lt_one_br : Real.log 2 < 1 := by
     nlinarith
   simpa [Real.log_exp] using Real.log_lt_log zero_lt_two h_two
 
-/-! ### 2. Section 5 Analogue of Theorem `\ref{M}` on Shifted Beatty Sequences -/
+/-! ### 2. Section 5 Analogue of Theorem 1.5 on Shifted Beatty Sequences -/
 
-/-- **Section 5 smooth-modulus analogue of Theorem `\ref{M}` (uniform in $\gamma \in [0, \beta)$)**:
+/-- **Section 5 smooth-modulus analogue of Theorem 1.5 (uniform in $\gamma \in [0, \beta)$)**:
 for $0 < \alpha < 1/4$, $\eta > 0$, and $\beta > 1$ with bounded partial quotients, there exist
 $C_0, c_0 > 0$ and $x_0 \ge e^{e^2}$ depending only on $\alpha, \eta, \beta$ such that for all
 $0 \le \gamma < \beta$, $x \ge x_0$, and $C_0 \le k \le (\log x)^\alpha$, any pairwise distinct
@@ -427,7 +427,7 @@ theorem shiftedSet_theorem_M_smooth_uniform {α η β : ℝ}
         exact mul_le_mul_of_nonneg_left hmul hc₁.le
     _ ≤ _ := hres.trans hanti
 
-/-- **Section 5 analogue of Theorem `\ref{M}` (uniform in $\gamma \in [0, \beta)$)**: for
+/-- **Section 5 analogue of Theorem 1.5 (uniform in $\gamma \in [0, \beta)$)**: for
 $0 < \alpha < 1/4$ and $\beta > 1$ with bounded partial quotients, there exist $C_0, c_0 > 0$ and
 $x_0 \ge e^{e^2}$ depending only on $\alpha, \beta$ such that for all $0 \le \gamma < \beta$,
 $x \ge x_0$, and $C_0 \le k \le (\log x)^\alpha$, every pairwise distinct family of $k$ coprime
@@ -467,7 +467,7 @@ theorem shiftedSet_theorem_M_uniform {α β : ℝ} (hα0 : 0 < α) (hα4 : α < 
     (Nat.cast_le.mpr Nat.maxPrimeFac_le).trans_lt hu_lt
   exact ⟨hu1, hu_log, hmpf, hv0, hv_le, hcop⟩
 
-/-- Fixed-shift Section 5 analogue of Theorem `\ref{M}` for
+/-- Fixed-shift Section 5 analogue of Theorem 1.5 for
 $\mathcal{A} = \{\lfloor \beta k + \gamma \rfloor\}_{k=1}^\infty$ with $0 \le \gamma < \beta$. -/
 theorem shiftedSet_theorem_M {α β γ : ℝ} (hα0 : 0 < α) (hα4 : α < 1 / 4)
     (hβ1 : 1 < β) (hbpq : Real.HasBoundedPartialQuotients β) (hγ0 : 0 ≤ γ) (hγβ : γ < β) :
@@ -484,7 +484,7 @@ theorem shiftedSet_theorem_M {α β γ : ℝ} (hα0 : 0 < α) (hα4 : α < 1 / 4
     shiftedSet_theorem_M_uniform hα0 hα4 hβ1 hbpq
   exact ⟨C₀, c₀, x₀, hC₀, hc₀, hx₀, hm γ hγ0 hγβ⟩
 
-/-! ### 3. Section 5 Romanov Lower Bounds and Theorem `\ref{outline}` -/
+/-! ### 3. Section 5 Romanov Lower Bounds and Theorem 5.16 -/
 
 /-- **Section 5 quantitative Romanov-type lower bound along shifted Beatty sequences (uniform in
 $\gamma \in [0, \beta)$)**: for $0 < \alpha < 1/4$ and $\beta > 1$ with bounded partial quotients,
@@ -945,7 +945,7 @@ theorem shiftedSet_theorem_1_seq_uniform {α β : ℝ} (hα0 : 0 < α) (hα4 : �
     (fun i₁ _ i₂ _ hEq ↦ Fin.ext hEq) hfin
   exact ⟨(lt_seqCount_iff ha ha_pos (Nat.cast_nonneg n)).mpr ((ha'_le i).trans hx_le_n), hi⟩
 
-/-- **Theorem `\ref{outline}`** (`main.tex` lines 1070–1076): let $\beta > 1$ and
+/-- **Theorem 5.16** (`main.tex` lines 1070–1076): let $\beta > 1$ and
 $0 \le \gamma < \beta$ be fixed real numbers such that $\beta$ is irrational with bounded partial
 quotients, let $\alpha > 0$, and let $\mathscr{A} = \{a_1 < a_2 < \dots\}$ and
 $\mathscr{L} = \{\ell_1, \ell_2, \dots\}$ be sequences of positive integers with

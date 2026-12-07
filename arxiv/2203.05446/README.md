@@ -1,5 +1,7 @@
 # Algorithms for the Maximum Eulerian Cycle Decomposition Problem (`arXiv:2203.05446`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical definitions, exact integer linear programming
 and column-generation formulations, pricing and heuristic algorithms, instance-generation
 procedures, and worked examples from:
@@ -84,7 +86,7 @@ implementations rather than mathematical theorems and are therefore outside form
 - **Title**: *Algorithms for the Maximum Eulerian Cycle Decomposition Problem*
 - **Author(s)**: Pedro O. Pinheiro, Alexsandro Oliveira Alexandrino, Andre R. Oliveira, Cid C. de Souza, Zanoni Dias
 - **Copyright**: Copyright © 2022 Pedro O. Pinheiro, Alexsandro Oliveira Alexandrino, Andre R. Oliveira, Cid C. de Souza, Zanoni Dias (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.05446 (`arXiv:2203.05446`)
+- **Source**: https://arxiv.org/abs/2203.05446 (`arXiv:2203.05446v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -24,7 +24,7 @@ $\check{Q}_{l,l-1}$, the four-chain synchronous pairwise reflection-maximal kern
 $\check{P}_{l,l-1}$, the state-dependent mixture kernel $\check{K}_{l,l-1}$ on $\mathsf{U}^4$,
 four-chain lagged path laws, both-levels faithfulness, and $L^2$ unbiasedness of coupled
 level-increment estimators from Ruzayqat, Chada, and Jasra, *Unbiased Estimation Using Underdamped
-Langevin Dynamics* (`arXiv:2206.07202v1`,
+Langevin Dynamics* (`arXiv:2206.07202v2`,
 `ub_under_damped_06_10.tex`), under standard Lean axioms.
 
 ## Main declarations

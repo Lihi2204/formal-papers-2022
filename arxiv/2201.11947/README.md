@@ -1,8 +1,10 @@
-# Elliptic Harnack Inequality for $\mathbb{Z}^d$ (`arXiv:2201.11947v3`)
+# Elliptic Harnack Inequality for $\mathbb{Z}^d$ (`arXiv:2201.11947v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The following statement discrepancies were identified while formalizing `arXiv:2201.11947v3` (Siva Athreya, Nitya Gadhiwala, Ritvik R. Radhakrishnan, *Elliptic Harnack Inequality for $\mathbb{Z}^d$*, Involve 15 (2022) 687–708). Each item below is accompanied by a compiling Lean 4 counterexample on the canonical integer-lattice carriers together with the verified repair used in the proof of Theorem 1.1.
+The following statement discrepancies were identified while formalizing `arXiv:2201.11947v2` (Siva Athreya, Nitya Gadhiwala, Ritvik R. Radhakrishnan, *Elliptic Harnack Inequality for $\mathbb{Z}^d$*, Involve 15 (2022) 687–708). Each item below is accompanied by a compiling Lean 4 counterexample on the canonical integer-lattice carriers together with the verified repair used in the proof of Theorem 1.1.
 
 1. **Proposition 2.2(b) (Equation (2.7), $d = 2$ Uniform Green Inequality)**
    - **Note**: Equation (2.7) asserts $G_1 \log(R / r) \le g_B(x, y) \le G_2 \log(R / r)$ for all $x, y \in B(x_0, R / 2)$ with $r = \max\{1, d(x, y)\}$, whereas the proof uses the additional hypothesis $R \ge 2 r$. When $r = R$ (e.g., $R = 2$, $x_0 = 0$, $x = (-1, 0)$, $y = (1, 0) \in B(0, 1)$), $\log(R / r) = \log 1 = 0$ while $g_{B(0, 2)}(x, y) \ge p_2^{B(0, 2)}(x, y) = 1 / 16 > 0$. Moreover, in the proof of Theorem 1.1 (Equation (2.11)), the pairs $(x_i, y)$ with $x_i \in B(x_0, R / 4)$ and $y \in \partial_i B(x_0, R / 2)$ can have $d(x_i, y)$ up to $\frac{3}{4} R > R / 2$.
@@ -39,14 +41,14 @@ The following statement discrepancies were identified while formalizing `arXiv:2
 - **Title**: *Elliptic Harnack Inequality for ${\mathbb{Z}}^d$*
 - **Author(s)**: Siva Athreya, Nitya Gadhiwala, Ritvik R. Radhakrishnan
 - **Copyright**: Copyright © 2022 Siva Athreya, Nitya Gadhiwala, Ritvik R. Radhakrishnan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.11947 (`arXiv:2201.11947v3`); DOI: https://doi.org/10.2140/involve.2022.15.687; Involve 15 (2022) 687-708
+- **Source**: https://arxiv.org/abs/2201.11947 (`arXiv:2201.11947v2`); DOI: https://doi.org/10.2140/involve.2022.15.687; Involve 15 (2022) 687-708
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all definitions, propositions, lemmas, and theorems in Sections 1–5 of `arXiv:2201.11947v3`, including:
+This formalization covers all definitions, propositions, lemmas, and theorems in Sections 1–5 of `arXiv:2201.11947v2`, including:
 
 - **Main Theorem (Theorem 1.1, Equation (1.1))**: scale-invariant Elliptic Harnack Inequality in both pointwise (`elliptic_harnack_pointwise`) and $\max / \min$ (`elliptic_harnack_max_min`) forms for every dimension $d \ge 1$ and radius $R \ge 1$.
 - **Applications (Section 1)**: oscillation contraction on half-radius balls (`exists_oscillation_contraction`) and the Strong Liouville property for globally nonnegative discrete harmonic functions on $\mathbb{Z}^d$ (`eq_const_of_isLatticeHarmonicOn_univ_of_nonneg`).
@@ -55,7 +57,7 @@ This formalization covers all definitions, propositions, lemmas, and theorems in
 
 Every declaration in `Papers.arxiv_2201_11947` and `PaperLib.Probability.RandomWalk.LatticeWalk.LocalCLT` is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry` and no custom `axiom`s.
 
-See `## Formalization Notes` for statement discrepancies identified in `arXiv:2201.11947v3`, together with compiling Lean 4 counterexamples and amended formulations.
+See `## Formalization Notes` for statement discrepancies identified in `arXiv:2201.11947v2`, together with compiling Lean 4 counterexamples and amended formulations.
 
 ## Module Inventory
 

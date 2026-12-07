@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2205.01457v2` — Efficient Algorithms for Implementing Incremental Proximal-Point Methods
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, module system) formalization of Alex Shtoff, *"Efficient algorithms for implementing incremental proximal-point methods"* (`arXiv:2205.01457v2`), built over canonical `Mathlib`, `TauCeti`, and `PaperLib` interfaces inside `namespace Papers.arxiv_2205_01457` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). In addition to all compiled theoretical statements in Sections 2–4 and Appendices A–B of `arXiv:2205.01457v2`, the repository also formalizes the quadratic-model extensions (phase retrieval and factorization machines) from the commented-out `v1` Section 5.
 
 ## Formalization Notes

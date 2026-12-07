@@ -1,6 +1,8 @@
 # Perturbation and bifurcation analysis of a gonorrhoea dynamics model with control (`arXiv:2210.07937v1`)
 
-> **Important scope and refutation notice**: This formalization establishes that the main analytical claims in Section 3 (`Results`, lines 385–818) of `Bifurcation_paper_4.tex` (`arXiv:2210.07937v1`) — the claimed disease-free and endemic equilibrium formulas (`L389-414`), `Lemma` (compiled PDF: `Lemma 3.1`, `L416-454`), `Proposition 1` (PDF: `Proposition 3.2`, `L459-510`), `Proposition 2` (PDF: `Proposition 3.3`, `L527-625`), and `Theorem 1` (`thm1`; PDF: `Theorem 3.4`, `L660-818`) — do **not hold** under the paper's own standing assumptions. All sound model definitions, ODE conservation/dissipation laws, equilibrium and forward-solution non-vacuity witnesses, exact matrix inversions, characteristic-polynomial identities, and standard-Lean-axioms formal disproofs and counterexamples are proved in full; no conditional proofs of the claims that do not hold as stated are included (see `## Formalization Notes` and [`## Refuted Key Results`](#refuted-key-results)).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+> **Important scope and refutation notice**: This formalization establishes that the main analytical claims in Section 3 (`Results`, lines 385–818) of `Bifurcation_paper_4.tex` (`arXiv:2210.07937v1`) — the claimed disease-free and endemic equilibrium formulas (`L389-414`), `Lemma` (compiled PDF: `Lemma 3.1`, `L416-454`), `Proposition 1` (PDF: `Proposition 3.2`, `L459-510`), `Proposition 2` (PDF: `Proposition 3.3`, `L527-625`), and `Theorem 1` (`thm1`; PDF: `Theorem 3.4`, `L660-818`) — do **not hold** under the paper's own standing assumptions. All sound model definitions, ODE conservation/dissipation laws, equilibrium and forward-solution non-vacuity witnesses, exact matrix inversions, characteristic-polynomial identities, and standard-Lean-axioms formal disproofs and counterexamples are proved in full; no conditional proofs of the claims that do not hold as stated are included (see `## Formalization Notes`).
 
 ## Formalization Notes
 
@@ -39,6 +41,8 @@ All standing hypotheses of system `(3.9b)` (compiled PDF: `(2.1)`; positive mode
      3. Backward bifurcation never occurs in system `(3.9b)`: for `k₂ ≠ 1` no disease-free equilibrium exists, and for `k₂ = 1` every non-negative equilibrium with `R_e(S⁰) ≤ 1` must be disease-free (`L = I = R = T = 0`).
    - *Formal disproof*: `Papers.arxiv_2210_07937.refute_thm1_paperClaimedPsi_not_singular`, `Papers.arxiv_2210_07937.refute_thm1_paperClaimedPsi_table1`, `Papers.arxiv_2210_07937.no_subthreshold_endemic_equilibrium_when_k2_one`, `Papers.arxiv_2210_07937.refute_thm1_no_backward_bifurcation`, `Papers.arxiv_2210_07937.not_isBifurcationPointAlong_subthreshold_nonneg`, `Papers.arxiv_2210_07937.table1_k2_one_subthreshold_witness`, and `Papers.arxiv_2210_07937.table1_joint_refutation_witness`.
 
+Downstream results not formalized (depend on the negated `Lemma`, `Proposition 1`, `Proposition 2`, and `thm1`): none — Section 4 (`Discussion of Results`) and Section 5 (`Conclusion`) contain only numerical plots (`AQS111`, `AQS222`, `CLIS`, whose interpretations rely on the negated stability and bifurcation claims) and prose summary without additional mathematical lemmas or theorems.
+
 ## Source & Attribution
 
 - **Title**: *Perturbation and bifurcation analysis of a gonorrhoea dynamics model with control*
@@ -62,22 +66,3 @@ All standing hypotheses of system `(3.9b)` (compiled PDF: `(2.1)`; positive mode
   - Exact determinant and critical null vectors of `paperJacobian` (`paperJacobian_det`, `paperJacobian_det_eq_zero_iff`, `paperJacobian_critical_eigenvectors`), and Fréchet differentiability of `vectorField` (`hasFDerivAt_vectorField`).
 - [`Papers/arxiv_2210_07937/RefutedResults.lean`](Papers/arxiv_2210_07937/RefutedResults.lean): formal counterexamples for the Section 3 statements that do not hold as written, together with a bifurcation-locus obstruction theorem via `PaperLib.Analysis.Bifurcation.Basic`.
 - `## Formalization Notes`: detailed line-by-line formalization notes.
-
-## Refuted Key Results
-
-Every refuted item below is formally disproved under all standing positivity hypotheses (`Params`) using standard Lean axioms only (see `## Formalization Notes` for mathematical details):
-
-- **Disease-Free Equilibrium formula (`Bifurcation_paper_4.tex:389`, `arXiv:2210.07937v1`)**:
-  Disproved by `Papers.arxiv_2210_07937.claimedDFE_never_equilibrium` (true for every `p : Params`) and `Papers.arxiv_2210_07937.no_diseaseFreeEquilibrium_table1` (no DFE exists at all for `table1Params`). See `## Formalization Notes`.
-- **Endemic Equilibrium formula (`Bifurcation_paper_4.tex:397`, `arXiv:2210.07937v1`)**:
-  Disproved by `Papers.arxiv_2210_07937.claimedEndemic_table1_not_equilibrium` (fails `vectorField table1Params x* = 0` for all `(L*, I*)`). See `## Formalization Notes`.
-- **Lemma / PDF `Lemma 3.1` (`Bifurcation_paper_4.tex:416`, `arXiv:2210.07937v1`)**:
-  Disproved by `Papers.arxiv_2210_07937.refute_lemma_two_branches_L` and `Papers.arxiv_2210_07937.refute_lemma_two_branches_I` (linear steady-state equations have unique nonzero roots rather than two branches `{0, ...}`, and `(L, I) = (0, 0)` violates `(4.4.17)` / PDF `(3.2)` for `k₂ < 1, S > 0`). See `## Formalization Notes`.
-- **Proposition 1 / PDF `Proposition 3.2` (`Bifurcation_paper_4.tex:459`, `arXiv:2210.07937v1`)**:
-  Disproved by `Papers.arxiv_2210_07937.refute_proposition1_abs_t_to_infty`, `Papers.arxiv_2210_07937.refute_proposition1_exponential_ode`, and `Papers.arxiv_2210_07937.refute_proposition1_no_dfe_convergence` (`|B e^{-μ₁ ε t}|` cannot vanish as `|t| → ∞` when `B ≠ 0`, the `(star)` ODE forces `ε > 1`, and no forward solution converges to any DFE when `k₂ < 1`). See `## Formalization Notes`.
-- **Proposition 2 / PDF `Proposition 3.3` (`Bifurcation_paper_4.tex:527`, `arXiv:2210.07937v1`)**:
-  Disproved by `Papers.arxiv_2210_07937.refute_proposition2_claimedVInv`, `Papers.arxiv_2210_07937.refute_proposition2_FVInv_entry01`, `Papers.arxiv_2210_07937.refute_proposition2_reproductionNumber_unbounded`, and `Papers.arxiv_2210_07937.table1_controlled_reproductionNumber_gt_one` (`claimedVInv` is not `V⁻¹`, `(F V⁻¹)₀₁ = θ S / A₂`, and arbitrary controls `k₁, k₂ > 0` still allow `R_e > 1`, e.g. `25000 / 513 > 1` on Table 1 with `S = 2000`). See `## Formalization Notes`.
-- **Theorem 1 / `thm1` / PDF `Theorem 3.4` (`Bifurcation_paper_4.tex:660`, `arXiv:2210.07937v1`)**:
-  Disproved by `Papers.arxiv_2210_07937.refute_thm1_paperClaimedPsi_not_singular`, `Papers.arxiv_2210_07937.refute_thm1_paperClaimedPsi_table1`, `Papers.arxiv_2210_07937.no_subthreshold_endemic_equilibrium_when_k2_one`, `Papers.arxiv_2210_07937.refute_thm1_no_backward_bifurcation`, `Papers.arxiv_2210_07937.not_isBifurcationPointAlong_subthreshold_nonneg`, `Papers.arxiv_2210_07937.table1_k2_one_subthreshold_witness`, and `Papers.arxiv_2210_07937.table1_joint_refutation_witness` (`paperClaimedPsi` omits `A₁` and fails singularity; and backward bifurcation never occurs in `(3.9b)`). See `## Formalization Notes`.
-
-Downstream results not formalized (depend on refuted `Lemma`, `Proposition 1`, `Proposition 2`, and `thm1`): none — Section 4 (`Discussion of Results`) and Section 5 (`Conclusion`) contain only numerical plots (`AQS111`, `AQS222`, `CLIS`, whose interpretations rely on the refuted stability and bifurcation claims) and prose summary without additional mathematical lemmas or theorems.

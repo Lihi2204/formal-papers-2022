@@ -32,10 +32,10 @@ $\liminf_{n \to \infty} \gamma_n > 0$.
   and $\liminf_n \gamma_n = \frac{1}{2} > 0$, and zero errors, whose iterates diverge from the
   unique zero $0 \in \mathrm{zer}(A + B)$ and fail residual square-summability.
 
-## Source correspondence & errata
+## Source correspondence & formalization notes
 
-Anchored to `arXiv_Upload_var_metric_Tseng.tex`
-(`\label{Alg to OGDA}`, line 349). See `README.md#formalization-notes` (§3).
+Anchored to `arXiv_Upload_var_metric_Tseng.tex` (Remark 11(iii), line 349). See
+`README.md#formalization-notes` (§3).
 -/
 
 public section
@@ -158,7 +158,7 @@ and $\gamma_n = \frac{1}{2} - \frac{1}{400} 2^{-n}$, all literal hypotheses hold
 $\|x_n - p_n\| \ge 1/8$, $\|x_n\| \ge 1/4$, and $\|p_n\| \ge 7/10$ for all $n$, so residual
 square-summability and convergence to the unique zero $0 \in \mathrm{zer}(A + B)$ both fail. -/
 theorem tsengEP_remark11_iii_counterexample :
-    let H := EuclideanSpace ℝ (Fin 2)
+    (let H := EuclideanSpace ℝ (Fin 2)
     let A : H → Set H := ofFun tsengSkewRot
     let B : H → H := tsengSkewRot
     let U : ℕ → H →L[ℝ] H := fun _ ↦ ContinuousLinearMap.id ℝ H
@@ -176,7 +176,7 @@ theorem tsengEP_remark11_iii_counterexample :
       (¬ ∃ x_bar ∈ zeroSet (opAdd A (ofFun B)),
         Tendsto (fun n ↦ toWeakSpace ℝ H (x n)) atTop (𝓝 (toWeakSpace ℝ H x_bar))) ∧
       (¬ ∃ x_bar ∈ zeroSet (opAdd A (ofFun B)),
-        Tendsto (fun n ↦ toWeakSpace ℝ H (p n)) atTop (𝓝 (toWeakSpace ℝ H x_bar))) := by
+        Tendsto (fun n ↦ toWeakSpace ℝ H (p n)) atTop (𝓝 (toWeakSpace ℝ H x_bar)))) := by
   intro H A B U γ x₀ p_init x p
   have ⟨_, hB_mono, hB_lip, _⟩ := tsengEP_noncocoercive_witness
   have hA : IsMaximalMonotone A :=

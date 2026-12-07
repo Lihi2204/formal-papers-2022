@@ -12,13 +12,13 @@ module
 -/
 
 public import Mathlib.Data.Nat.Factorization.Basic
-public import Papers.arxiv_2208_05145.Preliminaries
 public import Papers.arxiv_2208_05145.Section3Setup
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2208_05145.Preliminaries
 
 /-!
 # Reverse Engineered Diophantine Equations over $\mathbb{Q}$ (Main Theorem)

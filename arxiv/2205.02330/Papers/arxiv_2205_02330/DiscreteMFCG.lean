@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 Finite-state, finite-action discrete-time mixed Mean Field Control Games (MFCGs), McKean–Vlasov
 (MKV) Q-learning Bellman equations, three-timescale stochastic approximation operators, and
 U3-MF-QL learning-rate schedules from Angiuli, Detering, Fouque, Laurière, and Lin
-(`arXiv:2205.02330v1`).
+(`arXiv:2205.02330v4`).
 
 1. **Finite-space discrete-time MFCG models**: pointwise policy modification (`modifyPolicy`),
    controlled transition matrices (`mfcgPolicyMatrix`), distribution pushforward and iterates
@@ -90,7 +90,7 @@ U3-MF-QL learning-rate schedules from Angiuli, Detering, Fouque, Laurière, and 
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2205.02330v1`):
+Corresponds to `main.tex` (`arXiv:2205.02330v4`):
 * , , , :
   `mfcgPolicyMatrix`, `mfcgPushforward`, `mfcgPushforwardIter`, `IsMFCGStationaryDist`,
   `mfcgAsymptoticCost`, `summable_mfcgAsymptoticCost`, `IsAsymptoticMFCGSolution`,

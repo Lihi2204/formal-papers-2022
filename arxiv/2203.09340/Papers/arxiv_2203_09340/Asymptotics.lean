@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nathan Fox, "Connecting Slow Solutions to
-Nested Recurrences with Linear Recurrent Sequences", arXiv:2203.09340 (v1),
+Nested Recurrences with Linear Recurrent Sequences", arXiv:2203.09340 (v2),
 https://arxiv.org/abs/2203.09340. Original paper copyright (c) 2022 Nathan Fox, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5
 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 Lean 4 formalization of Section 5 (, `TreeStuff.tex`, lines 1315–1396) of
 Nathan Fox, *Connecting Slow Solutions to Nested Recurrences with Linear Recurrent Sequences*
-(`arXiv:2203.09340v1`), under standard Lean axioms.
+(`arXiv:2203.09340v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -60,12 +60,12 @@ Nathan Fox, *Connecting Slow Solutions to Nested Recurrences with Linear Recurre
 
 ## Formalization Notes
 
-* Section 5 (`TreeStuff.tex`, lines 1345–1356, `arXiv:2203.09340v1`): writes the node count `N^*`
+* Section 5 (`TreeStuff.tex`, lines 1345–1356, `arXiv:2203.09340v2`): writes the node count `N^*`
   up to the `N`-th leaf as `nodeCountFormula` evaluated on the representation of `N`, omitting
   `supernode M` and the `M + 1` nodes along the path to the leaf (totaling `w.digits.length + 1`
   nodes for `w = aZeckRep a (N - 1)`). Witnessed in `erratum_nodeCountFormula_counterexample` and
   repaired in `card_nodesBelow_nthSkeletonLeaf`.
-* Section 5 (`TreeStuff.tex`, line 1358, `arXiv:2203.09340v1`): writes `n_N + z + s = n_N + m + s`
+* Section 5 (`TreeStuff.tex`, line 1358, `arXiv:2203.09340v2`): writes `n_N + z + s = n_N + m + s`
   with lowercase `m` for `M` in the `N = a_M` case; `firstLeafLabel_le_and_le_add` uses the clean
   bound `n ≤ firstLeafLabel a s N + (aZeckRep a N).digits.length + s`.
 -/

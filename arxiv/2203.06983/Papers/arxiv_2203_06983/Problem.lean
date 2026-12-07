@@ -83,15 +83,20 @@ forbidden sets `IsForbiddenSet`, sufficient selections `IsSufficientSelection`, 
     `uncertaintySet`, `uncertaintySet_zero`, `uncertaintySet_ge_numActivities`.
   - Forbidden sets and sufficient selections: `extNetwork`, `IsForbiddenSet`,
     `IsSufficientSelection`.
-  - Two-stage robust MRCPSP (--):
+  - Two-stage robust MRCPSP (Eqs. (1)–(4), `paper.tex:98-103`):
     `IsScheduleFeasible`, `makespan`, `worstCaseMakespan`, `robustMRCPSPOpt`.
 
 ## Formalization Notes
 
-None.
+- `MRCPSPInstance` makes explicit standard MRCPSP conventions implicit in `paper.tex:82-104`:
+  strictly positive nominal durations on non-dummy activities (`dBar_pos_nonDummy`, needed for
+  transitivity-cut redundancy at `paper.tex:155`), single-mode zero-duration dummy source/sink
+  with `r_source = r_sink = R` (required by Eqs. (13)–(14)) and `r'_source = r'_sink = 0`,
+  source/sink reachability (`E_source_reach`, `E_reach_sink`), and integer budget `gamma : ℕ`.
+  See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Relation
 
@@ -175,15 +180,15 @@ structure MRCPSPInstance where
 namespace MRCPSPInstance
 
 /-- The dummy source activity `0`. -/
-def source (inst : MRCPSPInstance) : Fin (inst.numActivities + 2) := 0
+@[expose] def source (inst : MRCPSPInstance) : Fin (inst.numActivities + 2) := 0
 
-theorem source_def (inst : MRCPSPInstance) : inst.source = 0 := rfl
+theorem source_def (inst : MRCPSPInstance) : inst.source = 0 := by rfl
 
 /-- The dummy sink activity `n + 1`. -/
-def sink (inst : MRCPSPInstance) : Fin (inst.numActivities + 2) :=
+@[expose] def sink (inst : MRCPSPInstance) : Fin (inst.numActivities + 2) :=
   Fin.last (inst.numActivities + 1)
 
-theorem sink_def (inst : MRCPSPInstance) : inst.sink = Fin.last (inst.numActivities + 1) := rfl
+theorem sink_def (inst : MRCPSPInstance) : inst.sink = Fin.last (inst.numActivities + 1) := by rfl
 
 /-- The dummy source and sink activities are distinct. -/
 @[simp] theorem source_ne_sink (inst : MRCPSPInstance) : inst.source ≠ inst.sink := by
@@ -255,9 +260,9 @@ def IsNonRenewableFeasible (inst : MRCPSPInstance) (m : ModeSelection inst) : Pr
   ∀ k, ∑ i, inst.r' i (m i) k ≤ inst.R' k
 
 lemma isNonRenewableFeasible_def (inst : MRCPSPInstance) (m : ModeSelection inst) :
-    IsNonRenewableFeasible inst m = (∀ k, ∑ i, inst.r' i (m i) k ≤ inst.R' k) := rfl
+    IsNonRenewableFeasible inst m = (∀ k, ∑ i, inst.r' i (m i) k ≤ inst.R' k) := by rfl
 
-@[simp, grind =] theorem isNonRenewableFeasible_iff (inst : MRCPSPInstance)
+@[grind =] theorem isNonRenewableFeasible_iff (inst : MRCPSPInstance)
     (m : ModeSelection inst) :
     IsNonRenewableFeasible inst m ↔ ∀ k, ∑ i, inst.r' i (m i) k ≤ inst.R' k := .rfl
 
@@ -266,7 +271,7 @@ end InstanceAndModes
 section UncertaintySet
 
 /-- The budgeted uncertainty set `U_m(Γ)` of activity duration vectors for mode selection `m`. -/
-def uncertaintySet (inst : MRCPSPInstance) (m : ModeSelection inst) :
+@[expose] def uncertaintySet (inst : MRCPSPInstance) (m : ModeSelection inst) :
     Set (Fin (inst.numActivities + 2) → ℝ) :=
   {d | ∃ ξ : Fin (inst.numActivities + 2) → ℝ,
     (∀ i, 0 ≤ ξ i ∧ ξ i ≤ 1) ∧
@@ -278,7 +283,7 @@ lemma uncertaintySet_def (inst : MRCPSPInstance) (m : ModeSelection inst) :
       {d | ∃ ξ : Fin (inst.numActivities + 2) → ℝ,
         (∀ i, 0 ≤ ξ i ∧ ξ i ≤ 1) ∧
         ∑ i, ξ i ≤ (inst.gamma : ℝ) ∧
-        ∀ i, d i = inst.dBar i (m i) + ξ i * inst.dHat i (m i)} := rfl
+        ∀ i, d i = inst.dBar i (m i) + ξ i * inst.dHat i (m i)} := by rfl
 
 @[grind =] theorem mem_uncertaintySet_iff (inst : MRCPSPInstance) (m : ModeSelection inst)
     (d : Fin (inst.numActivities + 2) → ℝ) :
@@ -437,14 +442,14 @@ section SufficientSelection
 
 /-- The extended precedence network `G(V, E ∪ X)` obtained by adjoining extra arcs `X` to
 `inst.E`. -/
-def extNetwork (inst : MRCPSPInstance)
+@[expose] def extNetwork (inst : MRCPSPInstance)
     (X : Set (Fin (inst.numActivities + 2) × Fin (inst.numActivities + 2))) :
     Digraph (Fin (inst.numActivities + 2)) :=
   inst.E ⊔ ⟨fun i j ↦ (i, j) ∈ X⟩
 
 lemma extNetwork_def (inst : MRCPSPInstance)
     (X : Set (Fin (inst.numActivities + 2) × Fin (inst.numActivities + 2))) :
-    extNetwork inst X = inst.E ⊔ ⟨fun i j ↦ (i, j) ∈ X⟩ := rfl
+    extNetwork inst X = inst.E ⊔ ⟨fun i j ↦ (i, j) ∈ X⟩ := by rfl
 
 @[simp, grind =] theorem extNetwork_adj (inst : MRCPSPInstance)
     (X : Set (Fin (inst.numActivities + 2) × Fin (inst.numActivities + 2)))
@@ -455,11 +460,12 @@ lemma extNetwork_def (inst : MRCPSPInstance)
 theorem le_extNetwork (inst : MRCPSPInstance)
     (X : Set (Fin (inst.numActivities + 2) × Fin (inst.numActivities + 2))) :
     inst.E ≤ extNetwork inst X :=
-  le_sup_left
+  le_sup_left (a := inst.E)
 
 /-- Extending by the empty arc set recovers `inst.E`. -/
 @[simp] theorem extNetwork_empty (inst : MRCPSPInstance) :
     extNetwork inst ∅ = inst.E := by
+  rw [extNetwork_def inst ∅]
   ext i j
   simp
 
@@ -472,7 +478,7 @@ theorem extNetwork_mono (inst : MRCPSPInstance)
 /-- A subset `F` of activities is a forbidden set in digraph `G` under mode selection `m` if no
 two members of `F` are precedence-related in `G` and their combined usage exceeds `R k` for some
 renewable resource `k`. -/
-def IsForbiddenSet (inst : MRCPSPInstance) (m : ModeSelection inst)
+@[expose] def IsForbiddenSet (inst : MRCPSPInstance) (m : ModeSelection inst)
     (G : Digraph (Fin (inst.numActivities + 2)))
     (F : Finset (Fin (inst.numActivities + 2))) : Prop :=
   (∀ i ∈ F, ∀ j ∈ F, ¬ TransGen G.Adj i j) ∧
@@ -483,7 +489,7 @@ lemma isForbiddenSet_def (inst : MRCPSPInstance) (m : ModeSelection inst)
     (F : Finset (Fin (inst.numActivities + 2))) :
     IsForbiddenSet inst m G F =
       ((∀ i ∈ F, ∀ j ∈ F, ¬ TransGen G.Adj i j) ∧
-        ∃ k, inst.R k < ∑ i ∈ F, inst.r i (m i) k) := rfl
+        ∃ k, inst.R k < ∑ i ∈ F, inst.r i (m i) k) := by rfl
 
 @[grind =] theorem isForbiddenSet_iff (inst : MRCPSPInstance) (m : ModeSelection inst)
     (G : Digraph (Fin (inst.numActivities + 2)))
@@ -554,7 +560,7 @@ lemma isSufficientSelection_def (inst : MRCPSPInstance) (m : ModeSelection inst)
     IsSufficientSelection inst m X =
       ((∀ p ∈ X, ¬ inst.E.Adj p.1 p.2) ∧
         (extNetwork inst X).IsAcyclic ∧
-        ∀ F, ¬ IsForbiddenSet inst m (extNetwork inst X) F) := rfl
+        ∀ F, ¬ IsForbiddenSet inst m (extNetwork inst X) F) := by rfl
 
 @[grind =] theorem isSufficientSelection_iff (inst : MRCPSPInstance) (m : ModeSelection inst)
     (X : Set (Fin (inst.numActivities + 2) × Fin (inst.numActivities + 2))) :
@@ -585,7 +591,7 @@ section ScheduleAndObjective
 /-- A start-time schedule `S` is feasible for extended arc set `X` and realized durations `d` if
 `S inst.source = 0`, all precedences `(i, j) ∈ E ∪ X` satisfy `S j - S i ≥ d i`, and all start
 times are nonnegative. -/
-def IsScheduleFeasible (inst : MRCPSPInstance)
+@[expose] def IsScheduleFeasible (inst : MRCPSPInstance)
     (X : Set (Fin (inst.numActivities + 2) × Fin (inst.numActivities + 2)))
     (d S : Fin (inst.numActivities + 2) → ℝ) : Prop :=
   S inst.source = 0 ∧
@@ -600,7 +606,7 @@ lemma isScheduleFeasible_def (inst : MRCPSPInstance)
       (S inst.source = 0 ∧
         (∀ p : Fin (inst.numActivities + 2) × Fin (inst.numActivities + 2),
           (extNetwork inst X).Adj p.1 p.2 → d p.1 ≤ S p.2 - S p.1) ∧
-        (∀ i, 0 ≤ S i)) := rfl
+        (∀ i, 0 ≤ S i)) := by rfl
 
 @[grind =] theorem isScheduleFeasible_iff (inst : MRCPSPInstance)
     (X : Set (Fin (inst.numActivities + 2) × Fin (inst.numActivities + 2)))
@@ -621,7 +627,8 @@ noncomputable def makespan (inst : MRCPSPInstance)
 lemma makespan_def (inst : MRCPSPInstance)
     (X : Set (Fin (inst.numActivities + 2) × Fin (inst.numActivities + 2)))
     (d : Fin (inst.numActivities + 2) → ℝ) :
-    makespan inst X d = sInf {t : ℝ | ∃ S, IsScheduleFeasible inst X d S ∧ S inst.sink = t} := rfl
+    makespan inst X d = sInf {t : ℝ | ∃ S, IsScheduleFeasible inst X d S ∧ S inst.sink = t} := by
+  rfl
 
 /-- The makespan is always nonnegative. -/
 theorem makespan_nonneg (inst : MRCPSPInstance)
@@ -648,7 +655,7 @@ noncomputable def worstCaseMakespan (inst : MRCPSPInstance) (m : ModeSelection i
 
 lemma worstCaseMakespan_def (inst : MRCPSPInstance) (m : ModeSelection inst)
     (X : Set (Fin (inst.numActivities + 2) × Fin (inst.numActivities + 2))) :
-    worstCaseMakespan inst m X = sSup (makespan inst X '' uncertaintySet inst m) := rfl
+    worstCaseMakespan inst m X = sSup (makespan inst X '' uncertaintySet inst m) := by rfl
 
 /-- The optimal objective value of the two-stage adjustable robust MRCPSP. -/
 noncomputable def robustMRCPSPOpt (inst : MRCPSPInstance) : ℝ :=
@@ -660,7 +667,7 @@ lemma robustMRCPSPOpt_def (inst : MRCPSPInstance) :
     robustMRCPSPOpt inst =
       sInf {t : ℝ | ∃ m X,
         IsNonRenewableFeasible inst m ∧ IsSufficientSelection inst m X ∧
-          worstCaseMakespan inst m X = t} := rfl
+          worstCaseMakespan inst m X = t} := by rfl
 
 end ScheduleAndObjective
 
@@ -685,16 +692,16 @@ structure DirectedPath {V : Type*} (G : Digraph V) (u v : V) where
 namespace DirectedPath
 
 /-- The finset of arc-tail vertices `vertices.dropLast` traversed along a path `P`. -/
-def tailVertices {V : Type*} [DecidableEq V] {G : Digraph V} {u v : V}
+@[expose] def tailVertices {V : Type*} [DecidableEq V] {G : Digraph V} {u v : V}
     (P : DirectedPath G u v) : Finset V :=
   P.vertices.dropLast.toFinset
 
 lemma tailVertices_def {V : Type*} [DecidableEq V] {G : Digraph V} {u v : V}
     (P : DirectedPath G u v) :
-    P.tailVertices = P.vertices.dropLast.toFinset := rfl
+    P.tailVertices = P.vertices.dropLast.toFinset := by rfl
 
 /-- The trivial zero-length directed path at vertex `u`. -/
-def nil {V : Type*} (G : Digraph V) (u : V) : DirectedPath G u u where
+@[expose] def nil {V : Type*} (G : Digraph V) (u : V) : DirectedPath G u u where
   vertices := [u]
   nonempty := List.cons_ne_nil u []
   head_eq := rfl
@@ -703,7 +710,7 @@ def nil {V : Type*} (G : Digraph V) (u : V) : DirectedPath G u u where
   nodup := List.nodup_singleton u
 
 @[simp] theorem tailVertices_nil {V : Type*} [DecidableEq V] (G : Digraph V) (u : V) :
-    (nil G u).tailVertices = ∅ := rfl
+    (nil G u).tailVertices = ∅ := by rfl
 
 /-- Extend a directed path `P` from `u` to `v` by an arc `G.Adj v w` to a new vertex `w`. -/
 def snoc {V : Type*} {G : Digraph V} {u v : V} (P : DirectedPath G u v) (w : V)
@@ -730,7 +737,7 @@ def snoc {V : Type*} {G : Digraph V} {u v : V} (P : DirectedPath G u v) (w : V)
 
 @[simp] theorem vertices_snoc {V : Type*} {G : Digraph V} {u v : V} (P : DirectedPath G u v)
     (w : V) (hvw : G.Adj v w) (hw : w ∉ P.vertices) :
-    (P.snoc w hvw hw).vertices = P.vertices ++ [w] := rfl
+    (P.snoc w hvw hw).vertices = P.vertices ++ [w] := by rfl
 
 @[simp] theorem tailVertices_snoc {V : Type*} [DecidableEq V] {G : Digraph V} {u v : V}
     (P : DirectedPath G u v) (w : V) (hvw : G.Adj v w) (hw : w ∉ P.vertices) :
@@ -1324,8 +1331,9 @@ theorem worstCaseMakespan_eq_max_path_binary (inst : MRCPSPInstance) (m : ModeSe
       sSup {t : ℝ | ∃ (P : DirectedPath (extNetwork inst X) inst.source inst.sink)
         (D : Finset (Fin (inst.numActivities + 2))),
         D ⊆ P.tailVertices ∧ D.card ≤ inst.gamma ∧
-        t = ∑ i ∈ P.tailVertices, inst.dBar i (m i) + ∑ i ∈ D, inst.dHat i (m i)} :=
-  (worstCaseMakespan_eq_isGreatest_path_binary inst m hacyc).csSup_eq.symm
+        t = ∑ i ∈ P.tailVertices, inst.dBar i (m i) + ∑ i ∈ D, inst.dHat i (m i)} := by
+  obtain ⟨hmem, hmax⟩ := worstCaseMakespan_eq_isGreatest_path_binary inst m hacyc
+  exact le_antisymm (le_csSup ⟨_, hmax⟩ hmem) (csSup_le ⟨_, hmem⟩ hmax)
 
 /-- Any duration vector in `uncertaintySet inst m` has makespan at most `worstCaseMakespan`. -/
 theorem makespan_le_worstCaseMakespan (inst : MRCPSPInstance) (m : ModeSelection inst)

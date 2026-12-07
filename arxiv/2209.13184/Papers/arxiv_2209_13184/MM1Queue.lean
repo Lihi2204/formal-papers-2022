@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cheng Jie, Michael C Fu, "Using Importance
-   Samping in Estimating Weak Derivative", arXiv:2209.13184 (v1),
+   Samping in Estimating Weak Derivative", arXiv:2209.13184 (v3),
    https://arxiv.org/abs/2209.13184. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -18,7 +18,7 @@ public import PaperLib.Probability.Queueing.LindleyRecursion
 
 Formalizes the queueing model and weak-derivative / ISWD estimators from Section 3.3
 ("ISWD estimator in M/M/1 FCFS queue") of Cheng Jie and Michael C. Fu,
-*Using Importance Sampling in Estimating Weak Derivative* (`arXiv:2209.13184v1`):
+*Using Importance Sampling in Estimating Weak Derivative* (`arXiv:2209.13184v3`):
 1. **System time $T_N(X_1, \dots, X_N, A_1, \dots, A_N)$ of customer $N$** (`fcfsSystemTime`):
    constructed directly from the single-server FIFO Lindley waiting-time recursion
    `ProbabilityTheory.lindleyWait` (`PaperLib.Probability.Queueing.LindleyRecursion`),

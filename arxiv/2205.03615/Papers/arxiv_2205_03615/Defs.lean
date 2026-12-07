@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu Lu, Linglong Dai, "Near-Field Channel
    Estimation in Mixed LoS/NLoS Environments for Extremely Large-Scale MIMO Systems",
-   arXiv:2205.03615 (v1), https://arxiv.org/abs/2205.03615, DOI:
+   arXiv:2205.03615 (v2), https://arxiv.org/abs/2205.03615, DOI:
    https://doi.org/10.1109/TCOMM.2023.3260242. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -27,7 +27,7 @@ XL-MIMO channel models, the proposed geometric free-space LoS and mixed LoS/NLoS
 XL-MIMO channel models, MIMO Rayleigh distances (MIMO-RD and MIMO-ARD), the LoS parameter
 estimation objective, matrix vectorization, and the closed-form Cramér-Rao lower bound (CRLB)
 from Yu Lu and Linglong Dai, *Near-Field Channel Estimation in Mixed LoS/NLoS Environments for
-Extremely Large-Scale MIMO Systems* (`arXiv:2205.03615v1`, Sections II-V).
+Extremely Large-Scale MIMO Systems* (`arXiv:2205.03615v2`, Sections II-V).
 -/
 
 namespace Papers.arxiv_2205_03615

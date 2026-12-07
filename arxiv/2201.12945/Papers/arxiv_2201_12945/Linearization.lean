@@ -904,8 +904,8 @@ theorem theorem_2_1 {n : ℕ}
     simpa only [hy_glob_t₀] using hd_loc
 
 /-- **Local nonautonomous Hartman–Grobman linearization** (Theorem 2.7):
-if `ε > 0`, `f(t, 0) = 0`, `‖f(t, x) - f(t, y)‖ ≤ r(t) ‖x - y‖` on `Metric.closedBall 0 ε`, and
-`2 * θ < K⁻¹`, then extending `f` radially via `ODE.radialBallExtend ε f` produces a local
+if `ε > 0`, `f(t, 0) = 0`, `‖f(t, x) - f(t, y)‖ ≤ 2 * r(t) * ‖x - y‖` on `Metric.closedBall 0 ε`,
+and `2 * θ < K⁻¹`, then extending `f` radially via `ODE.radialBallExtend ε f` produces a local
 nonautonomous topological conjugacy on `Metric.closedBall 0 ε` with uniform displacement bound
 `K * M_μ`. -/
 theorem theorem_local {n : ℕ} {ε : ℝ} (hε : 0 < ε)
@@ -919,10 +919,10 @@ theorem theorem_local {n : ℕ} {ε : ℝ} (hε : 0 < ε)
     (hr₀ : ∀ t : ℝ, 0 ≤ r t)
     (hf₀ : ∀ t : ℝ, f t 0 = 0)
     (hf_lip : ∀ t : ℝ, ∀ x y : EuclideanSpace ℝ (Fin n),
-      ‖x‖ ≤ ε → ‖y‖ ≤ ε → ‖f t x - f t y‖ ≤ r t * ‖x - y‖)
+      ‖x‖ ≤ ε → ‖y‖ ≤ ε → ‖f t x - f t y‖ ≤ 2 * r t * ‖x - y‖)
     (hr_int : ∀ t : ℝ, Integrable (fun s : ℝ ↦ Real.exp (-α * |t - s|) * r s))
     (hθ : ∀ t : ℝ, ODE.expKernelOp α r t ≤ θ)
-    (hMμ : ∀ t : ℝ, ODE.expKernelOp α (fun s ↦ r s * ε) t ≤ M_μ)
+    (hMμ : ∀ t : ℝ, ODE.expKernelOp α (fun s ↦ 2 * r s * ε) t ≤ M_μ)
     (h2θ : 2 * θ < K⁻¹) :
     let fExt := ODE.radialBallExtend ε f
     let rExt := fun t : ℝ ↦ 2 * r t
@@ -931,20 +931,25 @@ theorem theorem_local {n : ℕ} {ε : ℝ} (hε : 0 < ε)
     (∀ t : ℝ, ∀ x : EuclideanSpace ℝ (Fin n), ‖conjH A P fExt rExt t x - x‖ ≤ K * M_μ) ∧
     (∀ t : ℝ, ∀ y : EuclideanSpace ℝ (Fin n), ‖conjG A P fExt t y - y‖ ≤ K * M_μ) := by
   intro fExt rExt
-  let μExt : ℝ → ℝ := fun t ↦ r t * ε
-  obtain ⟨hExt_lip, hExt_bdd⟩ := radial_extension_lipschitz hε.le hr₀ hf₀ hf_lip
+  let μExt : ℝ → ℝ := fun t ↦ 2 * r t * ε
+  have hrExt_nn : ∀ t : ℝ, 0 ≤ rExt t := fun t ↦ mul_nonneg zero_le_two (hr₀ t)
+  have hExt_lip : ∀ t : ℝ, ∀ x y : EuclideanSpace ℝ (Fin n),
+      ‖fExt t x - fExt t y‖ ≤ rExt t * ‖x - y‖ :=
+    ODE.norm_radialBallExtend_sub_le_of_inner hε.le hrExt_nn hf_lip
+  have hExt_bdd : ∀ t : ℝ, ∀ x : EuclideanSpace ℝ (Fin n), ‖fExt t x‖ ≤ μExt t :=
+    ODE.norm_radialBallExtend_le_of_zero hε.le hrExt_nn hf₀ hf_lip
   have hrExt_loc : LocallyIntegrable rExt volume := fun t ↦ by
     obtain ⟨s, hs, hsi⟩ := hr_loc t
     exact ⟨s, hs, hsi.const_mul (2 : ℝ)⟩
   have hP_ext : IsGlobalPerturbation A P fExt rExt μExt K α (2 * θ) M_μ := by
     refine ⟨hA, hD, ODE.continuous_radialBallExtend hε.le hf_cont, hrExt_loc,
-      fun t ↦ mul_nonneg zero_le_two (hr₀ t), fun t ↦ mul_nonneg (hr₀ t) hε.le,
+      hrExt_nn, fun t ↦ mul_nonneg (hrExt_nn t) hε.le,
       hExt_lip, hExt_bdd, fun t ↦ ?_, hMμ, fun t ↦ ?_, h2θ⟩
     · have hrew : (fun s : ℝ ↦ Real.exp (-α * |t - s|) * μExt s) =
-          fun s : ℝ ↦ (Real.exp (-α * |t - s|) * r s) * ε := by
+          fun s : ℝ ↦ ((Real.exp (-α * |t - s|) * r s) * (2 * ε)) := by
         ext s; dsimp only [μExt]; ring
       rw [hrew]
-      exact (hr_int t).mul_const ε
+      exact (hr_int t).mul_const (2 * ε)
     · dsimp only [rExt]
       rw [ODE.expKernelOp_const_mul]
       exact mul_le_mul_of_nonneg_left (hθ t) zero_le_two
@@ -1012,9 +1017,10 @@ theorem corollary_2_6_global {n : ℕ}
   exact theorem_2_1 hP hr_int
 
 /-- **Local linearization under Coppel's unit-integral condition** (Corollary 2.10):
-if `ε > 0`, `f(t, 0) = 0`, `‖f(t, x) - f(t, y)‖ ≤ r(t) ‖x - y‖` on `Metric.closedBall 0 ε`,
-`∫ s in t..(t + 1), r s ≤ C_r`, and `2 * (2 * (1 - Real.exp (-α))⁻¹ * C_r) < K⁻¹`, then
-Theorem 2.7 holds on `Metric.closedBall 0 ε`. -/
+if `ε > 0`, `f(t, 0) = 0`, `‖f(t, x) - f(t, y)‖ ≤ 2 * r(t) * ‖x - y‖` on
+`Metric.closedBall 0 ε`, `∫ s in t..(t + 1), r s ≤ C_r`, and
+`2 * (2 * (1 - Real.exp (-α))⁻¹ * C_r) < K⁻¹`, then Theorem 2.7 holds on
+`Metric.closedBall 0 ε`. -/
 theorem corollary_2_6_local {n : ℕ} {ε : ℝ} (hε : 0 < ε)
     {A P : ℝ → EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)}
     {f : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
@@ -1026,12 +1032,12 @@ theorem corollary_2_6_local {n : ℕ} {ε : ℝ} (hε : 0 < ε)
     (hr₀ : ∀ t : ℝ, 0 ≤ r t)
     (hf₀ : ∀ t : ℝ, f t 0 = 0)
     (hf_lip : ∀ t : ℝ, ∀ x y : EuclideanSpace ℝ (Fin n),
-      ‖x‖ ≤ ε → ‖y‖ ≤ ε → ‖f t x - f t y‖ ≤ r t * ‖x - y‖)
+      ‖x‖ ≤ ε → ‖y‖ ≤ ε → ‖f t x - f t y‖ ≤ 2 * r t * ‖x - y‖)
     (hr_unit : ∀ t : ℝ, (∫ s in t..(t + 1), r s) ≤ C_r)
     (h2θ_lt : 2 * (2 * (1 - Real.exp (-α))⁻¹ * C_r) < K⁻¹) :
     let fExt := ODE.radialBallExtend ε f
     let rExt := fun t : ℝ ↦ 2 * r t
-    let M_μ := 2 * (1 - Real.exp (-α))⁻¹ * (C_r * ε)
+    let M_μ := 2 * (1 - Real.exp (-α))⁻¹ * (2 * C_r * ε)
     isLocalTopConjugate ε (fun t x ↦ A t x + f t x) (fun t y ↦ A t y)
       (conjH A P fExt rExt) (conjG A P fExt) ∧
     (∀ t : ℝ, ∀ x : EuclideanSpace ℝ (Fin n), ‖conjH A P fExt rExt t x - x‖ ≤ K * M_μ) ∧
@@ -1039,16 +1045,18 @@ theorem corollary_2_6_local {n : ℕ} {ε : ℝ} (hε : 0 < ε)
   have hr_int : ∀ t : ℝ, Integrable (fun s : ℝ ↦ Real.exp (-α * |t - s|) * r s) :=
     ODE.integrable_exp_neg_mul_abs_mul_of_bdd_unit_integral hD.alpha_pos hr_loc
       (Eventually.of_forall hr₀) hr_unit
-  have hrε_loc : LocallyIntegrable (fun s : ℝ ↦ r s * ε) volume := fun t ↦ by
-    obtain ⟨s, hs, hsi⟩ := hr_loc t
-    exact ⟨s, hs, hsi.mul_const ε⟩
-  have hrε_unit : ∀ t : ℝ, (∫ s in t..(t + 1), r s * ε) ≤ C_r * ε := fun t ↦ by
-    rw [intervalIntegral.integral_mul_const]
-    exact mul_le_mul_of_nonneg_right (hr_unit t) hε.le
+  have hrε_loc : LocallyIntegrable (fun s : ℝ ↦ 2 * r s * ε) volume := by
+    rw [show (fun s : ℝ ↦ 2 * r s * ε) = fun s ↦ (2 * ε) • r s from
+      funext fun s ↦ by dsimp only [smul_eq_mul]; ring]
+    exact hr_loc.smul (2 * ε)
+  have hrε_unit : ∀ t : ℝ, (∫ s in t..(t + 1), 2 * r s * ε) ≤ 2 * C_r * ε := fun t ↦ by
+    rw [show (fun s : ℝ ↦ 2 * r s * ε) = fun s ↦ r s * (2 * ε) from funext fun s ↦ by ring,
+      intervalIntegral.integral_mul_const]
+    exact (mul_le_mul_of_nonneg_right (hr_unit t) (by linarith)).trans_eq (by ring)
   exact theorem_local hε hA hD hf_cont hr_loc hr₀ hf₀ hf_lip hr_int
     (coppel_expKernelOp_bound hD.alpha_pos hr_loc hr₀ hr_unit)
     (coppel_expKernelOp_bound hD.alpha_pos hrε_loc
-      (fun t ↦ mul_nonneg (hr₀ t) hε.le) hrε_unit)
+      (fun t ↦ mul_nonneg (mul_nonneg zero_le_two (hr₀ t)) hε.le) hrε_unit)
     h2θ_lt
 
 end MainLinearizationTheorems

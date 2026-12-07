@@ -1,5 +1,7 @@
 # SympOCnet: Solving Optimal Control Problems with Applications to High-Dimensional Multiagent Path Planning Problems (`arXiv:2201.05475v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical framework, theorems, optimization loss properties, multi-agent obstacle/collision geometry, and benchmark discrepancies in Meng, Zhang, Darbon, and Karniadakis, *SympOCnet: Solving Optimal Control Problems with Applications to High-Dimensional Multiagent Path Planning Problems*.
 
 ## Source & Attribution

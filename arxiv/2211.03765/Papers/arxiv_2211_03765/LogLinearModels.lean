@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Wayne A. Johnson, "Exponential Hilbert series
-and hierarchical log-linear models", arXiv:2211.03765 (v1), https://arxiv.org/abs/2211.03765v1.
+and hierarchical log-linear models", arXiv:2211.03765 (v2), https://arxiv.org/abs/2211.03765v2.
 Original paper copyright (c) 2022 Wayne A. Johnson, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ public import TauCeti.Analysis.Convex.StdSimplex
 /-!
 # Discrete Log-Linear Models and Parametric Exponential Families
 
-This module formalizes Section 1.1 of `arXiv:2211.03765v1`: discrete log-linear probability models
+This module formalizes Section 1.1 of `arXiv:2211.03765v2`: discrete log-linear probability models
 associated to integer design matrices, their equivalence with positive monomial parameterizations
 and additive discrete exponential families, the canonical-carrier bridge to
 `PaperLib.Statistics.ExponentialFamily.Basic`, and the degree-two interaction example, all under
@@ -90,7 +90,7 @@ all-ones vector `1 : Ω → ℝ`:
 
 ## Source correspondence
 
-- `arXiv:2211.03765v1`, Section 1.1 (Definition of $\mathcal{M}_A$, Equation `(1.1)`, exponential
+- `arXiv:2211.03765v2`, Section 1.1 (Definition of $\mathcal{M}_A$, Equation `(1.1)`, exponential
   family and monomial parameterizations): `logLinearModel`, `logLinearPartitionFn`,
   `logLinearParamDist`, `log_logLinearParamDist_eq`, `logLinearModel_eq_paramDist_image`,
   `expFamilyCumulant`, `expFamilyDist`, `log_expFamilyDist_eq`,
@@ -100,7 +100,7 @@ all-ones vector `1 : Ω → ℝ`:
   `isProbabilityMeasure_expFamilyMeasure_count_equiv`, `expFamilyCumulant_eq_logPartition_count`,
   `expFamilyDist_eq_expFamilyPDFReal_count`, `isProbabilityMeasure_expFamilyMeasure_count`,
   and `sec1_cumulant_formula_mismatch`.
-- `arXiv:2211.03765v1`, Section 1.1 (degree-two interaction example):
+- `arXiv:2211.03765v2`, Section 1.1 (degree-two interaction example):
   `quadraticInteractionMatrix`, `one_mem_realRowSpan_quadraticInteractionMatrix`,
   `rank_quadraticInteractionMatrix`, `quadraticInteractionMatrix_monomial_zero`,
   `quadraticInteractionMatrix_monomial_one`, `quadraticInteractionMatrix_monomial_two`,
@@ -109,7 +109,7 @@ all-ones vector `1 : Ω → ℝ`:
 
 ## Formalization notes
 
-- In `arXiv:2211.03765v1` (`main.tex:74`), the displayed cumulant function for a general discrete
+- In `arXiv:2211.03765v2` (`main.tex:74`), the displayed cumulant function for a general discrete
   exponential family is printed as $\log\bigl(1 + \sum_{x=1}^{r-1} e^{\eta_x}\bigr)$ (the standard
   multinomial cumulant with $k = r - 1$ canonical parameters), rather than the general normalizing
   log-partition function $\phi(\eta) = \log\bigl(\sum_{x \in \Omega} e^{\eta^t T(x)}\bigr)$.

@@ -1,5 +1,7 @@
 # On the use of a local $\hat{R}$ to improve MCMC convergence diagnostic
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory in Théo Moins, Julyan Arbel, Anne Dutfoy, and Stéphane Girard, *On the use of a local $\hat{R}$ to improve MCMC convergence diagnostic* (`arXiv:2205.06694`).
 
 ## Formalization Notes
@@ -72,7 +74,7 @@ Notes on compiled-source statement discrepancies encountered while formalizing T
 - **Title**: On the use of a local $\hat{R}$ to improve MCMC convergence diagnostic
 - **Authors**: Théo Moins, Julyan Arbel, Anne Dutfoy, and Stéphane Girard
 - **Copyright**: Copyright © 2022 Théo Moins, Julyan Arbel, Anne Dutfoy, and Stéphane Girard (retained under CC BY 4.0)
-- **Source**: <https://arxiv.org/abs/2205.06694> (`arXiv:2205.06694`, dated 2022-05-13; the staged source archive the source archive does not record a revision suffix `vN` in `SOURCE_LICENSE.txt`)
+- **Source**: <https://arxiv.org/abs/2205.06694> (`arXiv:2205.06694v2`, dated 2022-05-13; the staged source archive the source archive does not record a revision suffix `vN` in `SOURCE_LICENSE.txt`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — <https://creativecommons.org/licenses/by/4.0/> (legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: The source work is provided under CC BY 4.0 without warranties (see Section 5, Disclaimer of Warranties and Limitation of Liability, at <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2205_06694.lean` and `Papers/arxiv_2205_06694/*.lean`, together with this `README.md`, constitute an AI-generated formalization adapted from the source preprint, translating and formalizing the mathematical definitions, statements, and proofs in Lean 4 (with statement notes and repairs for Proposition 2.3(i) and Lemma D.4 documented in `## Formalization Notes`). No endorsement by or affiliation with the original authors or licensors is implied.

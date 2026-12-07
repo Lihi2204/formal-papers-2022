@@ -2,44 +2,44 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yong-Gao Chen, Yuchen Ding, "Quantitative
-   results of the Romanov type representation functions", arXiv:2204.12287 (v1),
+   results of the Romanov type representation functions", arXiv:2204.12287 (v4),
    https://arxiv.org/abs/2204.12287, DOI: https://doi.org/10.1093/qmath/haad022. Original paper
-   copyright (c) 2023 the author(s), licensed under CC BY 4.0
+   copyright (c) 2022-2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2204_12287.LinearClustersDensity
+public import PaperLib.NumberTheory.PrimeClusters.WellDistributed
+public import PaperLib.NumberTheory.Sieve.BrunTitchmarsh
 
 import PaperLib.NumberTheory.Sieve.PrimeModulusEquidistribution
+import Papers.arxiv_2204_12287.LinearClustersDensity
+import Papers.arxiv_2204_12287.WellDistributedUniv
 import TauCeti.Analysis.SpecialFunctions.LogIntegral
 
 /-!
 # Linear-Form Prime Clusters and Primes in Short Arithmetic Progressions
 
-This module formalizes Corollary `\ref{app}` (`\eqref{appeq}`) and Remark `\ref{reeq1}` from
+This module formalizes Corollary 1.6 (Eq. (1.3)) and Remark 1.4 (Eq. (1.4)) from
 Sections 1 and 3 of Yong-Gao Chen and Yuchen Ding, *Quantitative results of the Romanov type
-representation functions* (`arXiv:2204.12287`), inside `Papers.arxiv_2204_12287.LinearClusters`,
-and re-exports `cd_admissible_subfamily`, `maynard_dense_clusters_theorem`, `maynard_coprime`,
-`theorem_M_smooth`, `theorem_M`, `linearFormPrimeCount_lower_bound`, and `proposition_pro` via
-`Papers.arxiv_2204_12287.LinearClustersDensity`.
+representation functions* (`arXiv:2204.12287v4`), inside `Papers.arxiv_2204_12287.LinearClusters`.
 
 ## Main declarations
 
-- `Papers.arxiv_2204_12287.LinearClusters.corollary_app`: Corollary `\ref{app}` (`\eqref{appeq}`)
+- `Papers.arxiv_2204_12287.LinearClusters.corollary_app`: Corollary 1.6 (Eq. (1.3))
   giving $\pi(q n + y; q, a) - \pi(q n; q, a) \gg_\varepsilon \log y$ for
   $\gg x \exp(-\sqrt{\log x})$ integers $n \in [x, 2x)$.
-- `Papers.arxiv_2204_12287.LinearClusters.remark_reeq1`: Remark `\ref{reeq1}` specializing
-  Corollary `\ref{app}` to $q = a = 1$.
+- `Papers.arxiv_2204_12287.LinearClusters.remark_reeq1`: Remark 1.4 (Eq. (1.4)) specializing
+  Corollary 1.6 to $q = a = 1$.
 
 ## Source correspondence
 
 - `main.tex`:
-  - Section 1, Corollary `\ref{app}` (lines 305–315) and Remark `\ref{reeq1}` (lines 316–323):
+  - Section 1, Corollary 1.6 (lines 305–315) and Remark 1.4 (lines 316–323):
     `corollary_app`, `remark_reeq1`.
-  - Section 3, proof of Corollary `\ref{app}` (lines 837–895): `corollary_app`.
+  - Section 3, proof of Corollary 1.6 (lines 837–895): `corollary_app`.
 
 ## Formalization Notes
 
@@ -143,7 +143,7 @@ private lemma exists_rpow_mul_exp_neg_sqrt_le_one {C c m : ℝ}
     div_le_one (Real.exp_pos _)]
   exact hprod
 
-/-! ### 2. Interval Prime-Counting and Case Lemmas for Corollary `\ref{app}` -/
+/-! ### 2. Interval Prime-Counting and Case Lemmas for Corollary 1.6 -/
 
 private lemma int_isCoprime_natCast {a b : ℕ} (h : Nat.Coprime a b) :
     IsCoprime (a : ℤ) (b : ℤ) :=
@@ -1181,9 +1181,9 @@ private lemma app_sw_large_y_count {c_sw C_sw : ℝ} (hc_sw : 0 < c_sw) (hC_sw :
     _ = x / 2 := by ring
     _ ≤ (Int.dyadicCount Set.univ x : ℝ) := hdyad_lb
 
-/-! ### 3. Corollary `\ref{app}` and Remark `\ref{reeq1}` -/
+/-! ### 3. Corollary 1.6 and Remark 1.4 (Eq. (1.4)) -/
 
-/-- **Corollary `\ref{app}`** (`\eqref{appeq}`, `main.tex` lines 305–315): for every
+/-- **Corollary 1.6** (Eq. (1.3), `main.tex` lines 305–315): for every
 $\varepsilon > 0$, there exist constants $m_0 > e^e$ and $c_1, c_2 > 0$ depending only on
 $\varepsilon$ such that for any $x > e^e$, $y > 1$ with $\max(x, y) \ge m_0$, and integers
 $1 \le a \le q < \min\{y^{1 - \varepsilon}, 0.9 \log\log x\}$ with $\gcd(a, q) = 1$, at least
@@ -1367,7 +1367,7 @@ private lemma primeCountingMod_one_one (z : ℝ) :
   exact ⟨fun ⟨⟨_, hp2⟩, hp⟩ ↦ ⟨Nat.lt_succ_of_le hp2, hp⟩,
     fun ⟨hp_lt, hp⟩ ↦ ⟨⟨hp.one_le, Nat.lt_succ_iff.mp hp_lt⟩, hp⟩⟩
 
-/-- **Remark `\ref{reeq1}`** (`main.tex` lines 316–323): specializing Corollary `\ref{app}` to
+/-- **Remark 1.4 (Eq. (1.4))** (`main.tex` lines 316–323): specializing Corollary 1.6 to
 $q = a = 1$ yields $\pi(n + y) - \pi(n) \gg \log y$ for $\gg x \exp(-\sqrt{\log x})$ integers
 $n \in [x, 2x)$, provided $x > e^e$, $y > 1$, and at least one of $x$ and $y$ is sufficiently
 large. -/

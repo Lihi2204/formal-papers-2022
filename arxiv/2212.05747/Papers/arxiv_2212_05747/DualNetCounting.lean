@@ -34,7 +34,7 @@ binary digital sequences:
 
 ## Main declarations
 
-- `Papers.«arxiv-2212.05747».card_dualNetLevel_le`: Step I rank-nullity bound on
+- `Papers.arxiv_2212_05747.card_dualNetLevel_le`: Step I rank-nullity bound on
   `(dualNetLevel C α m z₁).card`.
 - `nthBitPos_four_le_two_of_rho1D_ne_zero`: structural bit-position inequality $a_5 \le b_3$
   whenever $\rho(k, l) \neq 0$.
@@ -43,10 +43,9 @@ binary digital sequences:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.05747v1`, Section 3, proof of
-  `\label{thm2}`, line 497, and the cited dual-net cardinality bounds of Dick--Pillichshammer
-  (2014)): `card_dualNetLevel_le`, `nthBitPos_four_le_two_of_rho1D_ne_zero`,
-  `card_dualPartnerLevel_le`.
+- `main.tex` (`arXiv:2212.05747v1`, Section 3, proof of Theorem 9 / paper Theorem 2 at
+  line 497, and the cited dual-net cardinality bounds of Dick--Pillichshammer (2014)):
+  `card_dualNetLevel_le`, `nthBitPos_four_le_two_of_rho1D_ne_zero`, `card_dualPartnerLevel_le`.
 
 -/
 
@@ -280,15 +279,16 @@ private lemma card_dualNet_fixed_profile {d α t m : ℕ} {C : DigitalSeqMatrix 
         have hm_gt : t / α < m := by
           have : t / α ≤ t := Nat.div_le_self t α
           omega
+        have hC' := (isOrderAlphaDigitalSeq_def _ _ _).mp hC
         have hnet1 : IsOrderAlphaDigitalNet 1 t (C.truncNet (α * m) m) := by
-          have h1 := (hC.2 m hm_gt).of_le_self le_rfl hC.1
-          exact isOrderAlphaDigitalNet_mono h1 (nat_ceil_mul_div_le hC.1 hC.1) (by omega)
+          have h1 := (hC'.2 m hm_gt).of_le_self le_rfl hC'.1
+          exact isOrderAlphaDigitalNet_mono h1 (nat_ceil_mul_div_le hC'.1 hC'.1) (by omega)
         obtain ⟨s, hs_le, hs_sum⟩ := exists_le_sum_eq_min (fun j : Fin d ↦ v j - 1) (m - t)
         have hs_lt_αm (j : Fin d) : s j ≤ α * m := by
           have h1 : s j ≤ ∑ i : Fin d, s i :=
             Finset.single_le_sum (f := s) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)
           have h2 : ∑ i : Fin d, s i ≤ m - t := hs_sum ▸ min_le_right _ _
-          have h3 : m ≤ α * m := Nat.le_mul_of_pos_left m (Nat.lt_of_lt_of_le Nat.zero_lt_one hC.1)
+          have h3 : m ≤ α * m := Nat.le_mul_of_pos_left m (Nat.lt_of_lt_of_le Nat.zero_lt_one hC'.1)
           omega
         let R : Fin d → Finset (Fin (α * m)) := fun j ↦
           Finset.univ.filter fun r : Fin (α * m) ↦ r.1 < s j
@@ -329,7 +329,7 @@ private lemma card_dualNet_fixed_profile {d α t m : ℕ} {C : DigitalSeqMatrix 
                 Finset.sum_le_sum fun j _ ↦ hR_rw j
             _ ≤ m - t := hs_sum ▸ min_le_right _ _
             _ = 1 * m - t := by rw [one_mul]
-        have hli := hnet1.2.2.2.2 R hR_sum
+        have hli := ((isOrderAlphaDigitalNet_def _ _ _).mp hnet1).2.2.2.2 R hR_sum
         let embed : (Σ j : Fin d, R j) → LinearMap.range L := fun x ↦
           ⟨C.truncNet (α * m) m x.1 x.2.1, by
             have hrlt : x.2.1.1 < v x.1 - 1 :=

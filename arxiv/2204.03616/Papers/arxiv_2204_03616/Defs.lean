@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiaotong Guo, Ao Qu, Hongmou Zhang, Peyman
    Noursalehi, Jinhua Zhao, "Dissolving the Segmentation of a Shared Mobility Market: A
-   Framework and Four Market Structure Designs", arXiv:2204.03616 (arXiv:2204.03616v3),
-   https://arxiv.org/abs/2204.03616v3, DOI: https://doi.org/10.1016/j.trc.2023.104397. Original
+   Framework and Four Market Structure Designs", arXiv:2204.03616 (arXiv:2204.03616v2),
+   https://arxiv.org/abs/2204.03616v2, DOI: https://doi.org/10.1016/j.trc.2023.104397. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -45,7 +45,7 @@ Lean axioms.
 ## Source correspondence
 
 `main.tex` (Guo, Qu, Zhang, Noursalehi, and Zhao,
-`arXiv:2204.03616v3`): Sections 3.1--3.8 (Definition 1, Assumptions 2--4) and Section 5.1.3.
+`arXiv:2204.03616v2`): Sections 3.1--3.8 (Definition 1, Assumptions 2--4) and Section 5.1.3.
 
 ## Formalization Notes
 

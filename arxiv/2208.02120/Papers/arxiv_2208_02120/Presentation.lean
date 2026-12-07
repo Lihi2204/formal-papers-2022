@@ -15,7 +15,7 @@ import Mathlib.Tactic.Group
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Caroline Namanya, "Pure braid group
-   presentations via longest elements", arXiv:2208.02120v1, https://arxiv.org/abs/2208.02120,
+   presentations via longest elements", arXiv:2208.02120v3, https://arxiv.org/abs/2208.02120,
    DOI: https://doi.org/10.1016/j.jalgebra.2023.02.033. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Group
 
 This module formalizes the main presentation theorem, box-relation count, Remark 3.12
 (`\ref{01 of 08 july 2022}`), and the explicit `PB_{A_4}` example from Sections 1.1 and 3.2 of
-Caroline Namanya, *Pure braid group presentations via longest elements* (`arXiv:2208.02120v1`):
+Caroline Namanya, *Pure braid group presentations via longest elements* (`arXiv:2208.02120v3`):
 
 1. **Main Presentation Theorem (`Theorem \ref{Feb 2022}` / `Theorem \ref{02 02 2022}`)**:
    `newPresEquiv n : NewPresGroup n ≃* pureSubgroup (n + 1)` via `newPresToPure n` and bijectivity

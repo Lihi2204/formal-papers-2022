@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julian Gerstenberg, Ralph Neininger, Denis
-   Spiegel, "On solutions of the distributional Bellman equation", arXiv:2202.00081 (v1),
+   Spiegel, "On solutions of the distributional Bellman equation", arXiv:2202.00081 (v3),
    https://arxiv.org/abs/2202.00081. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,14 +28,14 @@ distributional policy evaluation corollary (Remark 6,
 `\label{rem:distributional-policy-evaluation}`), Pareto-like tail preservation (Example 3,
 `\label{ex:regvar}`), and an unreachable-subset counterexample from Sections 2 and 3.3 of
 Julian Gerstenberg, Ralph Neininger, and Denis Spiegel, *On solutions of the distributional
-Bellman equation* (`arXiv:2202.00081v1`), formalized under standard Lean axioms.
+Bellman equation* (`arXiv:2202.00081v3`), formalized under standard Lean axioms.
 
 ## Source correspondence
 
 - `on_solutions_to_distributional_bellmann_equations_arxiv.tex`
   (Section 2, `\label{thm:regulary_varying_tails}`, `\label{ex:regvar}`,
   `\label{rem:distributional-policy-evaluation}`, and Section 3.3,
-  `\label{sec:regularly_varying_tails}`, `arXiv:2202.00081v1`).
+  `\label{sec:regularly_varying_tails}`, `arXiv:2202.00081v3`).
 
 ## Formalization notes
 

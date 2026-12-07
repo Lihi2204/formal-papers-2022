@@ -1,5 +1,7 @@
 # A Measure Model for the Spread of Viral Infections with Mutations (`arXiv:2203.14515v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Xiaoqian Gong and Benedetto Piccoli, *A measure model for the spread of
 viral infections with mutations*, `arXiv:2203.14515v1`, covering all compiled definitions, lemmas,
 propositions, theorems, and examples in `7_MDECOV_final_version.tex`.
@@ -16,8 +18,8 @@ propositions, theorems, and examples in `7_MDECOV_final_version.tex`.
 
 ## Module Structure
 
-All declarations live strictly in `namespace Papers.arxiv_2203_14515` and are re-exported from
-`Papers/arxiv_2203_14515.lean`:
+All declarations live strictly in `namespace Papers.arxiv_2203_14515` across the concrete leaf
+modules below:
 
 - `Papers/arxiv_2203_14515/Defs.lean`: Core carriers (`Euc`, `TangentEuc`, `IsCompactFiniteMeasure`),
   generalized Wasserstein distance `gWassDist` (backed by `MeasureTheory.genWassersteinDist 1 1 1`),
@@ -64,20 +66,21 @@ All declarations live strictly in `namespace Papers.arxiv_2203_14515` and are re
   (`IsViralModelSolution`), Section 4 integral-Lipschitz bound counterexample and repair
   (`section_4_beta_bound_typo_counterexample`, `section_4_beta_bound_repaired`), unrestricted-sign
   blow-up counterexample (`prop_4_1_unrestricted_sign_blowup`), Lemma 4.2 total population
-  conservation (`lemma_4_2_mass_conservation`), Example 4.3 classical SIR reduction
-  (`example_4_3_classical_sir`), and Example 4.4 symmetric barycenter time-dependent SIR reduction
-  (`example_4_4_barycenter_typo_counterexample`, `example_4_4_barycenter_sir`).
+  conservation for quantile PVF `V_φ` (`lemma_4_2_mass_conservation`), Example 4.3 classical SIR
+  reduction (`example_4_3_classical_sir`), and Example 4.4 symmetric barycenter time-dependent SIR
+  reduction (`example_4_4_barycenter_typo_counterexample`, `example_4_4_barycenter_sir`).
 - `Papers/arxiv_2203_14515/ViralRescaled.lean`: Positive-source exponential rescaling and box-cutoff
   coupled ODE-MDE system (`viralRescaledG`, `viralRescaledS`, `viralRescaled_assumptions`).
 - `Papers/arxiv_2203_14515/ViralBox.lean`: Physical-box invariance along Euler-LAS steps and curves,
-  cutoff independence, limit box preservation, and un-rescaling back to `IsViralModelSolution`
-  (`viralRescaled_eulerLAS_in_box`, `viralRescaled_eulerLAS_traj_bounds`,
+  cutoff independence, time-dependent limit support preservation, and un-rescaling back to
+  `IsViralModelSolution` (`viralRescaled_eulerLAS_in_box`, `viralRescaled_eulerLAS_traj_bounds`,
   `viralRescaled_eulerLAS_cutoff_indep`, `viralRescaled_limit_in_box`,
   `unrescale_isViralModelSolution`).
 - `Papers/arxiv_2203_14515/ViralModel.lean`: Proposition 4.1 (`proposition_4_1`: existence of a
-  physical-domain viral Lipschitz semigroup `IsViralLipschitzSemigroup`, mass conservation, uniform
-  Cauchy convergence of un-rescaled Euler-LAS approximations, and uniqueness of Euler-LAS-compatible
-  solutions) and concrete non-vacuity witness (`proposition_4_1_nonvacuity`).
+  physical-domain viral Lipschitz semigroup `IsViralLipschitzSemigroup` with Definition 3.3
+  time-dependent support bound, mass conservation, uniform Cauchy convergence of cutoff-independent
+  rescaled Euler-LAS approximations `viralEulerLASCurve`, and uniqueness of compatible solutions)
+  and concrete non-vacuity witness (`proposition_4_1_nonvacuity`).
 
 ## Paper-to-Lean Theorem Map
 
@@ -166,14 +169,23 @@ repaired statement with full downstream proofs:
    `theorem_3_11_uniqueness_literal_zero`) and coupled-source Dirac germ uniqueness
    (`uniqueness_of_coupled_germ_compatible`) follow.
 
-6. **Section 4: Proposition 4.1 and Example 4.4 (`7_MDECOV_final_version.tex:919–926, 945, 1076`)**:
+6. **Section 4: Proposition 4.1 and Example 4.4 (`7_MDECOV_final_version.tex:919–926, 945, 1024, 1076`)**:
    - **Unrestricted-sign blow-up**: Without the epidemiological sign conditions $N > 0$, $\beta \ge 0$,
      $\nu \ge 0$ on the physical domain $S \ge 0$, $R \ge 0$, $I \in \mathcal{M}_c(\mathbb{R})$, the
      quadratic coupling $-\frac{S}{N}\int \beta\,dI$ admits finite-time blow-up (e.g., $S_0 = -1$,
      $I_0 = \delta_0$, $\beta \equiv -1$, $\nu \equiv 0$ blows up at $t = 1$;
-     `prop_4_1_unrestricted_sign_blowup`). On the physical domain with $N > 0$, $\beta \ge 0$,
-     $\nu \ge 0$, Proposition 4.1 holds in full via positive-source exponential rescaling and
-     cutoff independence (`proposition_4_1`, `proposition_4_1_nonvacuity`).
+     `prop_4_1_unrestricted_sign_blowup`).
+   - **Signed viral source and `(OM:bound-s)` localization (`L919–926, L1024`)**: Definition 3.5
+     (`def:Euler-LAS`) defines the Euler-LAS scheme only for nonnegative measure sources
+     $s[\mu, x] \in \mathcal{M}(\mathbb{R}^n)$, whereas the viral source $\big(\frac{S}{N}\beta - \nu\big)I$
+     is signed whenever $\frac{S}{N}\beta < \nu$ (e.g., $S = 0$, $\nu > 0$); moreover, boundedness of
+     $\beta$ and $\nu$ (`L1024`) implies `(OM:bound-s)` only on bounded sets rather than globally.
+     On the physical domain ($N > 0$, $S \ge 0$, $R \ge 0$, $\beta \ge 0$, $\nu \ge 0$), Proposition 4.1
+     (`proposition_4_1`, `proposition_4_1_nonvacuity`) resolves both points via the exponentially
+     rescaled nonnegative-source system $J(t) = e^{M_\nu t} I(t)$, $z(t) = e^{-M_\nu t}$ with box
+     cutoff $K \ge \mathrm{viralBoxRadius}$, showing that the un-rescaled approximations
+     `viralEulerLASCurve` are cutoff-independent for large $K$ and converge uniformly to a unique
+     Euler-LAS-compatible viral Lipschitz semigroup.
    - **Integral-Lipschitz bound typo (`L945`)**: The printed inequality
      $|\int \beta\,dI_1 - \int \beta\,dI_2| \le L(\beta) W^g(I_1, I_2) + M(\beta)$ fails for
      large mass differences (`section_4_beta_bound_typo_counterexample`); the sharp bound is
