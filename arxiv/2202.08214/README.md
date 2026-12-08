@@ -82,6 +82,25 @@ to complete every downstream theorem in full:
    subsets `X ⊆ {0, 1}^n` (`card_image_matrix_bool_ge`) matches both the proof in `gacr.tex` and
    its application to `B_0 ⊆ {0, 1}^s` in Theorem 5.10 (`binRegDag_size_lower_bound`).
 
+In addition, one remark concerns a later revision of the paper, outside the formalized v1:
+
+5. **Prime-power form of Theorem 5.3 in `arXiv:2202.08214v3` (`gacr_v2.tex:1161-1169`, Theorem
+   `thm:isemptyECC`, part "Emptyness")**:
+   The revision states, for every prime power `q`, that if `d ≥ (q ln q) k^3` then every system
+   `A x = b` over `𝔽_q` whose row code has minimum distance `≥ d` is 0-1 satisfiable. When `q` is
+   not a prime this fails for every threshold. Some `β ∈ 𝔽_q` lies outside the prime subfield,
+   while every 0-1 combination of the columns of a 0-1 matrix lies inside it; the `k × kD` block
+   matrix whose `i`-th row is the indicator of the `i`-th block of `D` columns has minimum distance
+   `≥ D`, and `(β, …, β)` has no 0-1 solution (for instance `k = 1`, the all-ones row of length `D`
+   over `𝔽_25`). This is
+   `Papers.arxiv_2202_08214.FieldThreshold.exists_unsolvable`, with
+   `Papers.arxiv_2202_08214.FieldThreshold.not_zeroOneThreshold_galoisField` (`q = p^e`, `e ≥ 2`)
+   and `Papers.arxiv_2202_08214.FieldThreshold.not_eccSat_primePower` (any constant `c` in
+   `c · k^3 ≤ d`). The prime case formalized here is unaffected: over `ZMod p` the general
+   definitions agree with the package's own, and Theorem 5.3 gives a threshold
+   (`Papers.arxiv_2202_08214.FieldThreshold.zeroOneThreshold_zmod`). The counterexample was found
+   and formalized with AI assistance (Claude) and is not part of the paper.
+
 ## Module Structure
 
 - `Papers/arxiv_2202_08214/Defs.lean`: linear equations `LinEq`, partial Boolean assignments
@@ -116,6 +135,9 @@ to complete every downstream theorem in full:
   5.10 (`binRegDag_size_lower_bound`), conditional superpolynomial corollary
   (`binRegDag_superpolynomial_of_robustnessConjecture`), and non-degenerate intended-domain joint
   non-vacuity witnesses (`eccInstance_witness_seven`, `binRegDag_witness_joint_nonvacuous`).
+- `Papers/arxiv_2202_08214/NonPrimeFieldThreshold.lean`: the prime-power form of Theorem 5.3
+  stated in `arXiv:2202.08214v3` fails over every non-prime finite field (Formalization Notes,
+  item 5); agreement with the package's definitions over `ZMod p`.
 - `Papers/arxiv_2202_08214.lean`: root umbrella module re-exporting all submodules.
 
 ## Statement Correspondence
